@@ -1,0 +1,200 @@
+package com.xor.holdall.ui.views.customer;
+
+import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexLayout.FlexDirection;
+import com.vaadin.flow.component.tabs.Tab;
+import com.vaadin.flow.component.tabs.Tabs;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+import com.xor.groundwork.commons.utils.HasLogger;
+import com.xor.holdall.data.model.user.customer.Customer;
+import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.service.user.customer.CustomerFilters;
+import com.xor.holdall.data.service.user.customer.CustomerService;
+import com.xor.holdall.utils.AppConstants;
+import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
+import com.xor.vaadinstarter.ui.utils.UIUtils;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Bottom;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Right;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Top;
+import com.xor.vaadinstarter.ui.views.HasNotifications;
+import com.xor.vaadinstarter.ui.views.user.UserPasswordChangeView;
+import com.xor.vaadinstarter.utils.SecurityUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+
+import javax.annotation.security.RolesAllowed;
+import java.util.Arrays;
+import java.util.Optional;
+
+@Tag("course-view")
+@Route(value = AppConstants.PAGE_CUSTOMER_MANAGEMENT, layout = MainLayout.class)
+@PageTitle(AppConstants.TITLE_CUSTOMER_MANAGEMENT)
+@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+        SystemUserDefaultRoles.STR_ROLE_EDITOR,
+        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+public class CustomerView extends Div implements HasLogger, HasNotifications {
+    private static String TAB_LABEL_ALL = "All";
+
+    private Tabs filterTabs;
+    private Grid<Customer> grid;
+    private Button newCustomerButton;
+    private TextField searchField;
+    // private final ExcelDataImporter excelImporter;
+    private final UserPasswordChangeView passwordChangeView;
+    private final CustomerService service;
+
+    private CustomerFilters filters = new CustomerFilters();
+
+    @Autowired
+    public CustomerView(CustomerService service,
+            UserPasswordChangeView passwordChangeView) {
+        this.passwordChangeView = passwordChangeView;
+        this.service = service;
+        setupLayout();
+    }
+
+    private void setupLayout() {
+        addClassNames("flex", "flex-col", "w-full", "h-full", "box-border");
+
+        FlexBoxLayout content = new FlexBoxLayout();
+        content.setFlexDirection(FlexDirection.COLUMN);
+        content.setHeight("100%");
+
+        FlexBoxLayout topBar = new FlexBoxLayout();
+        topBar.setFlexDirection(FlexDirection.ROW);
+
+        long allCount = service.countAnyMatchingByFilter(
+                Optional.of(new CustomerFilters(Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER))));
+
+        filterTabs = new Tabs(new Tab(TAB_LABEL_ALL + " (" + allCount + ")"));
+
+        filterTabs.addSelectedChangeListener(evt -> {
+            this.tabFilterChanged(evt.getSelectedTab());
+        });
+
+        add(filterTabs);
+
+        searchField = new TextField();
+        searchField.addValueChangeListener(event -> search());
+        searchField.setValueChangeMode(ValueChangeMode.EAGER);
+        searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
+        searchField.setPlaceholder("Search By Name, Email, Mobile No.");
+
+        newCustomerButton = UIUtils.createPrimaryButton("Add New Customer", VaadinIcon.PLUS);
+        newCustomerButton.addClickListener(evt -> {
+            getUI().get().getPage().open("/account-registration", "_blank");
+        });
+
+        topBar.setSpacing(Right.M);
+        topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
+        if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
+                SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR)) {
+            topBar.add(searchField, newCustomerButton);
+        } else {
+            topBar.add(searchField);
+        }
+        topBar.setFlexGrow(1, searchField);
+
+        content.add(topBar);
+
+        grid = new Grid<>();
+        grid.setItems(query -> {
+            return service.findAnyMatching(getCurrentFilters(), PageRequest.of(query.getPage(),
+                    query.getPageSize())).stream();
+        });
+        grid.addColumn(Customer::getName).setHeader("Name");
+        grid.addColumn(Customer::getMobileNo).setHeader("Mobile No");
+        grid.addColumn(Customer::getRoles).setHeader("Role");
+        grid.addColumn(customer -> {
+            if (customer.getParentBusiness() != null) {
+                return "Business";
+            } else {
+                return "Individual";
+            }
+        }).setHeader("Type");
+        grid.addColumn(new ComponentRenderer<>(data -> {
+            if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
+                    SystemUserDefaultRoles.STR_ROLE_EDITOR)) {
+                FlexBoxLayout buttonsContainer = new FlexBoxLayout();
+                buttonsContainer.setFlexDirection(FlexDirection.ROW);
+                Icon menuIcon = VaadinIcon.ELLIPSIS_DOTS_H.create();
+                ContextMenu contextMenu = new ContextMenu(menuIcon);
+                contextMenu.setOpenOnClick(true);
+                contextMenu.addItem("View Details", event -> this.editCustomer(data));
+                contextMenu.addItem("Change Password", event -> this.changePassword(data));
+                if (data.getAccountNonExpired()) {
+                    contextMenu.addItem("Deactivate", e -> this.deactivateAccount(data));
+                } else {
+                    contextMenu.addItem("Activate", e -> this.activateAccount(data));
+                }
+                buttonsContainer.add(menuIcon);
+                return buttonsContainer;
+            }
+
+            return new Div();
+        })).setFlexGrow(0).setWidth("120px").setResizable(false);
+
+        grid.addItemClickListener(evt -> this.editCustomer(evt.getItem()));
+
+        content.add(grid);
+
+        add(content);
+    }
+
+    private Optional<CustomerFilters> getCurrentFilters() {
+        return Optional.of(filters);
+    }
+
+    private void tabFilterChanged(Tab selectedTab) {
+        search();
+    }
+
+    private void changePassword(Customer data) {
+        passwordChangeView.openEditor(data);
+    }
+
+    private void deactivateAccount(Customer data) {
+        if (service.changeActivationStatus(data, false).getAccountNonExpired() == false) {
+            showError("Account deactivated");
+            search();
+        }
+    }
+
+    private void activateAccount(Customer data) {
+        if (service.changeActivationStatus(data, true).getAccountNonExpired() == true) {
+            showSuccess("Account activated");
+            search();
+        }
+    }
+
+    private void search() {
+        int selectedIndex = filterTabs.getSelectedIndex();
+        this.filters = new CustomerFilters();
+        filters.setSearchTerm(searchField.getValue());
+
+        filters.setRoles(Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER));
+
+        grid.setItems(query -> {
+            return service.findAnyMatching(getCurrentFilters(), PageRequest.of(query.getPage(),
+                    query.getPageSize())).stream();
+        });
+    }
+
+    private void editCustomer(Customer data) {
+        UI.getCurrent().navigate(CustomerDetailsView.class, data.getId());
+    }
+
+}

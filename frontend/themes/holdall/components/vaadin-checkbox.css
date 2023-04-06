@@ -1,0 +1,30 @@
+:host([theme~='app-media']) .vaadin-checkbox-container {
+  position: relative;
+  width: 100%;
+}
+
+:host([theme~='app-media']) .vaadin-checkbox-wrapper {
+  width: 100%;
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+
+:host([theme~='app-media']) .vaadin-checkbox-wrapper ::slotted(input) {
+  width: 100%;
+}
+
+:host([theme~='app-media']) ::slotted(.app-media-container) {
+  margin: 10px 5px 0px 0px;
+  border: 10px solid var(--lumo-contrast-10pct);
+}
+
+:host([theme~='app-media']) ::slotted(.app-media-container) {
+  max-width: 154px;
+  max-height: 190px;
+}
+
+:host([theme~='app-media'][checked]) ::slotted(.app-media-container) {
+  border-color: var(--lumo-primary-text-color) !important;
+}

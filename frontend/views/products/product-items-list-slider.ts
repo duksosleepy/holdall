@@ -1,0 +1,111 @@
+import ProductCategory from 'Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory';
+import ProductGroupMinimalData
+    from 'Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData';
+import {ProductGroupEndpoint} from 'Frontend/generated/endpoints';
+import {AnimationBase} from 'Frontend/view';
+import {html} from 'lit';
+import {customElement, property, query, state} from 'lit/decorators.js';
+import Swiper, {Autoplay, Navigation} from 'swiper';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import './product-item-small';
+
+@customElement('product-item-list-slider')
+export class ProductItemListSlider extends AnimationBase {
+  public static NEW_ARRIVAL_TYPE = 'NEW_ARRIVALS';
+  public static FEATURED_TYPE = 'FEATURED_TYPE';
+  public static CATEGORIES_TYPE = 'CATEGORIES_TYPE';
+
+  @property()
+  type: string = '';
+
+  @state()
+  loadingData: boolean = false;
+
+  @state()
+  items: ProductGroupMinimalData[] = [];
+
+  @state()
+  categories: (ProductCategory | undefined)[] = [];
+
+  @query('#slider-container')
+  sliderContainer: any;
+
+  private slider: any = undefined;
+
+  render() {
+    if (this.loadingData) {
+      return html`<div class="xorapp-page-loading-indicator"></div>`;
+    }
+
+    return html`
+      <div id="slider-container" class="swiper">
+        <div class="swiper-wrapper">
+          ${this.items && this.items.length > 0
+            ? this.items.map(
+                (item) =>
+                  html`<div class="swiper-slide"><product-item-small .product=${item}></product-item-small></div>`
+              )
+            : html``}
+        </div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-scrollbar"></div>
+      </div>
+    `;
+  }
+
+  async refreshProductsData() {
+    this.loadingData = true;
+    if (this.type == ProductItemListSlider.NEW_ARRIVAL_TYPE) {
+      this.items = await ProductGroupEndpoint.getNewArrivals();
+    } else if (this.type == ProductItemListSlider.FEATURED_TYPE) {
+      this.items = await ProductGroupEndpoint.getFeaturedProducts();
+    } else if (this.type == ProductItemListSlider.CATEGORIES_TYPE) {
+      this.items = await ProductGroupEndpoint.getByCategories(this.categories);
+    }
+    this.loadingData = false;
+    this.initSlider();
+  }
+
+  updated(_changedProperties: any): void {
+    this.initSlider();
+  }
+
+  initSlider() {
+    if (this.sliderContainer && !this.slider) {
+      var container = this.sliderContainer as HTMLElement;
+      this.slider = new Swiper(container, {
+        modules: [Navigation, Autoplay],
+        loop: false,
+        slidesPerView: 1,
+        autoplay: {
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        },
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev',
+        },
+        scrollbar: {
+          el: '.swiper-scrollbar',
+        },
+        breakpoints: {
+          426: {
+            slidesPerView: 3,
+          },
+          768: {
+            slidesPerView: 4,
+          },
+        },
+      });
+    }
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.refreshProductsData();
+  }
+}

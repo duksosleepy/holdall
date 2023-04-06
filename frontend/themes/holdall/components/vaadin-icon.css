@@ -1,0 +1,6 @@
+:host([theme~='search-field-icon']) {
+  height: 105% !important;
+  width: 35px !important;
+  padding-left: 1rem !important;
+  border-left: 1px solid var(--lumo-contrast-20pct) !important;
+}

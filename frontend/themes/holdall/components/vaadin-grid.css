@@ -1,0 +1,12 @@
+:host([theme~='transperent']) {
+  background-color: transparent;
+}
+
+:host([theme~='transperent']) [part~='cell'] {
+  background-color: transparent;
+  color: #fff;
+}
+
+:host([theme~='cursor-pointer']) [part~='cell'] ::slotted(vaadin-grid-cell-content) {
+  cursor: pointer;
+}

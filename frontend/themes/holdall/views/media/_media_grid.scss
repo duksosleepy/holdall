@@ -1,0 +1,14 @@
+gallery-view {
+  .gallery-container div:last-child {
+    max-width: 300px;
+  }
+
+  .app-media-image {
+    max-width: 154px;
+    max-height: 190px;
+  }
+
+  .app-media-image-desc {
+    max-width: 300px;
+  }
+}

@@ -1,0 +1,118 @@
+import {RouterLocation} from '@vaadin/router';
+import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
+import AppUser from 'Frontend/generated/com/xor/groundwork/domain/model/user/AppUser';
+import {UserInfoEndpoint} from 'Frontend/generated/endpoints';
+import {isLoggedIn, logout} from 'Frontend/login/auth';
+import {makeAutoObservable} from 'mobx';
+import {localCart} from './local-cart';
+
+interface PopupDisplayed {
+  popUpDisplayed: boolean;
+  timestamp: number;
+}
+
+const TEN_MIN_MS = 600000;
+
+export class AppStore {
+  applicationName = 'Holdall | Online Shop';
+  private POP_UP_DISPLAYED_KEY = 'POP_UP_DISPLAYED';
+
+  location = '';
+
+  currentViewTitle = '';
+
+  expandedMenu = false;
+
+  loggedIn = false;
+  popupDisplayed: PopupDisplayed | undefined = undefined;
+  isCompanyUser = false;
+  isSystemAdmin = false;
+  isContrinutor = false;
+  isEditor = false;
+  isBackendUser = false;
+  currentUser: AppUser = {} as AppUser;
+  currentCustomer: Customer = {} as Customer;
+
+  constructor() {
+    makeAutoObservable(this);
+    this.updateCurrentUser();
+  }
+
+  async updateCurrentUser() {
+    try {
+      var loggedIn = await UserInfoEndpoint.isUserLoggedIn();
+      if (loggedIn) {
+        this.currentUser = await UserInfoEndpoint.getCurrentUserInfo();
+        this.isCompanyUser = await UserInfoEndpoint.isCompanyUser();
+        this.currentCustomer = await UserInfoEndpoint.getCurrentCustomerInfo();
+        this.isBackendUser = await UserInfoEndpoint.isCurrentUserHasAnyRole([
+          'ROLE_ADMIN',
+          'ROLE_THIRD_PARTY_COMPANY_ADMIN',
+          'ROLE_CONTRIBUTOR',
+          'ROLE_EDITOR',
+          'ROLE_VIEWER',
+        ]);
+
+        this.isContrinutor = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_CONTRIBUTOR']);
+        this.isEditor = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_EDITOR']);
+        this.isSystemAdmin = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_ADMIN']);
+      } else if (isLoggedIn()) {
+        logout();
+      }
+    } catch (e) {}
+  }
+
+  customerLoggedIn() {
+    this.loggedIn = true;
+    this.updateCurrentUser();
+    localCart.synchronizeCart();
+  }
+
+  customerLoggedOut() {
+    this.loggedIn = false;
+    this.currentUser = {} as AppUser;
+    this.currentCustomer = {} as Customer;
+    localCart.resetCart();
+  }
+
+  setLocation(location: RouterLocation) {
+    const serverSideRoute = location.route?.path == '(.*)';
+    if (location.route && !serverSideRoute) {
+      this.location = location.route.path;
+    } else if (location.pathname.startsWith(location.baseUrl)) {
+      this.location = location.pathname.substr(location.baseUrl.length);
+    } else {
+      this.location = location.pathname;
+    }
+    if (serverSideRoute) {
+      this.currentViewTitle = document.title; // Title set by server
+    } else {
+      this.currentViewTitle = (location?.route as any)?.title || '';
+    }
+  }
+
+  setPopupDisplayed(popupDisplayed: boolean) {
+    this.popupDisplayed = { popUpDisplayed: popupDisplayed, timestamp: new Date().getTime() };
+    localStorage.setItem(this.POP_UP_DISPLAYED_KEY, JSON.stringify(this.popupDisplayed));
+  }
+
+  shallDisplayPopup(): boolean {
+    var result = false;
+    if (this.popupDisplayed && !this.popupDisplayed.popUpDisplayed) {
+      result = true;
+    } else {
+      if (this.popupDisplayed) {
+        var tenMinPast = new Date().getTime() - this.popupDisplayed.timestamp > TEN_MIN_MS;
+        if (tenMinPast) {
+          result = true;
+          this.setPopupDisplayed(true);
+        }
+      } else {
+        result = true;
+      }
+    }
+
+    return result;
+  }
+}
+export const appStore = new AppStore();

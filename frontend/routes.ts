@@ -1,0 +1,265 @@
+import {Flow} from '@vaadin/flow-frontend';
+import {Route, Router} from '@vaadin/router';
+import {isLoggedIn, logout} from './login/auth';
+import './login/login-view';
+import {AppNotification} from './utils/messages/show-notifications';
+import './views/customer/individual-registration';
+import './views/landing/landing-page';
+import './views/main-layout';
+
+const { serverSideRoutes } = new Flow({
+  imports: () => import('../target/frontend/generated-flow-imports'),
+});
+
+export type ViewRoute = Route & {
+  title?: string;
+  icon?: string;
+  requiresLogin?: boolean;
+  children?: ViewRoute[];
+};
+
+export const views: ViewRoute[] = [
+  // place routes below (more info https://vaadin.com/docs/latest/fusion/routing/overview)
+  {
+    title: 'Holdall | Online Shop',
+    path: '',
+    component: 'landing-page',
+    icon: '',
+  },
+  {
+    title: 'My Account',
+    path: '/my-account',
+    component: 'my-account-view',
+    action: async () => {
+      await import('./views/customer/myaccount/my-account-page');
+    },
+  },
+  {
+    title: 'Checkout',
+    path: '/checkout',
+    component: 'checkout-page',
+    action: async () => {
+      await import('./views/customer/checkout-page');
+    },
+  },
+  {
+    title: 'Checkout',
+    path: '/checkout/canceled/:orderid',
+    component: 'checkout-page',
+    action: async () => {
+      await import('./views/customer/checkout-page');
+    },
+  },
+  {
+    title: 'Checkout',
+    path: '/checkout/:paymentstatus',
+    component: 'checkout-page',
+    action: async () => {
+      await import('./views/customer/checkout-page');
+    },
+  },
+  {
+    title: 'Payment Cancelled',
+    path: '/canceled-payment',
+    component: 'checkout-page',
+    action: async () => {
+      await import('./views/customer/checkout-page');
+    },
+  },
+  {
+    title: 'Checkout',
+    path: '/checkout-rm',
+    component: 'checkout-page-rm',
+    action: async () => {
+      await import('./views/customer/checkout-page-rm');
+    },
+  },
+  {
+    title: 'Your Cart',
+    path: '/cart',
+    component: 'cart-view',
+    action: async () => {
+      await import('./views/customer/cart-view');
+    },
+  },
+  {
+    title: 'Exhange Request',
+    path: '/exchange-cart/:soId',
+    component: 'exhange-cart-view',
+    action: async () => {
+      await import('./views/customer/exchange-cart-view');
+    },
+  },
+  {
+    title: 'Exchange Checkout',
+    path: '/exchange-checkout',
+    component: 'exchange-checkout-page',
+    action: async () => {
+      await import('./views/customer/exchange-checkout-page');
+    },
+  },
+  {
+    title: 'Exchange Checkout',
+    path: '/exchange-checkout/:paymentstatus',
+    component: 'exchange-checkout-page',
+    action: async () => {
+      await import('./views/customer/exchange-checkout-page');
+    },
+  },
+  {
+    title: 'Size Guide',
+    path: 'size-guide',
+    component: 'size-guide',
+    action: async () => {
+      await import('./views/landing/storefront/size-guide');
+    },
+  },
+  {
+    title: 'New Account Registration',
+    path: '/account-registration',
+    component: 'individual-registration',
+    action: async () => {
+      await import('./views/customer/individual-registration');
+    },
+  },
+  {
+    title: 'Product',
+    path: 'product-view/:productId',
+    component: 'single-product-view',
+    action: async () => {
+      await import('./views/products/single-product-page');
+    },
+  },
+  {
+    title: 'Shop',
+    path: 'shop/:categoryId',
+    component: 'shop-page',
+    action: async () => {
+      await import('./views/shop/shop-page');
+    },
+  },
+  {
+    title: 'Shop',
+    path: 'shop',
+    component: 'shop-page',
+    action: async () => {
+      await import('./views/shop/shop-page');
+    },
+  },
+  {
+    title: 'Order Confirmed',
+    path: '/order-confirmation',
+    component: 'order-confirmation',
+    action: async () => {
+      await import('./views/customer/order-confirmation-page');
+    },
+  },
+  {
+    title: 'Password Recovry',
+    path: '/password-recovery-request',
+    component: 'password-recovery-view',
+    action: async () => {
+      await import('./views/user/password-recovery-request');
+    },
+  },
+  {
+    title: 'Password Recovry',
+    path: 'recover-password/:userToken',
+    component: 'recover-password-view',
+    action: async () => {
+      await import('./views/user/recoverpassword-view');
+    },
+  },
+  {
+    title: 'About Us',
+    path: 'about-us',
+    component: 'about-us',
+    action: async () => {
+      await import('./views/landing/storefront/about-us');
+    },
+  },
+  {
+    title: "FAQ's",
+    path: 'faqs',
+    component: 'faq-page',
+    action: async () => {
+      await import('./views/landing/storefront/faq');
+    },
+  },
+  {
+    title: 'Terms And Conditions',
+    path: 'terms-and-conditions',
+    component: 'terms-and-conditions',
+    action: async () => {
+      await import('./views/landing/storefront/terms-and-conditions');
+    },
+  },
+  {
+    title: 'Disclaimer',
+    path: 'disclaimer',
+    component: 'disclaimer-view',
+    action: async () => {
+      await import('./views/landing/storefront/disclaimer');
+    },
+  },
+  {
+    title: 'Privacy Policy',
+    path: 'privacy-policy',
+    component: 'privacy-policy',
+    action: async () => {
+      await import('./views/landing/storefront/privacy-policy');
+    },
+  },
+  {
+    title: 'EULA',
+    path: 'eula',
+    component: 'eula-view',
+    action: async () => {
+      await import('./views/landing/storefront/eula');
+    },
+  },
+  {
+    title: 'Logged Out',
+    path: '/logout',
+    component: 'landing-page',
+    action: async () => {
+      if (isLoggedIn()) {
+        await logout();
+        AppNotification.showSuccess('Successfully logged out!');
+        Router.go('/');
+      }
+      await import('./views/landing/landing-page');
+    },
+  },
+];
+
+export const routes: ViewRoute[] = [
+  {
+    title: 'Login',
+    path: '/app_login',
+    component: 'login-view',
+  },
+  {
+    path: '',
+    component: 'main-layout',
+    children: [...views],
+  },
+  {
+    title: 'Customer Login',
+    path: '/customer-login',
+    component: 'login-register-component',
+    action: async () => {
+      await import('./views/customer/login-register-component');
+    },
+  },
+  {
+    title: 'Customer Login / Register',
+    path: '/login-register',
+    component: 'login-register-component',
+    action: async () => {
+      await import('./views/customer/login-register-component');
+    },
+  },
+
+  ...serverSideRoutes,
+];

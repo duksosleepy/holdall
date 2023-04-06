@@ -1,0 +1,90 @@
+package com.xor.holdall.navigation;
+
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.xor.holdall.ui.crud.HomepageBannerCrud;
+import com.xor.holdall.ui.crud.ProductCategoryCrud;
+import com.xor.holdall.ui.dashboard.Dashboard;
+import com.xor.holdall.ui.dashboard.StoreFront;
+import com.xor.holdall.ui.master.ProductMasterView;
+import com.xor.holdall.ui.media.MediaGalleryView;
+import com.xor.holdall.ui.views.orders.SalesOrdersView;
+import com.xor.holdall.ui.views.reports.OrdersReportView;
+import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationMenu;
+import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationSubMenu;
+
+import java.util.LinkedList;
+import java.util.List;
+
+public enum AppNavigationMenus {
+//	STORE_FRONT(StoreFront.class, "Store Front", VaadinIcon.STORAGE),
+	DASHBOARD(Dashboard.class, "Dashboard", VaadinIcon.DASHBOARD),
+//	SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppnavigationSubMenus.ORDERS,
+//			AppnavigationSubMenus.EXCHANGE_APPROVAL, AppnavigationSubMenus.CUSTOMERS),
+	PRODUCT(ProductMasterView.class, "Products", VaadinIcon.FOLDER, AppnavigationSubMenus.ALL_PRODUCTS,
+			AppnavigationSubMenus.NEW_SIMPLE_PRODUCT, AppnavigationSubMenus.NEW_VARIABLE_PRODUCT,
+			AppnavigationSubMenus.PRODUCT_REVIEWS),
+	MASTERS(ProductCategoryCrud.class, "Masters", VaadinIcon.FOLDER, AppnavigationSubMenus.PRODUCT_CATEGORY_MASTERS,
+			AppnavigationSubMenus.PRODUCT_ATTRIBUTE_MASTERS, AppnavigationSubMenus.PRODUCT_ATTRIBUTE_ITEM_MASTERS,
+			AppnavigationSubMenus.PRODUCT_UNIT_MASTERS,
+			AppnavigationSubMenus.TAX_CLASS_MASTERS, AppnavigationSubMenus.DISPATCH_CARRIERS),
+	MEDIA_MANAGEMENT(MediaGalleryView.class, "Media Gallery", VaadinIcon.ARCHIVE),
+//	REPORTS(OrdersReportView.class, "Reports", VaadinIcon.BOOKMARK, AppnavigationSubMenus.ORDERS_REPORT,
+//			AppnavigationSubMenus.CUSTOMER_REPORT, AppnavigationSubMenus.PRODUCT_REPORT,
+//			AppnavigationSubMenus.STOCK_REPORT),
+	SETTINGS(HomepageBannerCrud.class, "Settings", VaadinIcon.COGS, AppnavigationSubMenus.USER_MANAGEMENT,
+			AppnavigationSubMenus.HOME_PAGE_BANNER,
+			AppnavigationSubMenus.HOME_PAGE_POPUP, AppnavigationSubMenus.FAQ,
+			AppnavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER);
+
+	private final Class<? extends Component> viewClass;
+	private final String title;
+	private final VaadinIcon icon;
+	private final AppnavigationSubMenus[] subMenus;
+	private NavigationMenu menu;
+
+	private AppNavigationMenus(Class<? extends Component> viewClass, String title, VaadinIcon icon,
+			AppnavigationSubMenus... subMenus) {
+		this.viewClass = viewClass;
+		this.title = title;
+		this.icon = icon;
+		this.subMenus = subMenus;
+	}
+
+	public String title() {
+		return title;
+	}
+
+	public VaadinIcon icon() {
+		return icon;
+	}
+
+	public boolean hasSubMenus() {
+		return subMenus != null ? (subMenus.length > 0) : false;
+	}
+
+	public AppnavigationSubMenus[] subMenus() {
+		return subMenus;
+	}
+
+	public NavigationSubMenu[] getSubMenus() {
+		List<NavigationSubMenu> subMenus = new LinkedList<>();
+		for (AppnavigationSubMenus appnavigationSubMenu : this.subMenus) {
+			subMenus.add(appnavigationSubMenu.subMenu());
+		}
+
+		if (subMenus.isEmpty()) {
+			return new NavigationSubMenu[] {};
+		}
+
+		return subMenus.toArray(new NavigationSubMenu[subMenus.size()]);
+	}
+
+	public NavigationMenu getMenu() {
+		if (menu == null) {
+			this.menu = new NavigationMenu(viewClass, title, icon, hasSubMenus(), getSubMenus());
+		}
+
+		return menu;
+	}
+}

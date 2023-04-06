@@ -1,0 +1,23 @@
+@import './main-menu';
+@import './login-register';
+
+landing-page {
+  .featured-products {
+    h4 {
+      margin: 0.4rem 0px 0px;
+      text-transform: uppercase;
+      font-size: 1.3rem;
+      border-bottom: 3px solid var(--lumo-primary-color);
+    }
+  }
+
+  .featured-gap {
+    min-width: 25%;
+  }
+
+  .slider-container {
+    img {
+      max-height: 300px;
+    }
+  }
+}

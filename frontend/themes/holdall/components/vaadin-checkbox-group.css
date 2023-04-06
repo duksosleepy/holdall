@@ -1,0 +1,10 @@
+:host([theme~='app-media-items-group']) .vaadin-group-field-container [part='group-field'] {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 500px) {
+  :host([theme~='address-card-group']) .vaadin-group-field-container [part='group-field'] {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}

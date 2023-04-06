@@ -1,0 +1,128 @@
+package com.xor.holdall.ui.views.reports;
+
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexLayout.FlexDirection;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+import com.xor.groundwork.result.OperationResult;
+import com.xor.holdall.data.excel.ReportExcelWriter;
+import com.xor.holdall.data.model.product.Product;
+import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.repository.product.ProductGroupRepository;
+import com.xor.holdall.data.service.product.ProductService;
+import com.xor.holdall.utils.AppConstants;
+import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
+import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
+import com.xor.vaadinstarter.ui.utils.UIUtils;
+import com.xor.vaadinstarter.ui.utils.css.TextColor;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Bottom;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Right;
+import com.xor.vaadinstarter.ui.utils.css.layout.size.Top;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import javax.annotation.security.RolesAllowed;
+import java.util.Objects;
+
+@Tag("course-view")
+@Route(value = AppConstants.PAGE_PRODUCT_REPORT, layout = MainLayout.class)
+@PageTitle(AppConstants.TITLE_PRODUCT_REPORT)
+@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+        SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+public class ProductReportView extends Div {
+
+    private Grid<Product> grid;
+    private Button exportButton;
+
+    private TextField searchField;
+
+    private AbstractEntityBackendDataProvider<Product, String> dataProvider;
+    private final ProductService service;
+    private final transient ReportExcelWriter excelWriter;
+
+    private final ProductGroupRepository groupRepo;
+
+    @Autowired
+    public ProductReportView(ProductService service, ReportExcelWriter excelWriter, ProductGroupRepository groupRepo) {
+        this.service = service;
+        this.groupRepo = groupRepo;
+        this.excelWriter = excelWriter;
+        dataProvider = AbstractEntityBackendDataProvider.createInstance(service);
+        setupLayout();
+    }
+
+    private void setupLayout() {
+        addClassNames("flex", "flex-col", "w-full", "h-full", "p-l", "box-border");
+
+        FlexBoxLayout content = new FlexBoxLayout();
+        content.setFlexDirection(FlexDirection.COLUMN);
+        content.setHeight("100%");
+
+        FlexBoxLayout topBar = new FlexBoxLayout();
+        topBar.setFlexDirection(FlexDirection.ROW);
+
+        searchField = new TextField();
+        searchField.addValueChangeListener(event -> search());
+        searchField.setValueChangeMode(ValueChangeMode.EAGER);
+        searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
+        searchField.setPlaceholder("Search By SKU, Batch Type");
+
+        exportButton = UIUtils.createPrimaryButton("Export", VaadinIcon.CLOUD_DOWNLOAD_O);
+        exportButton.addClickListener(evt -> {
+            this.export();
+        });
+
+        topBar.setSpacing(Right.M);
+        topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
+        topBar.add(searchField, exportButton);
+        topBar.setFlexGrow(1, searchField);
+
+        content.add(topBar);
+
+        grid = new Grid<>();
+        grid.setDataProvider(dataProvider);
+        grid.addColumn(Product::getName).setHeader("Name");
+        grid.addColumn(Product::getSku).setHeader("SKU");
+        grid.addColumn(product -> Objects.nonNull(product.getAvailableStock()) ? product.getAvailableStock() : "-")
+                .setHeader("Stock");
+        grid.addColumn(product -> product.getPrice().getPrice()).setHeader("Price");
+        grid.addColumn(product -> product.getProductCategoriesStr()).setHeader("Category");
+
+        content.add(grid);
+
+        add(content);
+    }
+
+    private void search() {
+        dataProvider.setFilter(searchField.getValue());
+        dataProvider.refreshAll();
+    }
+
+    private void export() {
+        String filter = searchField.getValue();
+        excelWriter.productReportExcelExport(filter, service, groupRepo);
+        excelWriter.setOnTaskCompleted((filePath, notification) -> {
+            if (filePath == null) {
+                return null;
+            }
+            Component downloadButton = UIUtils.createFileDownloadComponent(filePath.toString());
+            FlexBoxLayout downloadComponent = new FlexBoxLayout(
+                    UIUtils.createLabel(TextColor.SUCCESS, "Your download is ready!"), downloadButton);
+            downloadComponent.setFlexDirection(FlexDirection.COLUMN);
+            return OperationResult.ok(downloadComponent);
+        });
+    }
+
+    public void setOpened(boolean opened) {
+
+    }
+}

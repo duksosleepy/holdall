@@ -1,0 +1,99 @@
+package com.xor.holdall.data.model.product.masters;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonView;
+import com.xor.groundwork.annotations.gwsearch.GWSearch;
+import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
+import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.domain.model.entities.UIOrdredAuditableEntity;
+import com.xor.groundwork.springboot.rest.JsonDataView;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import javax.persistence.Entity;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToOne;
+import javax.persistence.Transient;
+import javax.validation.constraints.NotBlank;
+import java.util.Objects;
+import java.util.SortedSet;
+
+@Entity
+@SoftDeleteAndFetch
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "category" }, defaultSortProperties = {
+        "uiOrder" })
+public class ProductCategory extends UIOrdredAuditableEntity {
+
+    @Nonnull
+    @NotBlank
+    @JsonView(JsonDataView.Public.class)
+    private String category;
+
+    @JsonIgnore
+    @Nullable
+    @OneToOne
+    @JoinColumn(name = "parent_category_id")
+    private ProductCategory parentCategory;
+
+    @Transient
+    private SortedSet<ProductCategory> subCategories;
+
+    private boolean featured = false;
+
+    private boolean showInMenu = false;
+
+    public String getCategory() {
+        return this.category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public ProductCategory getParentCategory() {
+        return this.parentCategory;
+    }
+
+    public void setParentCategory(ProductCategory parentCategory) {
+        this.parentCategory = parentCategory;
+    }
+
+    public boolean isFeatured() {
+        return this.featured;
+    }
+
+    public boolean getFeatured() {
+        return this.featured;
+    }
+
+    public void setFeatured(boolean featured) {
+        this.featured = featured;
+    }
+
+    public boolean isShowInMenu() {
+        return this.showInMenu;
+    }
+
+    public boolean getShowInMenu() {
+        return this.showInMenu;
+    }
+
+    public void setShowInMenu(boolean showInMenu) {
+        this.showInMenu = showInMenu;
+    }
+
+    public SortedSet<ProductCategory> getSubCategories() {
+        return this.subCategories;
+    }
+
+    public void setSubCategories(SortedSet<ProductCategory> subCategories) {
+        this.subCategories = subCategories;
+    }
+
+    @Override
+    public String toString() {
+        return this.getCategory()
+                + (Objects.nonNull(this.getParentCategory()) ? (" - " + this.getParentCategory()) : "");
+    }
+
+}

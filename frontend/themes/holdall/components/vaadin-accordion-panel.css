@@ -1,0 +1,21 @@
+:host([theme~='order-panel']) {
+  margin-bottom: 1rem;
+}
+
+:host([theme~='order-panel']) [part='summary'] {
+  padding: 0;
+  cursor: pointer;
+}
+
+:host([theme~='order-panel']) [part='content'] {
+  padding: 0;
+  margin-top: -2px;
+}
+
+:host([theme~='order-panel']) [part='summary'] [part='summary-content'] {
+  width: 100%;
+}
+
+:host([theme~='order-panel']) [part='toggle'] {
+  display: none;
+}

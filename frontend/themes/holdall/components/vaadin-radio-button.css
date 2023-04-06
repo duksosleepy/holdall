@@ -1,0 +1,201 @@
+:host([theme~='address-card']) {
+  display: flex;
+  margin-bottom: 0.4rem;
+}
+
+:host([theme~='address-card']) .vaadin-radio-button-container {
+  position: relative;
+  width: 100%;
+}
+
+:host([theme~='address-card']) .vaadin-radio-button-wrapper {
+  width: 100%;
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+
+:host([theme~='address-card']) .vaadin-radio-button-wrapper ::slotted(input) {
+  width: 100%;
+}
+
+:host([theme~='address-card']) ::slotted(.address-card-container) {
+  padding: 10px;
+  /* border: 1px solid var(--lumo-contrast-20pct);
+  background-color: var(--lumo-contrast-10pct); */
+  cursor: pointer;
+  min-width: 240px;
+  width: 500px;
+  max-width: 500px;
+  height: 100%;
+  flex: 1;
+  box-sizing: border-box;
+}
+
+:host([theme~='address-card']) ::slotted(.address-card-container-checkout) {
+  min-width: 240px;
+  width: 330px;
+  max-width: 330px;
+  height: 100%;
+}
+
+:host([theme~='address-card']) ::slotted(.admin-address-card-container-checkout) {
+  min-width: 240px;
+  width: 480px;
+  max-width: 480px;
+  height: 100%;
+}
+
+:host([theme~='address-card'][checked]) ::slotted(.address-card-container),
+:host([theme~='address-card'][checked]) ::slotted(.address-card-container-checkout),
+:host([theme~='address-card'][checked]) ::slotted(.admin-address-card-container-checkout) {
+  border: 2px solid !important;
+  border-color: var(--lumo-success-color) !important;
+  background-color: var(--lumo-success-color-10pct);
+  box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+}
+
+@media (min-width: 851px) and (max-width: 1024px) {
+  :host([theme~='address-card']) ::slotted(div) {
+    margin-right: 0.6rem;
+    margin-bottom: 1rem;
+    min-width: 118px;
+  }
+
+  :host([theme~='address-card']) ::slotted(.address-card-container-checkout),
+  :host([theme~='address-card']) ::slotted(.admin-address-card-container-checkout) {
+    min-width: 200px;
+    width: 280px;
+  }
+
+  :host([theme~='address-card']) ::slotted(.address-card-container) {
+    min-width: 200px;
+    width: 350px;
+  }
+}
+
+@media (min-width: 501px) and (max-width: 850px) {
+  :host([theme~='address-card']) ::slotted(div) {
+    margin-right: 0rem;
+    margin-bottom: 1rem;
+    min-width: 118px;
+  }
+
+  :host([theme~='address-card']) ::slotted(.address-card-container) {
+    max-width: 570px;
+    width: 570px;
+  }
+
+  :host([theme~='address-card']) ::slotted(.address-card-container-checkout),
+  :host([theme~='address-card']) ::slotted(.admin-address-card-container-checkout) {
+    width: 330px;
+    max-width: 330px;
+  }
+}
+
+@media (max-width: 500px) {
+  :host([theme~='address-card']) ::slotted(div) {
+    margin-right: 0rem;
+    margin-bottom: 1rem;
+    min-width: 118px;
+  }
+
+  :host([theme~='address-card']) ::slotted(.address-card-container) {
+    width: 350px;
+  }
+}
+
+@media (max-width: 320px) {
+  :host([theme~='address-card']) ::slotted(.address-card-container) {
+    width: 240px !important;
+  }
+}
+
+@media (max-width: 375px) {
+  :host([theme~='address-card']) ::slotted(.address-card-container) {
+    width: 300px;
+  }
+}
+
+
+:host([theme~='product-variation']) .vaadin-radio-button-wrapper {
+  display: none;
+}
+
+:host([theme~='product-variation']) ::slotted(label) {
+  padding: 10px;
+  /* width: 110px; */
+  border: 1px solid var(--lumo-contrast-20pct);
+  background-color: var(--lumo-contrast-10pct);
+  margin-right: 1rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+}
+
+:host([theme~='product-variation']) ::slotted(input) {
+  width: 120px;
+  height: 50px;
+}
+
+:host([theme~='product-variation'][checked]) ::slotted(label) {
+  border: 2px solid !important;
+  border-color: var(--lumo-success-color) !important;
+  background-color: var(--lumo-success-color-10pct);
+  box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+}
+
+@media (min-width: 851px) and (max-width: 1024px) {
+  :host([theme~='product-variation']) ::slotted(label) {
+    margin-right: 0.6rem;
+    margin-bottom: 1rem;
+    min-width: 118px;
+  }
+}
+
+@media (min-width: 501px) and (max-width: 850px) {
+  :host([theme~='product-variation']) ::slotted(label) {
+    margin-right: 0rem;
+    margin-bottom: 1rem;
+    min-width: 118px;
+  }
+}
+
+@media (max-width: 500px) {
+  :host([theme~='product-variation']) ::slotted(label) {
+    margin-right: 0rem;
+    margin-bottom: 1rem;
+    min-width: 118px;
+  }
+}
+
+:host([theme~='app-media']) .vaadin-radio-button-container {
+  position: relative;
+  width: 100%;
+}
+
+:host([theme~='app-media']) .vaadin-radio-button-wrapper {
+  width: 100%;
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+
+:host([theme~='app-media']) .vaadin-radio-button-wrapper ::slotted(input) {
+  width: 100%;
+}
+
+:host([theme~='app-media']) ::slotted(.app-media-container) {
+  margin: 10px 5px 0px 0px;
+  border: 10px solid var(--lumo-contrast-10pct);
+}
+
+:host([theme~='app-media']) ::slotted(.app-media-container) {
+  max-width: 154px;
+  max-height: 190px;
+}
+
+:host([theme~='app-media'][checked]) ::slotted(.app-media-container) {
+  border-color: var(--lumo-primary-text-color) !important;
+}

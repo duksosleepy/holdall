@@ -1,0 +1,19 @@
+@import './product_item_list';
+@import './product_item_small';
+
+single-product-view {
+  .product-data-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tabs-container {
+    --lumo-font-size-m: 1.3rem;
+  }
+}
+
+.size-guide-container {
+  img {
+    width: 100%;
+  }
+}

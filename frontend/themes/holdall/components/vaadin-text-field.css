@@ -1,0 +1,15 @@
+:host([theme~='search-field']) {
+  max-width: 80%;
+}
+
+:host([theme~='search-field']) [part='input-field'] {
+  min-height: 45px;
+  border-radius: 20px;
+  background-color: transparent;
+  padding: 0.1rem 1rem !important;
+  border: 2px solid var(--lumo-contrast-20pct);
+}
+
+:host([theme~='search-field']) [part='input-field'] ::slotted(suffix) {
+  background-color: rebeccapurple;
+}

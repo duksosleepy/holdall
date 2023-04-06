@@ -1,0 +1,24 @@
+login-register-component {
+  .overlay {
+    width: 100vw;
+    height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-box {
+    min-width: 320px;
+    // padding: 3rem;
+    background-color: #fff;
+
+    img {
+      width: 150px;
+    }
+  }
+
+  .header {
+    border-top-left-radius: var(--lumo-border-radius-l);
+    border-top-right-radius: var(--lumo-border-radius-l);
+  }
+}

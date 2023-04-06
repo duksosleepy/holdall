@@ -1,0 +1,39 @@
+:host([theme~="outlined"]) {
+  background-color: transparent;
+  border: 1px solid #ddd;
+  padding: 0rem 1rem !important;
+  color: #ddd;
+}
+
+:host([theme~="outlined"]):host([theme~="primary"]) {
+  border: 1px solid var(--lumo-primary-color);
+  color: var(--lumo-primary-color);
+}
+
+:host([theme~="outlined"]):host([theme~="error"]) {
+  border: 1px solid var(--lumo-error-color);
+  color: var(--lumo-error-color);
+}
+
+:host([theme~="outlined"]):host([theme~="success"]) {
+  border: 1px solid var(--lumo-success-color);
+  color: var(--lumo-success-color);
+}
+
+:host([theme~="text-color-white"]) {
+  color: var(--lumo-base-color) !important;
+}
+
+:host([theme~="icon-small"]) {
+  --lumo-icon-size-m: 16px;
+}
+
+:host([theme~="so-content-remove-button"]) {
+  background-color: transparent;
+  padding: 0 !important;
+  max-height: 30px;
+  max-width: 30px;
+  min-width: 30px;
+  padding-left: 0.3rem !important;
+  color: var(--lumo-error-color);
+}

@@ -1,0 +1,107 @@
+product-item-small {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  line-height: 22px;
+  margin-bottom: 1rem;
+  transition: all 0.25s ease;
+  // position: absolute;
+  background: var(--lumo-base-color);
+  padding-top: 1rem;
+
+  .image-container {
+    .product-labels {
+      position: absolute;
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      max-width: 50%;
+      transition: opacity 0.3s ease;
+
+      .product-label {
+        min-width: 50px;
+        color: #fff;
+        text-align: center;
+        text-transform: uppercase;
+        word-break: break-all;
+        letter-spacing: 0.4px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+    }
+
+    .product-label.onsale {
+      background-color: var(--lumo-primary-color);
+      max-width: 40px;
+    }
+
+    .product-label.out-of-stock {
+      background-color: var(--lumo-error-color-50pct);
+      color: var(--lumo-success-contrast-color);
+    }
+
+    .labels-rounded {
+      top: 7px;
+      left: 7px;
+
+      .product-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 7px;
+        min-height: 50px;
+        border-radius: 35px;
+        font-size: 14px;
+      }
+    }
+  }
+
+  img {
+    width: 250px;
+    height: 290px;
+    // margin-bottom: 2rem;
+  }
+
+  h5 {
+    font-size: var(--lumo-font-size-l);
+  }
+
+  .category {
+    text-align: center;
+    font-size: var(--lumo-font-size-xxs);
+    color: var(--lumo-contrast-50pct);
+  }
+
+  .price {
+    text-decoration: line-through;
+    color: var(--lumo-contrast-30pct);
+  }
+
+  .sale-price {
+    color: var(--lumo-primary-text-color);
+  }
+
+  .view-product-button {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover {
+    // box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    // z-index: 1;
+    // padding: 1rem;
+    // transform: scale(1.1);
+
+    // h5 {
+    //   padding-top: 1rem;
+    //   border-top: 0.6px solid var(--lumo-contrast-30pct);
+    // }
+
+    .view-product-button {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+}
