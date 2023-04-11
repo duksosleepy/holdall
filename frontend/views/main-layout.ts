@@ -8,13 +8,13 @@ import {Layout} from 'Frontend/view';
 export class MainLayout extends Layout {
   render() {
     return html`
-<!--      <main-menu></main-menu>-->
-<!--      <slot></slot>-->
-<!--      <main-footer></main-footer>-->
+      <main-menu></main-menu>
+      <slot></slot>
+      <main-footer></main-footer>
 
-    <div class="p-l m-l">
-      <H2>Store Front</H2>
-    </div>
+<!--    <div class="p-l m-l">-->
+<!--      <H2>Store Front</H2>-->
+<!--    </div>-->
     `;
   }
 
