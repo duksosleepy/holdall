@@ -29,7 +29,7 @@ public class AppSMSSenderHelper {
         String mobileNo = order.getCustomer().getMobileNo();
         // String mobileNo = "7768005773";
         Double totalAmount = order.getTotalAmount() - order.getRefundedAmount();
-        String message = "Dear {val}, a refund of Rs. {val} has been initiated on your order {val}. For more information, click My Account on pict.vardimakers.com";
+        String message = "Dear {val}, a refund of Rs. {val} has been initiated on your order {val}. For more information, click My Account on holdall.com";
         String commaSeperatedValue = order.getCustomer().getFirstName().trim() + "," + order.getOrderNo() + ","
                 + totalAmount;
         sendSMS(mobileNo, message, commaSeperatedValue, ORDER_CONFIRMATION_TEMPLATE_ID);
@@ -45,9 +45,9 @@ public class AppSMSSenderHelper {
         String commaSeperatedValue = order.getCustomer().getFirstName() + "," + order.getOrderNo() + ","
                 + order.getShippingDetails().getCarrier().getName()
                 + (StringUtils.equalsIgnoreCase("NA", order.getShippingDetails().getTrackingNo()) ? ""
-                        : ("-" + order.getShippingDetails().getTrackingNo()));
+                : ("-" + order.getShippingDetails().getTrackingNo()));
 
-        String message = "Dear {val}, order ID {val} has been dispatched via {val}. Continue shopping at pict.vardimakers.com";
+        String message = "Dear {val}, order ID {val} has been dispatched via {val}. Continue shopping at holdall.com";
 
         sendSMS(mobileNo, message, commaSeperatedValue, SHIPMENT_CONFIRMATION_TEMPLATE_ID);
     }
@@ -60,7 +60,7 @@ public class AppSMSSenderHelper {
         String mobileNo = order.getCustomer().getMobileNo();
         // String mobileNo = "7666717931";
 
-        String message = "Dear {val}, a refund of Rs. {val} has been initiated your order {val}. For more information, click My Account on pict.vardimakers.com";
+        String message = "Dear {val}, a refund of Rs. {val} has been initiated your order {val}. For more information, click My Account on holdall.com";
         String commaSeperatedValue = order.getCustomer().getFirstName() + "," + order.getRefundedAmount() + ","
                 + order.getOrderNo();
 

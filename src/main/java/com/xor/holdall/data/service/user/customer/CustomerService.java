@@ -24,8 +24,6 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
 import com.xor.holdall.data.repository.customer.BusinessRepository;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
-import com.xor.holdall.data.repository.restapiconnection.RestConnectionRepository;
-import com.xor.holdall.data.restendpoint.RestEndpointConstants;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.data.service.salesorder.creditnote.CreditNoteService;
 import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentService;
@@ -57,13 +55,11 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
     private final SalesOrderService soService;
     private final CustomerPaymentService customerPaymentService;
     private final CreditNoteService creditNoteService;
-    private final RestConnectionRepository restConnectionRepository;
 
     @Autowired
     public CustomerService(CustomerRepository repo, BusinessRepository businessRepository,
                            PasswordEncoder passwordEncoder, AppMailSenderHelper mailSender, SalesOrderService soService,
-                           CustomerPaymentService customerPaymentService, CreditNoteService creditNoteService,
-                           RestConnectionRepository restConnectionRepository) {
+                           CustomerPaymentService customerPaymentService, CreditNoteService creditNoteService) {
         super(repo);
         this._repo = repo;
         this.businessRepository = businessRepository;
@@ -74,7 +70,6 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
         this.soService = soService;
         this.customerPaymentService = customerPaymentService;
         this.creditNoteService = creditNoteService;
-        this.restConnectionRepository = restConnectionRepository;
     }
 
     public Customer updatePassword(Customer user) {
@@ -329,19 +324,6 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
                     + " created, <br/>Order No: "
                     + creditNote.getForReturn().getForOrder().getOrderNo() + "<br/>Exchange Order No: "
                     + creditNote.getForReturn().getPlacedOrder().getOrderNo();
-
-            var conItr = restConnectionRepository.findAll().iterator();
-            while (conItr.hasNext()) {
-                var connection = conItr.next();
-                String conName = connection.getName();
-                if (StringUtils.equals(conName, RestEndpointConstants.ZOHO.name())) {
-                    if (creditNote.haveDataForConnection(connection,
-                            RestEndpointConstants.ZOHO.getCreditNoteNoColName())) {
-                        description += "<br/>" + conName + " Credit Note No: " + creditNote.getExternalData(connection,
-                                RestEndpointConstants.ZOHO.getCreditNoteNoColName());
-                    }
-                }
-            }
 
             entry.setDescription(description);
             if (entry.getDate().isBefore(startDateTime)) {

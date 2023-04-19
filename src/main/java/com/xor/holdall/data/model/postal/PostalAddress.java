@@ -17,266 +17,251 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * 
  * @author Shantanu A Bhosale<shantanubhosale@xorsoftwares.com>
- *
  */
 
 @Embeddable
 public class PostalAddress implements Serializable, Comparable<PostalAddress> {
 
-	private static final long serialVersionUID = 6417319148209452937L;
+    private static final long serialVersionUID = 6417319148209452937L;
 
-	@Nonnull
-	@Column(columnDefinition = "text")
-	private String externalAddressId = "";
+    @JsonView(JsonDataView.Public.class)
+    @Column(nullable = false)
+    private String addressAttention = "";
 
-	@JsonView(JsonDataView.Public.class)
-	@Column(nullable = false)
-	private String addressAttention = "";
+    @JsonView(JsonDataView.Public.class)
+    @Column(nullable = false)
+    @Size(min = 0, max = 1500, message = "Please enter address title")
+    private String addressTitle = "";
 
-	@JsonView(JsonDataView.Public.class)
-	@Column(nullable = false)
-	@Size(min = 0, max = 1500, message = "Please enter address title")
-	private String addressTitle = "";
+    @Nonnull
+    @Column(nullable = false)
+    @Size(min = 0, max = 1500, message = "Please enter address title")
+    private String addressPhoneNo = "";
 
-	@Nonnull
-	@Column(nullable = false)
-	@Size(min = 0, max = 1500, message = "Please enter address title")
-	private String addressPhoneNo = "";
+    @Nonnull
+    @NotBlank(message = "Please enter address line 1")
+    @JsonView(JsonDataView.Public.class)
+    @Column(nullable = true)
+    @Size(min = 0, max = 1500, message = "Invalid Address Line 1: minLength 0 maxLength 1500")
+    private String addressLine1 = "";
 
-	@Nonnull
-	@NotBlank(message = "Please enter address line 1")
-	@JsonView(JsonDataView.Public.class)
-	@Column(nullable = true)
-	@Size(min = 0, max = 1500, message = "Invalid Address Line 1: minLength 0 maxLength 1500")
-	private String addressLine1 = "";
+    @Nonnull
+    @JsonView(JsonDataView.Public.class)
+    @Column(nullable = true)
+    @Size(min = 0, max = 1500, message = "Invalid Address Line 2: minLength 0 maxLength 1500")
+    private String addressLine2 = "";
 
-	@Nonnull
-	@JsonView(JsonDataView.Public.class)
-	@Column(nullable = true)
-	@Size(min = 0, max = 1500, message = "Invalid Address Line 2: minLength 0 maxLength 1500")
-	private String addressLine2 = "";
+    @Nullable
+    @JsonView(JsonDataView.Public.class)
+    @Column(nullable = true)
+    private String landmark = "";
 
-	@Nullable
-	@JsonView(JsonDataView.Public.class)
-	@Column(nullable = true)
-	private String landmark = "";
+    @NotBlank(message = "Please enter city")
+    private String city = "";
 
-	@NotBlank(message = "Please enter city")
-	private String city = "";
+    @Nonnull
+    @NotNull(message = "Please select state")
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private PostalState state = null;
 
-	@Nonnull
-	@NotNull(message = "Please select state")
-	@Column(nullable = false)
-	@Enumerated(EnumType.STRING)
-	private PostalState state = null;
+    @Nonnull
+    @NotBlank(message = "Please enter pin")
+    @JsonView(JsonDataView.Public.class)
+    @Column(nullable = true)
+    @Size(min = 0, max = 6, message = "Invalid Postal Code: minLength 0 maxLength 6")
+    private String pin = "";
 
-	@Nonnull
-	@NotBlank(message = "Please enter pin")
-	@JsonView(JsonDataView.Public.class)
-	@Column(nullable = true)
-	@Size(min = 0, max = 6, message = "Invalid Postal Code: minLength 0 maxLength 6")
-	private String pin = "";
+    public PostalAddress() {
+    }
 
-	public PostalAddress() {
-	}
+    public PostalAddress(PostalAddress toCopy) {
+        this.addressAttention = toCopy.getAddressAttention();
+        this.addressPhoneNo = toCopy.getAddressPhoneNo();
+        this.addressLine1 = toCopy.getAddressLine1();
+        this.addressLine2 = toCopy.getAddressLine2();
+        this.pin = toCopy.getPin();
+        this.city = toCopy.getCity();
+        this.state = toCopy.getState();
+        this.landmark = toCopy.getLandmark();
+        this.addressTitle = toCopy.getAddressTitle();
+        if (StringUtils.isBlank(addressTitle)) {
+            addressTitle = "Other";
+        }
+    }
 
-	public PostalAddress(PostalAddress toCopy) {
-		this.addressAttention = toCopy.getAddressAttention();
-		this.addressPhoneNo = toCopy.getAddressPhoneNo();
-		this.externalAddressId = toCopy.getExternalAddressId();
-		this.addressLine1 = toCopy.getAddressLine1();
-		this.addressLine2 = toCopy.getAddressLine2();
-		this.pin = toCopy.getPin();
-		this.city = toCopy.getCity();
-		this.state = toCopy.getState();
-		this.landmark = toCopy.getLandmark();
-		this.addressTitle = toCopy.getAddressTitle();
-		if (StringUtils.isBlank(addressTitle)) {
-			addressTitle = "Other";
-		}
-	}
+    public String getAddressAttention() {
+        return this.addressAttention;
+    }
 
-	public String getExternalAddressId() {
-		return this.externalAddressId;
-	}
+    public void setAddressAttention(String addressAttention) {
+        this.addressAttention = addressAttention;
+    }
 
-	public void setExternalAddressId(String externalAddressId) {
-		this.externalAddressId = externalAddressId;
-	}
+    public String getAddressTitle() {
+        return this.addressTitle;
+    }
 
-	public String getAddressAttention() {
-		return this.addressAttention;
-	}
+    public void setAddressTitle(String addressTitle) {
+        this.addressTitle = addressTitle;
+    }
 
-	public void setAddressAttention(String addressAttention) {
-		this.addressAttention = addressAttention;
-	}
+    public String getAddressPhoneNo() {
+        return this.addressPhoneNo;
+    }
 
-	public String getAddressTitle() {
-		return this.addressTitle;
-	}
+    public void setAddressPhoneNo(String addressPhoneNo) {
+        this.addressPhoneNo = addressPhoneNo;
+    }
 
-	public void setAddressTitle(String addressTitle) {
-		this.addressTitle = addressTitle;
-	}
+    public String getAddressPhoneNoSafe() {
+        if (StringUtils.isBlank(this.addressPhoneNo)) {
+            return "-";
+        }
+        return this.addressPhoneNo;
+    }
 
-	public String getAddressPhoneNo() {
-		return this.addressPhoneNo;
-	}
+    public String getAddressPhoneNoSafe(String alternateText) {
+        if (StringUtils.isBlank(this.addressPhoneNo)) {
+            return StringUtils.isBlank(alternateText) ? "-" : alternateText;
+        }
+        return this.addressPhoneNo;
+    }
 
-	public String getAddressPhoneNoSafe() {
-		if (StringUtils.isBlank(this.addressPhoneNo)) {
-			return "-";
-		}
-		return this.addressPhoneNo;
-	}
+    public String getAddressLine1() {
+        return addressLine1;
+    }
 
-	public String getAddressPhoneNoSafe(String alternateText) {
-		if (StringUtils.isBlank(this.addressPhoneNo)) {
-			return StringUtils.isBlank(alternateText) ? "-" : alternateText;
-		}
-		return this.addressPhoneNo;
-	}
+    public void setAddressLine1(String addressLine1) {
+        this.addressLine1 = addressLine1;
+    }
 
-	public void setAddressPhoneNo(String addressPhoneNo) {
-		this.addressPhoneNo = addressPhoneNo;
-	}
+    public String getAddressLine2() {
+        return addressLine2;
+    }
 
-	public String getAddressLine1() {
-		return addressLine1;
-	}
+    public void setAddressLine2(String addressLine2) {
+        this.addressLine2 = addressLine2;
+    }
 
-	public void setAddressLine1(String addressLine1) {
-		this.addressLine1 = addressLine1;
-	}
+    public String getPin() {
+        return pin;
+    }
 
-	public String getAddressLine2() {
-		return addressLine2;
-	}
+    public void setPin(String pin) {
+        this.pin = pin;
+    }
 
-	public void setAddressLine2(String addressLine2) {
-		this.addressLine2 = addressLine2;
-	}
+    public String getLandmark() {
+        return this.landmark;
+    }
 
-	public String getPin() {
-		return pin;
-	}
+    public void setLandmark(String landmark) {
+        this.landmark = landmark;
+    }
 
-	public void setPin(String pin) {
-		this.pin = pin;
-	}
+    public String getCity() {
+        return this.city;
+    }
 
-	public String getLandmark() {
-		return this.landmark;
-	}
+    public void setCity(String city) {
+        this.city = city;
+    }
 
-	public void setLandmark(String landmark) {
-		this.landmark = landmark;
-	}
+    public PostalState getState() {
+        return this.state;
+    }
 
-	public String getCity() {
-		return this.city;
-	}
+    public void setState(PostalState state) {
+        this.state = state;
+    }
 
-	public void setCity(String city) {
-		this.city = city;
-	}
+    public boolean isEmptyAddress() {
+        if (addressLine1 != null && !addressLine1.isEmpty()) {
+            return false;
+        }
 
-	public PostalState getState() {
-		return this.state;
-	}
+        if (addressLine2 != null && !addressLine2.isEmpty()) {
+            return false;
+        }
 
-	public void setState(PostalState state) {
-		this.state = state;
-	}
+        if (pin != null && !pin.isEmpty()) {
+            return false;
+        }
 
-	public boolean isEmptyAddress() {
-		if (addressLine1 != null && !addressLine1.isEmpty()) {
-			return false;
-		}
+        if (city != null) {
+            return false;
+        }
 
-		if (addressLine2 != null && !addressLine2.isEmpty()) {
-			return false;
-		}
+        return true;
+    }
 
-		if (pin != null && !pin.isEmpty()) {
-			return false;
-		}
+    public String getAddressLinesSafe() {
+        String address = "";
+        if (StringUtils.isNotBlank(addressLine1)) {
+            address += addressLine1 + ", ";
+        }
 
-		if (city != null) {
-			return false;
-		}
+        if (StringUtils.isNotBlank(addressLine2)) {
+            address += addressLine2;
+        }
 
-		return true;
-	}
+        return address;
+    }
 
-	public String getAddressLinesSafe() {
-		String address = "";
-		if (StringUtils.isNotBlank(addressLine1)) {
-			address += addressLine1 + ", ";
-		}
+    @Override
+    public String toString() {
+        if (isEmptyAddress()) {
+            return "NA";
+        }
 
-		if (StringUtils.isNotBlank(addressLine2)) {
-			address += addressLine2;
-		}
+        String address = "";
 
-		return address;
-	}
+        if (StringUtils.isNotBlank(addressAttention)) {
+            address += addressAttention + "\n";
+        }
 
-	@Override
-	public String toString() {
-		if (isEmptyAddress()) {
-			return "NA";
-		}
+        if (StringUtils.isNotBlank(addressLine1)) {
+            address += addressLine1 + ", ";
+        }
 
-		String address = "";
+        if (StringUtils.isNotBlank(addressLine2)) {
+            address += addressLine2 + ", ";
+        }
 
-		if (StringUtils.isNotBlank(addressAttention)) {
-			address += addressAttention + "\n";
-		}
+        if (StringUtils.isNotBlank(landmark)) {
+            address += landmark + ", ";
+        }
 
-		if (StringUtils.isNotBlank(addressLine1)) {
-			address += addressLine1 + ", ";
-		}
+        if (StringUtils.isNotBlank(pin)) {
+            address += pin + ", ";
+        }
 
-		if (StringUtils.isNotBlank(addressLine2)) {
-			address += addressLine2 + ", ";
-		}
+        if (StringUtils.isNotBlank(city)) {
+            address += city;
+        }
 
-		if (StringUtils.isNotBlank(landmark)) {
-			address += landmark + ", ";
-		}
+        if (Objects.nonNull(state)) {
+            address += ", " + state.getDisplayName();
+        }
 
-		if (StringUtils.isNotBlank(pin)) {
-			address += pin + ", ";
-		}
+        if (StringUtils.isNotBlank(addressPhoneNo)) {
+            address += "\n" + addressPhoneNo;
+        }
 
-		if (StringUtils.isNotBlank(city)) {
-			address += city;
-		}
+        return address;
+    }
 
-		if (Objects.nonNull(state)) {
-			address += ", " + state.getDisplayName();
-		}
-
-		if (StringUtils.isNotBlank(addressPhoneNo)) {
-			address += "\n" + addressPhoneNo;
-		}
-
-		return address;
-	}
-
-	@Override
-	public int compareTo(PostalAddress o) {
-		if (StringUtils.equalsIgnoreCase(getAddressLine1(), o.getAddressLine1())
-				&& StringUtils.equalsIgnoreCase(getAddressLine2(), o.getAddressLine2())
-				&& StringUtils.equalsIgnoreCase(getLandmark(), o.getLandmark())
-				&& StringUtils.equalsIgnoreCase(getPin(), o.getPin()) && Objects.equals(getCity(), o.getCity())
-				&& Objects.equals(getState(), o.getState())) {
-			return 0;
-		}
-		return 1;
-	}
+    @Override
+    public int compareTo(PostalAddress o) {
+        if (StringUtils.equalsIgnoreCase(getAddressLine1(), o.getAddressLine1())
+                && StringUtils.equalsIgnoreCase(getAddressLine2(), o.getAddressLine2())
+                && StringUtils.equalsIgnoreCase(getLandmark(), o.getLandmark())
+                && StringUtils.equalsIgnoreCase(getPin(), o.getPin()) && Objects.equals(getCity(), o.getCity())
+                && Objects.equals(getState(), o.getState())) {
+            return 0;
+        }
+        return 1;
+    }
 }

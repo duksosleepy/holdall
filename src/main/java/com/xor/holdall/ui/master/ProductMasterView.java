@@ -6,10 +6,10 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
-import com.xor.holdall.ui.crud.ProductAttributeCrud;
-import com.xor.holdall.ui.crud.ProductCategoryCrud;
-import com.xor.holdall.ui.crud.ProductUnitCrud;
-import com.xor.holdall.ui.crud.TaxClassCrud;
+import com.xor.holdall.ui.views.product.masters.ProductAttributeCrud;
+import com.xor.holdall.ui.views.product.masters.ProductCategoryCrud;
+import com.xor.holdall.ui.views.product.masters.ProductUnitCrud;
+import com.xor.holdall.ui.views.product.masters.TaxClassCrud;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.navigation.bar.AppBar;
@@ -20,9 +20,9 @@ import javax.annotation.security.RolesAllowed;
 @Tag("product-master-view")
 @Route(value = AppConstants.PAGE_PRODUCT_MASTERS, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_PRODUCT_MASTERS)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER})
 public class ProductMasterView extends BaseMasterViewClass {
 
     @Autowired
@@ -75,10 +75,6 @@ public class ProductMasterView extends BaseMasterViewClass {
     public enum ProductDetailsMasterType {
         PRODUCT_CATEGORY_MASTER, TAX_CLASS_MASTER, PRODUCT_UNIT, ATTRIBUTES;
 
-        public String getDisplayName() {
-            return CommonUtils.upperCaseUnderscoreToHumanFriendly(name());
-        }
-
         public static ProductDetailsMasterType forDisplayName(String displayName) {
             for (ProductDetailsMasterType state : values()) {
                 if (displayName.equalsIgnoreCase(state.getDisplayName())) {
@@ -86,6 +82,10 @@ public class ProductMasterView extends BaseMasterViewClass {
                 }
             }
             return null;
+        }
+
+        public String getDisplayName() {
+            return CommonUtils.upperCaseUnderscoreToHumanFriendly(name());
         }
     }
 }

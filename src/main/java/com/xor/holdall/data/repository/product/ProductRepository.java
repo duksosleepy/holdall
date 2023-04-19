@@ -13,7 +13,7 @@ import java.util.List;
 public interface ProductRepository extends GWPagingSortingAndSearchRepo<Product, Long> {
     public Product findBySku(String sku);
 
-    @Query("select prod from Product prod where prod.approvalStatus in (?1) order by (prod.soldTill * prod.price.salePrice) DESC")
+    @Query("select prod from Product prod where prod.approvalStatus in (?1) order by (prod.soldTill * prod.price.price) DESC")
     public List<Product> findTopSelling(List<ApprovalStatus> status, Pageable page);
 
     @Query("select prod from Product prod where prod.approvalStatus in (?1) order by prod.lastInventoryUpdate DESC")

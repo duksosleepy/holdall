@@ -1,6 +1,8 @@
 package com.xor.holdall.data.model.user.roles;
 
 import com.xor.groundwork.domain.model.user.role.AppUserRole;
+import com.xor.holdall.data.model.user.roles.warehouse.RoleWarehouseEmployee;
+import com.xor.holdall.data.model.user.roles.warehouse.RoleWarehouseManager;
 
 import java.util.Arrays;
 import java.util.List;
@@ -11,6 +13,8 @@ public enum SystemUserDefaultRoles {
     ROLE_EDITOR("Editor"),
     ROLE_CONTRIBUTOR("Contributor"),
     ROLE_VIEWER("Viewer"),
+    ROLE_STORE_MANAGER("Store Manager"),
+    ROLE_STORE_EMPLOYEE("Store Employee"),
     ROLE_CUSTOMER("Customer");
 
     public static final String ROLE_PREFIX = "ROLE_";
@@ -19,21 +23,14 @@ public enum SystemUserDefaultRoles {
     public static final String STR_ROLE_EDITOR = ROLE_PREFIX + "EDITOR";
     public static final String STR_ROLE_VIEWER = ROLE_PREFIX + "VIEWER";
     public static final String STR_ROLE_CONTRIBUTOR = ROLE_PREFIX + "CONTRIBUTOR";
+    public static final String STR_ROLE_STORE_MANAGER = ROLE_PREFIX + "STORE_MANAGER";
+    public static final String STR_ROLE_STORE_EMPLOYEE = ROLE_PREFIX + "STORE_EMPLOYEE";
     public static final String STR_ROLE_CUSTOMER = ROLE_PREFIX + "CUSTOMER";
 
     private final String stringRepresentation;
 
     private SystemUserDefaultRoles(String stringRepresentation) {
         this.stringRepresentation = stringRepresentation;
-    }
-
-    public String stringReprsentation() {
-        return stringRepresentation;
-    }
-
-    @Override
-    public String toString() {
-        return stringRepresentation;
     }
 
     public static List<SystemUserDefaultRoles> backendRoles() {
@@ -51,6 +48,19 @@ public enum SystemUserDefaultRoles {
                 new SystemBackendUser(SystemUserDefaultRoles.ROLE_CONTRIBUTOR),
                 new SystemBackendUser(SystemUserDefaultRoles.ROLE_EDITOR),
                 new SystemBackendUser(SystemUserDefaultRoles.ROLE_VIEWER));
+    }
+
+    public static List<AppUserRole<?>> userWarehouseRoles() {
+        return Arrays.asList(new RoleWarehouseManager(), new RoleWarehouseEmployee());
+    }
+
+    public String stringReprsentation() {
+        return stringRepresentation;
+    }
+
+    @Override
+    public String toString() {
+        return stringRepresentation;
     }
 
 }

@@ -29,6 +29,7 @@ import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.service.product.ProductService;
+import com.xor.holdall.ui.views.product.variableproduct.NewVariableProductView;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
@@ -50,25 +51,22 @@ import java.util.stream.Collectors;
 @Tag("course-view")
 @Route(value = AppConstants.PAGE_PRODUCT_MANAGEMENT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_PRODUCT_MANAGEMENT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER})
 public class ProductView extends Div implements HasConfirmation, HasLogger {
 
+    private final ProductService _service;
+    private final ProductCategoryRepository categoryRepository;
     private TreeGrid<Product> grid;
     private Button toggleAllButton;
     private Button newSimpleProductButton;
     private Button newVariableProductButton;
-
     private TextField searchField;
     private MultiSelectComboBox<ProductCategory> categoryFilter;
     private boolean outOfStock;
     private boolean showInactive;
     private boolean expanded = false;
-
-    private final ProductService _service;
-    private final ProductCategoryRepository categoryRepository;
-
     private List<Product> dataProvider;
 
     public ProductView(ProductService service, ProductCategoryRepository categoryRepository) {
@@ -131,56 +129,56 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         grid = new TreeGrid<>();
         grid.setItems(dataProvider, this::getVariations);
         grid.addColumn(
-                LitRenderer.<Product>of(
-                        "<vaadin-avatar img='${item.image}' class='${item.className}' name='${item.itemName}' alt='Product Image'></vaadin-avatar>")
-                        .withProperty("image", (product) -> {
+                        LitRenderer.<Product>of(
+                                        "<vaadin-avatar img='${item.image}' class='${item.className}' name='${item.itemName}' alt='Product Image'></vaadin-avatar>")
+                                .withProperty("image", (product) -> {
 
-                            var featuredImage = "/images/no-image.png";
-                            if (Objects.nonNull(product.getFeaturedImage())
-                                    && StringUtils.isNotBlank(product.getFeaturedImage().getMediaPath())) {
-                                var file = new File(product.getFeaturedImage().getMediaPath());
-                                featuredImage = "app_uploads/media/" + file.getName();
-                            }
-                            return featuredImage;
-                        })
-                        .withProperty("itemName", Product::getName).withProperty("className", (product) -> {
-                            var className = "hidden";
-                            if (product instanceof ProductGroup) {
-                                className = "";
-                            }
-                            return className;
-                        }))
+                                    var featuredImage = "/images/no-image.png";
+                                    if (Objects.nonNull(product.getFeaturedImage())
+                                            && StringUtils.isNotBlank(product.getFeaturedImage().getMediaPath())) {
+                                        var file = new File(product.getFeaturedImage().getMediaPath());
+                                        featuredImage = "app_uploads/media/" + file.getName();
+                                    }
+                                    return featuredImage;
+                                })
+                                .withProperty("itemName", Product::getName).withProperty("className", (product) -> {
+                                    var className = "hidden";
+                                    if (product instanceof ProductGroup) {
+                                        className = "";
+                                    }
+                                    return className;
+                                }))
                 .setHeader("").setFlexGrow(0).setAutoWidth(true);
 
         grid.addHierarchyColumn(Product::getSku).setHeader("SKU").setWidth("200px").setResizable(true);
         grid.addColumn(
-                LitRenderer.<Product>of("<div style='text-align:left; white-space:normal;'>${item.name}</div>")
-                        .withProperty("name", Product::getName))
+                        LitRenderer.<Product>of("<div style='text-align:left; white-space:normal;'>${item.name}</div>")
+                                .withProperty("name", Product::getName))
                 .setHeader("Name").setFlexGrow(1);
         grid.addColumn(product -> {
-            if (product instanceof ProductGroup
-                    && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
-                return "";
-            }
-            return Objects.nonNull(product.getAvailableStock()) ? product.getAvailableStock() : "";
-        })
+                    if (product instanceof ProductGroup
+                            && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
+                        return "";
+                    }
+                    return Objects.nonNull(product.getAvailableStock()) ? product.getAvailableStock() : "";
+                })
                 .setHeader("Stock").setAutoWidth(true);
         grid.addColumn(product -> {
-            if (product instanceof ProductGroup
-                    && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
-                return "";
-            }
-            return Objects.nonNull(product.getCommitedStock()) ? product.getCommitedStock() : "";
-        })
+                    if (product instanceof ProductGroup
+                            && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
+                        return "";
+                    }
+                    return Objects.nonNull(product.getCommittedStock()) ? product.getCommittedStock() : "";
+                })
                 .setHeader("Commited").setAutoWidth(true);
 
         grid.addColumn(product -> {
-            if (product instanceof ProductGroup
-                    && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
-                return "";
-            }
-            return Objects.nonNull(product.getSoldTill()) ? product.getSoldTill().intValue() : "";
-        })
+                    if (product instanceof ProductGroup
+                            && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
+                        return "";
+                    }
+                    return Objects.nonNull(product.getSoldTill()) ? product.getSoldTill().intValue() : "";
+                })
                 .setHeader("Sold").setAutoWidth(true).setSortable(true).setSortProperty("soldTill");
 
         grid.addColumn(product -> {
@@ -189,7 +187,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                 return "";
             }
 
-            return product.getPrice().getSalePrice();
+            return product.getPrice().getPrice();
         }).setHeader("Price").setAutoWidth(true);
         grid.addColumn(product -> product.getProductCategoriesStr()).setHeader("Category");
         grid.addColumn(product -> {
@@ -200,26 +198,26 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
             return product.getApprovalStatus().getDisplayName();
         }).setHeader("Status");
 
-        // grid.addColumn(new ComponentRenderer<>(product -> {
-        // FlexBoxLayout buttonsContainer = new FlexBoxLayout();
-        // buttonsContainer.setFlexDirection(FlexDirection.ROW);
-        // if (!(product instanceof ProductVariation)) {
-        // Checkbox check = new Checkbox();
-        // check.setValue(product.getFeatured());
-        // check.setEnabled(SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
-        // SystemUserDefaultRoles.STR_ROLE_EDITOR));
-        // check.addValueChangeListener(evt -> {
-        // if (evt.isFromClient()) {
-        // Boolean value = evt.getValue();
-        // product.setFeatured(value);
-        // _service.save(product);
-        // grid.getDataProvider().refreshAll();
-        // }
-        // });
-        // buttonsContainer.add(check);
-        // }
-        // return buttonsContainer;
-        // })).setResizable(false).setHeader("Featured");
+        grid.addColumn(new ComponentRenderer<>(product -> {
+            FlexBoxLayout buttonsContainer = new FlexBoxLayout();
+            buttonsContainer.setFlexDirection(FlexDirection.ROW);
+            if (!(product instanceof ProductVariation)) {
+                Checkbox check = new Checkbox();
+                check.setValue(product.getFeatured());
+                check.setEnabled(SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
+                        SystemUserDefaultRoles.STR_ROLE_EDITOR));
+                check.addValueChangeListener(evt -> {
+                    if (evt.isFromClient()) {
+                        Boolean value = evt.getValue();
+                        product.setFeatured(value);
+                        _service.save(product);
+                        grid.getDataProvider().refreshAll();
+                    }
+                });
+                buttonsContainer.add(check);
+            }
+            return buttonsContainer;
+        })).setResizable(false).setHeader("Featured");
 
         grid.addColumn(new ComponentRenderer<>(product -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
@@ -312,7 +310,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
 
                         filterResult = product.getProductCategory().stream().anyMatch(categoryFilters::contains)
                                 || (CollectionUtils.isNotEmpty(childFilters)
-                                        && product.getProductCategory().stream().anyMatch(childFilters::contains));
+                                && product.getProductCategory().stream().anyMatch(childFilters::contains));
                     }
 
                     if (filterResult && outOfStock) {

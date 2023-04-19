@@ -7,8 +7,6 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import com.xor.holdall.data.model.salesorder.exchange.SalesReturn;
 import com.xor.holdall.data.model.user.customer.Customer;
 import org.springframework.data.domain.Sort.Direction;
@@ -24,10 +22,10 @@ import java.util.Set;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "id", "creditNoteNo" }, defaultSortProperties = {
-        "creationDate" }, defaultSortDirection = Direction.DESC)
-@JsonIgnoreProperties({ "createdBy", "lastModifiedBy" })
-public class CreditNote extends ApprovableEntity implements HasRestConnectionExternalData {
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id", "creditNoteNo"}, defaultSortProperties = {
+        "creationDate"}, defaultSortDirection = Direction.DESC)
+@JsonIgnoreProperties({"createdBy", "lastModifiedBy"})
+public class CreditNote extends ApprovableEntity {
 
     private String creditNoteNo;
 
@@ -64,13 +62,6 @@ public class CreditNote extends ApprovableEntity implements HasRestConnectionExt
     @NotNull
     @OneToMany(mappedBy = "creditNote")
     private Set<CreditNoteRefund> refunds = new HashSet<>();
-
-    @JsonIgnore
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "credit_note_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
 
     public CreditNote() {
     }
@@ -148,16 +139,6 @@ public class CreditNote extends ApprovableEntity implements HasRestConnectionExt
 
     public void setRefunds(Set<CreditNoteRefund> refunds) {
         this.refunds = refunds;
-    }
-
-    @Override
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return restConnectionData;
-    }
-
-    @Override
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
     }
 
     public Double calculateRemainingCredits() {

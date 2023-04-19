@@ -10,7 +10,6 @@ import {makeAutoObservable} from 'mobx';
 export class AdminExchangeCart {
     adminExchangeCart: Set<ExchangeCartItem> = new Set();
     originalOrder: SalesOrder | undefined = undefined;
-    isCompanyUser = false;
 
     constructor() {
         makeAutoObservable(this);
@@ -95,7 +94,7 @@ export class AdminExchangeCart {
     }
 
     calculateExchangeDiscount(): number {
-        if (this.originalOrder && this.isCompanyUser) {
+        if (this.originalOrder) {
             return 0;
         }
 
@@ -138,12 +137,7 @@ export class AdminExchangeCart {
             }
 
             let hasVariation = exchangeCartItem.exhnageItem.variation != undefined;
-            let salePrice = 0;
-            if (this.isCompanyUser) {
-                salePrice = hasVariation ? exchangeCartItem.exhnageItem.variation?.price.price! : 0;
-            } else {
-                salePrice = hasVariation ? exchangeCartItem.exhnageItem.variation?.price.salePrice! : 0;
-            }
+            let salePrice = hasVariation ? exchangeCartItem.exhnageItem.variation?.price.price! : 0;
 
             let tax = hasVariation
                 ? exchangeCartItem.exhnageItem.variation?.price.taxClass!
@@ -185,10 +179,6 @@ export class AdminExchangeCart {
     }
 
     calculateExchangeShipping(): number {
-        if (this.isCompanyUser) {
-            return 0;
-        }
-
         return this.calculateExchangeSubtotal() > 0 ? 76.27 : 0;
     }
 

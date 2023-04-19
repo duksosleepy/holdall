@@ -5,17 +5,19 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
-import com.xor.holdall.data.model.product.attribute.ProductAttribute;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
-import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.annotation.Nonnull;
 import javax.persistence.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "name", "sku" }, defaultSortProperties = {
-        "name" })
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "sku"}, defaultSortProperties = {
+        "name"})
 public class ProductVariation extends Product implements Comparable<ProductVariation> {
 
     @ManyToMany
@@ -29,36 +31,32 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
 
     @JsonIgnore
     @Transient
-    private Set<ProductAttribute> attributes = new HashSet<>();
-
-    @JsonIgnore
-    @Transient
     private String parentSKU = "";
 
     public ProductVariation() {
     }
 
-    public ProductVariation(ProductGroup parent, Set<ProductAttribute> attributes,
-            List<ProductAttributeItem> attributeItem) {
-        String name = parent.getName();
-        String sku = parent.getSku();
-        for (ProductAttributeItem productAttributeItem : attributeItem) {
-            name += "-" + productAttributeItem.getName();
-            sku += "-" + productAttributeItem.getName();
+    public ProductVariation(ProductGroup parent,
+                            List<ProductAttributeItem> attributeItems, Set<WarehouseOpeningStock> openingStocks) {
+        StringBuilder name = new StringBuilder(parent.getName());
+        StringBuilder sku = new StringBuilder(parent.getSku());
+        for (ProductAttributeItem productAttributeItem : attributeItems) {
+            name.append("-").append(productAttributeItem.getName());
+            sku.append("-").append(productAttributeItem.getName());
         }
 
-        this.setName(name);
-        this.attributes.addAll(attributes);
-        this.attributeItems.addAll(attributeItem);
+        this.setName(name.toString());
+        this.attributeItems.addAll(attributeItems);
 
         this.setDescription(parent.getDescription());
         this.setProductUnit(parent.getProductUnit());
         this.setHsnCode(parent.getHsnCode());
         this.setProductCategory(parent.getProductCategory());
-        this.setSku(sku);
+        this.setSku(sku.toString());
         this.setParentSKU(parent.getSku());
         this.getPrice().setTaxClass(parent.getPrice().getTaxClass());
-        this.attributes = parent.getProductAttributes();
+        this.setBrand(parent.getBrand());
+        this.setOpeningStock(openingStocks);
     }
 
     public List<ProductAttributeItem> getAttributeItems() {
@@ -77,14 +75,6 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
         this.parentGroup = parentGroup;
     }
 
-    public Set<ProductAttribute> getAttributes() {
-        return this.attributes;
-    }
-
-    public void setAttributes(Set<ProductAttribute> attributes) {
-        this.attributes = attributes;
-    }
-
     public String getParentSKU() {
         return this.parentSKU;
     }
@@ -94,20 +84,15 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
     }
 
     @Override
-    public int compareTo(ProductVariation toCompare) {
-        var orderThis = CollectionUtils.isNotEmpty(this.attributeItems) ? this.attributeItems.get(0).getUiOrder() : -1;
-        var orderToCompare = CollectionUtils.isNotEmpty(toCompare.getAttributeItems())
-                ? toCompare.getAttributeItems().get(0).getUiOrder()
-                : -1;
-
-        if (Objects.isNull(orderThis)) {
-            return -1;
-        }
-
-        if (Objects.isNull(orderToCompare)) {
+    public int compareTo(@Nonnull ProductVariation toCompare) {
+        if (StringUtils.isBlank(toCompare.getSku())) {
             return 1;
         }
 
-        return orderThis - orderToCompare;
+        if (StringUtils.isBlank(this.getSku())) {
+            return -1;
+        }
+
+        return StringUtils.compare(this.getSku(), toCompare.getSku());
     }
 }

@@ -42,81 +42,16 @@ import javax.annotation.security.RolesAllowed;
 @Tag("course-view")
 @Route(value = AppConstants.PAGE_USER_MANAGEMENT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_USER_MANAGEMENT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR })
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
 public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
     private static String COL_SPAN = "colspan";
-    private VMAppUserService _service;
     private final UserPasswordChangeView passwordChangeView;
+    private VMAppUserService _service;
 
     public AppUserManagementView(VMAppUserService service, UserPasswordChangeView passwordChangeView) {
         super(AppUser.class, new Grid<>(), buildAppUserCrudEditor(), service);
         this._service = service;
         this.passwordChangeView = passwordChangeView;
-    }
-
-    @Override
-    protected String getBasePage() {
-        return AppConstants.PAGE_PRODUCT_MASTERS;
-    }
-
-    @Override
-    protected void setupGrid(Grid<AppUser> grid) {
-        grid.addColumn(AppUser::getName).setHeader("Name");
-        grid.addColumn(AppUser::getUsername).setHeader("Email");
-        grid.addColumn(AppUser::getMobileNo).setHeader("Mobile No");
-        grid.addComponentColumn(user -> {
-            var rolesContainer = new Div();
-
-            user.getRole().forEach(role -> {
-                Span roleBadge = new Span(role.getRole());
-                roleBadge.getElement().getThemeList().add("badge");
-                rolesContainer.add(roleBadge);
-            });
-
-            return rolesContainer;
-        }).setHeader("Role");
-
-        grid.addColumn(new ComponentRenderer<>(data -> {
-            if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
-                    SystemUserDefaultRoles.STR_ROLE_EDITOR)) {
-                FlexBoxLayout buttonsContainer = new FlexBoxLayout();
-                buttonsContainer.setFlexDirection(FlexDirection.ROW);
-                Icon menuIcon = VaadinIcon.ELLIPSIS_DOTS_H.create();
-                ContextMenu contextMenu = new ContextMenu(menuIcon);
-                contextMenu.setOpenOnClick(true);
-                contextMenu.addItem("Edit", event -> editEvent(event.isFromClient(), data));
-                if (data.getId() != SecurityUtils.getCurrentAppUser().getId()) {
-                    contextMenu.addItem("Change Password", event -> this.changePassword(data));
-                }
-                if (data.getAccountNonExpired()) {
-                    contextMenu.addItem("Deactivate", e -> this.deactivateAccount(data));
-                } else {
-                    contextMenu.addItem("Activate", e -> this.activateAccount(data));
-                }
-                buttonsContainer.add(menuIcon);
-                return buttonsContainer;
-            }
-
-            return new Div();
-        })).setFlexGrow(0).setWidth("120px").setResizable(false);
-    }
-
-    private void changePassword(AppUser data) {
-        passwordChangeView.openEditor(data);
-    }
-
-    private void deactivateAccount(AppUser data) {
-        if (_service.changeActivationStatus(data, false).getAccountNonExpired() == false) {
-            showError("Account deactivated");
-            this.getGrid().getDataProvider().refreshAll();
-        }
-    }
-
-    private void activateAccount(AppUser data) {
-        if (_service.changeActivationStatus(data, true).getAccountNonExpired() == true) {
-            showSuccess("Account activated");
-            this.getGrid().getDataProvider().refreshAll();
-        }
     }
 
     public static CrudEntityEditor<AppUser> buildAppUserCrudEditor() {
@@ -228,6 +163,71 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
         dialogLayout.setAlignSelf(FlexComponent.Alignment.END, closeButton);
 
         return dialogLayout;
+    }
+
+    @Override
+    protected String getBasePage() {
+        return AppConstants.PAGE_USER_MANAGEMENT;
+    }
+
+    @Override
+    protected void setupGrid(Grid<AppUser> grid) {
+        grid.addColumn(AppUser::getName).setHeader("Name");
+        grid.addColumn(AppUser::getUsername).setHeader("Email");
+        grid.addColumn(AppUser::getMobileNo).setHeader("Mobile No");
+        grid.addComponentColumn(user -> {
+            var rolesContainer = new Div();
+
+            user.getRole().forEach(role -> {
+                Span roleBadge = new Span(role.getRole());
+                roleBadge.getElement().getThemeList().add("badge");
+                rolesContainer.add(roleBadge);
+            });
+
+            return rolesContainer;
+        }).setHeader("Role");
+
+        grid.addColumn(new ComponentRenderer<>(data -> {
+            if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
+                    SystemUserDefaultRoles.STR_ROLE_EDITOR)) {
+                FlexBoxLayout buttonsContainer = new FlexBoxLayout();
+                buttonsContainer.setFlexDirection(FlexDirection.ROW);
+                Icon menuIcon = VaadinIcon.ELLIPSIS_DOTS_H.create();
+                ContextMenu contextMenu = new ContextMenu(menuIcon);
+                contextMenu.setOpenOnClick(true);
+                contextMenu.addItem("Edit", event -> editEvent(event.isFromClient(), data));
+                if (data.getId() != SecurityUtils.getCurrentAppUser().getId()) {
+                    contextMenu.addItem("Change Password", event -> this.changePassword(data));
+                }
+                if (data.getAccountNonExpired()) {
+                    contextMenu.addItem("Deactivate", e -> this.deactivateAccount(data));
+                } else {
+                    contextMenu.addItem("Activate", e -> this.activateAccount(data));
+                }
+                buttonsContainer.add(menuIcon);
+                return buttonsContainer;
+            }
+
+            return new Div();
+        })).setFlexGrow(0).setWidth("120px").setResizable(false);
+    }
+
+    private void changePassword(AppUser data) {
+        passwordChangeView.openEditor(data);
+    }
+
+    private void deactivateAccount(AppUser data) {
+        if (_service.changeActivationStatus(data, false).getAccountNonExpired() == false) {
+            showError("Account deactivated");
+            this.getGrid().getDataProvider().refreshAll();
+        }
+    }
+
+    private void activateAccount(AppUser data) {
+        if (_service.changeActivationStatus(data, true).getAccountNonExpired() == true) {
+            showSuccess("Account activated");
+            this.getGrid().getDataProvider().refreshAll();
+        }
     }
 
     @Override

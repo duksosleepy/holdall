@@ -13,11 +13,6 @@ import java.io.Serializable;
 public class ProductPrice implements Serializable {
 
     @Nonnull
-    @NotNull(message = "Please enter sale price")
-    @Min(10)
-    private Double salePrice = 0d;
-
-    @Nonnull
     @NotNull(message = "Please enter price")
     @Min(10)
     private Double price = 0d;
@@ -27,14 +22,6 @@ public class ProductPrice implements Serializable {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "tax_class_id", nullable = false)
     private TaxClass taxClass;
-
-    public Double getSalePrice() {
-        return this.salePrice;
-    }
-
-    public void setSalePrice(Double salePrice) {
-        this.salePrice = salePrice;
-    }
 
     public Double getPrice() {
         return this.price;

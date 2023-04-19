@@ -11,17 +11,16 @@ import com.xor.groundwork.domain.model.entities.ApprovableEntity;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.springboot.rest.JsonDataView;
 import com.xor.groundwork.utils.GWSecurityUtils;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
 import com.xor.holdall.data.model.LogEntry;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.postal.PostalState;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteCreditApply;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.salesorder.trackingdetails.SalesOrderTrackingDetails;
 import com.xor.holdall.data.model.user.customer.Customer;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.utils.UIInfoMessages;
 import dev.hilla.Nonnull;
 import org.apache.commons.lang3.StringUtils;
@@ -38,34 +37,47 @@ import java.util.*;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "id", "orderNo",
-        "customer.name", "customer.mobileNo", "paymentInfo.razorPayPaymentId" }, defaultSortProperties = {
-                "creationDate" }, defaultSortDirection = Direction.DESC)
-@JsonIgnoreProperties({ "createdBy", "lastModifiedBy" })
-public class SalesOrder extends ApprovableEntity implements HasRestConnectionExternalData {
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id", "orderNo",
+        "customer.name", "customer.mobileNo", "paymentInfo.razorPayPaymentId"}, defaultSortProperties = {
+        "creationDate"}, defaultSortDirection = Direction.DESC)
+@JsonIgnoreProperties({"createdBy", "lastModifiedBy"})
+public class SalesOrder extends ApprovableEntity {
 
+    @Nullable
+    @ManyToOne(fetch = FetchType.EAGER)
+    protected AppUser createdBy;
+    @Nullable
+    protected LocalDateTime creationDate = LocalDateTime.now(AppTimeZoneConfig.DEFAULT_TIME_ZONE_ID);
+    @Nullable
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JsonView({JsonDataView.CompleteData.class})
+    protected AppUser lastModifiedBy;
+    @Nullable
+    @LastModifiedDate
+    @JsonView({JsonDataView.CompleteData.class})
+    protected LocalDateTime lastModifiedDate = LocalDateTime.now(AppTimeZoneConfig.DEFAULT_TIME_ZONE_ID);
     private String orderNo;
-
     private String externalSalesOrderNumber = "";
-
     @NotNull
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "so_customer_id")
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Customer customer;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "warehouse_id")
+    private Warehouse warehouse;
 
     @NotEmpty(message = "Please add order items")
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JoinColumn(name = "order_id")
     private Set<SalesOrderItem> items;
-
     @NotNull
     @Column(nullable = false)
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private LocalDate orderDate = LocalDate.now();
-
     @Embedded
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     @AttributeOverrides({
             @AttributeOverride(name = "externalAddressId", column = @Column(name = "billing_address_external_address_id")),
             @AttributeOverride(name = "addressAttention", column = @Column(name = "billing_address_external_address_attention")),
@@ -76,133 +88,85 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
             @AttributeOverride(name = "landmark", column = @Column(name = "billing_landmark")),
             @AttributeOverride(name = "city", column = @Column(name = "billing_city")),
             @AttributeOverride(name = "state", column = @Column(name = "billing_state")),
-            @AttributeOverride(name = "pin", column = @Column(name = "billing_pin")) })
+            @AttributeOverride(name = "pin", column = @Column(name = "billing_pin"))})
     private PostalAddress billingAddress;
 
-    @JsonView({ JsonDataView.CompleteData.class })
+    //    @NotNull
+    @JsonView({JsonDataView.CompleteData.class})
     private PostalAddress shippingAddress;
-
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Double orderSubTotal;
-
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     private Double totalShpping;
-
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     private Double totalTax;
-
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     private Double totalDiscount;
-
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Double totalAmount;
-
     @Nullable
     @LastModifiedDate
-    @JsonView({ JsonDataView.CompleteData.class, JsonDataView.MinimalData.class })
+    @JsonView({JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
     private String gstNo;
-
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Double refundedAmount = 0d;
-
     private Double invoiceAmount = 0d;
-
     @Nullable
     private LocalDate invoiceDate = null;
-
     private String invoiceNumber = "";
-
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private String invoicePath = "";
-
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private String packagingSlipPath = "";
-
     private boolean failMarkBySystem = false;
-
     @Nonnull
     @NotNull
     @Enumerated(EnumType.STRING)
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private SalesOrderStatus orderStatus = SalesOrderStatus.DRAFT;
-
     @Nonnull
     @NotNull
     @Enumerated(EnumType.STRING)
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private SalesOrderRefundStatus refundStatus = SalesOrderRefundStatus.NO_REFUND;
-
     @Nonnull
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private SalesOrderBackorderStatus backorderStatus = SalesOrderBackorderStatus.IN_STOCK_ORDER;
-
     @Nonnull
     @Column(nullable = false, columnDefinition = "bit(1) default 0")
     private boolean isExchangeOrder = false;
-
     @Nonnull
     @NotNull
     private PaymentInformation paymentInfo = new PaymentInformation();
-
     @NotNull
     @OneToMany(mappedBy = "onOrder")
     private Set<CustomerPaymentApply> orderPayments = new HashSet<>();
-
     @NotNull
     @OneToMany(mappedBy = "appliedOnOrder")
     private Set<CreditNoteCreditApply> orderCreditApplied = new HashSet<>();
-
     @NotNull
     @OneToMany(mappedBy = "onOrder")
     private Set<CustomerPaymentRefund> orderPaymentRefunds = new HashSet<>();
-
     @NotNull
     @OneToMany(mappedBy = "onOrder")
     private Set<CreditNoteRefund> orderCreditNotesRefunds = new HashSet<>();
-
     @Nonnull
     @NotNull
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private SOShippingDetails shippingDetails = new SOShippingDetails();
-
     @Nonnull
     @NotNull
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private String refundReson = "";
-
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "sales_order_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
-
     @Nonnull
     @OrderBy("creationDate DESC")
     @ElementCollection
-    @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Set<LogEntry> logEntries = new HashSet<>();
-
-    @Nullable
-    @ManyToOne(fetch = FetchType.EAGER)
-    protected AppUser createdBy;
-
-    @Nullable
-    protected LocalDateTime creationDate = LocalDateTime.now(AppTimeZoneConfig.DEFAULT_TIME_ZONE_ID);
-
-    @Nullable
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JsonView({ JsonDataView.CompleteData.class })
-    protected AppUser lastModifiedBy;
-
-    @Nullable
-    @LastModifiedDate
-    @JsonView({ JsonDataView.CompleteData.class })
-    protected LocalDateTime lastModifiedDate = LocalDateTime.now(AppTimeZoneConfig.DEFAULT_TIME_ZONE_ID);
-
     @Nonnull
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     @ElementCollection
     @CollectionTable(name = "sales_order_tracking_details")
     private List<SalesOrderTrackingDetails> trackingDetails = new ArrayList<>();
@@ -235,6 +199,14 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
         this.customer = customer;
     }
 
+    public Warehouse getWarehouse() {
+        return warehouse;
+    }
+
+    public void setWarehouse(Warehouse warehouse) {
+        this.warehouse = warehouse;
+    }
+
     public Set<SalesOrderItem> getItems() {
         return this.items;
     }
@@ -259,6 +231,10 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
         return this.shippingAddress;
     }
 
+    public void setShippingAddress(PostalAddress shippingAddress) {
+        this.shippingAddress = shippingAddress;
+    }
+
     public String getShippingAddressLines() {
         if (Objects.isNull(getShippingAddress())) {
             return "-";
@@ -280,10 +256,6 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
         return addressBuilder.toString();
     }
 
-    public void setShippingAddress(PostalAddress shippingAddress) {
-        this.shippingAddress = shippingAddress;
-    }
-
     public Double getOrderSubTotal() {
         return this.orderSubTotal;
     }
@@ -294,6 +266,10 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
 
     public PostalAddress getBillingAddress() {
         return this.billingAddress;
+    }
+
+    public void setBillingAddress(PostalAddress billingAddress) {
+        this.billingAddress = billingAddress;
     }
 
     public String getBillingAddressSafe() {
@@ -319,10 +295,6 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
                 : "");
 
         return addressBuilder.toString();
-    }
-
-    public void setBillingAddress(PostalAddress billingAddress) {
-        this.billingAddress = billingAddress;
     }
 
     public Double getTotalShpping() {
@@ -363,14 +335,6 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
 
     public void setGstNo(String gstNo) {
         this.gstNo = gstNo;
-    }
-
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return this.restConnectionData;
-    }
-
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
     }
 
     public SalesOrderStatus getOrderStatus() {
@@ -592,7 +556,7 @@ public class SalesOrder extends ApprovableEntity implements HasRestConnectionExt
 
                     if (this.getBillingAddress() != null
                             && !Objects.equals(PostalState.MAHARASHTRA,
-                                    this.getBillingAddress().getState())) {
+                            this.getBillingAddress().getState())) {
                         cGST = 0d;
                         sGST = 0d;
                     } else {

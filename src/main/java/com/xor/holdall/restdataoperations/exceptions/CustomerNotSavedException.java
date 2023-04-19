@@ -1,17 +1,8 @@
 package com.xor.holdall.restdataoperations.exceptions;
 
-import com.xor.holdall.data.model.restapiconnection.RestConnection;
-
 public class CustomerNotSavedException extends Exception {
 
-    private final RestConnection connection;
-
-    public CustomerNotSavedException(String message, RestConnection connection) {
+    public CustomerNotSavedException(String message) {
         super(message);
-        this.connection = connection;
-    }
-
-    public RestConnection getConnection() {
-        return this.connection;
     }
 }

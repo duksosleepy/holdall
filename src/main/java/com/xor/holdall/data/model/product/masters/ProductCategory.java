@@ -7,27 +7,30 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.UIOrdredAuditableEntity;
 import com.xor.groundwork.springboot.rest.JsonDataView;
+import com.xor.holdall.data.model.media.AppMedia;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToOne;
-import javax.persistence.Transient;
+import javax.persistence.*;
 import javax.validation.constraints.NotBlank;
 import java.util.Objects;
 import java.util.SortedSet;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "category" }, defaultSortProperties = {
-        "uiOrder" })
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"category"}, defaultSortProperties = {
+        "uiOrder"})
 public class ProductCategory extends UIOrdredAuditableEntity {
 
     @Nonnull
     @NotBlank
     @JsonView(JsonDataView.Public.class)
     private String category;
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "cat_img_id")
+    private AppMedia catImage;
 
     @JsonIgnore
     @Nullable
@@ -48,6 +51,15 @@ public class ProductCategory extends UIOrdredAuditableEntity {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    @Nullable
+    public AppMedia getCatImage() {
+        return catImage;
+    }
+
+    public void setCatImage(@Nullable AppMedia catImage) {
+        this.catImage = catImage;
     }
 
     public ProductCategory getParentCategory() {

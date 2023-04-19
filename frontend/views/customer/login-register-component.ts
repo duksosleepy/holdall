@@ -16,185 +16,185 @@ import {load, ReCaptchaInstance} from 'recaptcha-v3';
 
 @customElement('login-register-component')
 export class LoginRegisterComponent extends View {
-  email: string = '';
-  password: string = '';
+    email: string = '';
+    password: string = '';
 
-  @state()
-  error = false;
+    @state()
+    error = false;
 
-  @query('#email')
-  emailField: any;
+    @query('#email')
+    emailField: any;
 
-  @query('#password')
-  passwordField: any;
+    @query('#password')
+    passwordField: any;
 
-  @state()
-  showPasswordExpired = false;
+    @state()
+    showPasswordExpired = false;
 
-  recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
+    recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
 
-  private communicating = false;
+    private communicating = false;
 
-  private onSuccess = (_: LoginResult) => {
-    appStore.customerLoggedIn();
-    Router.go('/');
-  };
-
-  render() {
-    return html`
-        ${this.showPasswordExpired
-                ? html`
-            <div class="bg-error-10 border border-error-50 p-l text-error text-center">
-              <h3 class="text-error">Your password has expired</h3>
-              <span class="text-l"
-                >We have sent you an email with a password reset link, please check your <strong>INBOX</strong> or
+    render() {
+        return html`
+            ${this.showPasswordExpired
+                    ? html`
+                        <div class="bg-error-10 border border-error-50 p-l text-error text-center">
+                            <h3 class="text-error">Your password has expired</h3>
+                            <span class="text-l"
+                            >We have sent you an email with a password reset link, please check your <strong>INBOX</strong> or
                 <strong>SPAM</strong> folder.</span
-              >
-            </div>
-          `
-                : ''}
-        <div></div>
-        <div class="overlay" style="height: 100vh;">
-            <div class="flex shadow-l rounded-l login-box">
-                <div class="flex flex-col w-full">
-                    <div class="header p-xl border-b border-contrast-20 text-center">
-                        <img src="/images/app_small_logo_old.png" alt=""/>
-                    </div>
-                    <div class="login-form flex flex-col bg-base p-l">
-                        <div class="bg-error-10 rounded-m ${this.error ? '' : 'hidden'}">
-                            <h4 class="text-error m-m">
-                                <vaadin-icon icon="lumo:error"></vaadin-icon>
-                                Incorrect username or password
-                            </h4>
+                            >
                         </div>
-                        <input id="csrf" type="hidden"/>
-                        <vaadin-text-field
-                                name="username"
-                                label="Email ID"
-                                id="email"
-                                @value-changed=${(evt: CustomEvent) => {
-                                    this.email = evt.detail.value;
-                                    if (this.email && this.email.length > 0) {
-                                        (this.emailField as HTMLInputElement).removeAttribute('invalid');
-                                    }
-                                }}
-                                required
-                                @keypress=${(evt: KeyboardEvent) => {
-                                    if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
-                                        this.login();
-                                    }
-                                }}
-                        >
-                        </vaadin-text-field>
-                        <vaadin-password-field
-                                name="password"
-                                label="Password"
-                                id="password"
-                                @value-changed=${(evt: CustomEvent) => {
-                                    this.password = evt.detail.value;
-                                    if (this.password && this.password.length > 0) {
-                                        (this.passwordField as HTMLInputElement).removeAttribute('invalid');
-                                    }
-                                }}
-                                required
-                                @keypress=${(evt: KeyboardEvent) => {
-                                    if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
-                                        this.login();
-                                    }
-                                }}
-                        >
-                        </vaadin-password-field>
-                        <vaadin-button
-                                part="vaadin-login-submit"
-                                class="mt-m"
-                                theme="primary contained large"
-                                tabindex="0"
-                                @click=${() => this.login()}
-                        >Log in
-                        </vaadin-button
-                        >
-                    </div>
-                    <div class="text-center">
-                        <a href="/password-recovery-request"> Forgot Password </a>
-                    </div>
-                    <hr class="m-m"/>
-
-                    <div class="p-l pt-0">
-                        <div class="flex flex-row gap-l justify-center align-center">
-                            <vaadin-button theme="large"
-                                           @click=${() => (window.location.href = '/account-registration')}
-                            >Create New Account
+                    `
+                    : ''}
+            <div></div>
+            <div class="overlay" style="height: 100vh;">
+                <div class="flex shadow-l rounded-l login-box">
+                    <div class="flex flex-col w-full">
+                        <div class="header p-xl border-b border-contrast-20 text-center">
+                            <img src="/images/app_small_logo.png" alt=""/>
+                        </div>
+                        <div class="login-form flex flex-col bg-base p-l">
+                            <div class="bg-error-10 rounded-m ${this.error ? '' : 'hidden'}">
+                                <h4 class="text-error m-m">
+                                    <vaadin-icon icon="lumo:error"></vaadin-icon>
+                                    Incorrect username or password
+                                </h4>
+                            </div>
+                            <input id="csrf" type="hidden"/>
+                            <vaadin-text-field
+                                    name="username"
+                                    label="Email ID"
+                                    id="email"
+                                    @value-changed=${(evt: CustomEvent) => {
+                                        this.email = evt.detail.value;
+                                        if (this.email && this.email.length > 0) {
+                                            (this.emailField as HTMLInputElement).removeAttribute('invalid');
+                                        }
+                                    }}
+                                    required
+                                    @keypress=${(evt: KeyboardEvent) => {
+                                        if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
+                                            this.login();
+                                        }
+                                    }}
+                            >
+                            </vaadin-text-field>
+                            <vaadin-password-field
+                                    name="password"
+                                    label="Password"
+                                    id="password"
+                                    @value-changed=${(evt: CustomEvent) => {
+                                        this.password = evt.detail.value;
+                                        if (this.password && this.password.length > 0) {
+                                            (this.passwordField as HTMLInputElement).removeAttribute('invalid');
+                                        }
+                                    }}
+                                    required
+                                    @keypress=${(evt: KeyboardEvent) => {
+                                        if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
+                                            this.login();
+                                        }
+                                    }}
+                            >
+                            </vaadin-password-field>
+                            <vaadin-button
+                                    part="vaadin-login-submit"
+                                    class="mt-m"
+                                    theme="primary contained large"
+                                    tabindex="0"
+                                    @click=${() => this.login()}
+                            >Log in
                             </vaadin-button
                             >
+                        </div>
+                        <div class="text-center">
+                            <a href="/password-recovery-request"> Forgot Password </a>
+                        </div>
+                        <hr class="m-m"/>
+
+                        <div class="p-l pt-0">
+                            <div class="flex flex-row gap-l justify-center align-center">
+                                <vaadin-button theme="large"
+                                               @click=${() => (window.location.href = '/account-registration')}
+                                >Create New Account
+                                </vaadin-button
+                                >
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    `;
-  }
-
-  async login() {
-    if (this.communicating) {
-      return;
+        `;
     }
 
-    const token = await this.recaptcha.execute('submit');
-    var valid = await RecaptchaEndpoint.validateToken(token);
-    if (!valid.result) {
-      AppNotification.showError('Captcha validation failed, Please try again');
-      this.communicating = false;
-      return;
+    async login() {
+        if (this.communicating) {
+            return;
+        }
+
+        const token = await this.recaptcha.execute('submit');
+        var valid = await RecaptchaEndpoint.validateToken(token);
+        if (!valid.result) {
+            AppNotification.showError('Captcha validation failed, Please try again');
+            this.communicating = false;
+            return;
+        }
+
+        var expired = await UserInfoEndpoint.isPasswordExpired(this.email);
+        if (expired) {
+            this.showPasswordExpired = true;
+            this.communicating = false;
+            return;
+        }
+
+        var haveError = false;
+        if ((!this.email || this.email.length <= 0) && this.emailField) {
+            (this.emailField as HTMLInputElement).setAttribute('invalid', 'true');
+            haveError = true;
+        } else {
+            (this.emailField as HTMLInputElement).removeAttribute('invalid');
+        }
+
+        if ((!this.password || this.password.length <= 0) && this.passwordField) {
+            (this.passwordField as HTMLInputElement).setAttribute('invalid', 'true');
+            haveError = true;
+        } else {
+            (this.passwordField as HTMLInputElement).removeAttribute('invalid');
+        }
+
+        if (haveError) {
+            this.communicating = false;
+            return;
+        }
+
+        const result = await login(this.email, this.password);
+        this.error = result.error;
+
+        if (!result.error) {
+            this.communicating = false;
+            this.onSuccess(result);
+        }
+
+        this.communicating = false;
     }
 
-    var expired = await UserInfoEndpoint.isPasswordExpired(this.email);
-    if (expired) {
-      this.showPasswordExpired = true;
-      this.communicating = false;
-      return;
+    reset() {
+        this.email = '';
+        this.password = '';
+        (this.emailField as HTMLInputElement).removeAttribute('invalid');
+        (this.emailField as HTMLInputElement).value = '';
     }
 
-    var haveError = false;
-    if ((!this.email || this.email.length <= 0) && this.emailField) {
-      (this.emailField as HTMLInputElement).setAttribute('invalid', 'true');
-      haveError = true;
-    } else {
-      (this.emailField as HTMLInputElement).removeAttribute('invalid');
+    async connectedCallback() {
+        super.connectedCallback();
+        var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
+        this.recaptcha = await load(siteKey);
     }
 
-    if ((!this.password || this.password.length <= 0) && this.passwordField) {
-      (this.passwordField as HTMLInputElement).setAttribute('invalid', 'true');
-      haveError = true;
-    } else {
-      (this.passwordField as HTMLInputElement).removeAttribute('invalid');
-    }
-
-    if (haveError) {
-      this.communicating = false;
-      return;
-    }
-
-    const result = await login(this.email, this.password);
-    this.error = result.error;
-
-    if (!result.error) {
-      this.communicating = false;
-      this.onSuccess(result);
-    }
-
-    this.communicating = false;
-  }
-
-  reset() {
-    this.email = '';
-    this.password = '';
-    (this.emailField as HTMLInputElement).removeAttribute('invalid');
-    (this.emailField as HTMLInputElement).value = '';
-  }
-
-  async connectedCallback() {
-    super.connectedCallback();
-    var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
-    this.recaptcha = await load(siteKey);
-  }
+    private onSuccess = (_: LoginResult) => {
+        appStore.customerLoggedIn();
+        Router.go('/');
+    };
 }

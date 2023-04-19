@@ -36,6 +36,10 @@ public class AppMediaMultiSelectorField extends CustomField<List<AppMedia>> impl
 
     private void setupLayout(AppMediaService mediaService) {
         mediaSelector = new AppMediaSelectorMulti(mediaService);
+        mediaSelector.addValueChangeListener(evt -> {
+            this.setValue(evt.getValue());
+            fireComponentValueChangedEvent();
+        });
         FlexBoxLayout layout = new FlexBoxLayout();
         layout.setFlexDirection(FlexDirection.COLUMN);
         layout.addClassNames("gap-m", "p-m");
@@ -70,6 +74,10 @@ public class AppMediaMultiSelectorField extends CustomField<List<AppMedia>> impl
         });
 
         this.add(layout);
+    }
+
+    private void fireComponentValueChangedEvent() {
+        fireEvent(new ComponentValueChangeEvent<>(this, this, getValue(), true));
     }
 
     private void updateLayout() {

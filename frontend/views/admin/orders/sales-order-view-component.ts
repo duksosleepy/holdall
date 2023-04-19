@@ -9,7 +9,8 @@ import {showNotification} from 'Frontend/../target/flow-frontend/a-notification'
 import DispatchCarrier from 'Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier';
 import LogEntry from 'Frontend/generated/com/xor/holdall/data/model/LogEntry';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
-import SalesOrderBackorderStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderBackorderStatus';
+import SalesOrderBackorderStatus
+    from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderBackorderStatus';
 import SalesOrderItem from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderItem';
 import SalesOrderRefundStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderRefundStatus';
 import SalesOrderStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderStatus';
@@ -55,38 +56,27 @@ export class SingleSalesOrderViewComponent extends View {
 
     @state()
     showReadyForDispatchConfirmation: boolean = false;
-
-    private shippingDetailsBinder = new Binder<SOShippingDetails, SOShippingDetailsModel>(this, SOShippingDetailsModel);
-
     @state()
     savingShippingDetails: boolean = false;
-
     @state()
     showRefund: boolean = false;
-
     @state()
     showCompleteRefund: boolean = false;
-
     @state()
     refundItems: SalesOrderItem[] = [];
-
     @state()
     refundAmount = 0;
-
     @state()
     dispatchCarriers: DispatchCarrier[] = [];
-
     refundReason = '';
     refundResonItems: string[] = ['Stock Damaged', 'Physical stock not available'];
-
     @state()
     processingRefund = false;
-
     @state()
     isRefundAccess: boolean = false;
-
     @state()
     showCancelProcessingConfirmDialog: boolean = false;
+    private shippingDetailsBinder = new Binder<SOShippingDetails, SOShippingDetailsModel>(this, SOShippingDetailsModel);
 
     render() {
         if (!this.order || !this.order.customer) {
@@ -514,7 +504,8 @@ export class SingleSalesOrderViewComponent extends View {
                             this.order.orderStatus == SalesOrderStatus.DELIVERED)
                             ? html`
                                 <div class="flex flex-col p-m pb-0">
-                                    <vaadin-button theme="secondary contrast" @click=${() => OrderUtils.printPackagingSlip(this.order)}
+                                    <vaadin-button theme="secondary contrast"
+                                                   @click=${() => OrderUtils.printPackagingSlip(this.order)}
                                     >Print Packaging Slip
                                     </vaadin-button
                                     >
@@ -749,7 +740,7 @@ export class SingleSalesOrderViewComponent extends View {
             return;
         }
 
-        const result = await AdminSalesOrderEndpoint.initateCompleteRefund(this.order.id!, this.refundReason);
+        const result = await AdminSalesOrderEndpoint.initiateCompleteRefund(this.order.id!, this.refundReason);
         if (result) {
             this.showRefund = false;
             this.clearRefundForm();
@@ -799,7 +790,7 @@ export class SingleSalesOrderViewComponent extends View {
             return;
         }
 
-        const result = await AdminSalesOrderEndpoint.initateRefund(
+        const result = await AdminSalesOrderEndpoint.initiateRefund(
             this.order.id!,
             this.refundItems,
             this.refundAmount,
@@ -844,6 +835,173 @@ export class SingleSalesOrderViewComponent extends View {
         });
 
         return totalAvailableRefundAmt;
+    }
+
+    refundItemChanged(soItem: SalesOrderItem, value: number) {
+        var found = false;
+        this.refundItems.map((item) => {
+            if (item.id === soItem.id) {
+                found = true;
+                item.refundedQuantity = value;
+            }
+        });
+
+        if (!found) {
+            var refundedItem = {} as SalesOrderItem;
+            refundedItem.approvalStatus = soItem.approvalStatus;
+            refundedItem.discount = soItem.discount;
+            refundedItem.id = soItem.id;
+            refundedItem.price = soItem.price;
+            refundedItem.product = soItem.product;
+            refundedItem.quantity = soItem.quantity;
+            refundedItem.refundReason = soItem.refundReason;
+            refundedItem.refundedQuantity = value;
+            refundedItem.tax = soItem.tax;
+            refundedItem.variation = soItem.variation;
+
+            this.refundItems.push(refundedItem);
+        }
+
+        var totalRefundAmt = 0;
+        this.refundItems.map((item) => {
+            var refundQtyAmt = item.refundedQuantity * (item.price! - item.price! * (item.discount! / 100));
+            var refundTax = refundQtyAmt * (item.tax! / 100);
+            totalRefundAmt += refundQtyAmt + refundTax;
+        });
+
+        this.refundAmount = totalRefundAmt;
+    }
+
+    async loadOrder() {
+        this.order = await AdminSalesOrderEndpoint.get(this.order.id!);
+    }
+
+    initMarkAsreadyForDispatch() {
+        this.showReadyForDispatchConfirmation = true;
+    }
+
+    async markCurrentSelectedToReadyForDispatch() {
+        if (this.savingShippingDetails) {
+            return;
+        }
+
+        this.savingShippingDetails = true;
+        const result = await AdminSalesOrderEndpoint.markAsReadyForDispatch(this.order.id!);
+        if (result.result) {
+            AppNotification.showSuccess('Order successfully updated');
+            this.loadOrder();
+            this.showReadyForDispatchConfirmation = false;
+        } else {
+            AppNotification.showError(result.message!);
+        }
+
+        this.savingShippingDetails = false;
+    }
+
+    sendPaymentLinkToCustomer() {
+    }
+
+    openPaymentLink() {
+        if (!this.order) {
+            AppNotification.showError('Something went wrong, please try again!');
+        }
+
+        window.open(this.order.paymentInfo.paymentURL, '_blank')!.focus();
+    }
+
+    copyPaymentLinkToClipboard() {
+        if (!this.order) {
+            AppNotification.showError('Something went wrong, please try again!');
+        }
+
+        navigator.clipboard.writeText(this.order.paymentInfo.paymentURL).then(() => {
+            AppNotification.showSuccess('Payment link coped to clipboard!');
+        });
+    }
+
+    async cancelProcessing() {
+        if (!this.order) {
+            return;
+        }
+
+        if (this.order.orderStatus === SalesOrderStatus.PENDING_PAYMNET) {
+            await this.cancelOrder();
+            this.showCancelProcessingConfirmDialog = false;
+            return;
+        }
+
+        var result = await AdminSalesOrderEndpoint.cancelOrderFromProcessing(this.order.id!);
+        AppNotification.showSuccess('Order ' + this.order.orderNo + ' is cancelled');
+        if (result) {
+            await this.loadOrder();
+        }
+        this.showCancelProcessingConfirmDialog = false;
+    }
+
+    async cancelOrder() {
+        if (!this.order) {
+            return;
+        }
+
+        var result = await AdminSalesOrderEndpoint.cancelOrder(this.order.id!);
+        AppNotification.showSuccess('Order ' + this.order.orderNo + ' is cancelled');
+        if (result) {
+            await this.loadOrder();
+        }
+        this.showCancelProcessingConfirmDialog = false;
+    }
+
+    initShippingDetails() {
+        if (!this.dispatchCarriers || this.dispatchCarriers.length <= 0) {
+            AppNotification.showError('Please add dispatch carrieres!');
+            return;
+        }
+        this.showShippingDetails = true;
+    }
+
+    editShippingDetails() {
+        this.shippingDetailsBinder.read(this.order.shippingDetails);
+        this.showShippingDetails = true;
+    }
+
+    async saveShippingDetails() {
+        if (this.savingShippingDetails) {
+            return;
+        }
+
+        var validate = await this.shippingDetailsBinder.validate();
+        if (validate.length > 0) {
+            return;
+        }
+
+        this.savingShippingDetails = true;
+        const shippingDetails = this.shippingDetailsBinder.value;
+        const result = await AdminSalesOrderEndpoint.addShippingDetails(shippingDetails, this.order.id!);
+
+        if (result) {
+            showNotification('Details sucessfully updated!', {
+                duration: 4000,
+                position: 'top-stretch',
+                theme: 'success',
+            });
+
+            this.loadOrder();
+            this.showShippingDetails = false;
+        }
+
+        this.savingShippingDetails = false;
+    }
+
+    clearShippingDetailsForm() {
+        this.shippingDetailsBinder.clear();
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        this.classList.add('w-full');
+        this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
+        this.isAdmin = appStore.isSystemAdmin;
+        this.isRefundAccess = appStore.isSystemAdmin || appStore.isContrinutor || appStore.isEditor;
     }
 
     private orderNoteRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<LogEntry>) => {
@@ -1019,42 +1177,6 @@ export class SingleSalesOrderViewComponent extends View {
         );
     };
 
-    refundItemChanged(soItem: SalesOrderItem, value: number) {
-        var found = false;
-        this.refundItems.map((item) => {
-            if (item.id === soItem.id) {
-                found = true;
-                item.refundedQuantity = value;
-            }
-        });
-
-        if (!found) {
-            var refundedItem = {} as SalesOrderItem;
-            refundedItem.approvalStatus = soItem.approvalStatus;
-            refundedItem.discount = soItem.discount;
-            refundedItem.id = soItem.id;
-            refundedItem.price = soItem.price;
-            refundedItem.product = soItem.product;
-            refundedItem.quantity = soItem.quantity;
-            refundedItem.refundReason = soItem.refundReason;
-            refundedItem.refundedQuantity = value;
-            refundedItem.restConnectionData = soItem.restConnectionData;
-            refundedItem.tax = soItem.tax;
-            refundedItem.variation = soItem.variation;
-
-            this.refundItems.push(refundedItem);
-        }
-
-        var totalRefundAmt = 0;
-        this.refundItems.map((item) => {
-            var refundQtyAmt = item.refundedQuantity * (item.price! - item.price! * (item.discount! / 100));
-            var refundTax = refundQtyAmt * (item.tax! / 100);
-            totalRefundAmt += refundQtyAmt + refundTax;
-        });
-
-        this.refundAmount = totalRefundAmt;
-    }
-
     private productRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesOrderItem>) => {
         const soItem = model.item;
         var featuredImage =
@@ -1079,136 +1201,4 @@ export class SingleSalesOrderViewComponent extends View {
             root
         );
     };
-
-    async loadOrder() {
-        this.order = await AdminSalesOrderEndpoint.get(this.order.id!);
-    }
-
-    initMarkAsreadyForDispatch() {
-        this.showReadyForDispatchConfirmation = true;
-    }
-
-    async markCurrentSelectedToReadyForDispatch() {
-        if (this.savingShippingDetails) {
-            return;
-        }
-
-        this.savingShippingDetails = true;
-        const result = await AdminSalesOrderEndpoint.markAsReadyForDispatch(this.order.id!);
-        if (result.result) {
-            AppNotification.showSuccess('Order successfully updated');
-            this.loadOrder();
-            this.showReadyForDispatchConfirmation = false;
-        } else {
-            AppNotification.showError(result.message!);
-        }
-
-        this.savingShippingDetails = false;
-    }
-
-    sendPaymentLinkToCustomer() {
-    }
-
-    openPaymentLink() {
-        if (!this.order) {
-            AppNotification.showError('Something went wrong, please try again!');
-        }
-
-        window.open(this.order.paymentInfo.paymentURL, '_blank')!.focus();
-    }
-
-    copyPaymentLinkToClipboard() {
-        if (!this.order) {
-            AppNotification.showError('Something went wrong, please try again!');
-        }
-
-        navigator.clipboard.writeText(this.order.paymentInfo.paymentURL).then(() => {
-            AppNotification.showSuccess('Payment link coped to clipboard!');
-        });
-    }
-
-    async cancelProcessing() {
-        if (!this.order) {
-            return;
-        }
-
-        if (this.order.orderStatus === SalesOrderStatus.PENDING_PAYMNET) {
-            await this.cancelOrder();
-            this.showCancelProcessingConfirmDialog = false;
-            return;
-        }
-
-        var result = await AdminSalesOrderEndpoint.cancelOrderFromProcessing(this.order.id!);
-        AppNotification.showSuccess('Order ' + this.order.orderNo + ' is cancelled');
-        if (result) {
-            await this.loadOrder();
-        }
-        this.showCancelProcessingConfirmDialog = false;
-    }
-
-    async cancelOrder() {
-        if (!this.order) {
-            return;
-        }
-
-        var result = await AdminSalesOrderEndpoint.cancelOrder(this.order.id!);
-        AppNotification.showSuccess('Order ' + this.order.orderNo + ' is cancelled');
-        if (result) {
-            await this.loadOrder();
-        }
-        this.showCancelProcessingConfirmDialog = false;
-    }
-
-    initShippingDetails() {
-        if (!this.dispatchCarriers || this.dispatchCarriers.length <= 0) {
-            AppNotification.showError('Please add dispatch carrieres!');
-            return;
-        }
-        this.showShippingDetails = true;
-    }
-
-    editShippingDetails() {
-        this.shippingDetailsBinder.read(this.order.shippingDetails);
-        this.showShippingDetails = true;
-    }
-
-    async saveShippingDetails() {
-        if (this.savingShippingDetails) {
-            return;
-        }
-
-        var validate = await this.shippingDetailsBinder.validate();
-        if (validate.length > 0) {
-            return;
-        }
-
-        this.savingShippingDetails = true;
-        const shippingDetails = this.shippingDetailsBinder.value;
-        const result = await AdminSalesOrderEndpoint.addShippingDetails(shippingDetails, this.order.id!);
-
-        if (result) {
-            showNotification('Details sucessfully updated!', {
-                duration: 4000,
-                position: 'top-stretch',
-                theme: 'success',
-            });
-
-            this.loadOrder();
-            this.showShippingDetails = false;
-        }
-
-        this.savingShippingDetails = false;
-    }
-
-    clearShippingDetailsForm() {
-        this.shippingDetailsBinder.clear();
-    }
-
-    async connectedCallback() {
-        super.connectedCallback();
-        this.classList.add('w-full');
-        this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
-        this.isAdmin = appStore.isSystemAdmin;
-        this.isRefundAccess = appStore.isSystemAdmin || appStore.isContrinutor || appStore.isEditor;
-    }
 }

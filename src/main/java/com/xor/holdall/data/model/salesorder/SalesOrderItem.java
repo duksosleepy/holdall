@@ -2,22 +2,18 @@ package com.xor.holdall.data.model.salesorder;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
 import com.xor.holdall.data.model.postal.PostalState;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import dev.hilla.Nonnull;
 
 import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
-public class SalesOrderItem extends AbstractEntity implements HasRestConnectionExternalData {
+public class SalesOrderItem extends AbstractEntity {
 
     @Nonnull
     @NotNull
@@ -59,12 +55,6 @@ public class SalesOrderItem extends AbstractEntity implements HasRestConnectionE
     @Transient
     @Nullable
     private PostalState billingState;
-
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "sales_order_item_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
 
     @Transient
     private String productName;
@@ -143,16 +133,6 @@ public class SalesOrderItem extends AbstractEntity implements HasRestConnectionE
 
     public void setDiscount(Double discount) {
         this.discount = discount;
-    }
-
-    @Override
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return restConnectionData;
-    }
-
-    @Override
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
     }
 
     public Double getRefundedQuantity() {

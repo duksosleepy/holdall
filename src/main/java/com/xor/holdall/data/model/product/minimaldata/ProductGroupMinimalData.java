@@ -165,14 +165,14 @@ public class ProductGroupMinimalData {
     private Double calculateMaxSalePrice(ProductGroup fromGroup) {
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
-            return fromGroup.getPrice().getSalePrice();
+            return fromGroup.getPrice().getPrice();
         }
 
         var maxPrice = 0d;
 
         for (ProductVariation variation : fromGroup.getVariations()) {
-            if (maxPrice < variation.getPrice().getSalePrice()) {
-                maxPrice = variation.getPrice().getSalePrice();
+            if (maxPrice < variation.getPrice().getPrice()) {
+                maxPrice = variation.getPrice().getPrice();
             }
         }
 
@@ -181,14 +181,14 @@ public class ProductGroupMinimalData {
 
     private Double calculateMinSalePrice(ProductGroup fromGroup) {
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
-            return fromGroup.getPrice().getSalePrice();
+            return fromGroup.getPrice().getPrice();
         }
 
         var minPrice = 0d;
 
         for (ProductVariation variation : fromGroup.getVariations()) {
-            if (minPrice == 0 || minPrice > variation.getPrice().getSalePrice()) {
-                minPrice = variation.getPrice().getSalePrice();
+            if (minPrice == 0 || minPrice > variation.getPrice().getPrice()) {
+                minPrice = variation.getPrice().getPrice();
             }
         }
 

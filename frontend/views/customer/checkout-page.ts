@@ -16,7 +16,8 @@ import '@vaadin/vertical-layout';
 import {showNotification} from 'Frontend/../target/flow-frontend/a-notification';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
-import CustomerShippingAddress from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerShippingAddress';
+import CustomerShippingAddress
+    from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerShippingAddress';
 import {
     CustomerEndpoint,
     ProductEndpoint,
@@ -32,7 +33,7 @@ import {View} from 'Frontend/view';
 import {html, render} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
-import {PmtFailedResponse, PmtRequest, Razorpay} from 'razorpay-checkout';
+import {PmtFailedResponse} from 'razorpay-checkout';
 import './components/postal-address-form';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
 import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
@@ -41,688 +42,698 @@ declare var Instamojo: any;
 
 @customElement('checkout-page')
 export class CheckoutPage extends View implements BeforeEnterObserver {
-  @state()
-  currentCustomer: Customer = {} as Customer;
+    @state()
+    currentCustomer: Customer = {} as Customer;
 
-  @state()
-  errorMessage = '';
+    @state()
+    errorMessage = '';
 
-  @state()
-  showNewAddressDialog: boolean = false;
+    @state()
+    showNewAddressDialog: boolean = false;
 
-  @state()
-  currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
+    @state()
+    currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
 
-  @state()
-  selectedShippingAddressId: number = -1;
+    @state()
+    selectedShippingAddressId: number = -1;
 
-  termsAccepted: boolean = false;
-  addressId: any;
+    termsAccepted: boolean = false;
+    addressId: any;
 
-  paymentstatus: string = '';
-  showPaymentCanceled: boolean = false;
+    paymentstatus: string = '';
+    showPaymentCanceled: boolean = false;
 
-  @state()
-  orderPlaced = false;
+    @state()
+    orderPlaced = false;
 
-  @state()
-  orderError = false;
+    @state()
+    orderError = false;
 
-  @state()
-  shippingDialogError = false;
+    @state()
+    shippingDialogError = false;
 
-  @state()
-  processingOrder = false;
+    @state()
+    processingOrder = false;
 
-  @state()
-  processingPayment = false;
+    @state()
+    processingPayment = false;
 
-  @state()
-  showPaymentFailed: boolean = false;
+    @state()
+    showPaymentFailed: boolean = false;
 
-  @state()
-  loadingData: boolean = false;
+    @state()
+    loadingData: boolean = false;
 
-  @state()
-  cartValid = false;
+    @state()
+    cartValid = false;
 
-  @state()
-  isBackOrder = false;
+    @state()
+    isBackOrder = false;
 
-  paymentMethod: string = CommonUIUtils.PAYMENT_METHOD_INSTAMOJO;
+    paymentMethod: string = CommonUIUtils.PAYMENT_METHOD_INSTAMOJO;
 
-  recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
+    recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
 
-  render() {
-    if (this.loadingData) {
-      return html`<div class="xorapp-page-loading-indicator"></div>`;
-    }
+    render() {
+        if (this.loadingData) {
+            return html`
+                <div class="xorapp-page-loading-indicator"></div>`;
+        }
 
-    if (!this.currentCustomer || !this.currentCustomer.id) {
-      return html`<div class="container">
-        <div class="flex flex-row p-xl">
-          <h2 class="text-error">Oops! Something went please logging out and logging in again</h2>
-        </div>
-      </div>`;
-    }
-
-    if (this.orderError) {
-      return html`<div class="container min-h-70vh">
-        <div class="flex flex-col content-center items-center p-l m-l">
-          <h1 class="m-0 mb-m text-error"><vaadin-icon icon="vaadin:close-circle"></vaadin-icon></h1>
-          <h2 class="text-error">Your order can not be processed, Please check your mobile no</h2>
-          <span class="text-error">Unable to process order</span>
-        </div>
-      </div>`;
-    }
-
-    if (this.orderPlaced) {
-      return html`<div class="container min-h-70vh">
-        <div class="flex flex-col content-center items-center p-l m-l">
-          <h1 class="m-0 mb-m text-success"><vaadin-icon icon="vaadin:check-circle"></vaadin-icon></h1>
-          <h2 class="text-success">Thank you for your order!</h2>
-          <span class="text-success">Your Order is placed</span>
-        </div>
-      </div>`;
-    }
-
-    if (this.showPaymentFailed || this.showPaymentCanceled) {
-      return html`<div class="container min-h-70vh">
-        <div class="flex flex-col content-center items-center p-l m-l">
-          <h1 class="m-0 mb-m text-error"><vaadin-icon icon="vaadin:close-circle"></vaadin-icon></h1>
-          <h1 class="m-0">Sorry! Your payment has failed.</h1>
-          <span class="mb-m">Please try again</span>
-          <vaadin-button theme="primary" @click="${() => Router.go('/shop')}">Browse Products</vaadin-button>
-        </div>
-      </div>`;
-    }
-
-    var userCart = Array.from(localCart.userCart.values());
-    if (userCart.length <= 0) {
-      return html`<div class="container min-h-70vh">
-        <div class="flex flex-col content-center items-center p-l m-l">
-          <h1 class="m-0 mb-m text-success text-3xl"><vaadin-icon icon="vaadin:clock"></vaadin-icon></h1>
-          <h1 class="m-0">Your Payment is under review.</h1>
-          <span class="mb-m"
-            >Please chceck in the <strong>Orders</strong> section of
-            <strong><a href="/my-account">My Account</a></strong> for further updates</span
-          >
-        </div>
-      </div>`;
-    }
-
-    var subTotal = localCart.calculateCartSubtotal();
-    var discount = localCart.calculateCartDiscount();
-    var shipping = localCart.calculateShipping();
-
-    var totalTax = localCart.calculateTotalTax();
-    var total: number = subTotal + shipping + totalTax - discount;
-    total = CommonUIUtils.roundUpTwoDecimals(total);
-
-    var billingAddress = this.currentCustomer.parentBusiness
-      ? this.currentCustomer.parentBusiness.billingAddress!
-      : this.currentCustomer.billingAddress!;
-
-    var gst = this.currentCustomer.parentBusiness ? this.currentCustomer.parentBusiness.gstNo! : '';
-
-    // var shippingAddresses = this.currentCustomer.shippingAddresses?.filter((addr) => {
-    //   return addr?.address.state === billingAddress.state;
-    // });
-    var shippingAddresses = this.currentCustomer.shippingAddresses!;
-    console.log(shippingAddresses);
-
-    return html`<div class="container">
-        <div class="flex flex-row p-xl pt-0 gap-xl">
-          <div class="address-details flex-1 mt-xl">
-            <div class="billing-details">
-              <h2>BILLING DETAILS</h2>
-              <div class="flex text-l flex-col bg-contrast-10 p-m border border-contrast-20 mb-m">
-                ${gst && gst.length > 0
-                  ? CommonUIUtils.parsePostalAddressWithGSTInStringHTML(billingAddress, gst)
-                  : CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)}
-              </div>
-            </div>
-            <div class="shipping-details">
-              <h2>SELECT SHIPPING ADDRESS</h2>
-              <div class="shipping-details-data border-b border-contrast-10 pb-m mb-m flex">
-                <vaadin-radio-group
-                  theme="address-card-group"
-                  class="relative mb-m flex-1"
-                  @value-changed=${(evt: CustomEvent) => (this.addressId = evt.detail.value)}
-                >
-                  ${shippingAddresses && shippingAddresses.length > 0
-                    ? html`${shippingAddresses.map((shippingAddr, index) => {
-                        var selectAddress = false;
-                        if (this.selectedShippingAddressId > 0) {
-                          console.log(
-                            'Comparing 1::: ' + shippingAddr?.id + ' with 2:::' + this.selectedShippingAddressId
-                          );
-
-                          selectAddress = shippingAddr?.id == this.selectedShippingAddressId;
-                        } else if (index == 0) {
-                          selectAddress = true;
-                        }
-                        if (selectAddress) {
-                          return html`
-                            <vaadin-radio-button theme="address-card" value="${shippingAddr?.id!}" checked>
-                              <div
-                                slot="label"
-                                class="address-card-container address-card-container-checkout flex flex-col border border-contrast-20 mr-s p-s"
-                              >
-                                <div class="address-details h-full">
-                                  <div>${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}</div>
-                                </div>
-                                <div class="flex gap-s buttons-container z-index-3 justify-end">
-                                  <vaadin-button
-                                    theme="tertiary small"
-                                    @click="${() => this.editShippingAddress(shippingAddr!)}"
-                                    >Edit</vaadin-button
-                                  >
-                                  <vaadin-button
-                                    theme="error tertiary small"
-                                    @click="${() => this.deleteShippingAddress(shippingAddr!)}"
-                                    >Delete</vaadin-button
-                                  >
-                                </div>
-                              </div>
-                            </vaadin-radio-button>
-                          `;
-                        } else {
-                          return html`
-                            <vaadin-radio-button theme="address-card" value="${shippingAddr?.id!}">
-                              <div
-                                slot="label"
-                                class="address-card-container address-card-container-checkout flex flex-col border border-contrast-20 mr-s p-s"
-                              >
-                                <div class="address-details h-full">
-                                  <div>${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}</div>
-                                </div>
-                                <div class="flex gap-s buttons-container z-index-3 justify-end">
-                                  <vaadin-button
-                                    theme="tertiary small"
-                                    @click="${() => this.editShippingAddress(shippingAddr!)}"
-                                    >Edit</vaadin-button
-                                  >
-                                  <vaadin-button
-                                    theme="error tertiary small"
-                                    @click="${() => this.deleteShippingAddress(shippingAddr!)}"
-                                    >Delete</vaadin-button
-                                  >
-                                </div>
-                              </div>
-                            </vaadin-radio-button>
-                          `;
-                        }
-                      })}`
-                    : html`<div class="p-m bg-error-10 text-l text-error">Please add shipping address</div>`}
-                </vaadin-radio-group>
-              </div>
-              <vaadin-button theme="primary" @click="${() => (this.showNewAddressDialog = true)}"
-                ><vaadin-icon class="mb-xs mr-s" icon="lumo:plus"></vaadin-icon>Create new shipping
-                address</vaadin-button
-              >
-            </div>
-          </div>
-          <div class="order-summary flex-1 bg-contrast-5 shadow-xs p-m  mt-l">
-            <h2 class="text-center">Order Summary</h2>
-            <div class="p-m bg-base">
-              <div class="cart-items border-b border-contrast-70 mt-0 pt-0 pb-m">
-                ${userCart.map((cartItem) => {
-                  var hasVariation = cartItem.variation != undefined;
-                  var salePrice = hasVariation
-                    ? cartItem.variation?.price.salePrice!
-                    : cartItem.product.price.salePrice!;
-                  var variationNames = '';
-                  if (hasVariation) {
-                    for (let index = 0; index < cartItem.variation!.attributeItems!.length; index++) {
-                      const attrItem = cartItem.variation!.attributeItems![index];
-                      variationNames += attrItem?.attribute?.name + ': ' + attrItem?.name;
-                      if (index + 1 < cartItem.variation!.attributeItems!.length) {
-                        variationNames += ', ';
-                      }
-                    }
-                  }
-
-                  return html`
-                    <div class="flex">
-                      <h5 class="flex-1 mt-xs">
-                        ${hasVariation ? cartItem.variation?.name + ' (' + variationNames + ')' : cartItem.product.name}
-                      </h5>
-                      <div>
-                        <span class="text-m text-primary mr-xs">${cartItem.quantity}</span><span class="text-xs">x</span
-                        ><span class="text-m ml-xs">₹${salePrice}</span> =
-                        <span class="text-m ml-xs">₹${salePrice * cartItem.quantity}</span>
-                      </div>
+        if (!this.currentCustomer || !this.currentCustomer.id) {
+            return html`
+                <div class="container">
+                    <div class="flex flex-row p-xl">
+                        <h2 class="text-error">Oops! Something went please logging out and logging in again</h2>
                     </div>
-                  `;
-                })}
-              </div>
-              <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                <h5 class="flex-1">Subtotal</h5>
-                <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(subTotal)}</span>
-              </div>
-              <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                </div>`;
+        }
+
+        if (this.orderError) {
+            return html`
+                <div class="container min-h-70vh">
+                    <div class="flex flex-col content-center items-center p-l m-l">
+                        <h1 class="m-0 mb-m text-error">
+                            <vaadin-icon icon="vaadin:close-circle"></vaadin-icon>
+                        </h1>
+                        <h2 class="text-error">Your order can not be processed, Please check your mobile no</h2>
+                        <span class="text-error">Unable to process order</span>
+                    </div>
+                </div>`;
+        }
+
+        if (this.orderPlaced) {
+            return html`
+                <div class="container min-h-70vh">
+                    <div class="flex flex-col content-center items-center p-l m-l">
+                        <h1 class="m-0 mb-m text-success">
+                            <vaadin-icon icon="vaadin:check-circle"></vaadin-icon>
+                        </h1>
+                        <h2 class="text-success">Thank you for your order!</h2>
+                        <span class="text-success">Your Order is placed</span>
+                    </div>
+                </div>`;
+        }
+
+        if (this.showPaymentFailed || this.showPaymentCanceled) {
+            return html`
+                <div class="container min-h-70vh">
+                    <div class="flex flex-col content-center items-center p-l m-l">
+                        <h1 class="m-0 mb-m text-error">
+                            <vaadin-icon icon="vaadin:close-circle"></vaadin-icon>
+                        </h1>
+                        <h1 class="m-0">Sorry! Your payment has failed.</h1>
+                        <span class="mb-m">Please try again</span>
+                        <vaadin-button theme="primary" @click="${() => Router.go('/shop')}">Browse Products
+                        </vaadin-button>
+                    </div>
+                </div>`;
+        }
+
+        var userCart = Array.from(localCart.userCart.values());
+        if (userCart.length <= 0) {
+            return html`
+                <div class="container min-h-70vh">
+                    <div class="flex flex-col content-center items-center p-l m-l">
+                        <h1 class="m-0 mb-m text-success text-3xl">
+                            <vaadin-icon icon="vaadin:clock"></vaadin-icon>
+                        </h1>
+                        <h1 class="m-0">Your Payment is under review.</h1>
+                        <span class="mb-m"
+                        >Please chceck in the <strong>Orders</strong> section of
+            <strong><a href="/my-account">My Account</a></strong> for further updates</span
+                        >
+                    </div>
+                </div>`;
+        }
+
+        var subTotal = localCart.calculateCartSubtotal();
+        var discount = localCart.calculateCartDiscount();
+        var shipping = localCart.calculateShipping();
+
+        var totalTax = localCart.calculateTotalTax();
+        var total: number = subTotal + shipping + totalTax - discount;
+        total = CommonUIUtils.roundUpTwoDecimals(total);
+
+        var billingAddress = this.currentCustomer.parentBusiness
+            ? this.currentCustomer.parentBusiness.billingAddress!
+            : this.currentCustomer.billingAddress!;
+
+        var gst = this.currentCustomer.parentBusiness ? this.currentCustomer.parentBusiness.gstNo! : '';
+
+        // var shippingAddresses = this.currentCustomer.shippingAddresses?.filter((addr) => {
+        //   return addr?.address.state === billingAddress.state;
+        // });
+        var shippingAddresses = this.currentCustomer.shippingAddresses!;
+        console.log(shippingAddresses);
+
+        return html`
+            <div class="container">
+                <div class="flex flex-row p-xl pt-0 gap-xl">
+                    <div class="address-details flex-1 mt-xl">
+                        <div class="billing-details">
+                            <h2>BILLING DETAILS</h2>
+                            <div class="flex text-l flex-col bg-contrast-10 p-m border border-contrast-20 mb-m">
+                                ${gst && gst.length > 0
+                                        ? CommonUIUtils.parsePostalAddressWithGSTInStringHTML(billingAddress, gst)
+                                        : CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)}
+                            </div>
+                        </div>
+                        <div class="shipping-details">
+                            <h2>SELECT SHIPPING ADDRESS</h2>
+                            <div class="shipping-details-data border-b border-contrast-10 pb-m mb-m flex">
+                                <vaadin-radio-group
+                                        theme="address-card-group"
+                                        class="relative mb-m flex-1"
+                                        @value-changed=${(evt: CustomEvent) => (this.addressId = evt.detail.value)}
+                                >
+                                    ${shippingAddresses && shippingAddresses.length > 0
+                                            ? html`${shippingAddresses.map((shippingAddr, index) => {
+                                                var selectAddress = false;
+                                                if (this.selectedShippingAddressId > 0) {
+                                                    console.log(
+                                                            'Comparing 1::: ' + shippingAddr?.id + ' with 2:::' + this.selectedShippingAddressId
+                                                    );
+
+                                                    selectAddress = shippingAddr?.id == this.selectedShippingAddressId;
+                                                } else if (index == 0) {
+                                                    selectAddress = true;
+                                                }
+                                                if (selectAddress) {
+                                                    return html`
+                                                        <vaadin-radio-button theme="address-card"
+                                                                             value="${shippingAddr?.id!}" checked>
+                                                            <div
+                                                                    slot="label"
+                                                                    class="address-card-container address-card-container-checkout flex flex-col border border-contrast-20 mr-s p-s"
+                                                            >
+                                                                <div class="address-details h-full">
+                                                                    <div>
+                                                                        ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                    </div>
+                                                                </div>
+                                                                <div class="flex gap-s buttons-container z-index-3 justify-end">
+                                                                    <vaadin-button
+                                                                            theme="tertiary small"
+                                                                            @click="${() => this.editShippingAddress(shippingAddr!)}"
+                                                                    >Edit
+                                                                    </vaadin-button
+                                                                    >
+                                                                    <vaadin-button
+                                                                            theme="error tertiary small"
+                                                                            @click="${() => this.deleteShippingAddress(shippingAddr!)}"
+                                                                    >Delete
+                                                                    </vaadin-button
+                                                                    >
+                                                                </div>
+                                                            </div>
+                                                        </vaadin-radio-button>
+                                                    `;
+                                                } else {
+                                                    return html`
+                                                        <vaadin-radio-button theme="address-card"
+                                                                             value="${shippingAddr?.id!}">
+                                                            <div
+                                                                    slot="label"
+                                                                    class="address-card-container address-card-container-checkout flex flex-col border border-contrast-20 mr-s p-s"
+                                                            >
+                                                                <div class="address-details h-full">
+                                                                    <div>
+                                                                        ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                    </div>
+                                                                </div>
+                                                                <div class="flex gap-s buttons-container z-index-3 justify-end">
+                                                                    <vaadin-button
+                                                                            theme="tertiary small"
+                                                                            @click="${() => this.editShippingAddress(shippingAddr!)}"
+                                                                    >Edit
+                                                                    </vaadin-button
+                                                                    >
+                                                                    <vaadin-button
+                                                                            theme="error tertiary small"
+                                                                            @click="${() => this.deleteShippingAddress(shippingAddr!)}"
+                                                                    >Delete
+                                                                    </vaadin-button
+                                                                    >
+                                                                </div>
+                                                            </div>
+                                                        </vaadin-radio-button>
+                                                    `;
+                                                }
+                                            })}`
+                                            : html`
+                                                <div class="p-m bg-error-10 text-l text-error">Please add shipping
+                                                    address
+                                                </div>`}
+                                </vaadin-radio-group>
+                            </div>
+                            <vaadin-button theme="primary" @click="${() => (this.showNewAddressDialog = true)}"
+                            >
+                                <vaadin-icon class="mb-xs mr-s" icon="lumo:plus"></vaadin-icon>
+                                Create new shipping
+                                address
+                            </vaadin-button
+                            >
+                        </div>
+                    </div>
+                    <div class="order-summary flex-1 bg-contrast-5 shadow-xs p-m  mt-l">
+                        <h2 class="text-center">Order Summary</h2>
+                        <div class="p-m bg-base">
+                            <div class="cart-items border-b border-contrast-70 mt-0 pt-0 pb-m">
+                                ${userCart.map((cartItem) => {
+                                    var hasVariation = cartItem.variation != undefined;
+                                    var salePrice = hasVariation
+                                            ? cartItem.variation?.price.price!
+                                            : cartItem.product.price.price!;
+                                    var variationNames = '';
+                                    if (hasVariation) {
+                                        for (let index = 0; index < cartItem.variation!.attributeItems!.length; index++) {
+                                            const attrItem = cartItem.variation!.attributeItems![index];
+                                            variationNames += attrItem?.attribute?.name + ': ' + attrItem?.name;
+                                            if (index + 1 < cartItem.variation!.attributeItems!.length) {
+                                                variationNames += ', ';
+                                            }
+                                        }
+                                    }
+
+                                    return html`
+                                        <div class="flex">
+                                            <h5 class="flex-1 mt-xs">
+                                                ${hasVariation ? cartItem.variation?.name + ' (' + variationNames + ')' : cartItem.product.name}
+                                            </h5>
+                                            <div>
+                                                <span class="text-m text-primary mr-xs">${cartItem.quantity}</span><span
+                                                    class="text-xs">x</span
+                                            ><span class="text-m ml-xs">₹${salePrice}</span> =
+                                                <span class="text-m ml-xs">₹${salePrice * cartItem.quantity}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                })}
+                            </div>
+                            <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                                <h5 class="flex-1">Subtotal</h5>
+                                <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(subTotal)}</span>
+                            </div>
+                                <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                 <h5 class="flex-1">Discount</h5>
                 <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(discount)}</span>
               </div> -->
-              <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                                <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                 <h5 class="flex-1">Your Total</h5>
                 <span class="text-m text-secondary"
                   >₹${CommonUIUtils.createTrimedDisplayAmount(subTotal - discount)}</span
                 >
               </div> -->
-              <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                <h5 class="flex-1">Shipping</h5>
-                <span class="text-m text-secondary"
-                  >${shipping >= 0 ? 'Flat rate: ₹' + shipping : 'Free Shipping: ₹0'}</span
-                >
-              </div>
-              <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                <h5 class="flex-1">Total GST</h5>
-                <span class="text-m text-secondary">₹${totalTax}</span>
-              </div>
-              <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                <h3 class="flex-1">Total</h3>
-                <span class="text-m text-primary">${'₹' + total}</span>
-              </div>
-              <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
-                <vaadin-radio-group
-                  label="Payment Method"
-                  theme="horizontal"
-                  @value-changed="${(evt: CustomEvent) => {
-                    this.paymentMethod = evt.detail.value;
-                  }}"
-                >
-                  <vaadin-radio-button
-                    value="${CommonUIUtils.PAYMENT_METHOD_INSTAMOJO}"
-                    label="InstaMojo"
-                    checked
-                  ></vaadin-radio-button>
-                </vaadin-radio-group>
-              </div>
-              <div class="mt-l">
-                <div class="flex flex-col">
-                  <ul class="p-0 pl-l">
-                    <li>No returns on any order.</li>
-                    <li>Products can be exchanged only for another size of the same product</li>
-                    <li>
-                      Exchanges are allowed only once. Exchanges are available only within 7 days after date of order
-                      received
-                    </li>
-                    <li>No exchange on Bloomers and Socks</li>
-                    <li>Delivery charge of Rs. 90 applicable on exchanges</li>
-                    <li class="font-bold">I have read the size chart before placing the order</li>
-                  </ul>
+                            <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                                <h5 class="flex-1">Shipping</h5>
+                                <span class="text-m text-secondary"
+                                >${shipping >= 0 ? 'Flat rate: ₹' + shipping : 'Free Shipping: ₹0'}</span
+                                >
+                            </div>
+                            <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                                <h5 class="flex-1">Total Tax</h5>
+                                <span class="text-m text-secondary">₹${totalTax}</span>
+                            </div>
+                            <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                                <h3 class="flex-1">Total</h3>
+                                <span class="text-m text-primary">${'₹' + total}</span>
+                            </div>
+                            <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
+                                <vaadin-radio-group
+                                        label="Payment Method"
+                                        theme="horizontal"
+                                        @value-changed="${(evt: CustomEvent) => {
+                                            this.paymentMethod = evt.detail.value;
+                                        }}"
+                                >
+                                    <vaadin-radio-button
+                                            value="${CommonUIUtils.PAYMENT_METHOD_INSTAMOJO}"
+                                            label="InstaMojo"
+                                            checked
+                                    ></vaadin-radio-button>
+                                </vaadin-radio-group>
+                            </div>
+                            <div class="mt-l">
+                                <div class="flex flex-col">
+                                    <ul class="p-0 pl-l">
+                                        <li>No returns on any order.</li>
+                                        <li>Products can be exchanged only for another size of the same product</li>
+                                        <li>
+                                            Exchanges are allowed only once. Exchanges are available only within 7 days
+                                            after date of order
+                                            received
+                                        </li>
+                                        <li>No exchange on Bloomers and Socks</li>
+                                        <li>Delivery charge of Rs. 90 applicable on exchanges</li>
+                                        <li class="font-bold">I have read the size chart before placing the order</li>
+                                    </ul>
+                                </div>
+                                <vaadin-checkbox
+                                        @checked-changed=${(evt: CustomEvent) => (this.termsAccepted = evt.detail.value)}
+                                        label="I have read and agree to the website terms and conditions"
+                                ></vaadin-checkbox>
+                            </div>
+                            <div class="mt-l">
+                                <vaadin-button class="w-full" theme="primary" @click=${() => this.placeOrder()}
+                                >Place Order and Pay
+                                </vaadin-button
+                                >
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <vaadin-checkbox
-                  @checked-changed=${(evt: CustomEvent) => (this.termsAccepted = evt.detail.value)}
-                  label="I have read and agree to the website terms and conditions"
-                ></vaadin-checkbox>
-              </div>
-              <div class="mt-l">
-                <vaadin-button class="w-full" theme="primary" @click=${() => this.placeOrder()}
-                  >Place Order and Pay</vaadin-button
-                >
-              </div>
             </div>
-          </div>
-        </div>
-      </div>
-      <vaadin-dialog
-        theme="no-padding"
-        aria-label="Create new shipping address"
-        .opened="${this.showNewAddressDialog}"
-        @opened-changed="${(e: CustomEvent) => {
-          this.showNewAddressDialog = e.detail.value;
-        }}"
-        .renderer="${guard([this.shippingDialogError, this.currentEditShippingAddress], () => this.dialogRenderer)}"
-      ></vaadin-dialog>
+            <vaadin-dialog
+                    theme="no-padding"
+                    aria-label="Create new shipping address"
+                    .opened="${this.showNewAddressDialog}"
+                    @opened-changed="${(e: CustomEvent) => {
+                        this.showNewAddressDialog = e.detail.value;
+                    }}"
+                    .renderer="${guard([this.shippingDialogError, this.currentEditShippingAddress], () => this.dialogRenderer)}"
+            ></vaadin-dialog>
 
-      <vaadin-dialog
-        aria-label="Processing Order"
-        no-close-on-esc
-        no-close-on-outside-click
-        .opened="${this.processingOrder}"
-        @opened-changed="${(e: CustomEvent) => (this.processingOrder = e.detail.value)}"
-        .renderer="${guard([], () => (root: HTMLElement) => {
-          render(
-            html`
-              <vaadin-vertical-layout theme="spacing" style="width: 300px; max-width: 100%; align-items: stretch;">
-                <span>Please Wait while your order is being processed</span>
-              </vaadin-vertical-layout>
-            `,
-            root
-          );
-        })}"
-      ></vaadin-dialog
-      ><vaadin-dialog
-        aria-label="Processing Payment"
-        no-close-on-esc
-        no-close-on-outside-click
-        .opened="${this.processingPayment}"
-        @opened-changed="${(e: CustomEvent) => (this.processingPayment = e.detail.value)}"
-        .renderer="${guard([], () => (root: HTMLElement) => {
-          render(
-            html`
-              <vaadin-vertical-layout theme="spacing" style="width: 300px; max-width: 100%; align-items: stretch;">
-                <span>Please Wait while your order is being processed</span>
-              </vaadin-vertical-layout>
-            `,
-            root
-          );
-        })}"
-      ></vaadin-dialog>`;
-  }
-
-  async checkIfCartValid() {
-    var userCart = Array.from(localCart.userCart.values());
-    var valid = true;
-    var backOrder = false;
-
-    for (let index = 0; index < userCart.length; index++) {
-      const cartItem = userCart[index];
-      var hasVariation = cartItem.variation != undefined;
-      var isAvailableForBackOrder = this.isAvailableForBackOrder(hasVariation ? cartItem.variation! : cartItem.product);
-      var currentStock = await this.fetchProductStock(hasVariation ? cartItem.variation?.id! : cartItem.product.id!);
-
-      if (!isAvailableForBackOrder && currentStock < cartItem.quantity) {
-        valid = false;
-      }
-
-      if (isAvailableForBackOrder && currentStock < cartItem.quantity) {
-        backOrder = true;
-      }
+            <vaadin-dialog
+                    aria-label="Processing Order"
+                    no-close-on-esc
+                    no-close-on-outside-click
+                    .opened="${this.processingOrder}"
+                    @opened-changed="${(e: CustomEvent) => (this.processingOrder = e.detail.value)}"
+                    .renderer="${guard([], () => (root: HTMLElement) => {
+                        render(
+                                html`
+                                    <vaadin-vertical-layout theme="spacing"
+                                                            style="width: 300px; max-width: 100%; align-items: stretch;">
+                                        <span>Please Wait while your order is being processed</span>
+                                    </vaadin-vertical-layout>
+                                `,
+                                root
+                        );
+                    })}"
+            ></vaadin-dialog
+            >
+            <vaadin-dialog
+                    aria-label="Processing Payment"
+                    no-close-on-esc
+                    no-close-on-outside-click
+                    .opened="${this.processingPayment}"
+                    @opened-changed="${(e: CustomEvent) => (this.processingPayment = e.detail.value)}"
+                    .renderer="${guard([], () => (root: HTMLElement) => {
+                        render(
+                                html`
+                                    <vaadin-vertical-layout theme="spacing"
+                                                            style="width: 300px; max-width: 100%; align-items: stretch;">
+                                        <span>Please Wait while your order is being processed</span>
+                                    </vaadin-vertical-layout>
+                                `,
+                                root
+                        );
+                    })}"
+            ></vaadin-dialog>`;
     }
 
-    this.isBackOrder = backOrder;
-    this.cartValid = valid;
-  }
+    async checkIfCartValid() {
+        var userCart = Array.from(localCart.userCart.values());
+        var valid = true;
+        var backOrder = false;
 
-  async fetchProductStock(id: number) {
-    var current = await ProductEndpoint.getAvailableQuantity(id);
-    return current ? current : 0;
-  }
+        for (let index = 0; index < userCart.length; index++) {
+            const cartItem = userCart[index];
+            var hasVariation = cartItem.variation != undefined;
+            var isAvailableForBackOrder = this.isAvailableForBackOrder(hasVariation ? cartItem.variation! : cartItem.product);
+            var currentStock = await this.fetchProductStock(hasVariation ? cartItem.variation?.id! : cartItem.product.id!);
 
-  isAvailableForBackOrder(product: Product) {
-    if (product && product.backOrderDetails.allowBackOrders) {
-      if (product.backOrderDetails.allowAllUsers) {
-        return true;
-      }
+            if (!isAvailableForBackOrder && currentStock < cartItem.quantity) {
+                valid = false;
+            }
 
-      if (appStore.loggedIn) {
-        for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
-          const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
-          if (appStore.currentUser.id === allowdUser?.id) {
-            return true;
-          }
+            if (isAvailableForBackOrder && currentStock < cartItem.quantity) {
+                backOrder = true;
+            }
         }
-      }
 
-      return false;
+        this.isBackOrder = backOrder;
+        this.cartValid = valid;
     }
 
-    return false;
-  }
-
-  async deleteShippingAddress(address: CustomerShippingAddress) {
-    var result = await CustomerEndpoint.deleteShippingAddress(address, this.currentCustomer.id!);
-    if (result) {
-      this.refreshCustomerData();
+    async fetchProductStock(id: number) {
+        var current = await ProductEndpoint.getAvailableQuantity(id);
+        return current ? current : 0;
     }
-  }
 
-  editShippingAddress(shippingAddr: CustomerShippingAddress) {
-    this.currentEditShippingAddress = shippingAddr;
-    this.showNewAddressDialog = true;
-  }
+    isAvailableForBackOrder(product: Product) {
+        if (product && product.backOrderDetails.allowBackOrders) {
+            if (product.backOrderDetails.allowAllUsers) {
+                return true;
+            }
 
-  dialogRenderer = (root: HTMLElement) => {
-    if (!this.currentEditShippingAddress) {
-      return render(
-        html`<postal-address-form
-          @on-error=${() => {
-            this.shippingDialogError = true;
-          }}
-          @on-error-reset=${() => {
-            this.shippingDialogError = false;
-          }}
-          @on-save=${(evt: CustomEvent) => {
-            this.selectedShippingAddressId = evt.detail.createdAddressId;
-            console.log(this.selectedShippingAddressId);
+            if (appStore.loggedIn) {
+                for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
+                    const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
+                    if (appStore.currentUser.id === allowdUser?.id) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        return false;
+    }
+
+    async deleteShippingAddress(address: CustomerShippingAddress) {
+        var result = await CustomerEndpoint.deleteShippingAddress(address, this.currentCustomer.id!);
+        if (result) {
             this.refreshCustomerData();
-          }}
-          @on-cancel=${() => {
-            this.showNewAddressDialog = false;
-          }}
-          .currentCustomer=${this.currentCustomer}
-          .postalStates="${[this.currentCustomer.billingAddress?.state]}"
-        ></postal-address-form>`,
-        root
-      );
-    } else {
-      return render(
-        html`<postal-address-form
-          .toEditAddress=${this.currentEditShippingAddress}
-          @on-error=${() => {
-            this.shippingDialogError = true;
-          }}
-          @on-error-reset=${() => {
-            this.shippingDialogError = false;
-            this.currentEditShippingAddress = undefined;
-            this.showNewAddressDialog = false;
-          }}
-          @on-save=${(evt: CustomEvent) => {
-            this.currentEditShippingAddress = undefined;
-            this.selectedShippingAddressId = evt.detail.createdAddressId;
-            console.log(this.selectedShippingAddressId);
-            this.refreshCustomerData();
-          }}
-          @on-cancel=${() => {
-            this.currentEditShippingAddress = undefined;
-            this.showNewAddressDialog = false;
-          }}
-          .currentCustomer=${this.currentCustomer}
-          .postalStates="${[this.currentCustomer.billingAddress?.state]}"
-        ></postal-address-form>`,
-        root
-      );
-    }
-  };
-
-  async placeOrder() {
-    if (!this.cartValid) {
-      return;
+        }
     }
 
-    if (this.processingOrder) {
-      return;
-    }
-    this.processingOrder = true;
-
-    const token = await this.recaptcha.execute('submit');
-    var valid = await RecaptchaEndpoint.validateToken(token);
-    if (!valid.result) {
-      AppNotification.showError('Captcha validation failed, Please try again');
-      this.processingOrder = false;
-      return;
+    editShippingAddress(shippingAddr: CustomerShippingAddress) {
+        this.currentEditShippingAddress = shippingAddr;
+        this.showNewAddressDialog = true;
     }
 
-    if (!this.termsAccepted) {
-      AppNotification.showError('Please accept terms and conditions');
-      this.processingOrder = false;
-      return;
-    }
+    dialogRenderer = (root: HTMLElement) => {
+        if (!this.currentEditShippingAddress) {
+            return render(
+                html`
+                    <postal-address-form
+                            @on-error=${() => {
+                                this.shippingDialogError = true;
+                            }}
+                            @on-error-reset=${() => {
+                                this.shippingDialogError = false;
+                            }}
+                            @on-save=${(evt: CustomEvent) => {
+                                this.selectedShippingAddressId = evt.detail.createdAddressId;
+                                console.log(this.selectedShippingAddressId);
+                                this.refreshCustomerData();
+                            }}
+                            @on-cancel=${() => {
+                                this.showNewAddressDialog = false;
+                            }}
+                            .currentCustomer=${this.currentCustomer}
+                            .postalStates="${[this.currentCustomer.billingAddress?.state]}"
+                    ></postal-address-form>`,
+                root
+            );
+        } else {
+            return render(
+                html`
+                    <postal-address-form
+                            .toEditAddress=${this.currentEditShippingAddress}
+                            @on-error=${() => {
+                                this.shippingDialogError = true;
+                            }}
+                            @on-error-reset=${() => {
+                                this.shippingDialogError = false;
+                                this.currentEditShippingAddress = undefined;
+                                this.showNewAddressDialog = false;
+                            }}
+                            @on-save=${(evt: CustomEvent) => {
+                                this.currentEditShippingAddress = undefined;
+                                this.selectedShippingAddressId = evt.detail.createdAddressId;
+                                console.log(this.selectedShippingAddressId);
+                                this.refreshCustomerData();
+                            }}
+                            @on-cancel=${() => {
+                                this.currentEditShippingAddress = undefined;
+                                this.showNewAddressDialog = false;
+                            }}
+                            .currentCustomer=${this.currentCustomer}
+                            .postalStates="${[this.currentCustomer.billingAddress?.state]}"
+                    ></postal-address-form>`,
+                root
+            );
+        }
+    };
 
-    if (!this.addressId || this.addressId <= 0) {
-      showNotification('Please select delivery address', {
-        position: 'middle',
-        theme: 'error',
-        duration: 4000,
-      });
+    async placeOrder() {
+        if (!this.cartValid) {
+            return;
+        }
 
-      this.processingOrder = false;
-      return;
-    }
+        if (this.processingOrder) {
+            return;
+        }
+        this.processingOrder = true;
 
-    if (appStore.isCompanyUser) {
-      var subTotal = localCart.calculateCartSubtotal();
-      var discount = localCart.calculateCartDiscount();
-      var shipping = localCart.calculateShipping();
-      var totalTax = localCart.calculateTotalTax();
-      var total = subTotal + shipping + totalTax - discount;
+        const token = await this.recaptcha.execute('submit');
+        var valid = await RecaptchaEndpoint.validateToken(token);
+        if (!valid.result) {
+            AppNotification.showError('Captcha validation failed, Please try again');
+            this.processingOrder = false;
+            return;
+        }
 
-      if (total > 45000) {
-        showNotification(
-          'Your account has a limit of 45000 per transaction, please remove some items from cart to continue',
-          {
-            position: 'middle',
-            theme: 'error',
-            duration: 4000,
-          }
-        );
+        if (!this.termsAccepted) {
+            AppNotification.showError('Please accept terms and conditions');
+            this.processingOrder = false;
+            return;
+        }
 
+        if (!this.addressId || this.addressId <= 0) {
+            showNotification('Please select delivery address', {
+                position: 'middle',
+                theme: 'error',
+                duration: 4000,
+            });
+
+            this.processingOrder = false;
+            return;
+        }
+
+        var result = await SalesOrderEndpoint.placeOrderForCurrentCart(this.addressId);
+        if (result.result) {
+            setTimeout(() => {
+                this.orderPlaced = true;
+            }, 4000);
+
+            localCart.refreshCart();
+            await this.performPayment(result.resultData!);
+            this.processingOrder = false;
+        } else {
+            this.addressId = -1;
+            this.termsAccepted = false;
+
+            showNotification('Trouble communicating with server, please try after some time', {
+                position: 'middle',
+                theme: 'error',
+                duration: 4000,
+            });
+        }
         this.processingOrder = false;
-        return;
-      }
     }
 
-    var result = await SalesOrderEndpoint.placeOrderForCurrentCart(this.addressId);
-    if (result.result) {
-      setTimeout(() => {
-        this.orderPlaced = true;
-      }, 4000);
-
-      localCart.refreshCart();
-      await this.performPayment(result.resultData!);
-      this.processingOrder = false;
-    } else {
-      this.addressId = -1;
-      this.termsAccepted = false;
-
-      showNotification('Trouble communicating with server, please try after some time', {
-        position: 'middle',
-        theme: 'error',
-        duration: 4000,
-      });
-    }
-    this.processingOrder = false;
-  }
-
-  async performPayment(order: SalesOrder) {
-    if (appStore.isCompanyUser) {
-      this.addressId = -1;
-      this.termsAccepted = false;
-      Router.go('/order-confirmation/');
+    async performPayment(order: SalesOrder) {
+        var total = order.totalAmount!;
+        if (this.paymentMethod == CommonUIUtils.PAYMENT_METHOD_INSTAMOJO) {
+            this.performInstamojoPayPayment(total, order);
+        }
     }
 
-    var total = order.totalAmount!;
-    if (this.paymentMethod == CommonUIUtils.PAYMENT_METHOD_INSTAMOJO) {
-      this.performInstamojoPayPayment(total, order);
-    }
-  }
+    async performInstamojoPayPayment(total: number, order: SalesOrder) {
+        var result = await SalesOrderEndpoint.createInstamojoOrder(total, order);
+        if (!result.result) {
+            var json = JSON.parse(result.message!);
+            var message = json.phone && json.phone.length > 0 ? json.phone[0] : json;
+            AppNotification.showError(message);
+            this.orderError = true;
+            await SalesOrderEndpoint.revertOrder(order, 'Invalid user details');
+            return;
+        }
 
-  async performInstamojoPayPayment(total: number, order: SalesOrder) {
-    var result = await SalesOrderEndpoint.createInstamojoOrder(total, order);
-    if (!result.result) {
-      var json = JSON.parse(result.message!);
-      var message = json.phone && json.phone.length > 0 ? json.phone[0] : json;
-      AppNotification.showError(message);
-      this.orderError = true;
-      await SalesOrderEndpoint.revertOrder(order, 'Invalid user details');
-      return;
-    }
+        var updatedOrder = result.resultData as SalesOrder;
 
-    var updatedOrder = result.resultData as SalesOrder;
-
-    Instamojo.configure({
-      handlers: {
-        onOpen: (response: any) => {},
-        onClose: (response: any) => {},
-        onSuccess: (response: any) => {
-          // this.paymentSuccessInstamojo(response.paymentId, order);
-        },
-        onFailure: (response: any) => {
-          this.paymentFailedError(order, 'Payment failed');
-        },
-      },
-    });
-    Instamojo.open(updatedOrder.paymentInfo.paymentURL);
-  }
-
-  async paymentFailed(order: SalesOrder, response: PmtFailedResponse) {
-    await SalesOrderEndpoint.paymentFailed(order, response.error.reason);
-    this.showPaymentFailed = true;
-  }
-
-  async paymentFailedError(order: SalesOrder, error: string) {
-    await SalesOrderEndpoint.paymentFailed(order, error);
-    this.showPaymentFailed = true;
-  }
-
-  openPostPage(url: string, data: Map<string, any>) {
-    var form = document.createElement('form');
-    document.body.appendChild(form);
-    form.method = 'post';
-    form.action = url;
-
-    data.forEach((value, key, map) => {
-      var input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = key;
-      input.value = value;
-      form.appendChild(input);
-    });
-
-    form.submit();
-    document.body.removeChild(form);
-  }
-
-  async refreshCustomerData() {
-    this.loadingData = true;
-    this.currentCustomer = await UserInfoEndpoint.getCurrentCustomerInfo();
-    this.loadingData = false;
-  }
-
-  async connectedCallback() {
-    super.connectedCallback();
-    this.refreshCustomerData();
-    var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
-    this.recaptcha = await load(siteKey);
-  }
-
-  async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
-    if (!appStore.loggedIn) {
-      return _commands.redirect('/login-register/');
+        Instamojo.configure({
+            handlers: {
+                onOpen: (response: any) => {
+                },
+                onClose: (response: any) => {
+                },
+                onSuccess: (response: any) => {
+                    // this.paymentSuccessInstamojo(response.paymentId, order);
+                },
+                onFailure: (response: any) => {
+                    this.paymentFailedError(order, 'Payment failed');
+                },
+            },
+        });
+        Instamojo.open(updatedOrder.paymentInfo.paymentURL);
     }
 
-    if (appStore.isCompanyUser) {
-      return _commands.redirect('/checkout-rm');
-    }
-
-    await this.checkIfCartValid();
-
-    if (!_location.params.paymentstatus) {
-      if (!isNaN(+_location.params.orderid)) {
-        SalesOrderEndpoint.hardDeleteOrder(+_location.params.orderid);
-        this.showPaymentCanceled = true;
-      }
-      return;
-    }
-
-    if (isNaN(+_location.params.paymentstatus)) {
-      this.paymentstatus = _location.params.paymentstatus.toString();
-
-      if (this.paymentstatus == 'success') {
-        this.addressId = -1;
-        this.termsAccepted = false;
-        return _commands.redirect('/order-confirmation/');
-      } else if (this.paymentstatus == 'paymentfailed') {
+    async paymentFailed(order: SalesOrder, response: PmtFailedResponse) {
+        await SalesOrderEndpoint.paymentFailed(order, response.error.reason);
         this.showPaymentFailed = true;
-      } else if (this.paymentstatus == 'canceled') {
-        this.showPaymentCanceled = true;
-      }
     }
 
-    return;
-  }
+    async paymentFailedError(order: SalesOrder, error: string) {
+        await SalesOrderEndpoint.paymentFailed(order, error);
+        this.showPaymentFailed = true;
+    }
+
+    openPostPage(url: string, data: Map<string, any>) {
+        var form = document.createElement('form');
+        document.body.appendChild(form);
+        form.method = 'post';
+        form.action = url;
+
+        data.forEach((value, key, map) => {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = value;
+            form.appendChild(input);
+        });
+
+        form.submit();
+        document.body.removeChild(form);
+    }
+
+    async refreshCustomerData() {
+        this.loadingData = true;
+        this.currentCustomer = await UserInfoEndpoint.getCurrentCustomerInfo();
+        this.loadingData = false;
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        this.refreshCustomerData();
+        var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
+        this.recaptcha = await load(siteKey);
+    }
+
+    async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
+        if (!appStore.loggedIn) {
+            return _commands.redirect('/login-register/');
+        }
+
+        await this.checkIfCartValid();
+
+        if (!_location.params.paymentstatus) {
+            if (!isNaN(+_location.params.orderid)) {
+                SalesOrderEndpoint.hardDeleteOrder(+_location.params.orderid);
+                this.showPaymentCanceled = true;
+            }
+            return;
+        }
+
+        if (isNaN(+_location.params.paymentstatus)) {
+            this.paymentstatus = _location.params.paymentstatus.toString();
+
+            if (this.paymentstatus == 'success') {
+                this.addressId = -1;
+                this.termsAccepted = false;
+                return _commands.redirect('/order-confirmation/');
+            } else if (this.paymentstatus == 'paymentfailed') {
+                this.showPaymentFailed = true;
+            } else if (this.paymentstatus == 'canceled') {
+                this.showPaymentCanceled = true;
+            }
+        }
+
+        return;
+    }
 }

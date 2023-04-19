@@ -1,0 +1,70 @@
+package com.xor.holdall.data.model.purchase;
+
+
+import com.xor.groundwork.annotations.gwsearch.GWSearch;
+import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
+import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.domain.model.entities.AuditableEntity;
+import org.springframework.data.domain.Sort;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
+
+@Entity
+@SoftDeleteAndFetch
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"vendorName", "contactPersonName", "contactPersonEmail", "contactPersonMobile"}, defaultSortProperties = {
+        "companyName"}, defaultSortDirection = Sort.Direction.DESC)
+public class Vendor extends AuditableEntity {
+
+    @NotBlank
+    @Column(columnDefinition = "text default ''")
+    private String companyName;
+
+    @NotBlank
+    @Column(columnDefinition = "text default ''")
+    private String contactPersonName;
+
+    @NotBlank
+    @Column(columnDefinition = "text default ''")
+    @Size(min = 1, max = 400)
+    private String contactPersonEmail;
+
+    @NotBlank
+    @Column(columnDefinition = "text default ''")
+    @Size(min = 1, max = 14)
+    private String contactPersonMobile;
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String vendorName) {
+        this.companyName = vendorName;
+    }
+
+    public String getContactPersonName() {
+        return contactPersonName;
+    }
+
+    public void setContactPersonName(String contactPersonName) {
+        this.contactPersonName = contactPersonName;
+    }
+
+    public String getContactPersonEmail() {
+        return contactPersonEmail;
+    }
+
+    public void setContactPersonEmail(String contactPersonEmail) {
+        this.contactPersonEmail = contactPersonEmail;
+    }
+
+    public String getContactPersonMobile() {
+        return contactPersonMobile;
+    }
+
+    public void setContactPersonMobile(String contactPersonMobile) {
+        this.contactPersonMobile = contactPersonMobile;
+    }
+}

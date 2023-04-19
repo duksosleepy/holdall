@@ -1,6 +1,7 @@
 package com.xor.holdall.data.model.salesorder.minimaldata;
 
 import com.xor.holdall.data.model.salesorder.*;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import dev.hilla.Nonnull;
 
 import java.time.LocalDateTime;
@@ -20,6 +21,8 @@ public class SalesOrderMinimalData {
 
     @Nonnull
     private String customerMobileNo;
+
+    private Warehouse warehouse;
 
     @Nonnull
     private String invoicePath;
@@ -51,6 +54,7 @@ public class SalesOrderMinimalData {
     @Nonnull
     private SOShippingDetails shippingDetails = new SOShippingDetails();
 
+
     public SalesOrderMinimalData(SalesOrder order) {
         this.id = order.getId();
         this.orderNo = order.getOrderNo();
@@ -67,6 +71,7 @@ public class SalesOrderMinimalData {
         this.refundStatus = order.getRefundStatus();
         this.shippingDetails = order.getShippingDetails();
         this.isExchangeOrder = order.isExchangeOrder();
+        this.warehouse = order.getWarehouse();
     }
 
     public Long getId() {
@@ -107,6 +112,14 @@ public class SalesOrderMinimalData {
 
     public void setCustomerMobileNo(String customerMobileNo) {
         this.customerMobileNo = customerMobileNo;
+    }
+
+    public Warehouse getWarehouse() {
+        return warehouse;
+    }
+
+    public void setWarehouse(Warehouse warehouse) {
+        this.warehouse = warehouse;
     }
 
     public String getInvoicePath() {

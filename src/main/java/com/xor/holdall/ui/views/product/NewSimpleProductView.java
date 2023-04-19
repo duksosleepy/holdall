@@ -3,7 +3,6 @@ package com.xor.holdall.ui.views.product;
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -19,16 +18,19 @@ import com.vaadin.flow.data.binder.BeanValidationBinder;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.BinderValidationStatus;
 import com.vaadin.flow.router.*;
-import com.xor.groundwork.domain.model.user.AppUser;
-import com.xor.groundwork.domain.repositories.AppUserDataRepository;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.holdall.data.model.product.ProductGroup;
+import com.xor.holdall.data.model.product.WarehouseOpeningStock;
+import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.product.masters.ProductUnit;
 import com.xor.holdall.data.model.product.masters.TaxClass;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.repository.product.master.BrandRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.repository.product.master.ProductUnitRepository;
 import com.xor.holdall.data.repository.product.master.TaxClassRepository;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.data.service.product.ProductGroupService;
 import com.xor.holdall.ui.views.media.AppMediaMultiSelectorField;
@@ -41,98 +43,96 @@ import com.xor.vaadinstarter.ui.utils.css.FontSize;
 import com.xor.vaadinstarter.ui.views.HasConfirmation;
 import com.xor.vaadinstarter.ui.views.HasNotifications;
 import com.xor.vaadinstarter.utils.SecurityUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.security.RolesAllowed;
+import java.util.HashSet;
+import java.util.Set;
 
 @Tag("new-simple-product-view")
 @Route(value = AppConstants.PAGE_NEW_SIMPLE_PRODUCT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_NEW_SIMPLE_PRODUCT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER})
 public class NewSimpleProductView extends Div implements HasNotifications, HasConfirmation, HasUrlParameter<Long> {
+    private final ProductGroupService service;
+    private final WarehouseRepository warehouseRepository;
     private TextField name;
     private TextField sku;
-    private NumberField availableStock;
-    private Checkbox allowBackOrders;
-    private Checkbox allowBackOrdersAllUsers;
-    private MultiSelectComboBox<AppUser> backOrdersAllowedUsers;
-    private TextField hsnCode;
+    private MultiSelectComboBox<ProductCategory> productCategory;
+    private TextField barCode;
+    private ComboBox<Brand> brand;
+    //    private Checkbox allowBackOrders;
+//    private Checkbox allowBackOrdersAllUsers;
+//    private MultiSelectComboBox<AppUser> backOrdersAllowedUsers;
+    //    private TextField hsnCode;
+
     private TextArea description;
-    private NumberField salePrice;
     private NumberField price;
     private ComboBox<TaxClass> taxClass;
-
     private AppMediaSingleSelectorField featuredImage;
     private AppMediaMultiSelectorField imgGallery;
-    private AppMediaMultiSelectorField sizeGuide;
-
+    //    private AppMediaMultiSelectorField sizeGuide;
     private ComboBox<ProductUnit> productUnit;
 
-//    private NumberField length;
-//    private NumberField width;
-//    private NumberField height;
-//    private NumberField weight;
-
-    private MultiSelectComboBox<ProductCategory> productCategory;
-
+    private OpeningStockField openingStock;
     private Button saveButton;
     private Button cancelButton;
-
     private Binder<ProductGroup> binder = new BeanValidationBinder<>(ProductGroup.class);
-
-    private final ProductGroupService service;
     private String successCaption = "Product Successfully Created";
 
     private ProductGroup editGroup;
 
     @Autowired
     public NewSimpleProductView(ProductGroupService service, AppMediaService mediaService,
-            ProductCategoryRepository categoryRepo,
-            ProductUnitRepository unitRepo,
-            TaxClassRepository taxClassRepo, AppUserDataRepository appUserRepo) {
+                                ProductCategoryRepository categoryRepo,
+                                ProductUnitRepository unitRepo,
+                                TaxClassRepository taxClassRepo, BrandRepository brandRepository, WarehouseRepository warehouseRepository) {
         this.service = service;
-        setupLayout(mediaService, categoryRepo, unitRepo, taxClassRepo, appUserRepo);
+        this.warehouseRepository = warehouseRepository;
+        setupLayout(mediaService, categoryRepo, unitRepo, taxClassRepo, brandRepository, warehouseRepository);
         setupBinder();
     }
 
     private void setupLayout(AppMediaService mediaService, ProductCategoryRepository categoryRepo,
-            ProductUnitRepository unitRepo,
-            TaxClassRepository taxClassRepo, AppUserDataRepository appUserRepo) {
+                             ProductUnitRepository unitRepo, TaxClassRepository taxClassRepo,
+                             BrandRepository brandRepository, WarehouseRepository warehouseRepository) {
         name = new TextField("Product Name");
         name.setPlaceholder("Enter product name");
 
         sku = new TextField("Product SKU");
         sku.setPlaceholder("Enter SKU");
 
-        availableStock = new NumberField("Available Stock");
-        availableStock.setPlaceholder("Enter Stock");
+//        allowBackOrders = new Checkbox("Allow backorders?");
+//        allowBackOrders.addValueChangeListener(evt -> {
+//            allowBackOrdersAllUsers.setVisible(evt.getValue());
+//            backOrdersAllowedUsers.setVisible(evt.getValue() && !allowBackOrdersAllUsers.getValue());
+//        });
+//
+//        allowBackOrdersAllUsers = new Checkbox("Allow backorders for all users?");
+//        allowBackOrdersAllUsers.addValueChangeListener(evt -> {
+//            backOrdersAllowedUsers.setVisible(!evt.getValue());
+//        });
+//
+//        backOrdersAllowedUsers = new MultiSelectComboBox<>("Back order allowed list");
+//        backOrdersAllowedUsers.setItemLabelGenerator(user -> {
+//            return user.getName() + " (" + user.getUsername() + ")";
+//        });
+//        backOrdersAllowedUsers
+//                .setDataProvider(AbstractEntityBackendDataProvider.createInstanceStringFilter(appUserRepo));
 
-        allowBackOrders = new Checkbox("Allow backorders?");
-        allowBackOrders.addValueChangeListener(evt -> {
-            allowBackOrdersAllUsers.setVisible(evt.getValue());
-            backOrdersAllowedUsers.setVisible(evt.getValue() && !allowBackOrdersAllUsers.getValue());
-        });
+        barCode = new TextField("Barcode");
+        barCode.setPlaceholder("Enter Barcode");
 
-        allowBackOrdersAllUsers = new Checkbox("Allow backorders for all users?");
-        allowBackOrdersAllUsers.addValueChangeListener(evt -> {
-            backOrdersAllowedUsers.setVisible(!evt.getValue());
-        });
-
-        backOrdersAllowedUsers = new MultiSelectComboBox<>("Back order allowed list");
-        backOrdersAllowedUsers.setItemLabelGenerator(user -> {
-            return user.getName() + " (" + user.getUsername() + ")";
-        });
-        backOrdersAllowedUsers
-                .setDataProvider(AbstractEntityBackendDataProvider.createInstanceStringFilter(appUserRepo));
-
-        hsnCode = new TextField("HSN Code");
-        hsnCode.setPlaceholder("Enter HSN code");
+        brand = new ComboBox<>("Brand");
+        brand.setPlaceholder("Please select brand");
+        brand.setItemLabelGenerator(Brand::getBrandName);
+        brand.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(brandRepository));
 
         description = new TextArea("Description");
 
-        salePrice = new NumberField("Sale Price");
         price = new NumberField("Price");
 
         taxClass = new ComboBox<>("Tax Class");
@@ -142,21 +142,18 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
         featuredImage = new AppMediaSingleSelectorField(mediaService);
         imgGallery = new AppMediaMultiSelectorField(mediaService);
-        sizeGuide = new AppMediaMultiSelectorField(mediaService);
+//        sizeGuide = new AppMediaMultiSelectorField(mediaService);
 
         productUnit = new ComboBox<>("Product Unit");
         productUnit.setPlaceholder("Select Unit");
         productUnit.setItemLabelGenerator(ProductUnit::getUnit);
         productUnit.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(unitRepo));
 
-//        length = new NumberField("Length");
-//        width = new NumberField("Width");
-//        height = new NumberField("Height");
-//        weight = new NumberField("Weight");
-
         productCategory = new MultiSelectComboBox<>("Product Category");
         productCategory.setPlaceholder("Select Product Category");
         productCategory.setDataProvider(AbstractEntityBackendDataProvider.createInstanceStringFilter(categoryRepo));
+
+        openingStock = new OpeningStockField(warehouseRepository);
 
         Div page = new Div();
         page.addClassName("backend-page");
@@ -171,8 +168,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
         productInfoForm.add(name, 2);
         productInfoForm.add(description, 2);
-        productInfoForm.add(productCategory);
-        productInfoForm.add(productUnit);
+        productInfoForm.add(productCategory, productUnit, brand);
 
         pageBody.add(productInfoForm, createHr());
 
@@ -180,39 +176,35 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         inner1.addClassNames("flex-1", "mr-l");
 
         Div inner2 = new Div();
-        inner2.addClassName("flex-1");
+        inner2.addClassNames("flex-1", "mt-l");
 
         Div container = new Div(inner1, inner2);
-        container.addClassNames("flex", "mt-l");
+        container.addClassNames("flex", "flex-col", "mt-l");
 
-        FormLayout salesInfoForm = new FormLayout(price, salePrice, hsnCode, taxClass);
+        FormLayout salesInfoForm = new FormLayout(price, taxClass);
         inner1.add(UIUtils.createH3Label("Sales Information"));
         inner1.add(salesInfoForm);
 
-        Label backOrderLabel = UIUtils.createLabel(FontSize.M, "Back Order Details");
-        // FormLayout stockInfoForm = new FormLayout(sku, availableStock,
-        // backOrderLabel, allowBackOrders,
-        // allowBackOrdersAllUsers,
-        // backOrdersAllowedUsers);
-        FormLayout stockInfoForm = new FormLayout(sku, backOrderLabel, allowBackOrders,
-                allowBackOrdersAllUsers,
-                backOrdersAllowedUsers);
+//        Label backOrderLabel = UIUtils.createLabel(FontSize.M, "Back Order Details");
+//        FormLayout stockInfoForm = new FormLayout(sku, backOrderLabel, allowBackOrders,
+//                allowBackOrdersAllUsers,
+//                backOrdersAllowedUsers);
+//        stockInfoForm.setColspan(backOrderLabel, 2);
 
-        stockInfoForm.setColspan(sku, 2);
-        stockInfoForm.setColspan(backOrderLabel, 2);
+//        allowBackOrdersAllUsers.setVisible(false);
 
-        allowBackOrdersAllUsers.setVisible(false);
-        // backOrdersAllowedUsers.setVisible(false);
+
+        Label openingStockLabel = UIUtils.createLabel(FontSize.M, "Opening Stock");
+        openingStockLabel.addClassNames("mt-m");
+        FormLayout stockInfoForm = new FormLayout();
+        stockInfoForm.add(sku, 2);
+        stockInfoForm.add(barCode, 2);
+        stockInfoForm.add(openingStockLabel, 2);
+        stockInfoForm.add(openingStock, 2);
+
 
         inner2.add(UIUtils.createH3Label("Stock Information"));
         inner2.add(stockInfoForm);
-
-//        FormLayout shippingForm = new FormLayout(length, width, height, weight);
-//        shippingForm.setResponsiveSteps(new ResponsiveStep("0", 1), new ResponsiveStep("200px", 3));
-//        Label shippingLabel = UIUtils.createH3Label("Shipping");
-//        shippingLabel.addClassNames("mt-l");
-//        inner2.add(shippingLabel);
-//        inner2.add(shippingForm);
 
         pageBody.add(container);
 
@@ -246,10 +238,13 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         Label imgGalleryLabel = UIUtils.createH3Label("Image Gallary");
         imgGalleryLabel.addClassNames("mb-l", "mt-m");
 
+//        sidebar.add(new Div(UIUtils.createH3Label("Featured Image"), featuredImage), createHr(),
+//                new Div(imgGalleryLabel,
+//                        imgGallery),
+//                createHr(), new Div(UIUtils.createH3Label("Size Guide"), sizeGuide), createHr());
         sidebar.add(new Div(UIUtils.createH3Label("Featured Image"), featuredImage), createHr(),
                 new Div(imgGalleryLabel,
-                        imgGallery),
-                createHr(), new Div(UIUtils.createH3Label("Size Guide"), sizeGuide), createHr());
+                        imgGallery), createHr());
 
         page.add(pageBody, sidebar);
         add(page);
@@ -293,7 +288,9 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
             }
 
             if (!editGroup.getBackOrderDetails().getAllowBackOrders()) {
-                editGroup.getBackOrderDetails().getBackOrderAllowedList().clear();
+                if (CollectionUtils.isNotEmpty(editGroup.getBackOrderDetails().getBackOrderAllowedList())) {
+                    editGroup.getBackOrderDetails().getBackOrderAllowedList().clear();
+                }
                 editGroup.getBackOrderDetails().setAllowAllUsers(false);
             }
 
@@ -314,14 +311,14 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
     private void setupBinder() {
         binder.forMemberField(price).bind("price.price");
-        binder.forMemberField(salePrice).bind("price.salePrice");
         binder.forMemberField(taxClass).bind("price.taxClass");
+        binder.forMemberField(openingStock).bind("openingStock");
 //        binder.forMemberField(length).bind("shippingDetails.length");
 //        binder.forMemberField(height).bind("shippingDetails.height");
 //        binder.forMemberField(weight).bind("shippingDetails.weight");
-        binder.forMemberField(allowBackOrders).bind("backOrderDetails.allowBackOrders");
-        binder.forMemberField(allowBackOrdersAllUsers).bind("backOrderDetails.allowAllUsers");
-        binder.forMemberField(backOrdersAllowedUsers).bind("backOrderDetails.backOrderAllowedList");
+//        binder.forMemberField(allowBackOrders).bind("backOrderDetails.allowBackOrders");
+//        binder.forMemberField(allowBackOrdersAllUsers).bind("backOrderDetails.allowAllUsers");
+//        binder.forMemberField(backOrdersAllowedUsers).bind("backOrderDetails.backOrderAllowedList");
         binder.bindInstanceFields(this);
 
         binder.addValueChangeListener(evt -> {
@@ -338,6 +335,23 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
                 binder.readBean(editGroup);
                 successCaption = "Product successfully updated";
             }
+            openingStock.setVisible(false);
+        } else {
+            editGroup = new ProductGroup();
+            var warehouses = CommonUtils.iterableToList(warehouseRepository.findAll());
+            Set<WarehouseOpeningStock> openingStocks = new HashSet<>();
+            if (CollectionUtils.isNotEmpty(warehouses)) {
+                for (var warehouse :
+                        warehouses) {
+                    var warehouseOp = new WarehouseOpeningStock();
+                    warehouseOp.setWarehouse(warehouse);
+                    warehouseOp.setStock(0D);
+                    openingStocks.add(warehouseOp);
+                }
+            }
+            editGroup.setOpeningStock(openingStocks);
+            openingStock.setVisible(true);
+            binder.readBean(editGroup);
         }
     }
 }

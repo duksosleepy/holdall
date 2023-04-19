@@ -1,10 +1,8 @@
 package com.xor.holdall.data.model.salesorder.creditnote;
 
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import com.xor.holdall.data.model.salesorder.SalesOrderItem;
 import com.xor.holdall.data.model.salesorder.exchange.SalesReturnItem;
 import dev.hilla.Nonnull;
@@ -16,7 +14,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-public class CreditNoteItem extends AbstractEntity implements HasRestConnectionExternalData {
+public class CreditNoteItem extends AbstractEntity {
 
     @Nonnull
     @NotNull
@@ -51,12 +49,6 @@ public class CreditNoteItem extends AbstractEntity implements HasRestConnectionE
     @OneToOne
     @JoinColumn(name = "so_return_item_id", nullable = true)
     private SalesReturnItem soReturnItem;
-
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "credit_note_item_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
 
     public CreditNoteItem() {
     }
@@ -135,15 +127,4 @@ public class CreditNoteItem extends AbstractEntity implements HasRestConnectionE
     public void setSoReturnItem(SalesReturnItem soReturnItem) {
         this.soReturnItem = soReturnItem;
     }
-
-    @Override
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return restConnectionData;
-    }
-
-    @Override
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
-    }
-
 }

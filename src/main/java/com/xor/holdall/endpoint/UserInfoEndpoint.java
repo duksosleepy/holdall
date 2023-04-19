@@ -24,7 +24,6 @@ import com.xor.holdall.utils.FVAppUtils;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.annotation.Nullable;
@@ -35,7 +34,6 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
-import java.util.Set;
 
 @Endpoint
 @PermitAll
@@ -48,9 +46,9 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     private final ForgotPasswordDetailsRepository forgotPasswordDetailsRepository;
 
     public UserInfoEndpoint(AppUserService appUserService, AppUserDataRepository userRepo,
-            AppMailSenderHelper optMailSender,
-            CustomerRepository customerRepo, BusinessRepository businessRepo,
-            ForgotPasswordDetailsRepository forgotPasswordDetailsRepository) {
+                            AppMailSenderHelper optMailSender,
+                            CustomerRepository customerRepo, BusinessRepository businessRepo,
+                            ForgotPasswordDetailsRepository forgotPasswordDetailsRepository) {
         this.appUserService = appUserService;
         this.repo = userRepo;
         this.customerRepo = customerRepo;
@@ -201,14 +199,14 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
 
     @Nonnull
     @PermitAll
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     public AppUser getCurrentUserInfo() {
         return repo.findById(GWSecurityUtils.getCurrentAppUser().getId()).orElse(null);
     }
 
     @Nonnull
     @PermitAll
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     public Customer getCurrentCustomerInfo() {
         return customerRepo.findById(GWSecurityUtils.getCurrentAppUser().getId()).orElse(null);
     }
@@ -245,19 +243,13 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
 
     @Nonnull
     @PermitAll
-    public boolean isCompanyUser() {
-        return false;
-    }
-
-    @Nonnull
-    @PermitAll
     public boolean isCurrentUserCustomer() {
         return getCurrentUserInfo() instanceof Customer;
     }
 
     @Nonnull
     @PermitAll
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     public Customer getCurrentIndividualInfo() {
         return customerRepo.findById(GWSecurityUtils.getCurrentAppUser().getId()).orElse(null);
     }
@@ -287,8 +279,8 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     }
 
     @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER })
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER})
     public AppUser findUserById(@Nonnull Long id) {
         return appUserService.findById(id).orElse(null);
     }

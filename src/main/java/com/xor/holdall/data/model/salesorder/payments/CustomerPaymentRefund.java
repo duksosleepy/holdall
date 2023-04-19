@@ -2,18 +2,15 @@ package com.xor.holdall.data.model.salesorder.payments;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 
-import javax.annotation.Nullable;
-import javax.persistence.*;
+import javax.persistence.Entity;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.validation.constraints.NotNull;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
-public class CustomerPaymentRefund extends AuditableEntity implements HasRestConnectionExternalData {
+public class CustomerPaymentRefund extends AuditableEntity {
 
     @JsonIgnore
     @NotNull
@@ -35,13 +32,6 @@ public class CustomerPaymentRefund extends AuditableEntity implements HasRestCon
     @ManyToOne
     @JoinColumn(name = "customer_payment_id")
     private CustomerPayment payment;
-
-    @JsonIgnore
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "customer_payment_refund_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
 
     public SalesOrder getOnOrder() {
         return this.onOrder;
@@ -98,15 +88,4 @@ public class CustomerPaymentRefund extends AuditableEntity implements HasRestCon
     public void setPayment(CustomerPayment payment) {
         this.payment = payment;
     }
-
-    @Override
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return restConnectionData;
-    }
-
-    @Override
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
-    }
-
 }

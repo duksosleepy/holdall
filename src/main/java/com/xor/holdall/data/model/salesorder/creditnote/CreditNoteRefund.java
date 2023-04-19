@@ -2,20 +2,18 @@ package com.xor.holdall.data.model.salesorder.creditnote;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 
 import javax.annotation.Nullable;
-import javax.persistence.*;
+import javax.persistence.Entity;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
-public class CreditNoteRefund extends AbstractEntity implements HasRestConnectionExternalData {
+public class CreditNoteRefund extends AbstractEntity {
 
     @JsonIgnore
     @NotNull
@@ -42,13 +40,6 @@ public class CreditNoteRefund extends AbstractEntity implements HasRestConnectio
     private String referenceNo;
 
     private String description;
-
-    @JsonIgnore
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "credit_note_refund_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
 
     public SalesOrder getOnOrder() {
         return this.onOrder;
@@ -112,15 +103,5 @@ public class CreditNoteRefund extends AbstractEntity implements HasRestConnectio
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    @Override
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return restConnectionData;
-    }
-
-    @Override
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
     }
 }

@@ -90,8 +90,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
-            SystemUserDefaultRoles.STR_ROLE_VIEWER})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public List<@Nonnull DispatchCarrier> getAllAvailableCarriers() {
         return CommonUtils.iterableToList(carrierRepository.findAll());
     }
@@ -140,8 +140,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @NonNull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
-            SystemUserDefaultRoles.STR_ROLE_VIEWER})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesOrder> addShippingDetails(SOShippingDetails details, Long id) {
         SalesOrder salesOrder = this.service.findById(id).orElse(null);
         if (Objects.nonNull(salesOrder)) {
@@ -162,8 +162,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @NonNull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
-            SystemUserDefaultRoles.STR_ROLE_VIEWER})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesOrder> markAsReadyForDispatch(@Nonnull Long orderId) {
         var order = this.service.findById(orderId).orElse(null);
         if (Objects.nonNull(order)) {
@@ -175,21 +175,24 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR})
-    public boolean initateCompleteRefund(@Nonnull Long orderId, @Nonnull String refundReason) {
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
+    public boolean initiateCompleteRefund(@Nonnull Long orderId, @Nonnull String refundReason) {
         return soOperations.initateCompleteRefund(orderId, refundReason);
     }
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR})
-    public boolean initateRefund(@Nonnull Long orderId, @Nonnull List<@Nonnull SalesOrderItem> refundItems,
-                                 @Nonnull Double totalRefundAmount,
-                                 @Nonnull String refundReason) {
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
+    public boolean initiateRefund(@Nonnull Long orderId, @Nonnull List<@Nonnull SalesOrderItem> refundItems,
+                                  @Nonnull Double totalRefundAmount,
+                                  @Nonnull String refundReason) {
         return soOperations.initiateRefund(orderId, refundItems, totalRefundAmount, refundReason);
     }
 
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
     public SalesOrderMinimalData cancelOrder(@Nonnull Long orderId) {
         var order = this.service.findById(orderId).orElse(null);
         if (Objects.nonNull(order)) {
@@ -200,7 +203,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         return null;
     }
 
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
     public SalesOrderMinimalData cancelOrderFromProcessing(@Nonnull Long orderId) {
         var order = this.service.findById(orderId).orElse(null);
         if (Objects.nonNull(order)) {
@@ -212,7 +216,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     }
 
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public SalesOrderMinimalData markOrderDelivered(@Nonnull Long orderId) {
         var order = this.service.findById(orderId).orElse(null);
         if (Objects.nonNull(order)) {
@@ -255,7 +260,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesOrder> placeExchangeOrder(@Nonnull Long orignalOrerId, @Nonnull Long shippingAddressId,
                                                           List<ExchangeCartItem> exchangeCartItems, Double customerTotal, boolean includeShipping,
                                                           String paymentMethod) {
@@ -394,7 +400,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
-            SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN})
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesReturn> getSalesReturn(@Nonnull Long orderId) {
         SalesReturn salesReturn = this.soReturnService.findByPlacedOrderId(orderId,
                 ApprovalStatus.asList());
@@ -407,7 +413,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
-            SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN})
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesReturn> getPendingOrApprovedSalesReturnForOrderId(@Nonnull Long orderId) {
         SalesReturn salesReturn = this.soReturnService.findByForOrderId(orderId,
                 Arrays.asList(ApprovalStatus.PENDING_FOR_APPROVAL, ApprovalStatus.APPROVED));
@@ -419,7 +425,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     }
 
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_VIEWER})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesOrder> approvePendingExchangeOrder(@Nonnull Long orderId) {
         SalesOrder salesOrder = this.service.findById(orderId).orElse(null);
         if (Objects.isNull(salesOrder)) {
@@ -436,7 +443,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     }
 
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_VIEWER})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesOrder> rejectPendingExchangeOrder(@Nonnull Long orderId) {
         SalesOrder salesOrder = this.service.findById(orderId).orElse(null);
         if (Objects.isNull(salesOrder)) {

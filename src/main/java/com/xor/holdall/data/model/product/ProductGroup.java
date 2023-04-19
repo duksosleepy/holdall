@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
-import com.xor.holdall.data.model.product.attribute.ProductAttribute;
-import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
 import org.hibernate.annotations.SortNatural;
@@ -13,21 +11,20 @@ import org.springframework.data.domain.Sort.Direction;
 
 import javax.annotation.Nullable;
 import javax.persistence.*;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "name", "sku" }, defaultSortProperties = {
-        "lastModifiedDate" }, defaultSortDirection = Direction.DESC)
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "sku"}, defaultSortProperties = {
+        "lastModifiedDate"}, defaultSortDirection = Direction.DESC)
 public class ProductGroup extends Product {
 
     @Nullable
-    @ManyToMany
-    @JoinTable(name = "product_group_attributes")
-    private Set<ProductAttribute> productAttributes = new HashSet<>();
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "product_group_id")
+    @SortNatural
+    private SortedSet<ProductGroupAttributeInformation> selectedAttributes = new TreeSet<>();
 
     @JsonManagedReference("variation_product")
     @Nonnull
@@ -35,9 +32,6 @@ public class ProductGroup extends Product {
     @JoinColumn(name = "product_group_id", nullable = true)
     @SortNatural
     private SortedSet<@Nonnull ProductVariation> variations = new TreeSet<>();
-
-    @Transient
-    private Set<ProductAttributeItem> productAttributesItems = new HashSet<>();
 
     @Transient
     private String hasVariations = "";
@@ -50,12 +44,13 @@ public class ProductGroup extends Product {
         this.variations = variations;
     }
 
-    public Set<ProductAttribute> getProductAttributes() {
-        return this.productAttributes;
+    @Nullable
+    public SortedSet<ProductGroupAttributeInformation> getSelectedAttributes() {
+        return selectedAttributes;
     }
 
-    public void setProductAttributes(Set<ProductAttribute> productAttributes) {
-        this.productAttributes = productAttributes;
+    public void setSelectedAttributes(@Nullable SortedSet<ProductGroupAttributeInformation> selectedAttributes) {
+        this.selectedAttributes = selectedAttributes;
     }
 
     public String getHasVariations() {
@@ -64,18 +59,5 @@ public class ProductGroup extends Product {
 
     public void setHasVariations(String hasVariations) {
         this.hasVariations = hasVariations;
-    }
-
-    public Set<ProductAttributeItem> getProductAttributesItems() {
-        if (CollectionUtils.isNotEmpty(variations)) {
-            for (ProductVariation variation : variations) {
-                this.productAttributesItems.addAll(variation.getAttributeItems());
-            }
-        }
-        return this.productAttributesItems;
-    }
-
-    public void setProductAttributesItems(Set<ProductAttributeItem> productAttributesItems) {
-        this.productAttributesItems = productAttributesItems;
     }
 }

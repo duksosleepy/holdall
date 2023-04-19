@@ -1,6 +1,5 @@
 package com.xor.holdall.data.model.salesorder.exchange;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
@@ -8,17 +7,13 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
 import com.xor.groundwork.springboot.rest.JsonDataView;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import org.springframework.data.domain.Sort.Direction;
 
-import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -26,7 +21,7 @@ import java.util.Set;
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "id", "salesReturnNo" }, defaultSortProperties = {
         "creationDate" }, defaultSortDirection = Direction.DESC)
 @JsonIgnoreProperties({ "createdBy", "lastModifiedBy" })
-public class SalesReturn extends ApprovableEntity implements HasRestConnectionExternalData {
+public class SalesReturn extends ApprovableEntity {
 
     private String salesReturnNo;
 
@@ -49,13 +44,6 @@ public class SalesReturn extends ApprovableEntity implements HasRestConnectionEx
     @Column(nullable = false)
     @JsonView({ JsonDataView.MinimalData.class, JsonDataView.CompleteData.class })
     private LocalDate orderDate = LocalDate.now();
-
-    @JsonIgnore
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "sales_return_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
 
     public String getSalesReturnNo() {
         return this.salesReturnNo;
@@ -96,15 +84,4 @@ public class SalesReturn extends ApprovableEntity implements HasRestConnectionEx
     public void setOrderDate(LocalDate orderDate) {
         this.orderDate = orderDate;
     }
-
-    @Override
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return restConnectionData;
-    }
-
-    @Override
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
-    }
-
 }

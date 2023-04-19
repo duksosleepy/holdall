@@ -7,14 +7,8 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.CommentableEntity;
 import com.xor.groundwork.springboot.rest.JsonDataView;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
 import com.xor.holdall.data.model.media.AppMedia;
-import com.xor.holdall.data.model.product.masters.ProductCategory;
-import com.xor.holdall.data.model.product.masters.ProductPrice;
-import com.xor.holdall.data.model.product.masters.ProductUnit;
-import com.xor.holdall.data.model.product.masters.ShippingDetails;
-import com.xor.holdall.data.model.product.stocklog.StockLogEntry;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
+import com.xor.holdall.data.model.product.masters.*;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Sort.Direction;
@@ -28,12 +22,12 @@ import java.util.*;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "name", "sku",
-        "hsnCode" }, defaultSortProperties = {
-                "creationDate" }, defaultSortDirection = Direction.DESC)
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "sku",
+        "hsnCode"}, defaultSortProperties = {
+        "creationDate"}, defaultSortDirection = Direction.DESC)
 @Inheritance(strategy = InheritanceType.JOINED)
-@JsonIgnoreProperties({ "createdBy", "lastModifiedBy", "restConnectionData" })
-public class Product extends CommentableEntity implements HasRestConnectionExternalData {
+@JsonIgnoreProperties({"createdBy", "lastModifiedBy", "restConnectionData"})
+public class Product extends CommentableEntity {
 
     @NotBlank(message = "Please enter product name")
     @Nonnull
@@ -44,6 +38,15 @@ public class Product extends CommentableEntity implements HasRestConnectionExter
     @Nonnull
     @Column(name = "product_sku")
     private String sku = "";
+
+    @Nonnull
+    @Column(name = "product_barcode")
+    private String barcode = "";
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "brand_id")
+    private Brand brand;
 
     @Nonnull
     // @NotBlank(message = "Please enter description")
@@ -91,15 +94,13 @@ public class Product extends CommentableEntity implements HasRestConnectionExter
     @NotNull(message = "Please select product category")
     // @NotEmpty(message = "Please select product categories")
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "product_categories", joinColumns = { @JoinColumn(name = "product_id") }, inverseJoinColumns = {
-            @JoinColumn(name = "product_category_id") })
+    @JoinTable(name = "product_categories", joinColumns = {@JoinColumn(name = "product_id")}, inverseJoinColumns = {
+            @JoinColumn(name = "product_category_id")})
     private Set<ProductCategory> productCategory = new HashSet<>();
 
-    @Nonnull
-    private Double availableStock;
-
-    @Nonnull
-    private Double commitedStock = 0d;
+    @ElementCollection
+    @CollectionTable(name = "product_opening_stock", joinColumns = {@JoinColumn(name = "product_id")})
+    private Set<WarehouseOpeningStock> openingStock = new HashSet<>();
 
     @Nonnull
     private boolean featured = false;
@@ -116,23 +117,17 @@ public class Product extends CommentableEntity implements HasRestConnectionExter
     @NotNull
     private BackOrderDetails backOrderDetails = new BackOrderDetails();
 
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "product_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
-
     @JsonView(JsonDataView.Internal.class)
     private LocalDateTime lastInventoryUpdate = LocalDateTime.now();
 
     @Transient
     private String categoryStr = "";
 
-    @Nonnull
-    @ElementCollection
-    @CollectionTable(name = "product_stock_log")
-    @OrderBy("logDate DESC")
-    private List<StockLogEntry> stockLog = new ArrayList<>();
+    @Transient
+    private Double availableStock;
+
+    @Transient
+    private Double committedStock = 0d;
 
     public String getName() {
         return this.name;
@@ -148,6 +143,23 @@ public class Product extends CommentableEntity implements HasRestConnectionExter
 
     public void setSku(String sku) {
         this.sku = sku;
+    }
+
+    public String getBarcode() {
+        return barcode;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
+    }
+
+    @Nullable
+    public Brand getBrand() {
+        return brand;
+    }
+
+    public void setBrand(@Nullable Brand brand) {
+        this.brand = brand;
     }
 
     public String getDescription() {
@@ -249,6 +261,15 @@ public class Product extends CommentableEntity implements HasRestConnectionExter
         this.categoryStr = categoryStr;
     }
 
+
+    public Set<WarehouseOpeningStock> getOpeningStock() {
+        return openingStock;
+    }
+
+    public void setOpeningStock(Set<WarehouseOpeningStock> openingStock) {
+        this.openingStock = openingStock;
+    }
+
     public Double getAvailableStock() {
         return Objects.isNull(this.availableStock) ? 0d : this.availableStock;
     }
@@ -257,20 +278,12 @@ public class Product extends CommentableEntity implements HasRestConnectionExter
         this.availableStock = availableStock;
     }
 
-    public Double getCommitedStock() {
-        return this.commitedStock;
+    public Double getCommittedStock() {
+        return this.committedStock;
     }
 
-    public void setCommitedStock(Double commitedStock) {
-        this.commitedStock = commitedStock;
-    }
-
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return this.restConnectionData;
-    }
-
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
+    public void setCommittedStock(Double commitedStock) {
+        this.committedStock = commitedStock;
     }
 
     public boolean isFeatured() {
@@ -347,13 +360,5 @@ public class Product extends CommentableEntity implements HasRestConnectionExter
 
     public void setLastInventoryUpdate(LocalDateTime lastInventoryUpdate) {
         this.lastInventoryUpdate = lastInventoryUpdate;
-    }
-
-    public List<StockLogEntry> getStockLog() {
-        return this.stockLog;
-    }
-
-    public void setStockLog(List<StockLogEntry> stockLog) {
-        this.stockLog = stockLog;
     }
 }

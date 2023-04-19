@@ -160,7 +160,7 @@ public class FVAppUtils {
 
     public static String calculateSalePriceRange(ProductGroup product) {
         if (CollectionUtils.isEmpty(product.getVariations())) {
-            return CommonUtils.formatToINRCurreny(product.getPrice().getSalePrice());
+            return CommonUtils.formatToINRCurreny(product.getPrice().getPrice());
         }
 
         var minPrice = 0d;
@@ -168,14 +168,14 @@ public class FVAppUtils {
 
         Set<ProductVariation> variations = product.getVariations();
         for (ProductVariation productVariation : variations) {
-            if (minPrice == 0 || minPrice > productVariation.getPrice().getSalePrice()) {
-                minPrice = productVariation.getPrice().getSalePrice();
+            if (minPrice == 0 || minPrice > productVariation.getPrice().getPrice()) {
+                minPrice = productVariation.getPrice().getPrice();
             }
         }
 
         for (ProductVariation productVariation : variations) {
-            if (maxPrice == 0 || maxPrice < productVariation.getPrice().getSalePrice()) {
-                maxPrice = productVariation.getPrice().getSalePrice();
+            if (maxPrice == 0 || maxPrice < productVariation.getPrice().getPrice()) {
+                maxPrice = productVariation.getPrice().getPrice();
             }
         }
 

@@ -6,8 +6,6 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
-import com.xor.holdall.data.model.HasRestConnectionExternalData;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
 import com.xor.holdall.data.model.user.customer.Customer;
 import org.springframework.data.domain.Sort.Direction;
 
@@ -23,11 +21,11 @@ import java.util.Set;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "id", "customer.firstName", "customer.username",
-        "customer.mobileNo" }, defaultSortProperties = {
-                "creationDate" }, defaultSortDirection = Direction.DESC)
-@JsonIgnoreProperties({ "createdBy", "lastModifiedBy" })
-public class CustomerPayment extends AuditableEntity implements HasRestConnectionExternalData {
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id", "customer.firstName", "customer.username",
+        "customer.mobileNo"}, defaultSortProperties = {
+        "creationDate"}, defaultSortDirection = Direction.DESC)
+@JsonIgnoreProperties({"createdBy", "lastModifiedBy"})
+public class CustomerPayment extends AuditableEntity {
 
     @JsonIgnore
     @NotNull
@@ -86,13 +84,6 @@ public class CustomerPayment extends AuditableEntity implements HasRestConnectio
     @Nullable
     @OneToMany(mappedBy = "payment")
     private Set<CustomerPaymentRefund> refunds = new HashSet<>();
-
-    @JsonIgnore
-    @Nullable
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "customer_payment_external_data")
-    @OrderBy("connection.id")
-    private Set<RestConnectionExternalData> restConnectionData = new HashSet<>();
 
     public Customer getCustomer() {
         return this.customer;
@@ -229,15 +220,4 @@ public class CustomerPayment extends AuditableEntity implements HasRestConnectio
     public void setPayoutStatus(CustomerPaymentStatus payoutStatus) {
         this.payoutStatus = payoutStatus;
     }
-
-    @Override
-    public Set<RestConnectionExternalData> getRestConnectionData() {
-        return restConnectionData;
-    }
-
-    @Override
-    public void setRestConnectionData(Set<RestConnectionExternalData> restConnectionData) {
-        this.restConnectionData = restConnectionData;
-    }
-
 }

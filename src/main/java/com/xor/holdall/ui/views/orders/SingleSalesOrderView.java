@@ -16,9 +16,9 @@ import javax.annotation.security.RolesAllowed;
 @Tag("single-sales-order-view")
 @Route(value = AppConstants.PAGE_SINGLE_ORDER_VIEW, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_SINGLE_ORDER_VIEW)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
-        SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+        SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+        SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 @JsModule("./views/admin/orders/single-sales-order-view.ts")
 public class SingleSalesOrderView extends LitTemplate implements HasUrlParameter<Long> {
 

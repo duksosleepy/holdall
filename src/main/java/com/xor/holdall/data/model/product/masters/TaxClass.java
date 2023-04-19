@@ -4,26 +4,19 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.annotations.validation.GWNoDuplication;
-import com.xor.holdall.data.model.RestConnectionExternalDataEntity;
-import com.xor.holdall.data.model.restapiconnection.RestConnection;
-import com.xor.holdall.data.model.restapiconnection.RestConnectionExternalData;
-import com.xor.holdall.data.restendpoint.RestEndpointConstants;
+import com.xor.groundwork.domain.model.entities.UIOrdredAuditableEntity;
 
 import javax.annotation.Nonnull;
 import javax.persistence.Entity;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.SortedSet;
-import java.util.TreeSet;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "name" }, defaultSortProperties = {
-        "uiOrder" })
-public class TaxClass extends RestConnectionExternalDataEntity {
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name"}, defaultSortProperties = {
+        "uiOrder"})
+public class TaxClass extends UIOrdredAuditableEntity {
 
     @Nonnull
     @NotBlank

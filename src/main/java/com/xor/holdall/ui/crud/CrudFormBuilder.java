@@ -5,9 +5,8 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.textfield.NumberField;
-import com.vaadin.flow.component.textfield.TextArea;
-import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.textfield.*;
 import com.vaadin.flow.data.binder.BeanValidationBinder;
 import com.xor.holdall.data.model.faq.Question;
 import com.xor.holdall.data.model.homepage.HomepageBannerMedia;
@@ -15,15 +14,19 @@ import com.xor.holdall.data.model.homepage.HomepagePopup;
 import com.xor.holdall.data.model.homepage.HomepageProductsSlider;
 import com.xor.holdall.data.model.product.attribute.ProductAttribute;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
+import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.product.masters.ProductUnit;
 import com.xor.holdall.data.model.product.masters.TaxClass;
+import com.xor.holdall.data.model.purchase.Vendor;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.product.attribute.ProductAttributeItemRepository;
 import com.xor.holdall.data.repository.product.attribute.ProductAttributeRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
+import com.xor.vaadinstarter.binder.VSIntegerToStringConverter;
 import com.xor.vaadinstarter.binder.VSStringToIntegerConverter;
 import com.xor.vaadinstarter.ui.crud.dialogeditor.EntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
@@ -84,7 +87,7 @@ public class CrudFormBuilder {
         };
     }
 
-    public static CrudEntityEditor<ProductCategory> buildProductCategoryCrudEditor(ProductCategoryRepository repo) {
+    public static CrudEntityEditor<ProductCategory> buildProductCategoryCrudEditor(ProductCategoryRepository repo, AppMediaService mediaService) {
         TextField category = new TextField("Category");
         category.setPlaceholder("Enter Category");
         category.getElement().setAttribute(COL_SPAN, "2");
@@ -98,19 +101,112 @@ public class CrudFormBuilder {
         TextField uiOrder = new TextField("UI Order");
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
-        uiOrder.setPattern("^[0-9]*$");
-        uiOrder.setPreventInvalidInput(true);
+        uiOrder.setAllowedCharPattern("^[0-9]*$");
 
-        FormLayout form = new FormLayout(category, uiOrder, parentCategory);
+        AppMediaSingleSelectorField catImage = new AppMediaSingleSelectorField(mediaService);
+
+        FormLayout form = new FormLayout(category, uiOrder, parentCategory, new Div(UIUtils.createH3Label("Category Image"), catImage));
         BeanValidationBinder<ProductCategory> binder = new BeanValidationBinder<>(ProductCategory.class);
 
         binder.bind(category, "category");
         binder.forField(uiOrder).withConverter(new VSStringToIntegerConverter("Please enter UI order")).bind("uiOrder");
         binder.bind(parentCategory, "parentCategory");
+        binder.bind(catImage, "catImage");
 
         form.getElement().getStyle().set("padding", "20px");
 
         return new BinderCrudEntityEditor<ProductCategory>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
+    }
+
+    public static CrudEntityEditor<Brand> buildBrandCrudEditor(AppMediaService mediaService) {
+        TextField category = new TextField("Brand Name");
+        category.setPlaceholder("Enter Brand Name");
+        category.getElement().setAttribute(COL_SPAN, "2");
+
+        IntegerField uiOrder = new IntegerField("UI Order");
+        uiOrder.setPlaceholder("Enter UI Order");
+        uiOrder.getElement().setAttribute(COL_SPAN, "2");
+
+        AppMediaSingleSelectorField catImage = new AppMediaSingleSelectorField(mediaService);
+
+        FormLayout form = new FormLayout(category, uiOrder, new Div(UIUtils.createH3Label("Brand Image"), catImage));
+        BeanValidationBinder<Brand> binder = new BeanValidationBinder<>(Brand.class);
+
+        binder.bind(category, "brandName");
+        binder.forField(uiOrder).bind("uiOrder");
+        binder.bind(catImage, "brandImage");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<Brand>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
+    }
+
+    public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor() {
+        TextField warehouseName = new TextField("Store Name");
+        warehouseName.setPlaceholder("Enter Store Name");
+        warehouseName.getElement().setAttribute(COL_SPAN, "2");
+
+        TextField phoneNumber = new TextField("Contact no");
+        phoneNumber.setAllowedCharPattern("^[0-9]*$");
+        phoneNumber.setPlaceholder("Enter Contact No");
+        phoneNumber.getElement().setAttribute(COL_SPAN, "2");
+
+        TextField addressLine1 = new TextField("Address Line 1");
+        TextField addressLine2 = new TextField("Address Line 2");
+
+        FormLayout form = new FormLayout(warehouseName, phoneNumber, addressLine1, addressLine2);
+        BeanValidationBinder<Warehouse> binder = new BeanValidationBinder<>(Warehouse.class);
+
+        binder.bind(warehouseName, "name");
+        binder.forField(phoneNumber).bind("addressPhoneNo");
+        binder.forField(addressLine1).bind("addressLine1");
+        binder.forField(addressLine2).bind("addressLine2");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<Warehouse>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
+    }
+
+    public static CrudEntityEditor<Vendor> buildVendorCrudEditor() {
+        TextField companyName = new TextField("Company Name");
+        companyName.setPlaceholder("Enter Company Name");
+
+        TextField contactPersonName = new TextField("Contact Person Name");
+        contactPersonName.setPlaceholder("Enter Contact Person Name");
+
+        EmailField contactPersonEmail = new EmailField("Email");
+        contactPersonEmail.setPlaceholder("Enter Contact Person Email");
+
+        IntegerField contactPersonMobile = new IntegerField("Contact no");
+        contactPersonMobile.setPlaceholder("Enter Contact No");
+        contactPersonMobile.getElement().setAttribute(COL_SPAN, "2");
+
+        FormLayout form = new FormLayout(companyName, contactPersonName, contactPersonEmail, contactPersonMobile);
+        BeanValidationBinder<Vendor> binder = new BeanValidationBinder<>(Vendor.class);
+
+        binder.bind(companyName, "companyName");
+        binder.forField(contactPersonName).bind("contactPersonName");
+        binder.forField(contactPersonEmail).bind("contactPersonEmail");
+        binder.forField(contactPersonMobile).withConverter(new VSIntegerToStringConverter()).bind("contactPersonMobile");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<Vendor>(binder, form) {
             @Override
             public boolean isValid() {
                 return binder.validate().isOk();

@@ -30,33 +30,25 @@ import '../components/postal-address-form';
 
 @customElement('profile-view')
 export class ProfileView extends View {
+    @state()
+    currentCustomerInfo: Customer = {} as Customer;
+    @state()
+    currentUserBusiness: Business | undefined = undefined;
+    @state()
+    shippingDialogError = false;
+    @state()
+    showShippingAddressDialog: boolean = false;
+    @state()
+    showChangePasswordDialog: boolean = false;
+    @state()
+    changePasswordError = false;
+    @state()
+    currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
+    postalStates: PostalState[] = [];
     private responsiveSteps: FormLayoutResponsiveStep[] = [
         {minWidth: 0, columns: 1},
         {minWidth: '500px', columns: 2},
     ];
-
-    @state()
-    currentCustomerInfo: Customer = {} as Customer;
-
-    @state()
-    currentUserBusiness: Business | undefined = undefined;
-
-    @state()
-    shippingDialogError = false;
-
-    @state()
-    showShippingAddressDialog: boolean = false;
-
-    @state()
-    showChangePasswordDialog: boolean = false;
-
-    @state()
-    changePasswordError = false;
-
-    @state()
-    currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
-
-    postalStates: PostalState[] = [];
     private binder = new Binder<Customer, CustomerModel>(this, CustomerModel);
     private billingAddressBinder = new Binder<PostalAddress, PostalAddressModel>(this, PostalAddressModel);
 
@@ -242,7 +234,7 @@ export class ProfileView extends View {
                                 ${field(this.binder.model.mobileNo)}
                                 helper-text="Please type your 10 digit mobile no here."
                         >
-                            <div slot="prefix">+91</div>
+                            <div slot="prefix">+84</div>
                         </vaadin-number-field>
                         <vaadin-combo-box
                                 label="Gender"
@@ -280,7 +272,7 @@ export class ProfileView extends View {
                                         ${field(this.billingAddressBinder.model.addressPhoneNo)}
                                         helper-text="Please type your 10 digit mobile no here."
                                 >
-                                    <div slot="prefix">+91</div>
+                                    <div slot="prefix">+84</div>
                                 </vaadin-number-field>
                                 <vaadin-text-field
                                         label="Address Line 1"
@@ -521,11 +513,6 @@ export class ProfileView extends View {
         this.showShippingAddressDialog = true;
     }
 
-    private rendererPostal: ComboBoxRenderer<PostalState> = (root, _, {item: state}) => {
-        render(html`
-            <div style="display: flex;">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(state)}</div>`, root);
-    };
-
     async refreshCustomerData() {
         this.currentCustomerInfo = await UserInfoEndpoint.getCurrentCustomerInfo();
         this.currentUserBusiness = await UserInfoEndpoint.getCurrentBusinessInfo();
@@ -549,4 +536,9 @@ export class ProfileView extends View {
         this.postalStates = await PostalEndpoint.getStates();
         this.refreshCustomerData();
     }
+
+    private rendererPostal: ComboBoxRenderer<PostalState> = (root, _, {item: state}) => {
+        render(html`
+            <div style="display: flex;">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(state)}</div>`, root);
+    };
 }

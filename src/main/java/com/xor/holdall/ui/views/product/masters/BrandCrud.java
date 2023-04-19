@@ -1,0 +1,80 @@
+package com.xor.holdall.ui.views.product.masters;
+
+import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+import com.xor.groundwork.springboot.data.service.FilterableCrudService;
+import com.xor.holdall.data.model.product.masters.Brand;
+import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.repository.product.master.BrandRepository;
+import com.xor.holdall.data.service.media.AppMediaService;
+import com.xor.holdall.ui.crud.CrudFormBuilder;
+import com.xor.holdall.utils.AppConstants;
+import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
+import com.xor.vaadinstarter.utils.SecurityUtils;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+
+import javax.annotation.security.RolesAllowed;
+
+@Tag("brand-crud-view")
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+@Route(value = AppConstants.PAGE_BRAND_MASTERS, layout = MainLayout.class)
+@PageTitle(AppConstants.TITLE_BRAND_MASTERS)
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+        SystemUserDefaultRoles.STR_ROLE_EDITOR,
+        SystemUserDefaultRoles.STR_ROLE_VIEWER})
+public class BrandCrud extends AbstractEntityCrud<Brand> {
+
+    private final BrandRepository _repo;
+
+    public BrandCrud(BrandRepository repo, AppMediaService mediaService) {
+        super(Brand.class, new Grid<>(), CrudFormBuilder.buildBrandCrudEditor(mediaService),
+                FilterableCrudService.createService(repo));
+        this._repo = repo;
+    }
+
+    @Override
+    protected String getBasePage() {
+        return AppConstants.PAGE_PRODUCT_MASTERS;
+    }
+
+    @Override
+    protected void setupGrid(Grid<Brand> grid) {
+        grid.addColumn(Brand::getBrandName).setHeader("Brand Name");
+        grid.addColumn(Brand::getUiOrder).setHeader("UI Order");
+        grid.addColumn(createFeaturedColumnRenderer()).setHeader("Featured Brand");
+    }
+
+    private ComponentRenderer<Checkbox, Brand> createFeaturedColumnRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       brand) -> {
+            check.setValue(brand.isFeatured());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    brand.setFeatured(value);
+                    _repo.save(brand);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
+    }
+
+    @Override
+    public boolean haveEditAccess() {
+        return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
+                SystemUserDefaultRoles.STR_ROLE_EDITOR);
+    }
+
+    @Override
+    public boolean haveDeleteAccess() {
+        return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
+                SystemUserDefaultRoles.STR_ROLE_EDITOR);
+    }
+}

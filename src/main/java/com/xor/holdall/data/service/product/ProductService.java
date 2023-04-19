@@ -5,21 +5,21 @@ import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudSe
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
-import com.xor.holdall.data.model.product.stocklog.StockLogEntry;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.repository.product.ProductRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.utils.AppConstants;
-import com.xor.holdall.utils.UIInfoMessages;
-import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class ProductService extends AbstractEntityFilterableCrudService<Product, String> {
@@ -76,7 +76,7 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
     synchronized public void orderRefunded(SalesOrder order) {
         order.getItems().forEach(item -> {
             this.incrementForRefund(Objects.isNull(item.getVariation()) ? item.getProduct().getId()
-                    : item.getVariation().getId(), item.getNewRefundedQuantity(), order.getOrderNo(),
+                            : item.getVariation().getId(), item.getNewRefundedQuantity(), order.getOrderNo(),
                     order.getOrderStatus());
         });
     }
@@ -100,25 +100,9 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
         if (findById.isPresent()) {
             Product product = findById.get();
             Double updatedStock = findById.get().getAvailableStock() - quantity;
-            Double updatedCommited = findById.get().getCommitedStock() + quantity;
-
-            var logEntry = createEntry(orderNo, quantity, status, "commitStock");
-
-            logEntry.setAvailableStock(product.getAvailableStock());
-            logEntry.setCommitedStock(product.getCommitedStock());
-            logEntry.setSoldStock(product.getSoldTill());
-            logEntry.setUpdatedAvailableQuantity(updatedStock);
-            logEntry.setUpdatedCommitedQuantity(updatedCommited);
-            logEntry.setUpdatedSoldQuantity(product.getSoldTill());
-
-            if (Objects.isNull(product.getStockLog())) {
-                product.setStockLog(new ArrayList<>());
-            }
-
-            product.getStockLog().add(logEntry);
-
+            Double updatedCommitted = findById.get().getCommittedStock() + quantity;
             product.setAvailableStock(updatedStock);
-            product.setCommitedStock(updatedCommited);
+            product.setCommittedStock(updatedCommitted);
             this.save(product);
         }
     }
@@ -127,82 +111,34 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
         Optional<Product> findById = this.findById(productId);
         if (findById.isPresent()) {
             Product product = findById.get();
-            Double updatedCommited = findById.get().getCommitedStock() - quantity;
+            Double updatedCommitted = findById.get().getCommittedStock() - quantity;
             Double updatedTotalSold = findById.get().getSoldTill() + quantity;
-
-            var logEntry = createEntry(orderNo, quantity, status, "decrementStock");
-
-            logEntry.setAvailableStock(product.getAvailableStock());
-            logEntry.setCommitedStock(product.getCommitedStock());
-            logEntry.setSoldStock(product.getSoldTill());
-            logEntry.setUpdatedAvailableQuantity(product.getAvailableStock());
-            logEntry.setUpdatedCommitedQuantity(updatedCommited);
-            logEntry.setUpdatedSoldQuantity(updatedTotalSold);
-
-            if (Objects.isNull(product.getStockLog())) {
-                product.setStockLog(new ArrayList<>());
-            }
-
-            product.getStockLog().add(logEntry);
-
-            product.setCommitedStock(updatedCommited);
+            product.setCommittedStock(updatedCommitted);
             product.setSoldTill(updatedTotalSold);
             this.save(product);
         }
     }
 
     synchronized public void incrementForRevert(Long productId, Double quantity, String orderNo,
-            SalesOrderStatus status) {
+                                                SalesOrderStatus status) {
         Optional<Product> findById = this.findById(productId);
         if (findById.isPresent()) {
             Product product = findById.get();
             Double updatedStock = findById.get().getAvailableStock() + quantity;
-            Double updatedCommited = findById.get().getCommitedStock() - quantity;
-
-            var logEntry = createEntry(orderNo, quantity, status, "incrementForRevert");
-
-            logEntry.setAvailableStock(product.getAvailableStock());
-            logEntry.setCommitedStock(product.getCommitedStock());
-            logEntry.setSoldStock(product.getSoldTill());
-            logEntry.setUpdatedAvailableQuantity(updatedStock);
-            logEntry.setUpdatedCommitedQuantity(updatedCommited);
-            logEntry.setUpdatedSoldQuantity(product.getSoldTill());
-
-            if (Objects.isNull(product.getStockLog())) {
-                product.setStockLog(new ArrayList<>());
-            }
-
-            product.getStockLog().add(logEntry);
-
+            Double updatedCommitted = findById.get().getCommittedStock() - quantity;
             product.setAvailableStock(updatedStock);
-            product.setCommitedStock(updatedCommited);
+            product.setCommittedStock(updatedCommitted);
             this.save(product);
         }
     }
 
     synchronized public void incrementForRefund(Long productId, Double quantity, String orderNo,
-            SalesOrderStatus status) {
+                                                SalesOrderStatus status) {
         Optional<Product> findById = this.findById(productId);
         if (findById.isPresent()) {
             Product product = findById.get();
             Double updatedStock = findById.get().getAvailableStock() + quantity;
             Double updatedTotalSold = findById.get().getSoldTill() - quantity;
-
-            var logEntry = createEntry(orderNo, quantity, status, "incrementForRefund");
-
-            logEntry.setAvailableStock(product.getAvailableStock());
-            logEntry.setCommitedStock(product.getCommitedStock());
-            logEntry.setSoldStock(product.getSoldTill());
-            logEntry.setUpdatedAvailableQuantity(updatedStock);
-            logEntry.setUpdatedCommitedQuantity(product.getCommitedStock());
-            logEntry.setUpdatedSoldQuantity(updatedTotalSold);
-
-            if (Objects.isNull(product.getStockLog())) {
-                product.setStockLog(new ArrayList<>());
-            }
-
-            product.getStockLog().add(logEntry);
-
             product.setAvailableStock(updatedStock);
             product.setSoldTill(updatedTotalSold);
             this.save(product);
@@ -210,28 +146,12 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
     }
 
     synchronized public void incrementForExchange(Long productId, Double quantity, String orderNo,
-            SalesOrderStatus status) {
+                                                  SalesOrderStatus status) {
         Optional<Product> findById = this.findById(productId);
         if (findById.isPresent()) {
             Product product = findById.get();
             Double updatedStock = findById.get().getAvailableStock() + quantity;
             Double updatedTotalSold = findById.get().getSoldTill() - quantity;
-
-            var logEntry = createEntry(orderNo, quantity, status, "incrementForExchange");
-
-            logEntry.setAvailableStock(product.getAvailableStock());
-            logEntry.setCommitedStock(product.getCommitedStock());
-            logEntry.setSoldStock(product.getSoldTill());
-            logEntry.setUpdatedAvailableQuantity(updatedStock);
-            logEntry.setUpdatedCommitedQuantity(product.getCommitedStock());
-            logEntry.setUpdatedSoldQuantity(updatedTotalSold);
-
-            if (Objects.isNull(product.getStockLog())) {
-                product.setStockLog(new ArrayList<>());
-            }
-
-            product.getStockLog().add(logEntry);
-
             product.setAvailableStock(updatedStock);
             product.setSoldTill(updatedTotalSold);
             this.save(product);
@@ -262,22 +182,5 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
 
     public List<Product> getTopSellingProducts(int limit) {
         return _repo.findTopSelling(ApprovalStatus.getActiveCompatibleStatus(), PageRequest.of(0, limit));
-    }
-
-    private StockLogEntry createEntry(String orderNo, Double quantity, SalesOrderStatus status, String methodName) {
-        StockLogEntry logEntry = new StockLogEntry();
-        logEntry.setOrderNo(orderNo);
-        logEntry.setLogDate(LocalDateTime.now());
-
-        if (SecurityUtils.isUserLoggedIn()) {
-            logEntry.setByUser(SecurityUtils.getUsername());
-        } else {
-            logEntry.setByUser(UIInfoMessages.ORDER_LOG_AUTO_NAME);
-        }
-        logEntry.setOrderQuantity(quantity);
-        logEntry.setOrderStatus(status.getDisplayName());
-        logEntry.setMethodName(methodName);
-
-        return logEntry;
     }
 }

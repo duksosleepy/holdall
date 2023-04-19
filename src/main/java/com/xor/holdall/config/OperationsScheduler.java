@@ -6,8 +6,6 @@ import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.trackingdetails.SalesOrderTrackingDetails;
 import com.xor.holdall.data.model.salesorder.trackingdetails.ShipmentStatus;
-import com.xor.holdall.data.repository.restapiconnection.WarehouseRepository;
-import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.restdataoperations.DTDC.DTDCRestDataOperations;
@@ -34,16 +32,12 @@ import java.util.concurrent.TimeUnit;
 public class OperationsScheduler implements HasLogger {
     private final SalesOrderService soService;
     private final SalesOrderOperations soOperations;
-    private final WarehouseRepository warehouseRepository;
-    private final ProductService productService;
     private final DTDCRestDataOperations dtdcOperations;
 
-    public OperationsScheduler(SalesOrderService soService, SalesOrderOperations soOperations, WarehouseRepository warehouseRepository,
-                               ProductService productService, DTDCRestDataOperations dtdcOperations) {
+    public OperationsScheduler(SalesOrderService soService, SalesOrderOperations soOperations,
+                               DTDCRestDataOperations dtdcOperations) {
         this.soService = soService;
         this.soOperations = soOperations;
-        this.warehouseRepository = warehouseRepository;
-        this.productService = productService;
         this.dtdcOperations = dtdcOperations;
     }
 

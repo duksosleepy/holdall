@@ -8,45 +8,45 @@ import {appStore} from 'Frontend/stores/app-store';
 
 @customElement('customer-login-view')
 export class CustomerLoginView extends LitElement implements AfterEnterObserver {
-  @state()
-  private error = false;
+    @state()
+    private error = false;
 
-  // the url to redirect to after a successful login
-  private returnUrl = '/';
+    // the url to redirect to after a successful login
+    private returnUrl = '/';
 
-  private onSuccess = (_: LoginResult) => {
-    appStore.customerLoggedIn();
-    Router.go(this.returnUrl);
-  };
-
-  render() {
-    return html`
-      <vaadin-login-overlay
-        opened
-        title="Holdall"
-        description="Holdall Online Shop"
-        .error="${this.error}"
-        @login="${this.login}"
-      >
-      </vaadin-login-overlay>
-    `;
-  }
-
-  async login(event: CustomEvent): Promise<LoginResult> {
-    this.error = false;
-    // use the login helper method from auth.ts, which in turn uses
-    // Vaadin provided login helper method to obtain the LoginResult
-    const result = await login(event.detail.username, event.detail.password);
-    this.error = result.error;
-
-    if (!result.error) {
-      this.onSuccess(result);
+    render() {
+        return html`
+            <vaadin-login-overlay
+                    opened
+                    title="Holdall"
+                    description="Holdall Online Shop"
+                    .error="${this.error}"
+                    @login="${this.login}"
+            >
+            </vaadin-login-overlay>
+        `;
     }
 
-    return result;
-  }
+    async login(event: CustomEvent): Promise<LoginResult> {
+        this.error = false;
+        // use the login helper method from auth.ts, which in turn uses
+        // Vaadin provided login helper method to obtain the LoginResult
+        const result = await login(event.detail.username, event.detail.password);
+        this.error = result.error;
 
-  onAfterEnter(location: RouterLocation) {
-    this.returnUrl = location.redirectFrom || this.returnUrl;
-  }
+        if (!result.error) {
+            this.onSuccess(result);
+        }
+
+        return result;
+    }
+
+    onAfterEnter(location: RouterLocation) {
+        this.returnUrl = location.redirectFrom || this.returnUrl;
+    }
+
+    private onSuccess = (_: LoginResult) => {
+        appStore.customerLoggedIn().then();
+        Router.go(this.returnUrl);
+    };
 }
