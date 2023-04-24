@@ -14,13 +14,19 @@ public class AppConstants {
     public static final String TITLE_HOME_PAGE_PRODUCTS_SLIDER = "Home Page Products Slider";
     public static final String PAGE_FAQ_CRUD = "faq-crud";
     public static final String TITLE_FAQ_CRUD = "FAQ's";
+    public static final String PAGE_PROMOTIONS_CRUD = "promotions-crud";
+    public static final String TITLE_PROMOTIONS_CRUD = "Promotions";
+    public static final String PAGE_CHECKOUT_PAGE_CONDITIONS = "checkout-page-conditions";
+    public static final String TITLE_CHECKOUT_PAGE_CONDITIONS = "Checkout Page Conditions";
     public static final String PAGE_USER_MANAGEMENT = "app-user-management";
     public static final String TITLE_USER_MANAGEMENT = "User Management";
 
     public static final String PAGE_WAREHOUSE_USER_MANAGEMENT = "warehouse-user-management";
     public static final String TITLE_WAREHOUSE_USER_MANAGEMENT = "Store User Management";
 
-    // ******************* Homepage ************************** //
+    // ******************* Media And Others ************************** //
+    public static final String PAGE_BLOG_DATA_MASTERS = "blog-data-masters";
+    public static final String TITLE_BLOG_DATA_MASTERS = "Manage Blogs";
     public static final String PAGE_MEDIA_GALLERY = "media-gallery-management";
     public static final String TITLE_MEDIA_GALLERY = "Media Gallery";
     public static final String PAGE_NEW_SIMPLE_PRODUCT = "new-simple-product";
@@ -73,6 +79,9 @@ public class AppConstants {
     public static final String PAGE_NEW_ORDER = "new-sales-order-view";
     public static final String TITLE_NEW_ORDER = "New Sales Order";
 
+    public static final String PAGE_NEW_INVENTORY_INWARD = "new-inventory-inward-view";
+    public static final String TITLE_NEW_INVENTORY_INWARD = "New Inventory Inward";
+
     public static final String PAGE_EXCHANGE_APPROVAL_VIEW = "exchange-approval-management";
     public static final String TITLE_PAGE_EXCHANGE_APPROVAL_VIEW = "Approve/Reject Exchanges";
     public static final String PAGE_SINGLE_ORDER_VIEW = "single-order-view";
@@ -105,7 +114,10 @@ public class AppConstants {
     public static final String TITLE_DISPATCH_CARRIER = "Carriers";
     public static final String UNCATEGORIZED_CAT_NAME = "Uncategorized";
     public static final Double MIN_EXCHANGE_AMOUNT_PAYMNET_THRESHOLD = 0d;
+    public static final Double SHIPPING_TAX = 0D;
     public static String GST_API_ENDPOINT = "https://appyflow.in/api/verifyGST?key_secret=PMmO7qyMKDdgaSQShxXSHJvqwcf2&gstNo=";
+
+    public static String RETURN_REASON_DAMAGED = "Damaged products";
 
     private AppConstants() {
     }

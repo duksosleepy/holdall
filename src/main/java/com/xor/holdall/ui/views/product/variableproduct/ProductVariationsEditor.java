@@ -31,7 +31,7 @@ public class ProductVariationsEditor extends CustomField<SortedSet<ProductVariat
     }
 
     private void setupLayout(AppMediaService mediaService, WarehouseRepository warehouseRepository) {
-        setSizeFull();
+        addClassNames("mt-l", "flex", "border", "border-contrast-20", "bg-base", "rounded-s");
         variationsTabs.setOrientation(Tabs.Orientation.VERTICAL);
         variationsTabs.addSelectedChangeListener(evt -> {
             if (Objects.nonNull(evt.getSelectedTab())) {
@@ -57,7 +57,7 @@ public class ProductVariationsEditor extends CustomField<SortedSet<ProductVariat
         selectVariationTabError.add(new H4("Please select product variation in tabs on the left!"));
         selectVariationTabError.addClassNames("flex-1");
 
-        variationsContainer.addClassNames("flex", "w-full", "h-full", "p-l", "box-border");
+        variationsContainer.addClassNames("flex", "pr-s");
         add(noData, variationsContainer);
 
         variationsContainer.add(variationsTabs, selectedVariationEditor, selectVariationTabError);

@@ -20,7 +20,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.customer.BusinessRepository;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.user.ForgotPasswordDetailsRepository;
-import com.xor.holdall.utils.FVAppUtils;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
@@ -34,6 +34,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Objects;
 
 @Endpoint
 @PermitAll
@@ -66,8 +67,10 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     @AnonymousAllowed
     public boolean isPasswordExpired(String username) {
         var user = repo.findByUsername(username);
-        if (user != null && user instanceof Customer) {
-            boolean expired = ((Customer) user).getPasswordExpired();
+        var customer = customerRepo.findByUserAccountId(user.getId());
+
+        if (customer != null) {
+            boolean expired = customer.getPasswordExpired();
             if (expired) {
                 try {
                     this.sendPasswordRecoveryMail(username);
@@ -164,8 +167,9 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
 
         var user = findByUserToken.getForUser();
         user.setPassword(data.getPassword());
-        if (user instanceof Customer) {
-            ((Customer) user).setPasswordExpired(false);
+        var customer = customerRepo.findByUserAccountId(user.getId());
+        if (Objects.nonNull(customer)) {
+            customer.setPasswordExpired(false);
         }
 
         appUserService.updatePassword(user);
@@ -183,7 +187,7 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     @Nonnull
     @AnonymousAllowed
     public String sendOTPMail(@Nonnull String name, @Nonnull String username) {
-        String otp = FVAppUtils.generateOTP(4);
+        String otp = EComAppUtils.generateOTP(4);
         new Thread(() -> {
             userMailSender.sendOTPMail(name, username, otp);
         }).start();
@@ -208,7 +212,7 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     @PermitAll
     @JsonView({JsonDataView.CompleteData.class})
     public Customer getCurrentCustomerInfo() {
-        return customerRepo.findById(GWSecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        return customerRepo.findByUserAccountId(GWSecurityUtils.getCurrentAppUser().getId());
     }
 
     @Nonnull
@@ -244,7 +248,9 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     @Nonnull
     @PermitAll
     public boolean isCurrentUserCustomer() {
-        return getCurrentUserInfo() instanceof Customer;
+        var user = getCurrentUserInfo();
+        var customer = customerRepo.findByUserAccountId(user.getId());
+        return Objects.nonNull(customer);
     }
 
     @Nonnull

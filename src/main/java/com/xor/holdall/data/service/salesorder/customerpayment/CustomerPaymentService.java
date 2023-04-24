@@ -1,5 +1,6 @@
 package com.xor.holdall.data.service.salesorder.customerpayment;
 
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
@@ -22,8 +23,8 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
     private final CustomerPaymentRefundRepository customerPaymentRefundRepository;
 
     protected CustomerPaymentService(CustomerPaymentRepository repo,
-            CustomerPaymentApplyRepository customerPaymentApplyRepository,
-            CustomerPaymentRefundRepository customerPaymentRefundRepository) {
+                                     CustomerPaymentApplyRepository customerPaymentApplyRepository,
+                                     CustomerPaymentRefundRepository customerPaymentRefundRepository) {
         super(repo);
         this._repo = repo;
         this.customerPaymentApplyRepository = customerPaymentApplyRepository;
@@ -33,7 +34,8 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
 
     private void beforeSaveNew(CustomerPayment customerPayment) {
         if (StringUtils.isEmpty(customerPayment.getCustomerPaymentNo())) {
-            customerPayment.setCustomerPaymentNo(("PTCP2223-" + (_repo.count() + 1)));
+            var finYearData = CommonUtils.getCurrentFinancialYearData();
+            customerPayment.setCustomerPaymentNo(("HACP-" + finYearData.getYearInStringFormat() + "-" + (_repo.count() + 1)));
         }
 
         if (Objects.nonNull(customerPayment.getPaymentReceviedAt())) {
@@ -53,7 +55,7 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
     }
 
     public CustomerPayment refundPayment(CustomerPayment payment, SalesOrder order, Double refundAmount,
-            String reason, String refundMode) {
+                                         String reason, String refundMode) {
         CustomerPaymentRefund refundDetails = new CustomerPaymentRefund();
         refundDetails.setRefundAmount(refundAmount);
         refundDetails.setOnOrder(order);

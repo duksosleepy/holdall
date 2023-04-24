@@ -1,13 +1,11 @@
-import PostalState from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalState';
 import ProductGroup from 'Frontend/generated/com/xor/holdall/data/model/product/ProductGroup';
-import ExchangeCartItem from 'Frontend/generated/com/xor/holdall/data/model/salesorder/exchange/ExchangeCartItem';
 import SalesOrderItem from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderItem';
 import CartItem from 'Frontend/generated/com/xor/holdall/data/model/user/customer/cart/CartItem';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {makeAutoObservable} from 'mobx';
-import {appStore} from './app-store';
+import ExchangeCartItem from "Frontend/generated/com/xor/holdall/data/model/saleexchange/ExchangeCartItem";
 
-export class ExchageCart {
+export class ExchangeCart {
     exchangeCart: Set<ExchangeCartItem> = new Set();
     orignalOrderId: number = -1;
     private EXCHANGE_CART_KEY = 'USER_EXCHANGE_CART';
@@ -131,21 +129,14 @@ export class ExchageCart {
     }
 
     calculateExchangeDiscount(): number {
-        var cartDiscount = 0;
+        let cartDiscount = 0;
         this.exchangeCart.forEach((exchangeCartItem) => {
             if (exchangeCartItem.selectedForExchange) {
-                var soItem = exchangeCartItem.soItem;
-                var taxAmount = 0;
-                var currentState = exchangeCartItem.soItem.billingState;
-
-                if (currentState === PostalState.MAHARASHTRA) {
-                    var taxPercent = soItem.tax! / 2;
-                    var itemTax: number = CommonUIUtils.roundUpTwoDecimals(soItem.price! * (taxPercent / 100));
-                    taxAmount = itemTax + itemTax;
-                } else {
-                    var itemTax: number = soItem.price! * (soItem.tax! / 100);
-                    taxAmount = CommonUIUtils.roundUpTwoDecimals(itemTax);
-                }
+                let soItem = exchangeCartItem.soItem;
+                let taxAmount = 0;
+                let currentState = exchangeCartItem.soItem.billingState;
+                let itemTax: number = soItem.price! * (soItem.tax! / 100);
+                taxAmount = CommonUIUtils.roundUpTwoDecimals(itemTax);
 
                 cartDiscount += (soItem.price! + taxAmount) * (exchangeCartItem.quantity ? exchangeCartItem.quantity : 0);
             }
@@ -155,24 +146,20 @@ export class ExchageCart {
     }
 
     calculateExchangeTotalTax(): number {
-        var totalsMap: Map<number, number> = new Map();
-        var currentState = appStore.currentCustomer.parentBusiness
-            ? appStore.currentCustomer.parentBusiness.billingAddress?.state
-            : appStore.currentCustomer.billingAddress?.state;
-
+        let totalsMap: Map<number, number> = new Map();
         this.exchangeCart.forEach((exchangeCartItem) => {
             if (!exchangeCartItem.selectedForExchange) {
                 return;
             }
 
-            var hasVariation = exchangeCartItem.exhnageItem.variation != undefined;
-            var salePrice = hasVariation ? exchangeCartItem.exhnageItem.variation?.price.price! : 0;
+            let hasVariation = exchangeCartItem.exhnageItem.variation != undefined;
+            let salePrice = hasVariation ? exchangeCartItem.exhnageItem.variation?.price.price! : 0;
 
-            var tax = hasVariation
+            let tax = hasVariation
                 ? exchangeCartItem.exhnageItem.variation?.price.taxClass!
                 : exchangeCartItem.exhnageItem.product.price.taxClass!;
 
-            var taxWiseTotal = totalsMap.get(tax.tax);
+            let taxWiseTotal = totalsMap.get(tax.tax);
             if (taxWiseTotal) {
                 taxWiseTotal += salePrice * exchangeCartItem.quantity;
             } else {
@@ -182,7 +169,7 @@ export class ExchageCart {
             totalsMap.set(tax.tax, taxWiseTotal);
         });
 
-        var total18 = totalsMap.get(18);
+        let total18 = totalsMap.get(18);
         if (total18) {
             total18 += this.calculateExchangeShipping();
         } else {
@@ -190,16 +177,10 @@ export class ExchageCart {
         }
         totalsMap.set(18, total18);
 
-        var cartTax = 0;
+        let cartTax = 0;
         totalsMap.forEach((value: number, key: number) => {
-            if (currentState === PostalState.MAHARASHTRA) {
-                var taxPercent = key / 2;
-                var keyTax: number = CommonUIUtils.roundUpTwoDecimals(value * (taxPercent / 100));
-                cartTax += keyTax + keyTax;
-            } else {
-                var keyTax: number = value * (key / 100);
-                cartTax += CommonUIUtils.roundUpTwoDecimals(keyTax);
-            }
+            let keyTax: number = value * (key / 100);
+            cartTax += CommonUIUtils.roundUpTwoDecimals(keyTax);
         });
 
         return cartTax;
@@ -210,4 +191,4 @@ export class ExchageCart {
     }
 }
 
-export const localExchangeCart = new ExchageCart();
+export const localExchangeCart = new ExchangeCart();

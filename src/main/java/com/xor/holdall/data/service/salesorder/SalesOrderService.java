@@ -10,23 +10,28 @@ import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.config.AppMailSenderHelper;
 import com.xor.holdall.config.AppSMSSenderHelper;
 import com.xor.holdall.data.model.LogEntry;
+import com.xor.holdall.data.model.inventory.InventoryTransaction;
+import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.postal.PostalAddress;
-import com.xor.holdall.data.model.postal.PostalState;
+import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderBackorderStatus;
 import com.xor.holdall.data.model.salesorder.SalesOrderItem;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.user.customer.Customer;
-import com.xor.holdall.data.model.user.customer.company.CompanyAccount;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
-import com.xor.holdall.data.repository.customer.companyaccount.CompanyAccountRepository;
+import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.repository.salesorder.TopCustomerDataProjection;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.endpoint.dashboard.DayWiseSalesOrdersData;
 import com.xor.holdall.endpoint.dashboard.StateWiseSalesOrderData;
+import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.holdall.utils.UIInfoMessages;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.apache.commons.collections4.CollectionUtils;
@@ -43,32 +48,35 @@ import java.time.Month;
 import java.time.YearMonth;
 import java.time.temporal.ChronoField;
 import java.util.*;
-import java.util.Map.Entry;
 
 @Service
 public class SalesOrderService extends AbstractEntityFilterableCrudService<SalesOrder, SalesOrderFilters> {
 
     private final SalesOrderRepository _repo;
     private final CustomerRepository customerRepo;
-    private final CompanyAccountRepository companyAccountRepo;
     private final AppUserDataRepository appUserDataRepository;
     private final AppMailSenderHelper mailSenderHelper;
     private final AppSMSSenderHelper smsSender;
+    private final WarehouseRepository warehouseRepository;
+    private final InventoryTransactionRepository inventoryTransactionRepository;
 
     @Autowired
-    public SalesOrderService(SalesOrderRepository repo, ProductService productSerice, CustomerRepository customerRepo,
-                             CompanyAccountRepository companyAccountRepo, AppUserDataRepository appUserDataRepository,
-                             AppMailSenderHelper mailSenderHelper, AppSMSSenderHelper smsSender) {
+    public SalesOrderService(SalesOrderRepository repo, ProductService productService,
+                             CustomerRepository customerRepo, AppUserDataRepository appUserDataRepository,
+                             AppMailSenderHelper mailSenderHelper, AppSMSSenderHelper smsSender,
+                             WarehouseRepository warehouseRepository,
+                             InventoryTransactionRepository inventoryTransactionRepository) {
         super(repo);
         this._repo = repo;
         this.customerRepo = customerRepo;
-        this.companyAccountRepo = companyAccountRepo;
         this.appUserDataRepository = appUserDataRepository;
         this.mailSenderHelper = mailSenderHelper;
+        this.warehouseRepository = warehouseRepository;
+        this.smsSender = smsSender;
+        this.inventoryTransactionRepository = inventoryTransactionRepository;
         addBeforeSaveNewCallback(this::beforeSaveNew);
         addBeforeSaveCallback(this::beforeSave);
         addAfterSaveNewCallback(this::afterSaveNew);
-        this.smsSender = smsSender;
     }
 
     private void beforeSaveNew(SalesOrder order) {
@@ -81,9 +89,9 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         order.setLastModifiedDate(LocalDateTime.now());
 
         if (Objects.isNull(order.getCustomer())) {
-            Customer currentUser = customerRepo.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+            Customer currentUser = EComAppUtils.getCurrentCustomer(customerRepo);
             if (currentUser != null) {
-                order.setCustomer((Customer) currentUser);
+                order.setCustomer(currentUser);
             } else {
                 throw new IllegalArgumentException("Current user not logged in as customer");
             }
@@ -96,7 +104,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
 
             LocalDate startDate;
             LocalDate endDate;
-            String soPrefix = "PT";
+            String soPrefix = "HDA-" + order.getWarehouse().getCode() + "-";
             if (month > 3) {
                 soPrefix += yearPrefix + "" + (yearPrefix + 1);
                 startDate = LocalDate.of(year, Month.APRIL, 1);
@@ -107,7 +115,8 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
                 endDate = LocalDate.of(year, Month.MARCH, 31);
             }
 
-            var ordersCount = (_repo.countOrdersByDate(startDate, endDate, Arrays.asList(SalesOrderStatus.values())));
+            var ordersCount = (_repo.countOrdersByDateAndStatusAndWarehouseIn(startDate, endDate,
+                    Arrays.asList(SalesOrderStatus.values()), Collections.singletonList(order.getWarehouse())));
             order.setOrderNo(soPrefix + "-" + (ordersCount + 1));
         }
 
@@ -125,7 +134,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         }
         order.setBillingAddress(billingAddress);
         order.setOrderSubTotal(subTotal);
-        order.setTotalShpping(shipping);
+        order.setTotalShipping(shipping);
         order.setTotalTax(tax);
         order.setTotalDiscount(discount);
         Double totalAmt = (subTotal - discount) + shipping + tax;
@@ -141,11 +150,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
                             UIInfoMessages.ORDER_LOG_AUTO_NAME));
         }
 
-        if (order.getCustomer() instanceof CompanyAccount) {
-            order.setOrderStatus(SalesOrderStatus.PROCESSING);
-        } else {
-            order.setOrderStatus(SalesOrderStatus.PAYMNET_CANCELLED);
-        }
+        order.setOrderStatus(SalesOrderStatus.PAYMENT_CANCELLED);
     }
 
     public boolean isBackOrder(SalesOrder order) {
@@ -154,16 +159,19 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         for (SalesOrderItem salesOrderItem : items) {
             Product product = salesOrderItem.getVariation() != null ? salesOrderItem.getVariation()
                     : salesOrderItem.getProduct();
-            if (salesOrderItem.getQuantity() > product.getAvailableStock()) {
+            product = Objects.isNull(product) ? salesOrderItem.getPurchasedProduct() : product;
+            double availableInventoryForProduct = EComAppUtils.getAvailableForSaleInventoryForProduct(product.getId(), order.getWarehouse().getId(), inventoryTransactionRepository);
+            if (salesOrderItem.getQuantity() > availableInventoryForProduct) {
                 status = true;
                 break;
             }
         }
+
         return status;
     }
 
-    public List<SalesOrder> findByOrderStatus(SalesOrderStatus status) {
-        return _repo.findByOrderStatus(status);
+    public List<SalesOrder> findByOrderStatus(SalesOrderStatus status, List<Warehouse> warehouses) {
+        return _repo.findByOrderStatusAndWarehouseIn(status, warehouses);
     }
 
     private void beforeSave(SalesOrder order) {
@@ -250,7 +258,22 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
     }
 
     synchronized private void afterSaveNew(SalesOrder order) {
+        var loadedOrder = this.getRepository().findById(order.getId()).orElse(null);
+        if (Objects.nonNull(loadedOrder)) {
+            loadedOrder.getItems().forEach(item -> {
+                InventoryTransaction transaction = new InventoryTransaction();
+                transaction.setProduct(item.getPurchasedProduct());
+                transaction.setQuantity(item.getQuantity());
+                transaction.setWarehouse(loadedOrder.getWarehouse());
+                transaction.setTransactionType(InventoryTransactionType.INVENTORY_COMMITTED);
+                transaction.setReferenceId(item.getId());
+                transaction.setCreationDate(LocalDate.now());
+
+                inventoryTransactionRepository.save(transaction);
+            });
+        }
     }
+
 
     public List<SalesOrder> getOrdersByCustomer(Long customerId, List<SalesOrderStatus> status) {
         var orders = _repo.findAllByCustomerIdAndOrderStatusInOrderByCreationDateDesc(customerId, status,
@@ -274,7 +297,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
 
     @Override
     public List<SalesOrder> findAnyMatching(Optional<SalesOrderFilters> filter) {
-        if (filter == null || !filter.isPresent()) {
+        if (filter.isEmpty()) {
             return CommonUtils.iterableToList(getRepository().findAll());
         }
 
@@ -283,14 +306,19 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
             soFilters.setOrderStatus(SalesOrderStatus.asList());
         }
 
+        if (CollectionUtils.isEmpty(soFilters.getWarehouses())) {
+            soFilters.setWarehouses(EComAppUtils.getCurrentUserWarehouses(warehouseRepository));
+        }
+
+
         if (!soFilters.isEmptyFilter()) {
             return _repo.getOrdersByFilter(soFilters.getFilter(),
                     soFilters.getStartDateFilterSafe(),
-                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus());
+                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses());
         }
 
-        return _repo.getOrdersByDateList(soFilters.getStartDateFilterSafe(),
-                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus());
+        return _repo.getOrdersByDateListAndStatusAndWarehouseIn(soFilters.getStartDateFilterSafe(),
+                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses());
     }
 
     @Override
@@ -304,27 +332,31 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
             soFilters.setOrderStatus(SalesOrderStatus.asList());
         }
 
+        if (CollectionUtils.isEmpty(soFilters.getWarehouses())) {
+            soFilters.setWarehouses(EComAppUtils.getCurrentUserWarehouses(warehouseRepository));
+        }
+
         if (!soFilters.isEmptyFilter()) {
             if (Objects.nonNull(filter.get().getShowExchangeOrders())) {
                 return _repo.getOrdersByFilter(soFilters.getFilter(),
                         soFilters.getStartDateFilterSafe(),
-                        soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getShowExchangeOrders(),
+                        soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses(), soFilters.getShowExchangeOrders(),
                         pageable);
             }
 
             return _repo.getOrdersByFilter(soFilters.getFilter(),
                     soFilters.getStartDateFilterSafe(),
-                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), pageable);
+                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses(), pageable);
         }
 
         if (Objects.nonNull(filter.get().getShowExchangeOrders())) {
-            return _repo.getOrdersByDate(soFilters.getStartDateFilterSafe(),
-                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getShowExchangeOrders(),
+            return _repo.getOrdersByDateAndStatusAndWarehouseIn(soFilters.getStartDateFilterSafe(),
+                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses(), soFilters.getShowExchangeOrders(),
                     pageable);
         }
 
-        return _repo.getOrdersByDate(soFilters.getStartDateFilterSafe(),
-                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), pageable);
+        return _repo.getOrdersByDateAndStatusAndWarehouseIn(soFilters.getStartDateFilterSafe(),
+                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses(), pageable);
     }
 
     @Override
@@ -338,32 +370,37 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
             soFilters.setOrderStatus(SalesOrderStatus.asList());
         }
 
+        if (CollectionUtils.isEmpty(soFilters.getWarehouses())) {
+            soFilters.setWarehouses(EComAppUtils.getCurrentUserWarehouses(warehouseRepository));
+        }
+
+
         if (!soFilters.isEmptyFilter()) {
 
             if (Objects.nonNull(filter.get().getShowExchangeOrders())) {
                 return _repo.countOrdersByFilter(soFilters.getFilter(),
                         soFilters.getStartDateFilterSafe(),
-                        soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(),
+                        soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses(),
                         soFilters.getShowExchangeOrders());
             }
 
             return _repo.countOrdersByFilter(soFilters.getFilter(),
                     soFilters.getStartDateFilterSafe(),
-                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus());
+                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses());
         }
 
         if (Objects.nonNull(filter.get().getShowExchangeOrders())) {
-            return _repo.countOrdersByDate(soFilters.getStartDateFilterSafe(),
-                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getShowExchangeOrders());
+            return _repo.countOrdersByDateAndStatusAndWarehouseIn(soFilters.getStartDateFilterSafe(),
+                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses(), soFilters.getShowExchangeOrders());
         }
 
-        return _repo.countOrdersByDate(soFilters.getStartDateFilterSafe(),
-                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus());
+        return _repo.countOrdersByDateAndStatusAndWarehouseIn(soFilters.getStartDateFilterSafe(),
+                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses());
     }
 
     @Override
     public List<SalesOrder> findAnyMatchingByFilter(Optional<SalesOrderFilters> filter) {
-        if (filter == null || !filter.isPresent()) {
+        if (filter.isEmpty()) {
             return CommonUtils.iterableToList(getRepository().findAll());
         }
 
@@ -372,18 +409,27 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
             soFilters.setOrderStatus(SalesOrderStatus.asList());
         }
 
+        if (CollectionUtils.isEmpty(soFilters.getWarehouses())) {
+            soFilters.setWarehouses(EComAppUtils.getCurrentUserWarehouses(warehouseRepository));
+        }
+
+
         if (!soFilters.isEmptyFilter()) {
             return _repo.getOrdersByFilter(soFilters.getFilter(),
                     soFilters.getStartDateFilterSafe(),
-                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus());
+                    soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses());
         }
 
-        return _repo.getOrdersByDateList(soFilters.getStartDateFilterSafe(),
-                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus());
+        return _repo.getOrdersByDateListAndStatusAndWarehouseIn(soFilters.getStartDateFilterSafe(),
+                soFilters.getEndDateFilterSafe(), soFilters.getOrderStatus(), soFilters.getWarehouses());
 
     }
 
     private Double calculateShipping(SalesOrder order) {
+        if (Objects.nonNull(order.getTotalShipping()) && order.getTotalShipping() > 0) {
+            return order.getTotalShipping();
+        }
+
         if (order.isExchangeOrder() && order.isIncludeShipping()) {
             return 76.27d;
         }
@@ -392,26 +438,22 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
     }
 
     private Double calculateTax(SalesOrder order) {
-        PostalState billingState = order.getCustomer().getParentBusiness() != null
-                ? order.getCustomer().getParentBusiness().getBillingAddress().getState()
-                : order.getCustomer().getBillingAddress().getState();
-        if (billingState != PostalState.MAHARASHTRA) {
-            return caculateIGST(order);
-        } else {
-            Map<Double, Double> totalsMap = getTotals(order);
-            Double finalTax = 0d;
-
-            Iterator<Entry<Double, Double>> iterator = totalsMap.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Entry<Double, Double> entry = iterator.next();
-                Double taxPercent = entry.getKey() / 2;
-                Double halfTax = (entry.getValue() * (taxPercent / 100));
-                Double taxAmount = Math.round(halfTax * 100) / 100d;
-                finalTax += (taxAmount * 2);
-            }
-
-            return finalTax;
-        }
+        return caculateIGST(order);
+//        } else {
+//            Map<Double, Double> totalsMap = getTotals(order);
+//            Double finalTax = 0d;
+//
+//            Iterator<Entry<Double, Double>> iterator = totalsMap.entrySet().iterator();
+//            while (iterator.hasNext()) {
+//                Entry<Double, Double> entry = iterator.next();
+//                Double taxPercent = entry.getKey() / 2;
+//                Double halfTax = (entry.getValue() * (taxPercent / 100));
+//                Double taxAmount = Math.round(halfTax * 100) / 100d;
+//                finalTax += (taxAmount * 2);
+//            }
+//
+//            return finalTax;
+//        }
     }
 
     private Map<Double, Double> getTotals(SalesOrder order) {
@@ -451,7 +493,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
             totalTax += this.calculateTax(item);
         }
 
-        totalTax += Math.round((calculateShipping(order) * 0.18d) * 100) / 100d;
+        totalTax += Math.round((calculateShipping(order) * AppConstants.SHIPPING_TAX) * 100) / 100d;
 
         return totalTax;
     }
@@ -495,142 +537,128 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
                 * orderItem.getQuantity();
     }
 
-    public Double getTotalSalesCurrentMonth() {
+    public Double getTotalSalesCurrentMonth(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         Double totalSalesByDate = _repo.getTotalSalesByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByDate != null ? totalSalesByDate : 0;
     }
 
-    public Double getTotalSalesTillDate() {
+    public Double getTotalSalesTillDate(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.of(2021, 1, 1);
         LocalDate monthEnd = LocalDate.now();
         Double totalSalesByDate = _repo.getTotalSalesByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByDate != null ? totalSalesByDate : 0;
     }
 
-    public Double getMinOrderValue() {
+    public Double getMinOrderValue(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         Double totalSalesByDate = _repo.getMinOrderValueByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED,
                         SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByDate != null ? totalSalesByDate : 0;
     }
 
-    public Double getMaxOrderValue() {
+    public Double getMaxOrderValue(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         Double totalSalesByDate = _repo.getMaxOrderValueByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED,
                         SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByDate != null ? totalSalesByDate : 0;
     }
 
-    public Double getTotalDiscountCurrentMonth() {
+    public Double getTotalDiscountCurrentMonth(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         Double totalSalesByDate = _repo.getTotalDiscountByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED,
                         SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByDate != null ? totalSalesByDate : 0;
     }
 
-    public Double getTotalDiscountTillDate() {
+    public Double getTotalDiscountTillDate(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1).minusYears(10);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         Double totalSalesByDate = _repo.getTotalDiscountByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByDate != null ? totalSalesByDate : 0;
     }
 
-    public Double getTotalSalesCurrentMonthCustomers() {
+    public Double getTotalSalesCurrentMonthCustomers(List<Warehouse> warehouses) {
         List<Customer> filter = new LinkedList<>();
-        List<CompanyAccount> companyAccounts = CommonUtils.iterableToList(companyAccountRepo.findAll());
-        companyAccounts.forEach(companyAccount -> {
-            filter.add(companyAccount);
-        });
 
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         Double totalSalesByCustomers = _repo.getTotalSalesByCustomersNotIn(filter, monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByCustomers != null ? totalSalesByCustomers : 0;
     }
 
-    public Double getTotalDicountCurrentMonthCustomers() {
+    public Double getTotalDiscountCurrentMonthCustomers(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         Double totalSalesByCustomers = _repo.getTotalDiscountByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByCustomers != null ? totalSalesByCustomers : 0;
     }
 
-    public Double getTotalSalesCustomerNotIn(List<Customer> customer) {
+    public Double getTotalSalesCustomerNotIn(List<Customer> customer, List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
-        Iterable<CompanyAccount> companyAccounts = companyAccountRepo.findAll();
         List<Customer> customers = new ArrayList<>();
-        customers.addAll(CommonUtils.iterableToList(companyAccounts));
         Double totalSalesByRM = _repo.getTotalSalesByCustomersNotIn(customers, monthBegin,
                 monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByRM != null ? totalSalesByRM : 0;
     }
 
-    public Double getTotalSalesCurrentMonthCompanyAccount() {
+    public Double getTotalSalesCurrentMonthCompanyAccount(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
-        Iterable<CompanyAccount> companyAccounts = companyAccountRepo.findAll();
         List<Long> customers = new ArrayList<>();
-        companyAccounts.forEach(companyAccount -> {
-            customers.add(companyAccount.getId());
-        });
         Double totalSalesByRM = _repo.getTotalSalesByCustomers(customers, monthBegin,
                 monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByRM != null ? totalSalesByRM : 0;
     }
 
-    public Double getTotalSalesTillDateCompanyAccount() {
+    public Double getTotalSalesTillDateCompanyAccount(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
-        Iterable<CompanyAccount> companyAccounts = companyAccountRepo.findAll();
         List<Long> customers = new ArrayList<>();
-        companyAccounts.forEach(companyAccount -> {
-            customers.add(companyAccount.getId());
-        });
         Double totalSalesByRM = _repo.getTotalSalesByCustomers(customers, monthBegin,
                 monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByRM != null ? totalSalesByRM : 0;
     }
 
-    public Double getTotalSalesCurrentMonthByRole(SystemUserDefaultRoles role) {
+    public Double getTotalSalesCurrentMonthByRole(SystemUserDefaultRoles role, List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         List<AppUser> users = appUserDataRepository.findByRoleRoleIn(Arrays.asList(role.name()),
@@ -643,78 +671,78 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
                 monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS));
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses);
         return totalSalesByRM != null ? totalSalesByRM : 0;
     }
 
-    public List<TopCustomerDataProjection> getTopCustomersCurrentMonth() {
+    public List<TopCustomerDataProjection> getTopCustomersCurrentMonth(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         var data = _repo.getTopCustomerIdsByDate(monthBegin, monthEnd,
                 Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS),
+                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses,
                 PageRequest.of(0, 10));
         return data;
     }
 
-    public SortedSet<StateWiseSalesOrderData> getStateWiseSalesOrders() {
+    public SortedSet<StateWiseSalesOrderData> getWardWiseSalesOrders(List<PostalWard> wards, List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         TreeSet<StateWiseSalesOrderData> result = new TreeSet<>();
-        Arrays.asList(PostalState.values()).forEach(state -> {
-            Double total = _repo.getTotalSubTotalByState(state, monthBegin, monthEnd,
-                    SalesOrderStatus.getActiveCompatibleStatus());
+        wards.forEach(ward -> {
+            Double total = _repo.getTotalSubTotalByState(Collections.singletonList(ward), monthBegin, monthEnd,
+                    SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
             if (Objects.nonNull(total) && total > 0) {
                 result.add(
-                        new StateWiseSalesOrderData(state, total, FormattingUtils.formatAsCurrency(total)));
+                        new StateWiseSalesOrderData(ward, total, FormattingUtils.formatAsCurrency(total)));
             }
         });
 
         return result.descendingSet();
     }
 
-    public SortedSet<StateWiseSalesOrderData> getStateWiseSalesOrders(LocalDate startDate, LocalDate endDate) {
+    public SortedSet<StateWiseSalesOrderData> getStateWiseSalesOrders(LocalDate startDate, LocalDate endDate, List<PostalWard> wards, List<Warehouse> warehouses) {
         LocalDate monthBegin = Objects.isNull(startDate) ? LocalDate.now().withDayOfMonth(1) : startDate;
         LocalDate monthEnd = Objects.isNull(endDate) ? LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1)
                 : endDate;
         TreeSet<StateWiseSalesOrderData> result = new TreeSet<>();
-        Arrays.asList(PostalState.values()).forEach(state -> {
-            Double total = _repo.getTotalSubTotalByState(state, monthBegin, monthEnd,
-                    SalesOrderStatus.getActiveCompatibleStatus());
+        wards.forEach(ward -> {
+            Double total = _repo.getTotalSubTotalByState(Collections.singletonList(ward), monthBegin, monthEnd,
+                    SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
             if (Objects.nonNull(total) && total > 0) {
                 result.add(
-                        new StateWiseSalesOrderData(state, total, FormattingUtils.formatAsCurrency(total)));
+                        new StateWiseSalesOrderData(ward, total, FormattingUtils.formatAsCurrency(total)));
             }
         });
 
         return result.descendingSet();
     }
 
-    public SortedSet<DayWiseSalesOrdersData> getDayWiseSalesOrders(LocalDate monthBegin, LocalDate monthEnd) {
+    public SortedSet<DayWiseSalesOrdersData> getDayWiseSalesOrders(LocalDate monthBegin, LocalDate monthEnd, List<Warehouse> warehouses) {
         SortedSet<DayWiseSalesOrdersData> result = new TreeSet<>();
-        Iterable<CompanyAccount> companyAccountsData = companyAccountRepo.findAll();
         List<Long> companyAccounts = new ArrayList<>();
-        companyAccountsData.forEach(companyAccount -> {
-            companyAccounts.add(companyAccount.getId());
-        });
+
+        if (CollectionUtils.isEmpty(warehouses)) {
+            warehouses = EComAppUtils.getCurrentUserWarehouses(warehouseRepository);
+        }
 
         for (LocalDate date = monthBegin; date.isBefore(monthEnd); date = date
                 .plusDays(1)) {
-            Double total = _repo.getOrdersTotalByDate(date, date,
-                    SalesOrderStatus.getActiveCompatibleStatus());
+            Double total = _repo.getOrdersTotalByDateAndStatusAndWarehouseIn(date, date,
+                    SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
 
-            Double totalDiscount = _repo.getOrdersTotalDiscountByDate(date, date,
-                    SalesOrderStatus.getActiveCompatibleStatus());
+            Double totalDiscount = _repo.getOrdersTotalDiscountByDateAndStatusAndWarehouseIn(date, date,
+                    SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
 
-            Double customerSale = _repo.getOrdersTotalCustomerSaleByDate(date, date,
-                    SalesOrderStatus.getActiveCompatibleStatus());
+            Double customerSale = _repo.getOrdersTotalCustomerSaleByDateAndStatusAndWarehouseIn(date, date,
+                    SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
 
             Double companyAccountSale = _repo.getTotalSalesByCustomers(companyAccounts, date,
-                    date, SalesOrderStatus.getActiveCompatibleStatus());
+                    date, SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
 
-            int noOfOrders = _repo.countOrdersByDateList(date, date,
-                    SalesOrderStatus.getActiveCompatibleStatus());
+            int noOfOrders = _repo.countOrdersByDateListAndStatusAndWarehouseIn(date, date,
+                    SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
 
             total = total != null ? total : 0;
             totalDiscount = totalDiscount != null ? totalDiscount : 0;
@@ -727,27 +755,27 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         return result;
     }
 
-    public SortedSet<DayWiseSalesOrdersData> getDayWiseSalesOrders() {
+    public SortedSet<DayWiseSalesOrdersData> getDayWiseSalesOrders(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1);
         monthEnd = monthEnd.isAfter(LocalDate.now()) ? LocalDate.now().plusDays(1) : monthEnd;
-        return this.getDayWiseSalesOrders(monthBegin, monthEnd);
+        return this.getDayWiseSalesOrders(monthBegin, monthEnd, warehouses);
     }
 
-    public SortedSet<DayWiseSalesOrdersData> getDayWiseSalesOrdersLastMonth() {
+    public SortedSet<DayWiseSalesOrdersData> getDayWiseSalesOrdersLastMonth(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1).minusMonths(1);
         YearMonth thisYearMonth = YearMonth.of(monthBegin.getYear(), monthBegin.getMonthValue());
         LocalDate monthEnd = thisYearMonth.atDay(LocalDate.now().getDayOfMonth()).plusDays(1);
-        return this.getDayWiseSalesOrders(monthBegin, monthEnd);
+        return this.getDayWiseSalesOrders(monthBegin, monthEnd, warehouses);
     }
 
-    public int countOrdersByDateList(LocalDate startDate, LocalDate endDate) {
-        return _repo.countOrdersByDateList(startDate, endDate, SalesOrderStatus.getActiveCompatibleStatus());
+    public int countOrdersByDateList(LocalDate startDate, LocalDate endDate, List<Warehouse> warehouses) {
+        return _repo.countOrdersByDateListAndStatusAndWarehouseIn(startDate, endDate, SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
     }
 
-    public int countOrdersByDateListCurrentMonth() {
+    public int countOrdersByDateListCurrentMonth(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1);
-        return _repo.countOrdersByDateList(monthBegin, monthEnd, SalesOrderStatus.getActiveCompatibleStatus());
+        return _repo.countOrdersByDateListAndStatusAndWarehouseIn(monthBegin, monthEnd, SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
     }
 }

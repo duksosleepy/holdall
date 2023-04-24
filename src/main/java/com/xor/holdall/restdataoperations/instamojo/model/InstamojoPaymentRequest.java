@@ -40,7 +40,7 @@ public class InstamojoPaymentRequest {
         setPurpose("Payment against order no " + order.getOrderNo());
         setAmount(order.getTotalAmount());
         setBuyerName(order.getCustomer().getName());
-        setEmail(order.getCustomer().getUsername());
+        setEmail(order.getCustomer().getEmail());
         setPhone(order.getCustomer().getMobileNo());
     }
 
@@ -48,7 +48,7 @@ public class InstamojoPaymentRequest {
         setPurpose("Payment against order no " + order.getOrderNo());
         setAmount(amount);
         setBuyerName(order.getCustomer().getName());
-        setEmail(order.getCustomer().getUsername());
+        setEmail(order.getCustomer().getEmail());
         setPhone(order.getCustomer().getMobileNo());
     }
 

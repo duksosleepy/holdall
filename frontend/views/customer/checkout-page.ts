@@ -16,17 +16,17 @@ import '@vaadin/vertical-layout';
 import {showNotification} from 'Frontend/../target/flow-frontend/a-notification';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
-import CustomerShippingAddress
-    from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerShippingAddress';
 import {
     CustomerEndpoint,
+    HomePageEndpoint,
     ProductEndpoint,
+    PromotionsEndpoint,
     RecaptchaEndpoint,
     SalesOrderEndpoint,
     UserInfoEndpoint,
 } from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
-import {localCart} from 'Frontend/stores/local-cart';
+import {customerCart} from 'Frontend/stores/customer-cart';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {View} from 'Frontend/view';
@@ -37,8 +37,13 @@ import {PmtFailedResponse} from 'razorpay-checkout';
 import './components/postal-address-form';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
 import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
+import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress";
+import CheckoutPageConditions from "Frontend/generated/com/xor/holdall/data/model/homepage/CheckoutPageConditions";
+import PromotionalCoupon from "Frontend/generated/com/xor/holdall/data/model/promotions/PromotionalCoupon";
+import {DialogOpenedChangedEvent} from "@vaadin/dialog";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
 
-declare var Instamojo: any;
+declare let Instamojo: any;
 
 @customElement('checkout-page')
 export class CheckoutPage extends View implements BeforeEnterObserver {
@@ -52,7 +57,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     showNewAddressDialog: boolean = false;
 
     @state()
-    currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
+    currentEditShippingAddress: PostalAddress | undefined = undefined;
 
     @state()
     selectedShippingAddressId: number = -1;
@@ -90,9 +95,20 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     @state()
     isBackOrder = false;
 
-    paymentMethod: string = CommonUIUtils.PAYMENT_METHOD_INSTAMOJO;
+    @state()
+    checkoutPageConditions: CheckoutPageConditions[] = [];
+
+    @state()
+    couponDialogOpened = false;
+
+    @state()
+    couponTotalDiscount = 0;
+
+    paymentMethod: PaymentMethod | undefined = undefined;
 
     recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
+
+    private enteredCouponCode = "";
 
     render() {
         if (this.loadingData) {
@@ -150,7 +166,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                 </div>`;
         }
 
-        var userCart = Array.from(localCart.userCart.values());
+        let userCart = Array.from(customerCart.userCart.values());
         if (userCart.length <= 0) {
             return html`
                 <div class="container min-h-70vh">
@@ -167,24 +183,24 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                 </div>`;
         }
 
-        var subTotal = localCart.calculateCartSubtotal();
-        var discount = localCart.calculateCartDiscount();
-        var shipping = localCart.calculateShipping();
+        let subTotal = customerCart.calculateCartSubtotal();
+        let discount = customerCart.calculateCartDiscount();
+        let shipping = customerCart.calculateShipping();
 
-        var totalTax = localCart.calculateTotalTax();
-        var total: number = subTotal + shipping + totalTax - discount;
+        let totalTax = customerCart.calculateTotalTax();
+        let total: number = subTotal + shipping + totalTax - discount;
         total = CommonUIUtils.roundUpTwoDecimals(total);
 
-        var billingAddress = this.currentCustomer.parentBusiness
+        let billingAddress = this.currentCustomer.parentBusiness
             ? this.currentCustomer.parentBusiness.billingAddress!
             : this.currentCustomer.billingAddress!;
 
-        var gst = this.currentCustomer.parentBusiness ? this.currentCustomer.parentBusiness.gstNo! : '';
+        let gst = this.currentCustomer.parentBusiness ? this.currentCustomer.parentBusiness.gstNo! : '';
 
-        // var shippingAddresses = this.currentCustomer.shippingAddresses?.filter((addr) => {
+        // let shippingAddresses = this.currentCustomer.shippingAddresses?.filter((addr) => {
         //   return addr?.address.state === billingAddress.state;
         // });
-        var shippingAddresses = this.currentCustomer.shippingAddresses!;
+        let shippingAddresses = this.currentCustomer.shippingAddresses!;
         console.log(shippingAddresses);
 
         return html`
@@ -195,7 +211,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             <h2>BILLING DETAILS</h2>
                             <div class="flex text-l flex-col bg-contrast-10 p-m border border-contrast-20 mb-m">
                                 ${gst && gst.length > 0
-                                        ? CommonUIUtils.parsePostalAddressWithGSTInStringHTML(billingAddress, gst)
+                                        ? CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)
                                         : CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)}
                             </div>
                         </div>
@@ -209,7 +225,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                 >
                                     ${shippingAddresses && shippingAddresses.length > 0
                                             ? html`${shippingAddresses.map((shippingAddr, index) => {
-                                                var selectAddress = false;
+                                                let selectAddress = false;
                                                 if (this.selectedShippingAddressId > 0) {
                                                     console.log(
                                                             'Comparing 1::: ' + shippingAddr?.id + ' with 2:::' + this.selectedShippingAddressId
@@ -229,7 +245,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                             >
                                                                 <div class="address-details h-full">
                                                                     <div>
-                                                                        ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
                                                                     </div>
                                                                 </div>
                                                                 <div class="flex gap-s buttons-container z-index-3 justify-end">
@@ -259,7 +275,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                             >
                                                                 <div class="address-details h-full">
                                                                     <div>
-                                                                        ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
                                                                     </div>
                                                                 </div>
                                                                 <div class="flex gap-s buttons-container z-index-3 justify-end">
@@ -298,14 +314,24 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                     </div>
                     <div class="order-summary flex-1 bg-contrast-5 shadow-xs p-m  mt-l">
                         <h2 class="text-center">Order Summary</h2>
+                        <div class="p-m bg-base flex flex-col">
+                            <vaadin-text-field label="Have a coupon?" theme="align-center"
+                                               placeholder="Enter coupon code"
+                                               @value-changed="${(evt: CustomEvent) => {
+                                                   this.enteredCouponCode = evt.detail.value;
+                                               }
+                                               }"></vaadin-text-field>
+                            <vaadin-button theme="primary" @click="${() => this.validateCoupon()}">Apply Coupon
+                            </vaadin-button>
+                        </div>
                         <div class="p-m bg-base">
                             <div class="cart-items border-b border-contrast-70 mt-0 pt-0 pb-m">
                                 ${userCart.map((cartItem) => {
-                                    var hasVariation = cartItem.variation != undefined;
-                                    var salePrice = hasVariation
+                                    let hasVariation = cartItem.variation != undefined;
+                                    let salePrice = hasVariation
                                             ? cartItem.variation?.price.price!
                                             : cartItem.product.price.price!;
-                                    var variationNames = '';
+                                    let variationNames = '';
                                     if (hasVariation) {
                                         for (let index = 0; index < cartItem.variation!.attributeItems!.length; index++) {
                                             const attrItem = cartItem.variation!.attributeItems![index];
@@ -324,8 +350,8 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                             <div>
                                                 <span class="text-m text-primary mr-xs">${cartItem.quantity}</span><span
                                                     class="text-xs">x</span
-                                            ><span class="text-m ml-xs">₹${salePrice}</span> =
-                                                <span class="text-m ml-xs">₹${salePrice * cartItem.quantity}</span>
+                                            ><span class="text-m ml-xs">₫${salePrice}</span> =
+                                                <span class="text-m ml-xs">₫${salePrice * cartItem.quantity}</span>
                                             </div>
                                         </div>
                                     `;
@@ -333,33 +359,33 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Subtotal</h5>
-                                <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(subTotal)}</span>
+                                <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal)}</span>
                             </div>
-                                <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                <h5 class="flex-1">Discount</h5>
-                <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(discount)}</span>
-              </div> -->
-                                <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                <h5 class="flex-1">Your Total</h5>
-                <span class="text-m text-secondary"
-                  >₹${CommonUIUtils.createTrimedDisplayAmount(subTotal - discount)}</span
-                >
-              </div> -->
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                                <h5 class="flex-1">Shipping</h5>
+                                <h5 class="flex-1">Discount</h5>
+                                <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(discount)}</span>
+                            </div>
+                            <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                                <h5 class="flex-1">Your Total</h5>
                                 <span class="text-m text-secondary"
-                                >${shipping >= 0 ? 'Flat rate: ₹' + shipping : 'Free Shipping: ₹0'}</span
+                                >₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal - discount)}</span
                                 >
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                                <h5 class="flex-1">Total Tax</h5>
-                                <span class="text-m text-secondary">₹${totalTax}</span>
+                                <h5 class="flex-1">Shipping</h5>
+                                <span class="text-m text-secondary"
+                                >${shipping >= 0 ? 'Flat rate: ₫' + shipping : 'Free Shipping: ₫0'}</span
+                                >
                             </div>
+                                <!--<div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                                <h5 class="flex-1">Total Tax</h5>
+                                <span class="text-m text-secondary">₫${totalTax}</span>
+                            </div>-->
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h3 class="flex-1">Total</h3>
-                                <span class="text-m text-primary">${'₹' + total}</span>
+                                <span class="text-m text-primary">${'₫' + total}</span>
                             </div>
-                            <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
+                            <div class="flex flex-col mt-l border-b border-contrast-10 pb-s">
                                 <vaadin-radio-group
                                         label="Payment Method"
                                         theme="horizontal"
@@ -367,27 +393,23 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                             this.paymentMethod = evt.detail.value;
                                         }}"
                                 >
-                                    <vaadin-radio-button
-                                            value="${CommonUIUtils.PAYMENT_METHOD_INSTAMOJO}"
-                                            label="InstaMojo"
-                                            checked
-                                    ></vaadin-radio-button>
+                                    ${CommonUIUtils.getAvailablePaymentMethods().map(method => html`
+                                        <vaadin-radio-button
+                                                value="${method}"
+                                                label="${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(method)}"
+                                        ></vaadin-radio-button>`)}
+
                                 </vaadin-radio-group>
                             </div>
                             <div class="mt-l">
                                 <div class="flex flex-col">
-                                    <ul class="p-0 pl-l">
-                                        <li>No returns on any order.</li>
-                                        <li>Products can be exchanged only for another size of the same product</li>
-                                        <li>
-                                            Exchanges are allowed only once. Exchanges are available only within 7 days
-                                            after date of order
-                                            received
-                                        </li>
-                                        <li>No exchange on Bloomers and Socks</li>
-                                        <li>Delivery charge of Rs. 90 applicable on exchanges</li>
-                                        <li class="font-bold">I have read the size chart before placing the order</li>
-                                    </ul>
+                                    ${this.checkoutPageConditions && this.checkoutPageConditions.length > 0 ?
+                                            html`
+                                                <ul class="p-0 pl-l">
+                                                    ${this.checkoutPageConditions.map(checkoutPageCondition => html`
+                                                        <li>${checkoutPageCondition.checkoutCondition}</li>`)}
+                                                </ul>` :
+                                            html``}
                                 </div>
                                 <vaadin-checkbox
                                         @checked-changed=${(evt: CustomEvent) => (this.termsAccepted = evt.detail.value)}
@@ -450,19 +472,39 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                 root
                         );
                     })}"
-            ></vaadin-dialog>`;
+            ></vaadin-dialog>
+
+            <vaadin-dialog
+                    .opened="${this.couponDialogOpened}"
+                    @opened-changed="${(event: DialogOpenedChangedEvent) => {
+                        this.couponDialogOpened = event.detail.value;
+                    }}"
+                    .renderer="${guard([this.couponTotalDiscount], () => (root: HTMLElement) => {
+                        render(
+                                html`
+                                    <vaadin-vertical-layout theme="spacing"
+                                                            style="width: 300px; max-width: 100%; align-items: stretch;">
+                                        <span class="text-success text-xl text-center font-bold">Coupon Applied!</span>
+                                        <span class="text-success text-xl text-center">You saved ${this.couponTotalDiscount}</span>
+                                    </vaadin-vertical-layout>
+                                `,
+                                root
+                        );
+                    })}"
+            ></vaadin-dialog>
+        `;
     }
 
     async checkIfCartValid() {
-        var userCart = Array.from(localCart.userCart.values());
-        var valid = true;
-        var backOrder = false;
+        let userCart = Array.from(customerCart.userCart.values());
+        let valid = true;
+        let backOrder = false;
 
         for (let index = 0; index < userCart.length; index++) {
             const cartItem = userCart[index];
-            var hasVariation = cartItem.variation != undefined;
-            var isAvailableForBackOrder = this.isAvailableForBackOrder(hasVariation ? cartItem.variation! : cartItem.product);
-            var currentStock = await this.fetchProductStock(hasVariation ? cartItem.variation?.id! : cartItem.product.id!);
+            let hasVariation = cartItem.variation != undefined;
+            let isAvailableForBackOrder = this.isAvailableForBackOrder(hasVariation ? cartItem.variation! : cartItem.product);
+            let currentStock = await this.fetchProductStock(hasVariation ? cartItem.variation?.id! : cartItem.product.id!);
 
             if (!isAvailableForBackOrder && currentStock < cartItem.quantity) {
                 valid = false;
@@ -478,7 +520,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     }
 
     async fetchProductStock(id: number) {
-        var current = await ProductEndpoint.getAvailableQuantity(id);
+        let current = await ProductEndpoint.getAvailableQuantity(id, appStore.warehouseId);
         return current ? current : 0;
     }
 
@@ -503,14 +545,14 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         return false;
     }
 
-    async deleteShippingAddress(address: CustomerShippingAddress) {
-        var result = await CustomerEndpoint.deleteShippingAddress(address, this.currentCustomer.id!);
+    async deleteShippingAddress(address: PostalAddress) {
+        let result = await CustomerEndpoint.deleteShippingAddress(address, this.currentCustomer.id!);
         if (result) {
             this.refreshCustomerData();
         }
     }
 
-    editShippingAddress(shippingAddr: CustomerShippingAddress) {
+    editShippingAddress(shippingAddr: PostalAddress) {
         this.currentEditShippingAddress = shippingAddr;
         this.showNewAddressDialog = true;
     }
@@ -528,14 +570,13 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             }}
                             @on-save=${(evt: CustomEvent) => {
                                 this.selectedShippingAddressId = evt.detail.createdAddressId;
-                                console.log(this.selectedShippingAddressId);
                                 this.refreshCustomerData();
                             }}
                             @on-cancel=${() => {
                                 this.showNewAddressDialog = false;
                             }}
                             .currentCustomer=${this.currentCustomer}
-                            .postalStates="${[this.currentCustomer.billingAddress?.state]}"
+                            .ward="${[this.currentCustomer.billingAddress?.ward]}"
                     ></postal-address-form>`,
                 root
             );
@@ -555,7 +596,6 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             @on-save=${(evt: CustomEvent) => {
                                 this.currentEditShippingAddress = undefined;
                                 this.selectedShippingAddressId = evt.detail.createdAddressId;
-                                console.log(this.selectedShippingAddressId);
                                 this.refreshCustomerData();
                             }}
                             @on-cancel=${() => {
@@ -563,7 +603,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                 this.showNewAddressDialog = false;
                             }}
                             .currentCustomer=${this.currentCustomer}
-                            .postalStates="${[this.currentCustomer.billingAddress?.state]}"
+                            .ward="${[this.currentCustomer.billingAddress?.ward]}"
                     ></postal-address-form>`,
                 root
             );
@@ -581,7 +621,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         this.processingOrder = true;
 
         const token = await this.recaptcha.execute('submit');
-        var valid = await RecaptchaEndpoint.validateToken(token);
+        let valid = await RecaptchaEndpoint.validateToken(token);
         if (!valid.result) {
             AppNotification.showError('Captcha validation failed, Please try again');
             this.processingOrder = false;
@@ -605,19 +645,28 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
             return;
         }
 
-        var result = await SalesOrderEndpoint.placeOrderForCurrentCart(this.addressId);
+        if (!this.paymentMethod) {
+            showNotification('Please select payment method', {
+                position: 'middle',
+                theme: 'error',
+                duration: 4000,
+            });
+
+            this.processingOrder = false;
+            return;
+        }
+
+        let result = await SalesOrderEndpoint.placeOrderForCurrentCart(this.addressId,
+            appStore.warehouseId, this.paymentMethod!, this.enteredCouponCode);
         if (result.result) {
             setTimeout(() => {
                 this.orderPlaced = true;
             }, 4000);
 
-            localCart.refreshCart();
+            await customerCart.refreshCart();
             await this.performPayment(result.resultData!);
             this.processingOrder = false;
         } else {
-            this.addressId = -1;
-            this.termsAccepted = false;
-
             showNotification('Trouble communicating with server, please try after some time', {
                 position: 'middle',
                 theme: 'error',
@@ -628,24 +677,24 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     }
 
     async performPayment(order: SalesOrder) {
-        var total = order.totalAmount!;
+        let total = order.totalAmount!;
         if (this.paymentMethod == CommonUIUtils.PAYMENT_METHOD_INSTAMOJO) {
             this.performInstamojoPayPayment(total, order);
         }
     }
 
     async performInstamojoPayPayment(total: number, order: SalesOrder) {
-        var result = await SalesOrderEndpoint.createInstamojoOrder(total, order);
+        let result = await SalesOrderEndpoint.createInstamojoOrder(total, order);
         if (!result.result) {
-            var json = JSON.parse(result.message!);
-            var message = json.phone && json.phone.length > 0 ? json.phone[0] : json;
+            let json = JSON.parse(result.message!);
+            let message = json.phone && json.phone.length > 0 ? json.phone[0] : json;
             AppNotification.showError(message);
             this.orderError = true;
             await SalesOrderEndpoint.revertOrder(order, 'Invalid user details');
             return;
         }
 
-        var updatedOrder = result.resultData as SalesOrder;
+        let updatedOrder = result.resultData as SalesOrder;
 
         Instamojo.configure({
             handlers: {
@@ -675,13 +724,13 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     }
 
     openPostPage(url: string, data: Map<string, any>) {
-        var form = document.createElement('form');
+        let form = document.createElement('form');
         document.body.appendChild(form);
         form.method = 'post';
         form.action = url;
 
         data.forEach((value, key, map) => {
-            var input = document.createElement('input');
+            let input = document.createElement('input');
             input.type = 'hidden';
             input.name = key;
             input.value = value;
@@ -700,8 +749,9 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.refreshCustomerData();
-        var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
+        await this.refreshCustomerData();
+        this.checkoutPageConditions = await HomePageEndpoint.getCheckoutPageConditions();
+        let siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
         this.recaptcha = await load(siteKey);
     }
 
@@ -735,5 +785,21 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         }
 
         return;
+    }
+
+    async validateCoupon() {
+        if (!this.enteredCouponCode || this.enteredCouponCode.length < 0) {
+            AppNotification.showError("Please enter coupon code!");
+        }
+
+        let result = await PromotionsEndpoint.getIdValidForCurrentCustomer(this.enteredCouponCode);
+        if (result?.result) {
+            let coupon: PromotionalCoupon = result.resultData;
+            this.couponTotalDiscount = customerCart.applyCouponToCurrentCart(coupon);
+            this.couponDialogOpened = true;
+        } else {
+            this.enteredCouponCode = '';
+            AppNotification.showError(result?.message!);
+        }
     }
 }

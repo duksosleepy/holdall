@@ -17,6 +17,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.commons.utils.HasLogger;
+import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.service.user.customer.CustomerFilters;
@@ -36,31 +37,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 
 import javax.annotation.security.RolesAllowed;
-import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 
 @Tag("course-view")
 @Route(value = AppConstants.PAGE_CUSTOMER_MANAGEMENT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_CUSTOMER_MANAGEMENT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER})
 public class CustomerView extends Div implements HasLogger, HasNotifications {
     private static String TAB_LABEL_ALL = "All";
-
+    // private final ExcelDataImporter excelImporter;
+    private final UserPasswordChangeView passwordChangeView;
+    private final CustomerService service;
     private Tabs filterTabs;
     private Grid<Customer> grid;
     private Button newCustomerButton;
     private TextField searchField;
-    // private final ExcelDataImporter excelImporter;
-    private final UserPasswordChangeView passwordChangeView;
-    private final CustomerService service;
-
     private CustomerFilters filters = new CustomerFilters();
 
     @Autowired
     public CustomerView(CustomerService service,
-            UserPasswordChangeView passwordChangeView) {
+                        UserPasswordChangeView passwordChangeView) {
         this.passwordChangeView = passwordChangeView;
         this.service = service;
         setupLayout();
@@ -77,7 +76,7 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
         topBar.setFlexDirection(FlexDirection.ROW);
 
         long allCount = service.countAnyMatchingByFilter(
-                Optional.of(new CustomerFilters(Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER))));
+                Optional.of(new CustomerFilters()));
 
         filterTabs = new Tabs(new Tab(TAB_LABEL_ALL + " (" + allCount + ")"));
 
@@ -117,7 +116,6 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
         });
         grid.addColumn(Customer::getName).setHeader("Name");
         grid.addColumn(Customer::getMobileNo).setHeader("Mobile No");
-        grid.addColumn(Customer::getRoles).setHeader("Role");
         grid.addColumn(customer -> {
             if (customer.getParentBusiness() != null) {
                 return "Business";
@@ -135,7 +133,7 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
                 contextMenu.setOpenOnClick(true);
                 contextMenu.addItem("View Details", event -> this.editCustomer(data));
                 contextMenu.addItem("Change Password", event -> this.changePassword(data));
-                if (data.getAccountNonExpired()) {
+                if (ApprovalStatus.getActiveCompatibleStatus().contains(data.getApprovalStatus())) {
                     contextMenu.addItem("Deactivate", e -> this.deactivateAccount(data));
                 } else {
                     contextMenu.addItem("Activate", e -> this.activateAccount(data));
@@ -163,20 +161,26 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
     }
 
     private void changePassword(Customer data) {
-        passwordChangeView.openEditor(data);
+        if (Objects.nonNull(data.getUserAccount())) {
+            passwordChangeView.openEditor(data.getUserAccount());
+        }
     }
 
     private void deactivateAccount(Customer data) {
-        if (service.changeActivationStatus(data, false).getAccountNonExpired() == false) {
-            showError("Account deactivated");
-            search();
+        if (Objects.nonNull(data.getUserAccount())) {
+            if (!Objects.requireNonNull(service.changeActivationStatus(data, false).getUserAccount()).getAccountNonExpired()) {
+                showError("Account deactivated");
+                search();
+            }
         }
     }
 
     private void activateAccount(Customer data) {
-        if (service.changeActivationStatus(data, true).getAccountNonExpired() == true) {
-            showSuccess("Account activated");
-            search();
+        if (Objects.nonNull(data.getUserAccount())) {
+            if (Objects.requireNonNull(service.changeActivationStatus(data, true).getUserAccount()).getAccountNonExpired()) {
+                showSuccess("Account activated");
+                search();
+            }
         }
     }
 
@@ -184,9 +188,6 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
         int selectedIndex = filterTabs.getSelectedIndex();
         this.filters = new CustomerFilters();
         filters.setSearchTerm(searchField.getValue());
-
-        filters.setRoles(Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER));
-
         grid.setItems(query -> {
             return service.findAnyMatching(getCurrentFilters(), PageRequest.of(query.getPage(),
                     query.getPageSize())).stream();

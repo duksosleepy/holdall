@@ -9,15 +9,14 @@ import com.xor.groundwork.domain.model.user.service.AppUserService;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.reviews.ProductReview;
-import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.product.reviews.ProductReviewsRepository;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.security.PermitAll;
 import java.util.Arrays;
@@ -28,14 +27,21 @@ import java.util.Objects;
 @AnonymousAllowed
 public class ProductReviewsEndpoint {
 
-    @Autowired
-    private ProductReviewsRepository reviewsRepository;
+    private final ProductReviewsRepository reviewsRepository;
 
-    @Autowired
-    private ProductService productService;
+    private final ProductService productService;
 
-    @Autowired
-    private AppUserService userService;
+    private final AppUserService userService;
+
+    private final CustomerRepository customerRepository;
+
+    public ProductReviewsEndpoint(ProductReviewsRepository reviewsRepository, ProductService productService,
+                                  AppUserService userService, CustomerRepository customerRepository) {
+        this.reviewsRepository = reviewsRepository;
+        this.productService = productService;
+        this.userService = userService;
+        this.customerRepository = customerRepository;
+    }
 
     @Nonnull
     public List<@Nonnull ProductReview> getAllReviews(@Nonnull Product product) {
@@ -46,11 +52,16 @@ public class ProductReviewsEndpoint {
     @PermitAll
     @Nonnull
     public OperationResult<@Nonnull Boolean> submitReview(@Nonnull Double rating, @Nonnull String review,
-            @Nonnull Long productId) {
+                                                          @Nonnull Long productId) {
 
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-        if (!(currentAppUser instanceof Customer)) {
-            return OperationResult.error("You are not authorized to perform this operation");
+        if (Objects.isNull(currentAppUser)) {
+            return OperationResult.error("Not logged in");
+        }
+
+        var customer = customerRepository.findByUserAccountId(currentAppUser.getId());
+        if (Objects.isNull(customer)) {
+            return OperationResult.error("You are not logged in as customer");
         }
 
         Product product = productService.findById(productId).orElse(null);
@@ -65,7 +76,7 @@ public class ProductReviewsEndpoint {
         ProductReview productReview = new ProductReview();
         productReview.setRating(rating);
         productReview.setReview(review);
-        productReview.setFromCustomer(((Customer) currentAppUser));
+        productReview.setFromCustomer(customer);
         productReview.setForProduct(product);
         productReview.setApprovalStatus(ApprovalStatus.PENDING_FOR_APPROVAL);
 

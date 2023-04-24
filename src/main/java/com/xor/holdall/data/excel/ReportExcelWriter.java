@@ -5,7 +5,6 @@ import com.vaadin.flow.component.UI;
 import com.xor.groundwork.commons.utils.CalendarConverter;
 import com.xor.groundwork.commons.utils.FormattingUtils;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
-import com.xor.holdall.data.model.postal.PostalState;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
@@ -54,11 +53,9 @@ public class ReportExcelWriter extends VSWorker {
     private static final String headerTotalOrderAmount = "Total Amount";
     private static final String headerSellingRate = "Selling Rate";
     private static final String headerSellingAmount = "Selling Amount";
-    private static final String headerFinolexRate = "Finolex Rate";
-    private static final String headerFinolexAmount = "Finolex Amount";
+    private static final String headerDiscountRate = "Discount";
+    private static final String headerDiscountAmount = "Discount Amount";
     private static final String headerTaxPercent = "Tax Percent";
-    private static final String headerTotalCGST = "Total CGST";
-    private static final String headerTotalSGST = "Total SGST";
     private static final String headerTotalIGST = "Total IGST";
     private static final String headerShippingTax = "Shipping Tax";
     private static final String headerTotalTax = "Total Tax";
@@ -164,18 +161,7 @@ public class ReportExcelWriter extends VSWorker {
 
                     Double tax = (item.getTax());
 
-                    Double cGST = (item.getTax()) / 2;
-                    Double sGST = (item.getTax()) / 2;
                     Double iGST = item.getTax();
-
-                    if (salesOrder.getBillingAddress() != null
-                            && !Objects.equals(PostalState.MAHARASHTRA, salesOrder.getBillingAddress().getState())) {
-                        cGST = 0d;
-                        sGST = 0d;
-                    } else {
-                        iGST = 0d;
-                    }
-
                     String paymentInfo = "NA";
                     if (salesOrder.getOrderStatus() == SalesOrderStatus.PROCESSING ||
                             salesOrder.getOrderStatus() == SalesOrderStatus.READY_FOR_DISPATCH
@@ -194,24 +180,13 @@ public class ReportExcelWriter extends VSWorker {
                         shipmentTrackingNo = salesOrder.getShippingDetails().getTrackingNo();
                     }
 
-                    Double totalCGST = totalSellingAmount * (cGST / 100);
-                    Double totalSGST = totalSellingAmount * (sGST / 100);
                     Double totalIGST = totalSellingAmount * (iGST / 100);
 
-                    Double totalShipping = (Objects.equals(salesOrder.getRefundStatus(),
+                    double totalShipping = (Objects.equals(salesOrder.getRefundStatus(),
                             SalesOrderRefundStatus.COMPLETE_REFUND) ? 0
-                            : salesOrder.getTotalShpping());
+                            : salesOrder.getTotalShipping());
 
-                    Double shippingTax = 0d;
-                    if (salesOrder.getBillingAddress() != null
-                            && Objects.equals(PostalState.MAHARASHTRA, salesOrder.getBillingAddress().getState())) {
-                        var shippingCGST = Math.round((totalShipping * (0.09)) * 100) / 100d;
-                        var shippingSGST = Math.round((totalShipping * (0.09)) * 100) / 100d;
-
-                        shippingTax = shippingCGST + shippingSGST;
-                    } else {
-                        shippingTax += totalShipping * (0.18);
-                    }
+                    Double shippingTax = totalShipping * (0);
 
                     String gstNo = (salesOrder.getCustomer().getParentBusiness() != null)
                             ? (salesOrder.getCustomer()).getParentBusiness().getGstNo()
@@ -246,7 +221,7 @@ public class ReportExcelWriter extends VSWorker {
                             cellIndex++, cellStyle);
                     writeValue(wb, status, currentRow,
                             cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getCustomer().getRoles(), currentRow, cellIndex++, cellStyle);
+                    writeValue(wb, "CUSTOMER", currentRow, cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getOrderNo(), currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getCustomer().getName(), currentRow, cellIndex++, cellStyle);
@@ -262,8 +237,6 @@ public class ReportExcelWriter extends VSWorker {
                     writeValueDouble(wb, discountAmount, currentRow, cellIndex++, cellStyle);
                     writeValueDouble(wb, totalFinolexAmount, currentRow, cellIndex++, cellStyle);
                     writeValueDouble(wb, tax, currentRow, cellIndex++, cellStyle);
-                    writeValueDouble(wb, totalCGST, currentRow, cellIndex++, cellStyle);
-                    writeValueDouble(wb, totalSGST, currentRow, cellIndex++, cellStyle);
                     writeValueDouble(wb, totalIGST, currentRow, cellIndex++, cellStyle);
 
                     if (!addedOrderTotal) {
@@ -280,23 +253,23 @@ public class ReportExcelWriter extends VSWorker {
                     }
 
                     writeValue(wb, salesOrder.getCustomer().getMobileNo(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getCustomer().getUsername(), currentRow, cellIndex++, cellStyle);
+                    writeValue(wb, salesOrder.getCustomer().getEmail(), currentRow, cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getBillingAddressLines(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getBillingAddress().getCity(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getBillingAddress().getState().getDisplayName(), currentRow,
+                    writeValue(wb, salesOrder.getBillingAddress().getWard().getWardName(), currentRow, cellIndex++, cellStyle);
+                    writeValue(wb, salesOrder.getBillingAddress().getWard().getLevel().getDistrict().getName(), currentRow,
                             cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getBillingAddress().getPin(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getBillingAddress().getState().getCountry().getDisplayName(),
+                    writeValue(wb, salesOrder.getBillingAddress().getWard().getWardCode(), currentRow, cellIndex++, cellStyle);
+                    writeValue(wb, salesOrder.getBillingAddress().getWard().getLevel().getDistrict().getProvince().getCountry().getDisplayName(),
                             currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getBillingAddress().getAddressPhoneNoSafe(), currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getShippingAddressLines(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getShippingAddress().getCity(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getShippingAddress().getState().getDisplayName(), currentRow,
+                    writeValue(wb, salesOrder.getShippingAddress().getWard().getWardName(), currentRow, cellIndex++, cellStyle);
+                    writeValue(wb, salesOrder.getShippingAddress().getWard().getLevel().getDistrict().getName(), currentRow,
                             cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getShippingAddress().getPin(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getShippingAddress().getState().getCountry().getDisplayName(),
+                    writeValue(wb, salesOrder.getShippingAddress().getWard().getWardCode(), currentRow, cellIndex++, cellStyle);
+                    writeValue(wb, salesOrder.getShippingAddress().getWard().getLevel().getDistrict().getProvince().getCountry().getDisplayName(),
                             currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getShippingAddress().getAddressPhoneNoSafe(), currentRow,
@@ -335,11 +308,9 @@ public class ReportExcelWriter extends VSWorker {
             writeValue(wb, getHeaderFont(wb, 16), headerTotalOrderAmount, headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), headerSellingRate, headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), headerSellingAmount, headerRow3, cellIndex++, cellStyle);
-            writeValue(wb, getHeaderFont(wb, 16), headerFinolexRate, headerRow3, cellIndex++, cellStyle);
-            writeValue(wb, getHeaderFont(wb, 16), headerFinolexAmount, headerRow3, cellIndex++, cellStyle);
+            writeValue(wb, getHeaderFont(wb, 16), headerDiscountRate, headerRow3, cellIndex++, cellStyle);
+            writeValue(wb, getHeaderFont(wb, 16), headerDiscountAmount, headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), headerTaxPercent, headerRow3, cellIndex++, cellStyle);
-            writeValue(wb, getHeaderFont(wb, 16), headerTotalCGST, headerRow3, cellIndex++, cellStyle);
-            writeValue(wb, getHeaderFont(wb, 16), headerTotalSGST, headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), headerTotalIGST, headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), headerShippingTax, headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), headerTotalTax, headerRow3, cellIndex++, cellStyle);
@@ -369,7 +340,7 @@ public class ReportExcelWriter extends VSWorker {
             writeValue(wb, getHeaderFont(wb, 16), headerInvoiceNo, headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), headerInvoiceDate, headerRow3, cellIndex++, cellStyle);
 
-            for (int i = 1; i <= 46; i++) {
+            for (int i = 1; i <= 44; i++) {
                 newSheet.autoSizeColumn(i);
             }
 
@@ -443,12 +414,12 @@ public class ReportExcelWriter extends VSWorker {
 
                 writeValue(wb, FormattingUtils.getFullDate(customer.getCreationDate()), currentRow,
                         cellIndex++, cellStyle);
-                writeValue(wb, customer.getRoles(), currentRow, cellIndex++, cellStyle);
+                writeValue(wb, "CUSTOMER", currentRow, cellIndex++, cellStyle);
                 writeValue(wb, customer.getFirstName(), currentRow, cellIndex++, cellStyle);
                 writeValue(wb, customer.getLastName(), currentRow, cellIndex++, cellStyle);
-                writeValue(wb, customer.getUsername(), currentRow, cellIndex++, cellStyle);
+                writeValue(wb, customer.getEmail(), currentRow, cellIndex++, cellStyle);
                 writeValue(wb, customer.getMobileNo(), currentRow, cellIndex++, cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getAddressAttention(), "-"), currentRow, cellIndex++,
+                writeValue(wb, getSafeString(billingAddress.getCustomerName(), "-"), currentRow, cellIndex++,
                         cellStyle);
                 writeValue(wb, getSafeString(billingAddress.getAddressPhoneNo(), "-"), currentRow, cellIndex++,
                         cellStyle);
@@ -458,11 +429,11 @@ public class ReportExcelWriter extends VSWorker {
                         cellStyle);
                 writeValue(wb, getSafeString(billingAddress.getLandmark(), "-"), currentRow, cellIndex++,
                         cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getCity(), "-"), currentRow, cellIndex++,
+                writeValue(wb, getSafeString(billingAddress.getWard().getWardName(), "-"), currentRow, cellIndex++,
                         cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getState().getDisplayName(), "-"), currentRow, cellIndex++,
+                writeValue(wb, getSafeString(billingAddress.getWard().getLevel().getDistrict().getName(), "-"), currentRow, cellIndex++,
                         cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getPin(), "-"), currentRow, cellIndex++,
+                writeValue(wb, getSafeString(billingAddress.getWard().getWardCode(), "-"), currentRow, cellIndex++,
                         cellStyle);
                 writeValue(wb, businessName, currentRow, cellIndex++, cellStyle);
                 writeValue(wb, gstNo, currentRow, cellIndex++, cellStyle);

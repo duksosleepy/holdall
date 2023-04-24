@@ -1,15 +1,11 @@
 package com.xor.holdall.navigation;
 
 import com.vaadin.flow.component.Component;
-import com.xor.holdall.ui.carrier.DispatchCarrierCrud;
-import com.xor.holdall.ui.crud.HomepageBannerCrud;
-import com.xor.holdall.ui.crud.HomepagePopupCrud;
-import com.xor.holdall.ui.crud.HomepageProductsSliderCrud;
-import com.xor.holdall.ui.crud.QuestionCrud;
+import com.xor.holdall.ui.dashboard.SalesReportView;
+import com.xor.holdall.ui.views.blog.BlogDataCrud;
+import com.xor.holdall.ui.views.carrier.DispatchCarrierCrud;
 import com.xor.holdall.ui.views.customer.CustomerView;
-import com.xor.holdall.ui.views.customer.companyaccount.CompanyAccountBusinessView;
-import com.xor.holdall.ui.views.customer.companyaccount.CompanyAccountView;
-import com.xor.holdall.ui.views.customer.companyaccount.NewCompanyAccountView;
+import com.xor.holdall.ui.views.homepage.*;
 import com.xor.holdall.ui.views.orders.ExchangeApprovalView;
 import com.xor.holdall.ui.views.orders.NewSalesOrderView;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
@@ -18,6 +14,7 @@ import com.xor.holdall.ui.views.product.ProductView;
 import com.xor.holdall.ui.views.product.masters.*;
 import com.xor.holdall.ui.views.product.variableproduct.NewVariableProductView;
 import com.xor.holdall.ui.views.productreviews.ProductReviewsView;
+import com.xor.holdall.ui.views.purchase.NewInventoryInwardView;
 import com.xor.holdall.ui.views.purchase.VendorCrud;
 import com.xor.holdall.ui.views.reports.CustomerReport;
 import com.xor.holdall.ui.views.reports.OrdersReportView;
@@ -38,10 +35,13 @@ public enum AppnavigationSubMenus {
     HOME_PAGE_POPUP(HomepagePopupCrud.class, "Popup"),
     HOME_PAGE_PRODUCTS_SLIDER(HomepageProductsSliderCrud.class, "Products Slider"),
     FAQ(QuestionCrud.class, "FAQ's"),
+    BLOG_MANAGEMENT(BlogDataCrud.class, "Blogs"),
+    CHECKOUT_CONDITIONS(CheckoutPageConditionsCrud.class, "Checkout Conditions"),
     NEW_SIMPLE_PRODUCT(NewSimpleProductView.class, "New Simple Product"),
     NEW_VARIABLE_PRODUCT(NewVariableProductView.class, "New Variable Product"),
     PRODUCT_REVIEWS(ProductReviewsView.class, "Product Reviews"),
     BRAND_MASTERS(BrandCrud.class, "Brand"),
+    INVENTORY_INWARD(NewInventoryInwardView.class, "Inventory Inward"),
     VENDOR_MASTERS(VendorCrud.class, "Vendors"),
     WAREHOUSE_MASTERS(WarehouseCrud.class, "Stores"),
     WAREHOUSE_USERS(WarehouseUserManagementView.class, "Store Users"),
@@ -51,9 +51,7 @@ public enum AppnavigationSubMenus {
     PRODUCT_UNIT_MASTERS(ProductUnitCrud.class, "Units"),
     TAX_CLASS_MASTERS(TaxClassCrud.class, "Tax Classes"),
     DISPATCH_CARRIERS(DispatchCarrierCrud.class, "Carriers"),
-    NEW_COMPANY_ACCOUNT(NewCompanyAccountView.class, "New Company Account"),
-    COMPANY_ACCOUNT_VIEW(CompanyAccountView.class, "View Company Accounts"),
-    COMPANY_ACCOUNT_BUSINESS_VIEW(CompanyAccountBusinessView.class, "Company"),
+    SALES_REPORT(SalesReportView.class, "Sales Report"),
     ORDERS_REPORT(OrdersReportView.class, "Order Report"),
     CUSTOMER_REPORT(CustomerReport.class, "Customer Report"),
     PRODUCT_REPORT(ProductReportView.class, "Product Report"),

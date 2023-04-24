@@ -153,7 +153,7 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
         productInfoForm.add(selectedAttributes, 2);
 
 
-        pageBody.add(productInfoForm, createHr());
+        pageBody.add(productInfoForm);
 
         variations = new ProductVariationsEditor(mediaService, warehouseRepository);
 
@@ -188,12 +188,15 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
         Div sidebar = new Div();
         sidebar.addClassNames("page-sidebar", "flex", "flex-col");
 
+        Label featuredImageLabel = UIUtils.createH3Label("Featured Image");
+        featuredImageLabel.addClassNames("mb-l", "mt-m");
+
         Label imgGalleryLabel = UIUtils.createH3Label("Image Gallary");
         imgGalleryLabel.addClassNames("mb-l", "mt-m");
 
 //        sidebar.add(new Div(UIUtils.createH3Label("Featured Image"), featuredImage), createHr(), new Div(imgGalleryLabel, imgGallery), createHr(), new Div(UIUtils.createH3Label("Size Guide"), sizeGuide), createHr());
-        sidebar.add(new Div(UIUtils.createH3Label("Featured Image"), featuredImage),
-                createHr(), new Div(imgGalleryLabel, imgGallery), createHr(), createHr());
+        sidebar.add(new Div(featuredImageLabel, featuredImage),
+                createHr(), new Div(imgGalleryLabel, imgGallery), createHr());
 
         page.add(pageBody, sidebar);
         add(page);
@@ -225,7 +228,6 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
         if (CollectionUtils.isNotEmpty(allSelectedAttrItemsList)) {
             List<List<ProductAttributeItem>> cartesianProduct = Lists.cartesianProduct(allSelectedAttrItemsList);
             for (var productVariationAttrItems : cartesianProduct) {
-
                 var warehouses = CommonUtils.iterableToList(warehouseRepository.findAll());
                 Set<WarehouseOpeningStock> openingStocks = new HashSet<>();
                 if (CollectionUtils.isNotEmpty(warehouses)) {
@@ -304,6 +306,7 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
                 editGroup = new ProductGroup();
             }
             binder.writeBeanIfValid(editGroup);
+            editGroup.setHasVariations(true);
 
 //            for (ProductAttributeItem attrItem : attrItems) {
 //                var attribute = attrItem.getAttribute();
@@ -355,7 +358,7 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
             variations.setEditMode(true);
         } else {
             selectedAttributes.setVisible(true);
-            variations.setEditMode(true);
+            variations.setEditMode(false);
         }
     }
 }

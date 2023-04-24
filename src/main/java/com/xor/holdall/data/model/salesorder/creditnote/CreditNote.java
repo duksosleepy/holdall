@@ -7,12 +7,11 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
-import com.xor.holdall.data.model.salesorder.exchange.SalesReturn;
+import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
 import com.xor.holdall.data.model.user.customer.Customer;
 import org.springframework.data.domain.Sort.Direction;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -38,7 +37,7 @@ public class CreditNote extends ApprovableEntity {
     @NotNull
     @OneToOne
     @JoinColumn(name = "sales_return_id")
-    private SalesReturn forReturn;
+    private SalesExchangeReturn forReturn;
 
     @NotEmpty(message = "Please add credit items")
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
@@ -66,7 +65,7 @@ public class CreditNote extends ApprovableEntity {
     public CreditNote() {
     }
 
-    public CreditNote(SalesReturn salesReturn) {
+    public CreditNote(SalesExchangeReturn salesReturn) {
         this.setCutsomer(salesReturn.getForOrder().getCustomer());
         this.setApprovalStatus(ApprovalStatus.APPROVED);
         this.setOrderDate(LocalDate.now());
@@ -93,11 +92,11 @@ public class CreditNote extends ApprovableEntity {
         this.cutsomer = cutsomer;
     }
 
-    public SalesReturn getForReturn() {
+    public SalesExchangeReturn getForReturn() {
         return this.forReturn;
     }
 
-    public void setForReturn(SalesReturn forReturn) {
+    public void setForReturn(SalesExchangeReturn forReturn) {
         this.forReturn = forReturn;
     }
 

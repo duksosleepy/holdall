@@ -17,14 +17,14 @@ import {showNotification} from 'Frontend/../target/flow-frontend/a-notification'
 import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
-import CustomerShippingAddress
-  from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerShippingAddress';
 import {
-  CustomerEndpoint,
-  ProductEndpoint,
-  RecaptchaEndpoint,
-  SalesOrderEndpoint,
-  UserInfoEndpoint,
+    AdminSalesOrderEndpoint,
+    CustomerEndpoint,
+    HomePageEndpoint,
+    ProductEndpoint,
+    RecaptchaEndpoint,
+    SalesOrderEndpoint,
+    UserInfoEndpoint,
 } from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
 import {localExchangeCart} from 'Frontend/stores/exchange-cart';
@@ -38,6 +38,8 @@ import {PmtFailedResponse} from 'razorpay-checkout';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
 import './components/postal-address-form';
 import {dialogRenderer} from '@vaadin/dialog/lit.js';
+import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress";
+import CheckoutPageConditions from "Frontend/generated/com/xor/holdall/data/model/homepage/CheckoutPageConditions";
 
 declare var Instamojo: any;
 
@@ -53,7 +55,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
     showNewAddressDialog: boolean = false;
 
     @state()
-    currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
+    currentEditShippingAddress: PostalAddress | undefined = undefined;
 
     @state()
     selectedShippingAddressId: number = -1;
@@ -90,6 +92,9 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
 
     @state()
     isBackOrder = false;
+
+    @state()
+    checkoutPageConditions: CheckoutPageConditions[] = [];
 
     paymentMethod: string = CommonUIUtils.PAYMENT_METHOD_INSTAMOJO;
 
@@ -195,7 +200,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                             <h2>BILLING DETAILS</h2>
                             <div class="flex text-l flex-col bg-contrast-10 p-m border border-contrast-20 mb-m">
                                 ${gst && gst.length > 0
-                                        ? CommonUIUtils.parsePostalAddressWithGSTInStringHTML(billingAddress, gst)
+                                        ? CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)
                                         : CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)}
                             </div>
                         </div>
@@ -229,7 +234,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                                                             >
                                                                 <div class="address-details h-full">
                                                                     <div>
-                                                                        ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
                                                                     </div>
                                                                 </div>
                                                                 <div class="flex gap-s buttons-container z-index-3 justify-end">
@@ -259,7 +264,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                                                             >
                                                                 <div class="address-details h-full">
                                                                     <div>
-                                                                        ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
                                                                     </div>
                                                                 </div>
                                                                 <div class="flex gap-s buttons-container z-index-3 justify-end">
@@ -331,8 +336,8 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                                             </h5>
                                             <div>
                         <span class="text-m text-primary mr-xs">${exchangeCartItem.quantity}</span
-                        ><span class="text-xs">x</span><span class="text-m ml-xs">₹${salePrice}</span> =
-                                                <span class="text-m ml-xs">₹${salePrice * exchangeCartItem.quantity}</span>
+                        ><span class="text-xs">x</span><span class="text-m ml-xs">₫${salePrice}</span> =
+                                                <span class="text-m ml-xs">₫${salePrice * exchangeCartItem.quantity}</span>
                                             </div>
                                         </div>
                                     `;
@@ -340,31 +345,31 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Subtotal</h5>
-                                <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(subTotal)}</span>
+                                <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal)}</span>
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Credit</h5>
-                                <span class="text-m text-secondary">-₹${CommonUIUtils.createTrimedDisplayAmount(discount)}</span>
+                                <span class="text-m text-secondary">-₫${CommonUIUtils.createTrimmedDisplayAmount(discount)}</span>
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Your Total</h5>
                                 <span class="text-m text-secondary"
-                                >₹${CommonUIUtils.createTrimedDisplayAmount(subTotal - discount)}</span
+                                >₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal - discount)}</span
                                 >
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Shipping</h5>
                                 <span class="text-m text-secondary"
-                                >${shipping >= 0 ? 'Flat rate: ₹' + shipping : 'Free Shipping: ₹0'}</span
+                                >${shipping >= 0 ? 'Flat rate: ₫' + shipping : 'Free Shipping: ₫0'}</span
                                 >
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                                <h5 class="flex-1">Total GST</h5>
-                                <span class="text-m text-secondary">₹${totalTax}</span>
+                                <h5 class="flex-1">Total Tax</h5>
+                                <span class="text-m text-secondary">₫${totalTax}</span>
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h3 class="flex-1">${total > 0 ? 'Total' : 'Total Refund'}</h3>
-                                <span class="text-m text-primary">${'₹' + total}</span>
+                                <span class="text-m text-primary">${'₫' + total}</span>
                             </div>
                             <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
                                 <vaadin-radio-group
@@ -383,17 +388,13 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                             <div class="mt-l">
                                 <div class="flex flex-col">
-                                    <ul class="p-0 pl-l">
-                                        <li>No returns on any order.</li>
-                                        <li>Products can be exchanged only for another size of the same product</li>
-                                        <li>
-                                            Exchanges are allowed only once. Exchanges are available only within 7 days
-                                            after date of order
-                                            received
-                                        </li>
-                                        <li>Delivery charge of Rs. 90 applicable on exchanges</li>
-                                        <li class="font-bold">I have read the size chart before placing the order</li>
-                                    </ul>
+                                    ${this.checkoutPageConditions && this.checkoutPageConditions.length > 0 ?
+                                            html`
+                                                <ul class="p-0 pl-l">
+                                                    ${this.checkoutPageConditions.map(checkoutPageCondition => html`
+                                                        <li>${checkoutPageCondition.checkoutCondition}</li>`)}
+                                                </ul>` :
+                                            html``}
                                 </div>
                                 <vaadin-checkbox
                                         @checked-changed=${(evt: CustomEvent) => (this.termsAccepted = evt.detail.value)}
@@ -496,7 +497,11 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
     }
 
     async fetchProductStock(id: number) {
-        var current = await ProductEndpoint.getAvailableQuantity(id);
+        let originalOrder = await AdminSalesOrderEndpoint.get(localExchangeCart.orignalOrderId);
+        let current = 0;
+        if (originalOrder) {
+            let current = await ProductEndpoint.getAvailableQuantity(id, originalOrder.warehouse?.id!);
+        }
         return current ? current : 0;
     }
 
@@ -521,14 +526,14 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
         return false;
     }
 
-    async deleteShippingAddress(address: CustomerShippingAddress) {
+    async deleteShippingAddress(address: PostalAddress) {
         var result = await CustomerEndpoint.deleteShippingAddress(address, this.currentCustomer.id!);
         if (result) {
             this.refreshCustomerData();
         }
     }
 
-    editShippingAddress(shippingAddr: CustomerShippingAddress) {
+    editShippingAddress(shippingAddr: PostalAddress) {
         this.currentEditShippingAddress = shippingAddr;
         this.showNewAddressDialog = true;
     }
@@ -539,21 +544,21 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                 html`
                     <postal-address-form
                             @on-error=${() => {
-                                this.shippingDialogError = true;
-                            }}
+                    this.shippingDialogError = true;
+                }}
                             @on-error-reset=${() => {
-                                this.shippingDialogError = false;
-                            }}
+                    this.shippingDialogError = false;
+                }}
                             @on-save=${(evt: CustomEvent) => {
-                                this.selectedShippingAddressId = evt.detail.createdAddressId;
-                                console.log(this.selectedShippingAddressId);
-                                this.refreshCustomerData();
-                            }}
+                    this.selectedShippingAddressId = evt.detail.createdAddressId;
+                    console.log(this.selectedShippingAddressId);
+                    this.refreshCustomerData();
+                }}
                             @on-cancel=${() => {
-                                this.showNewAddressDialog = false;
-                            }}
+                    this.showNewAddressDialog = false;
+                }}
                             .currentCustomer=${this.currentCustomer}
-                            .postalStates="${[this.currentCustomer.billingAddress?.state]}"
+                            .ward="${[this.currentCustomer.billingAddress?.ward]}"
                     ></postal-address-form>`,
                 root
             );
@@ -563,25 +568,25 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                     <postal-address-form
                             .toEditAddress=${this.currentEditShippingAddress}
                             @on-error=${() => {
-                                this.shippingDialogError = true;
-                            }}
+                    this.shippingDialogError = true;
+                }}
                             @on-error-reset=${() => {
-                                this.shippingDialogError = false;
-                                this.currentEditShippingAddress = undefined;
-                                this.showNewAddressDialog = false;
-                            }}
+                    this.shippingDialogError = false;
+                    this.currentEditShippingAddress = undefined;
+                    this.showNewAddressDialog = false;
+                }}
                             @on-save=${(evt: CustomEvent) => {
-                                this.currentEditShippingAddress = undefined;
-                                this.selectedShippingAddressId = evt.detail.createdAddressId;
-                                console.log(this.selectedShippingAddressId);
-                                this.refreshCustomerData();
-                            }}
+                    this.currentEditShippingAddress = undefined;
+                    this.selectedShippingAddressId = evt.detail.createdAddressId;
+                    console.log(this.selectedShippingAddressId);
+                    this.refreshCustomerData();
+                }}
                             @on-cancel=${() => {
-                                this.currentEditShippingAddress = undefined;
-                                this.showNewAddressDialog = false;
-                            }}
+                    this.currentEditShippingAddress = undefined;
+                    this.showNewAddressDialog = false;
+                }}
                             .currentCustomer=${this.currentCustomer}
-                            .postalStates="${[this.currentCustomer.billingAddress?.state]}"
+                            .ward="${[this.currentCustomer.billingAddress?.ward]}"
                     ></postal-address-form>`,
                 root
             );
@@ -721,8 +726,9 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.refreshCustomerData();
-        var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
+        await this.refreshCustomerData();
+        this.checkoutPageConditions = await HomePageEndpoint.getCheckoutPageConditions();
+        let siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
         this.recaptcha = await load(siteKey);
     }
 

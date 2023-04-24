@@ -22,7 +22,7 @@ public abstract class AbstractEntityFilterableCrudEndpoint<T extends AbstractEnt
 
     protected abstract FilterableCrudService<T, FILTER> getService();
 
-    @JsonView({ JsonDataView.MinimalData.class })
+    @JsonView({JsonDataView.MinimalData.class})
     public @Nonnull List<@Nonnull T> listPageable(@Nonnull FILTER filter, Pageable pageable) {
         if (filter instanceof FilterableCrudServiceFilter) {
             return getService()
@@ -41,9 +41,9 @@ public abstract class AbstractEntityFilterableCrudEndpoint<T extends AbstractEnt
         return getService().countAnyMatching(Optional.of(filter));
     }
 
-    @JsonView({ JsonDataView.MinimalData.class })
+    @JsonView({JsonDataView.MinimalData.class})
     public @Nonnull List<@Nonnull T> listPaged(@Nonnull FILTER filter, @Nonnull int offset, @Nonnull int limit,
-            @Nonnull List<GridSorter> sortOrder) {
+                                               @Nonnull List<GridSorter> sortOrder) {
         if (filter instanceof FilterableCrudServiceFilter) {
             return getService()
                     .findAnyMatching(((FilterableCrudServiceFilter) filter).getFilters(),
@@ -55,21 +55,21 @@ public abstract class AbstractEntityFilterableCrudEndpoint<T extends AbstractEnt
                 PagingUtil.offsetLimitTypeScriptSortOrdersToPageable(offset, limit, sortOrder)).getContent();
     }
 
-    @JsonView({ JsonDataView.MinimalData.class })
-    public @Nonnull List<@Nonnull T> list(Optional<FILTER> filter) {
-        if (filter.isPresent() && (filter.get() instanceof FilterableCrudServiceFilter)) {
-            return getService().findAnyMatching(((FilterableCrudServiceFilter) filter.get()).getFilters());
+    @JsonView({JsonDataView.MinimalData.class})
+    public @Nonnull List<@Nonnull T> list(FILTER filter) {
+        if ((filter instanceof FilterableCrudServiceFilter)) {
+            return getService().findAnyMatching(((FilterableCrudServiceFilter) filter).getFilters());
         }
 
-        return getService().findAnyMatching(filter);
+        return getService().findAnyMatching(Optional.of(filter));
     }
 
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     public @Nonnull Optional<@Nonnull T> get(@Nonnull Long id) {
         return getService().findById(id);
     }
 
-    @JsonView({ JsonDataView.CompleteData.class })
+    @JsonView({JsonDataView.CompleteData.class})
     public @Nonnull OperationResult<@Nonnull T> update(@Nonnull T entity) {
         try {
             T saved = getService().save(entity);

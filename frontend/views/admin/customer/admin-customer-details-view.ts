@@ -39,12 +39,14 @@ export class CustomerDetailsView extends AnimationBase {
                 <div class="overflow-auto flex-1 mb-xl p-m">
                     <div class="flex gap-m mb-s">
                         <h3 class="flex-1 pl-xs pt-s">Account Details</h3>
-                        <vaadin-button theme="" id="change-password-button">Change Password</vaadin-button>
-                        <vaadin-button theme="${this.customer.accountNonExpired ? 'error' : ''}"
-                                       id="change-activation-button"
-                        >${this.customer.accountNonExpired ? 'Deactivate' : 'Acitvate'}
-                        </vaadin-button
-                        >
+                        <div class="${this.customer.userAccount ? '' : 'hidden'}">
+                            <vaadin-button theme="" id="change-password-button">Change Password</vaadin-button>
+                            <vaadin-button theme="${this.customer.userAccount?.accountNonExpired ? 'error' : ''}"
+                                           id="change-activation-button"
+                            >${this.customer.userAccount?.accountNonExpired ? 'Deactivate' : 'Acitvate'}
+                            </vaadin-button
+                            >
+                        </div>
                     </div>
                     ${!this.customer || !this.customer.id || this.customer.id < 0
                             ? ''

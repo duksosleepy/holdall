@@ -2,7 +2,8 @@ package com.xor.holdall.data.model.salesorder;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
-import com.xor.holdall.data.model.postal.PostalState;
+import com.xor.holdall.data.model.postal.PostalDistrict;
+import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
 import dev.hilla.Nonnull;
@@ -26,13 +27,19 @@ public class SalesOrderItem extends AbstractEntity {
     @JoinColumn(name = "product_variation_id")
     private ProductVariation variation;
 
+    @Nonnull
+    @NotNull
+    @ManyToOne
+    @JoinColumn(name = "purchased_product_id")
+    private Product purchasedProduct;
+
     @NotNull
     @Nonnull
     @Column(nullable = false)
     private Double quantity = 0d;
 
     @JsonIgnore
-    @ManyToOne()
+    @ManyToOne
     @JoinColumn(name = "order_id", insertable = false, updatable = false)
     private SalesOrder order;
 
@@ -41,6 +48,8 @@ public class SalesOrderItem extends AbstractEntity {
     private Double tax;
 
     private Double discount;
+
+    private String couponCodeApplied;
 
     @NotNull
     @Nonnull
@@ -54,7 +63,7 @@ public class SalesOrderItem extends AbstractEntity {
 
     @Transient
     @Nullable
-    private PostalState billingState;
+    private PostalDistrict billingState;
 
     @Transient
     private String productName;
@@ -80,6 +89,15 @@ public class SalesOrderItem extends AbstractEntity {
         this.productName = product.getName();
     }
 
+    public Product getPurchasedProduct() {
+        return purchasedProduct;
+    }
+
+    public void setPurchasedProduct(Product purchasedProduct) {
+        this.purchasedProduct = purchasedProduct;
+    }
+
+    @Nullable
     public ProductVariation getVariation() {
         return this.variation;
     }
@@ -135,6 +153,14 @@ public class SalesOrderItem extends AbstractEntity {
         this.discount = discount;
     }
 
+    public String getCouponCodeApplied() {
+        return couponCodeApplied;
+    }
+
+    public void setCouponCodeApplied(String couponCodeApplied) {
+        this.couponCodeApplied = couponCodeApplied;
+    }
+
     public Double getRefundedQuantity() {
         return this.refundedQuantity;
     }
@@ -159,13 +185,13 @@ public class SalesOrderItem extends AbstractEntity {
         this.refundReason = refundReason;
     }
 
-    public PostalState getBillingState() {
+    public PostalDistrict getBillingState() {
         return Objects.nonNull(getOrder()) && Objects.nonNull(getOrder().getBillingAddress())
-                ? getOrder().getBillingAddress().getState()
+                ? getOrder().getBillingAddress().getWard().getLevel().getDistrict()
                 : this.billingState;
     }
 
-    public void setBillingState(PostalState billingState) {
+    public void setBillingState(PostalDistrict billingState) {
         this.billingState = billingState;
     }
 

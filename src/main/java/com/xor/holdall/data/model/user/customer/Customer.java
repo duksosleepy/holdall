@@ -3,33 +3,66 @@ package com.xor.holdall.data.model.user.customer;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
+import com.xor.groundwork.annotations.validation.GWNoDuplication;
+import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.springboot.rest.JsonDataView;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.user.customer.business.Business;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Sort.Direction;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.persistence.*;
+import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.StringTokenizer;
 
 @Entity
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"firstName", "username",
         "mobileNo"}, defaultSortProperties = {
         "firstName"}, defaultSortDirection = Direction.ASC)
 @Inheritance(strategy = InheritanceType.JOINED)
-public class Customer extends AppUser {
+public class Customer extends AuditableEntity {
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    @JoinColumn(name = "customer_id")
-    @JsonView({JsonDataView.CompleteData.class})
-    private Set<CustomerShippingAddress> shippingAddresses = new HashSet<>();
+    @Nonnull
+    @Column(name = "customer_name_title", nullable = false)
+    @JsonView({JsonDataView.Public.class, JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
+    private String nameTitle = "";
 
-    @Embedded
-    @JsonView({JsonDataView.CompleteData.class})
+    @Nonnull
+    @NotBlank(message = "Please enter valid name")
+    @Column(name = "customer_first_name", nullable = false)
+    @JsonView({JsonDataView.Public.class, JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
+    private String firstName = "";
+
+    @Nonnull
+    @NotBlank(message = "Please enter valid name")
+    @Column(name = "customer_last_name", nullable = false)
+    @JsonView({JsonDataView.Public.class, JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
+    private String lastName = "";
+
+    @Nonnull
+    @NotBlank(message = "Please enter valid mobile no")
+    @Column(nullable = false)
+    @JsonView({JsonDataView.Public.class, JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
+    private String mobileNo = "";
+
+    @Nonnull
+    @NotBlank(message = "Please enter valid email")
+    @Column(name = "customer_email", nullable = false, unique = true)
+    @GWNoDuplication(message = "Username already taken")
+    @JsonView({JsonDataView.Public.class, JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
+    private String email = "";
+
+    @ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinTable(name = "customer_shipping_addresses", joinColumns = {@JoinColumn(name = "customer_id")})
+    private Set<PostalAddress> shippingAddresses = new HashSet<>();
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "billing_address_id")
     private PostalAddress billingAddress;
 
     @Nullable
@@ -47,11 +80,74 @@ public class Customer extends AppUser {
     @Enumerated(EnumType.ORDINAL)
     private CustomerGender gender;
 
-    public Set<CustomerShippingAddress> getShippingAddresses() {
+
+    @Nullable
+    @OneToOne
+    @JoinColumn(name = "user_accoount_id")
+    private AppUser userAccount;
+
+    @Transient
+    private String fullName;
+
+    @Nonnull
+    public String getNameTitle() {
+        return nameTitle;
+    }
+
+    public void setNameTitle(@Nonnull String nameTitle) {
+        this.nameTitle = nameTitle;
+    }
+
+    @Nonnull
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(@Nonnull String firstName) {
+        this.firstName = firstName;
+    }
+
+    @Nonnull
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(@Nonnull String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getName() {
+        return getFirstName() + " " + getLastName();
+    }
+
+    public String getNameWithTitle() {
+        return (StringUtils.isBlank(getNameTitle()) ? "" : (getNameTitle() + " ")) + getName();
+    }
+
+
+    @Nonnull
+    public String getMobileNo() {
+        return mobileNo;
+    }
+
+    public void setMobileNo(@Nonnull String mobileNo) {
+        this.mobileNo = mobileNo;
+    }
+
+    @Nonnull
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(@Nonnull String email) {
+        this.email = email;
+    }
+
+    public Set<PostalAddress> getShippingAddresses() {
         return this.shippingAddresses;
     }
 
-    public void setShippingAddresses(Set<CustomerShippingAddress> shippingAddresses) {
+    public void setShippingAddresses(Set<PostalAddress> shippingAddresses) {
         this.shippingAddresses = shippingAddresses;
     }
 
@@ -69,21 +165,6 @@ public class Customer extends AppUser {
 
     public void setParentBusiness(Business parentBusiness) {
         this.parentBusiness = parentBusiness;
-    }
-
-    @Override
-    public String getRoles() {
-        StringBuilder result = new StringBuilder();
-        StringTokenizer tokenizer = new StringTokenizer(super.getRoles(), ",");
-        while (tokenizer.hasMoreTokens()) {
-            String role = tokenizer.nextToken();
-            result.append(role.replaceFirst("ROLE_", ""));
-            if (tokenizer.hasMoreTokens()) {
-                result.append(", ");
-            }
-        }
-
-        return result.toString();
     }
 
     public boolean isPasswordExpired() {
@@ -112,5 +193,22 @@ public class Customer extends AppUser {
 
     public void setGender(CustomerGender gender) {
         this.gender = gender;
+    }
+
+    @Nullable
+    public AppUser getUserAccount() {
+        return userAccount;
+    }
+
+    public void setUserAccount(@Nullable AppUser userAccount) {
+        this.userAccount = userAccount;
+    }
+
+    public String getFullName() {
+        return getNameWithTitle();
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 }

@@ -6,7 +6,7 @@ export class ProductUtils {
         var hasVariations = product.variations.length > 0;
 
         if (!hasVariations) {
-            return '₹' + product.price.price;
+            return '₫' + product.price.price;
         }
 
         var minPrice: number = 0;
@@ -25,17 +25,17 @@ export class ProductUtils {
         }
 
         if (minPrice == maxPrice) {
-            return '₹' + maxPrice;
+            return '₫' + maxPrice;
         }
 
-        return '₹' + minPrice + ' - ₹' + maxPrice;
+        return '₫' + minPrice + ' - ₫' + maxPrice;
     }
 
     public static calculateSalePriceRange(product: ProductGroup): string {
         let hasVariations = product.variations.length > 0;
 
         if (!hasVariations) {
-            return '₹' + product.price.price;
+            return '₫' + product.price.price;
         }
 
         let minPrice: number = 0;
@@ -54,10 +54,10 @@ export class ProductUtils {
         }
 
         if (minPrice == maxPrice) {
-            return '₹' + maxPrice;
+            return '₫' + maxPrice;
         }
 
-        return '₹' + minPrice + ' - ₹' + maxPrice;
+        return '₫' + minPrice + ' - ₫' + maxPrice;
     }
 
     public static hasStock(product: ProductGroup) {

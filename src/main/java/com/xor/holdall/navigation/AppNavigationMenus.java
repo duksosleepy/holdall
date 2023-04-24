@@ -2,12 +2,14 @@ package com.xor.holdall.navigation;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.xor.holdall.ui.crud.HomepageBannerCrud;
 import com.xor.holdall.ui.dashboard.Dashboard;
 import com.xor.holdall.ui.dashboard.StoreFront;
 import com.xor.holdall.ui.master.ProductMasterView;
 import com.xor.holdall.ui.media.MediaGalleryView;
+import com.xor.holdall.ui.views.homepage.HomepageBannerCrud;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
+import com.xor.holdall.ui.views.promotions.PromotionsCrudView;
+import com.xor.holdall.ui.views.reports.OrdersReportView;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
 import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationMenu;
 import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationSubMenu;
@@ -28,15 +30,19 @@ public enum AppNavigationMenus {
             AppnavigationSubMenus.PRODUCT_REVIEWS, AppnavigationSubMenus.PRODUCT_UNIT_MASTERS, AppnavigationSubMenus.PRODUCT_ATTRIBUTE_MASTERS,
             AppnavigationSubMenus.PRODUCT_ATTRIBUTE_ITEM_MASTERS),
     MEDIA_MANAGEMENT(MediaGalleryView.class, "Media Gallery", VaadinIcon.ARCHIVE),
-    STORE_MANAGEMENT(WarehouseCrud.class, "Store Management", VaadinIcon.STORAGE, AppnavigationSubMenus.WAREHOUSE_MASTERS, AppnavigationSubMenus.VENDOR_MASTERS, AppnavigationSubMenus.WAREHOUSE_USERS),
+    PROMOTIONS(PromotionsCrudView.class, "Promotions", VaadinIcon.DOLLAR),
+    STORE_MANAGEMENT(WarehouseCrud.class, "Store Management", VaadinIcon.STORAGE, AppnavigationSubMenus.INVENTORY_INWARD,
+            AppnavigationSubMenus.WAREHOUSE_MASTERS, AppnavigationSubMenus.VENDOR_MASTERS, AppnavigationSubMenus.WAREHOUSE_USERS),
 
-    //	REPORTS(OrdersReportView.class, "Reports", VaadinIcon.BOOKMARK, AppnavigationSubMenus.ORDERS_REPORT,
-//			AppnavigationSubMenus.CUSTOMER_REPORT, AppnavigationSubMenus.PRODUCT_REPORT,
-//			AppnavigationSubMenus.STOCK_REPORT),
-    SETTINGS(HomepageBannerCrud.class, "Settings", VaadinIcon.COGS, AppnavigationSubMenus.USER_MANAGEMENT,
+    REPORTS(OrdersReportView.class, "Reports", VaadinIcon.BOOKMARK, AppnavigationSubMenus.SALES_REPORT,
+            AppnavigationSubMenus.ORDERS_REPORT,
+            AppnavigationSubMenus.PRODUCT_REPORT,
+            AppnavigationSubMenus.STOCK_REPORT),
+    SETTINGS(HomepageBannerCrud.class, "Settings", VaadinIcon.COGS, AppnavigationSubMenus.USER_MANAGEMENT),
+    CONTENT_MANAGEMENT(HomepageBannerCrud.class, "Content Management", VaadinIcon.PACKAGE,
             AppnavigationSubMenus.HOME_PAGE_BANNER,
             AppnavigationSubMenus.HOME_PAGE_POPUP, AppnavigationSubMenus.FAQ,
-            AppnavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER);
+            AppnavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER, AppnavigationSubMenus.CHECKOUT_CONDITIONS, AppnavigationSubMenus.BLOG_MANAGEMENT);
 
     private final Class<? extends Component> viewClass;
     private final String title;

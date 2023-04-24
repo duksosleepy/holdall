@@ -99,14 +99,6 @@ export const views: ViewRoute[] = [
         },
     },
     {
-        title: 'Size Guide',
-        path: 'size-guide',
-        component: 'size-guide',
-        action: async () => {
-            await import('./views/landing/storefront/size-guide');
-        },
-    },
-    {
         title: 'New Account Registration',
         path: '/account-registration',
         component: 'individual-registration',

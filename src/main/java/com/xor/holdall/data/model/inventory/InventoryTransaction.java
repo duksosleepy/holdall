@@ -1,0 +1,101 @@
+package com.xor.holdall.data.model.inventory;
+
+import com.xor.groundwork.annotations.gwsearch.GWSearch;
+import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
+import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.domain.model.entities.AbstractEntity;
+import com.xor.holdall.data.model.product.Product;
+import com.xor.holdall.data.model.warehouse.Warehouse;
+import org.springframework.data.domain.Sort;
+
+import javax.annotation.Nonnull;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.ManyToOne;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
+
+@Entity
+@SoftDeleteAndFetch
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id"}, defaultSortProperties = {
+        "creationDate"}, defaultSortDirection = Sort.Direction.DESC)
+public class InventoryTransaction extends AbstractEntity {
+
+    @Nonnull
+    @NotNull
+    @ManyToOne
+    private Product product;
+
+    @Nonnull
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private InventoryTransactionType transactionType;
+
+    @Nonnull
+    @NotNull
+    private Long referenceId;
+
+    @NotNull
+    @ManyToOne
+    private Warehouse warehouse;
+
+    @NotNull
+    @Min(1)
+    private Double quantity;
+
+    @NotNull
+    private LocalDate creationDate = LocalDate.now();
+
+    @Nonnull
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(@Nonnull Product product) {
+        this.product = product;
+    }
+
+    @Nonnull
+    public InventoryTransactionType getTransactionType() {
+        return transactionType;
+    }
+
+    public void setTransactionType(@Nonnull InventoryTransactionType transactionType) {
+        this.transactionType = transactionType;
+    }
+
+    @Nonnull
+    public Long getReferenceId() {
+        return referenceId;
+    }
+
+    public void setReferenceId(@Nonnull Long referenceId) {
+        this.referenceId = referenceId;
+    }
+
+    public Warehouse getWarehouse() {
+        return warehouse;
+    }
+
+    public void setWarehouse(Warehouse warehouse) {
+        this.warehouse = warehouse;
+    }
+
+    public Double getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Double quantity) {
+        this.quantity = quantity;
+    }
+
+    public LocalDate getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(LocalDate creationDate) {
+        this.creationDate = creationDate;
+    }
+}

@@ -6,19 +6,22 @@ import java.util.Arrays;
 import java.util.List;
 
 public enum SalesOrderStatus {
-    DRAFT, PENDING_PAYMNET, PAYMENT_FAILED, PAYMENT_SUCCESS, PAYMNET_CANCELLED, ON_HOLD, PROCESSING,
+    DRAFT,
+    PENDING_PAYMENT,
+    PAYMENT_FAILED,
+    PAYMENT_SUCCESS,
+    PAYMENT_CANCELLED,
+    ON_HOLD,
+    PROCESSING,
     READY_FOR_DISPATCH,
-    SHIPPED, DELIVERED, CANCELLED, PENDING_FOR_APPROVAL, APPROVED, REJECTED, DELETED,
+    SHIPPED,
+    DELIVERED,
+    CANCELLED,
+    PENDING_FOR_APPROVAL,
+    APPROVED,
+    REJECTED,
+    DELETED,
     REQUEST_FOR_AMENDMENT;
-
-    /**
-     * Gets a version of the enum identifier in a human friendly format.
-     *
-     * @return a human friendly version of the identifier
-     */
-    public String getDisplayName() {
-        return CommonUtils.upperCaseUnderscoreToHumanFriendly(name());
-    }
 
     /**
      * Gets a enum value for which {@link #getDisplayName()} returns the given
@@ -42,5 +45,14 @@ public enum SalesOrderStatus {
 
     public static List<SalesOrderStatus> asList() {
         return Arrays.asList(values());
+    }
+
+    /**
+     * Gets a version of the enum identifier in a human friendly format.
+     *
+     * @return a human friendly version of the identifier
+     */
+    public String getDisplayName() {
+        return CommonUtils.upperCaseUnderscoreToHumanFriendly(name());
     }
 }

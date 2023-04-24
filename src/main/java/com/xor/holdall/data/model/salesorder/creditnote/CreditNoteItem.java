@@ -3,15 +3,13 @@ package com.xor.holdall.data.model.salesorder.creditnote;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
+import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
 import com.xor.holdall.data.model.salesorder.SalesOrderItem;
-import com.xor.holdall.data.model.salesorder.exchange.SalesReturnItem;
 import dev.hilla.Nonnull;
 
 import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 public class CreditNoteItem extends AbstractEntity {
@@ -48,12 +46,12 @@ public class CreditNoteItem extends AbstractEntity {
     @Nonnull
     @OneToOne
     @JoinColumn(name = "so_return_item_id", nullable = true)
-    private SalesReturnItem soReturnItem;
+    private SalesExchangeReturnItem soReturnItem;
 
     public CreditNoteItem() {
     }
 
-    public CreditNoteItem(SalesReturnItem item) {
+    public CreditNoteItem(SalesExchangeReturnItem item) {
         this.product = item.getProduct();
         this.variation = item.getVariation();
         this.quantity = item.getQuantity();
@@ -120,11 +118,11 @@ public class CreditNoteItem extends AbstractEntity {
         this.soItem = soItem;
     }
 
-    public SalesReturnItem getSoReturnItem() {
+    public SalesExchangeReturnItem getSoReturnItem() {
         return this.soReturnItem;
     }
 
-    public void setSoReturnItem(SalesReturnItem soReturnItem) {
+    public void setSoReturnItem(SalesExchangeReturnItem soReturnItem) {
         this.soReturnItem = soReturnItem;
     }
 }

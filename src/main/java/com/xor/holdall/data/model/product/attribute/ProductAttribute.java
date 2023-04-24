@@ -26,7 +26,7 @@ public class ProductAttribute extends AuditableEntity {
     private String name;
 
     @JsonIgnore
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany
     @JoinColumn(name = "attribute_id")
     private Set<ProductAttributeItem> items = new HashSet<>();
 

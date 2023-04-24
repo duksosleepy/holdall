@@ -188,4 +188,9 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
     public boolean createEditColumn() {
         return false;
     }
+
+    @Override
+    public String getEntityName() {
+        return "Store User";
+    }
 }

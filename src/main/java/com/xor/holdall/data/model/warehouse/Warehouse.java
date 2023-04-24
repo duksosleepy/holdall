@@ -1,17 +1,17 @@
 package com.xor.holdall.data.model.warehouse;
 
-import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
-import com.xor.groundwork.springboot.rest.JsonDataView;
-import org.apache.commons.lang3.StringUtils;
+import com.xor.holdall.data.model.postal.PostalAddress;
 import org.springframework.data.domain.Sort.Direction;
 
 import javax.annotation.Nonnull;
-import javax.persistence.Column;
+import javax.persistence.CascadeType;
 import javax.persistence.Entity;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToOne;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -21,80 +21,54 @@ import javax.validation.constraints.Size;
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "warehouseId"}, defaultSortProperties = {
         "name"}, defaultSortDirection = Direction.DESC)
 public class Warehouse extends AbstractEntity {
+
+    @NotNull
+    @Nonnull
+    @NotBlank(message = "Please enter warehouse name")
     private String name;
 
     @NotNull
-    @Column(nullable = false)
-    @Size(min = 0, max = 1500, message = "Please enter address title")
-    private String addressPhoneNo = "";
+    @Nonnull
+    @NotBlank(message = "Please enter warehouse code")
+    @Size(min = 1, max = 5, message = "Please enter code, min 1 character max 5 characters")
+    private String code = "";
 
+
+    @Nonnull
     @NotNull
-    @NotBlank(message = "Please enter address line 1")
-    @JsonView(JsonDataView.Public.class)
-    @Column(nullable = true)
-    @Size(min = 0, max = 1500, message = "Invalid Address Line 1: minLength 0 maxLength 1500")
-    private String addressLine1 = "";
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "addressId")
+    private PostalAddress address = new PostalAddress();
 
-    @NotNull
-    @JsonView(JsonDataView.Public.class)
-    @Column(nullable = true)
-    @Size(min = 0, max = 1500, message = "Invalid Address Line 2: minLength 0 maxLength 1500")
-    private String addressLine2 = "";
 
+    @Nonnull
     public String getName() {
         return this.name;
     }
 
-    public void setName(String name) {
+    public void setName(@Nonnull String name) {
         this.name = name;
     }
 
     @Nonnull
-    public String getAddressPhoneNo() {
-        return addressPhoneNo;
+    public String getCode() {
+        return code;
     }
 
-    public void setAddressPhoneNo(@Nonnull String addressPhoneNo) {
-        this.addressPhoneNo = addressPhoneNo;
-    }
-
-    @Nonnull
-    public String getAddressLine1() {
-        return addressLine1;
-    }
-
-    public void setAddressLine1(@Nonnull String addressLine1) {
-        this.addressLine1 = addressLine1;
+    public void setCode(@Nonnull String code) {
+        this.code = code;
     }
 
     @Nonnull
-    public String getAddressLine2() {
-        return addressLine2;
+    public PostalAddress getAddress() {
+        return address;
     }
 
-    public void setAddressLine2(@Nonnull String addressLine2) {
-        this.addressLine2 = addressLine2;
+    public void setAddress(@Nonnull PostalAddress address) {
+        this.address = address;
     }
 
     public String getFullAddress() {
-        if (!StringUtils.isNotBlank(addressPhoneNo) && !StringUtils.isNotBlank(addressLine1) && !StringUtils.isNotBlank(addressLine2)) {
-            return "NA";
-        }
-
-        String address = "";
-
-        if (StringUtils.isNotBlank(addressLine1)) {
-            address += addressLine1 + ", ";
-        }
-
-        if (StringUtils.isNotBlank(addressLine2)) {
-            address += addressLine2 + ", ";
-        }
-
-        if (StringUtils.isNotBlank(addressPhoneNo)) {
-            address += ", " + addressPhoneNo;
-        }
-
-        return address;
+        return address.toString();
     }
 }

@@ -24,9 +24,9 @@ import java.util.Objects;
 @Tag("admin-customer-details-view")
 @Route(value = AppConstants.PAGE_CUSTOMER_DETAILS_VIEW, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_CUSTOMER_DETAILS_VIEW)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER})
 @JsModule("./views/admin/customer/admin-customer-details-view.ts")
 public class CustomerDetailsView extends LitTemplate implements HasUrlParameter<Long>, HasNotifications {
 
@@ -47,7 +47,8 @@ public class CustomerDetailsView extends LitTemplate implements HasUrlParameter<
 
         changePasswButton.addClickListener(evt -> this.changePassword(this.currentCustomer));
         changeActivationButton.addClickListener(evt -> {
-            if (this.currentCustomer.getAccountNonExpired()) {
+            assert this.currentCustomer.getUserAccount() != null;
+            if (this.currentCustomer.getUserAccount().getAccountNonExpired()) {
                 this.deactivateAccount(this.currentCustomer);
             } else {
                 this.activateAccount(this.currentCustomer);
@@ -64,17 +65,17 @@ public class CustomerDetailsView extends LitTemplate implements HasUrlParameter<
     }
 
     private void changePassword(Customer data) {
-        passwordChangeView.openEditor(data);
+        passwordChangeView.openEditor(data.getUserAccount());
     }
 
     private void deactivateAccount(Customer data) {
-        if (service.changeActivationStatus(data, false).getAccountNonExpired() == false) {
+        if (!Objects.requireNonNull(service.changeActivationStatus(data, false).getUserAccount()).getAccountNonExpired()) {
             showError("Account deactivated");
         }
     }
 
     private void activateAccount(Customer data) {
-        if (service.changeActivationStatus(data, true).getAccountNonExpired() == true) {
+        if (Objects.requireNonNull(service.changeActivationStatus(data, true).getUserAccount()).getAccountNonExpired()) {
             showSuccess("Account activated");
         }
     }

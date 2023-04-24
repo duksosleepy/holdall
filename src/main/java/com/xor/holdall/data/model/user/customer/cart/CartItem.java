@@ -32,6 +32,10 @@ public class CartItem extends AbstractEntity {
     @Column(nullable = false)
     private Double quantity = 0d;
 
+    private Double discount;
+
+    private String couponCodeApplied;
+
     public ProductGroup getProduct() {
         return this.product;
     }
@@ -54,6 +58,22 @@ public class CartItem extends AbstractEntity {
 
     public void setQuantity(Double quantity) {
         this.quantity = quantity;
+    }
+
+    public Double getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(Double discount) {
+        this.discount = discount;
+    }
+
+    public String getCouponCodeApplied() {
+        return couponCodeApplied;
+    }
+
+    public void setCouponCodeApplied(String couponCodeApplied) {
+        this.couponCodeApplied = couponCodeApplied;
     }
 
     @Override

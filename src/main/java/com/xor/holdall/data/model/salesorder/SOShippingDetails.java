@@ -2,17 +2,19 @@ package com.xor.holdall.data.model.salesorder;
 
 import com.xor.holdall.data.model.carrier.DispatchCarrier;
 
-import javax.annotation.Nullable;
+import javax.annotation.Nonnull;
 import javax.persistence.Embeddable;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 @Embeddable
 public class SOShippingDetails {
 
-    @Nullable
+    @Nonnull
+    @NotNull
     @ManyToOne
     @JoinColumn(name = "carrier_id", nullable = true)
     private DispatchCarrier carrier;

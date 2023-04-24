@@ -25,11 +25,11 @@ import {View} from 'Frontend/view';
 import {html, render} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
-import SalesReturn from 'Frontend/generated/com/xor/holdall/data/model/salesorder/exchange/SalesReturn';
 import {DialogOpenedChangedEvent} from '@vaadin/dialog';
 import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import {Router} from '@vaadin/router';
 import {OrderUtils} from "Frontend/utils/order-utils";
+import SalesExchangeReturn from "Frontend/generated/com/xor/holdall/data/model/saleexchange/SalesExchangeReturn";
 
 @customElement('sales-order-view-component')
 export class SingleSalesOrderViewComponent extends View {
@@ -46,7 +46,7 @@ export class SingleSalesOrderViewComponent extends View {
     order: SalesOrder = {} as SalesOrder;
 
     @state()
-    salesReturn: SalesReturn | undefined = undefined;
+    salesReturn: SalesExchangeReturn | undefined = undefined;
 
     @state()
     isAdmin: boolean = false;
@@ -145,17 +145,17 @@ export class SingleSalesOrderViewComponent extends View {
                                                             </div>
                                                             <span
                                                             >${DateFormatter.formatDateFromStr(this.order.shippingDetails.shipmentDate!) +
-                                                            ' @ ' +
-                                                            DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
+                                                ' @ ' +
+                                                DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
                                                             >
 
                                                             ${this.isRefundAccess
-                                                                    ? html`<span
+                                                        ? html`<span
                                                                             class="text-s text-primary cursor-pointer"
                                                                             @click=${() => this.editShippingDetails()}
                                                                     >Edit Details</span
                                                                     >`
-                                                                    : html``}
+                                                        : html``}
                                                         </div>
                                                     </div> `
                                                 : this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND &&
@@ -195,17 +195,17 @@ export class SingleSalesOrderViewComponent extends View {
                                                         </div>
                                                         <span
                                                         >${DateFormatter.formatDateFromStr(this.order.shippingDetails.shipmentDate!) +
-                                                        ' @ ' +
-                                                        DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
+                                    ' @ ' +
+                                    DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
                                                         >
 
                                                         ${this.isRefundAccess
-                                                                ? html`<span
+                                            ? html`<span
                                                                         class="text-s text-primary cursor-pointer"
                                                                         @click=${() => this.editShippingDetails()}
                                                                 >Edit Details</span
                                                                 >`
-                                                                : html``}
+                                            : html``}
                                                     </div>
                                                 </div>
                                             </div>
@@ -235,7 +235,7 @@ export class SingleSalesOrderViewComponent extends View {
                             <a href="secured/customer-details-view/${this.order.customer?.id}"
                             ><span>${this.order.customer?.firstName + ' ' + this.order.customer?.lastName}</span></a
                             >
-                            <span>${this.order.customer?.username}</span>
+                            <span>${this.order.customer?.email}</span>
                             <span>${this.order.customer?.mobileNo}</span>
                         </div>
                         <div class="px-m flex-1 ">
@@ -331,15 +331,15 @@ export class SingleSalesOrderViewComponent extends View {
                                         <span>Reason for refund:</span>
                                     </div>
                                     <div class="flex flex-col text-right ml-xl pl-xl font-bold gap-s">
-                                        <span>₹${this.order.refundedAmount}</span>
+                                        <span>₫${this.order.refundedAmount}</span>
                                         <span
                                         >${CommonUIUtils.formatToCurrency(
-                                                (this.order.totalAmount ? this.order.totalAmount : 0) -
-                                                (this.order.refundedAmount ? this.order.refundedAmount : 0),
-                                                2
-                                        )}</span
+                                    (this.order.totalAmount ? this.order.totalAmount : 0) -
+                                    (this.order.refundedAmount ? this.order.refundedAmount : 0),
+                                    2
+                            )}</span
                                         >
-                                        <span>₹${this.order.totalAmount}</span>
+                                        <span>₫${this.order.totalAmount}</span>
                                         <vaadin-combo-box
                                                 placeholder="Select reason"
                                                 .items="${this.refundResonItems}"
@@ -372,9 +372,9 @@ export class SingleSalesOrderViewComponent extends View {
                                                 <span>Reason for refund:</span>
                                             </div>
                                             <div class="flex flex-col text-right ml-xl pl-xl font-bold gap-s">
-                                                <span>₹${this.order.refundedAmount}</span>
+                                                <span>₫${this.order.refundedAmount}</span>
                                                 <span>${CommonUIUtils.formatToCurrency(this.caculateTotalAvailableToRefund())}</span>
-                                                <span>₹${this.refundAmount}</span>
+                                                <span>₫${this.refundAmount}</span>
                                                 <vaadin-combo-box
                                                         placeholder="Select reason"
                                                         .items="${this.refundResonItems}"
@@ -405,52 +405,52 @@ export class SingleSalesOrderViewComponent extends View {
                                                 <span>Order Total:</span>
                                             </div>
                                             <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                                <span>₹${CommonUIUtils.roundUpTwoDecimals(this.order.orderSubTotal! - this.order.totalDiscount!)}</span>
-                                                <span>₹${this.order.totalShpping}</span>
-                                                <span>₹${CommonUIUtils.roundUpTwoDecimals(this.order.totalTax!)} </span>
-                                                <span>₹${CommonUIUtils.roundUpTwoDecimals(this.order.totalAmount!)}</span>
+                                                <span>₫${CommonUIUtils.roundUpTwoDecimals(this.order.orderSubTotal! - this.order.totalDiscount!)}</span>
+                                                <span>₫${this.order.totalShipping}</span>
+                                                <span>₫${CommonUIUtils.roundUpTwoDecimals(this.order.totalTax!)} </span>
+                                                <span>₫${CommonUIUtils.roundUpTwoDecimals(this.order.totalAmount!)}</span>
                                             </div>
                                         </div>
                                         <div class="flex flex justify-end p-l border-b border-contrast-30">
                                             <div class="flex flex-col text-right">
                                                 ${this.order.isExchangeOrder ? html`<span>Credits Applied:</span>` : ""}
-                                                <span>${this.order.orderStatus === SalesOrderStatus.PENDING_PAYMNET ? "Amount to pay:" : "Paid:"}</span>
+                                                <span>${this.order.orderStatus === SalesOrderStatus.PENDING_PAYMENT ? "Amount to pay:" : "Paid:"}</span>
                                                 <!--<span>Payment Id:</span>-->
                                             </div>
                                             <div class="flex flex-col text-right ml-xl pl-xl font-bold">
                                                 ${this.order.isExchangeOrder ? html`<span
-                                                        class="text-error">₹${OrderUtils.calculateCreditsApplied(this.order, this.salesReturn!)}</span>` : ""}
-                                                <span>₹${this.order.isExchangeOrder ? OrderUtils.calculateAmountToPay(this.order, this.salesReturn!) : CommonUIUtils.roundUpTwoDecimals(this.order.totalAmount!)}</span>
+                                                        class="text-error">₫${OrderUtils.calculateCreditsApplied(this.order, this.salesReturn!)}</span>` : ""}
+                                                <span>₫${this.order.isExchangeOrder ? OrderUtils.calculateAmountToPay(this.order, this.salesReturn!) : CommonUIUtils.roundUpTwoDecimals(this.order.totalAmount!)}</span>
                                                     <!--<span>${this.order.paymentInfo ? this.order.paymentInfo.razorPayPaymentId : '-'}
                                                     </span>-->
                                             </div>
                                         </div>
 
                                         ${this.order.refundedAmount! > 0
-                                                ? html`
+                                            ? html`
                                                     <div class="flex flex justify-end p-l border-b border-contrast-30">
                                                         <div class="flex flex-col text-right">
                                                             <span class="text-error">Refunded Amount:</span>
                                                             <span>Net Payment:</span>
                                                         </div>
                                                         <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                                            <span class="text-error">₹${CommonUIUtils.roundUpTwoDecimals(this.order.refundedAmount!)}</span>
+                                                            <span class="text-error">₫${CommonUIUtils.roundUpTwoDecimals(this.order.refundedAmount!)}</span>
                                                             <span
-                                                            >₹${CommonUIUtils.roundUpTwoDecimals(
-                                                                    this.order.totalAmount! - this.order.refundedAmount!
-                                                            )}</span
+                                                            >₫${CommonUIUtils.roundUpTwoDecimals(
+                                                    this.order.totalAmount! - this.order.refundedAmount!
+                                            )}</span
                                                             >
                                                         </div>
                                                     </div>`
-                                                : html``}
+                                            : html``}
                                         ${this.isRefundAccess
-                                                ? html`
+                                            ? html`
                                                     <div class="p-l">
                                                         <div class="flex-1 flex gap-l">
                                                             ${(this.order.orderStatus === SalesOrderStatus.PROCESSING ||
-                                                                    this.order.orderStatus === SalesOrderStatus.ON_HOLD) &&
-                                                            this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND
-                                                                    ? html`
+                                                    this.order.orderStatus === SalesOrderStatus.ON_HOLD) &&
+                                            this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND
+                                                    ? html`
                                                                         <vaadin-button theme=""
                                                                                        @click=${() => (this.showRefund = true)}
                                                                         >Partial Refund
@@ -461,20 +461,20 @@ export class SingleSalesOrderViewComponent extends View {
                                                                         >Complete Refund
                                                                         </vaadin-button
                                                                         >`
-                                                                    : this.order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                                    this.order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                            ? html`<span theme="badge">Order is not editable anymore</span>`
-                                                                            : html``}
+                                                    : this.order.orderStatus === SalesOrderStatus.SHIPPED ||
+                                                    this.order.orderStatus === SalesOrderStatus.DELIVERED
+                                                            ? html`<span theme="badge">Order is not editable anymore</span>`
+                                                            : html``}
                                                         </div>
                                                     </div>`
-                                                : html``} `}
+                                            : html``} `}
                 </div>
 
                 <div
                         class="sidebar shadow-xs flex flex-col bg-base overflow-auto"
                         style="height: calc(100vh - ${this.componentTopGap}); width: 30%"
                 >
-                    ${this.order.orderStatus === SalesOrderStatus.PENDING_PAYMNET
+                    ${this.order.orderStatus === SalesOrderStatus.PENDING_PAYMENT
                             ? html`
                                 <div class="flex flex-col p-m pb-0">
                                     <vaadin-button theme="" @click=${() => this.sendPaymentLinkToCustomer()}
@@ -488,13 +488,13 @@ export class SingleSalesOrderViewComponent extends View {
                                     </vaadin-button
                                     >
                                     ${this.isRefundAccess
-                                            ? html`
+                                    ? html`
                                                 <vaadin-button theme="error"
                                                                @click=${() => (this.showCancelProcessingConfirmDialog = true)}
                                                 >Cancel Order
                                                 </vaadin-button
                                                 >`
-                                            : html``}
+                                    : html``}
                                 </div>`
                             : html``}
                     ${this.showActionButtons &&
@@ -511,8 +511,8 @@ export class SingleSalesOrderViewComponent extends View {
                                     >
 
                                     ${this.order.orderStatus == SalesOrderStatus.SHIPPED ||
-                                    this.order.orderStatus == SalesOrderStatus.DELIVERED
-                                            ? html`
+                            this.order.orderStatus == SalesOrderStatus.DELIVERED
+                                    ? html`
                                                 <vaadin-button theme="secondary contrast"
                                                                @click=${() => this.printInvoice()}
                                                 >Print Invoice
@@ -523,7 +523,7 @@ export class SingleSalesOrderViewComponent extends View {
                                                 >Create Exchange
                                                 </vaadin-button
                                                 >`
-                                            : html``}
+                                    : html``}
                                 </div>`
                             : html``}
 
@@ -924,7 +924,7 @@ export class SingleSalesOrderViewComponent extends View {
             return;
         }
 
-        if (this.order.orderStatus === SalesOrderStatus.PENDING_PAYMNET) {
+        if (this.order.orderStatus === SalesOrderStatus.PENDING_PAYMENT) {
             await this.cancelOrder();
             this.showCancelProcessingConfirmDialog = false;
             return;
@@ -1001,7 +1001,7 @@ export class SingleSalesOrderViewComponent extends View {
         this.classList.add('w-full');
         this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
         this.isAdmin = appStore.isSystemAdmin;
-        this.isRefundAccess = appStore.isSystemAdmin || appStore.isContrinutor || appStore.isEditor;
+        this.isRefundAccess = appStore.isSystemAdmin || appStore.isContributor || appStore.isEditor;
     }
 
     private orderNoteRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<LogEntry>) => {
@@ -1035,9 +1035,9 @@ export class SingleSalesOrderViewComponent extends View {
         render(
             html`
                 <div class="flex flex-col">
-                    <div class="text-right pr-s"><span>₹${total}</span></div>
+                    <div class="text-right pr-s"><span>₫${total}</span></div>
                     ${refundTotal > 0
-                            ? html`
+                ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Refunded"
@@ -1046,10 +1046,10 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ₹${refundTotal}</span>
+                                    <span class="text-error text-xs"> ₫${refundTotal}</span>
                                 </div>
                             `
-                            : html``}
+                : html``}
                 </div>`,
             root
         );
@@ -1068,11 +1068,11 @@ export class SingleSalesOrderViewComponent extends View {
             html`
                 <div class="flex flex-col">
                     <div class="text-right pr-s">
-                        <span>₹${taxAmt}</span>
+                        <span>₫${taxAmt}</span>
                         <span> (${soItem.tax}%)</span>
                     </div>
                     ${refundedTaxAmt > 0
-                            ? html`
+                ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Refunded"
@@ -1081,11 +1081,11 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ₹${refundedTaxAmt}</span>
+                                    <span class="text-error text-xs"> ₫${refundedTaxAmt}</span>
                                     <span class="text-error text-xs"> (${soItem.tax}%)</span>
                                 </div>
                             `
-                            : html``}
+                : html``}
                 </div>
             `,
             root
@@ -1098,11 +1098,11 @@ export class SingleSalesOrderViewComponent extends View {
         render(
             html`
                 <div class="flex flex-col">
-                    <div class="text-right pr-s">₹${CommonUIUtils.roundUpTwoDecimals(itemPrice)}</div>
+                    <div class="text-right pr-s">₫${CommonUIUtils.roundUpTwoDecimals(itemPrice)}</div>
                     ${soItem.refundedQuantity > 0
-                            ? html`
+                ? html`
                                 <div class="text-right pr-s" style="visibility: hidden">refunded</div> `
-                            : html``}
+                : html``}
                 </div>
                 <span></span> `,
             root
@@ -1125,7 +1125,7 @@ export class SingleSalesOrderViewComponent extends View {
                 <div class="flex flex-col">
                     <div class="text-right pr-s">${soItem.quantity}</div>
                     ${soItem.refundedQuantity > 0
-                            ? html`
+                ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Refunded"
@@ -1137,9 +1137,9 @@ export class SingleSalesOrderViewComponent extends View {
                                     <span class="text-error text-xs"> ${soItem.refundedQuantity}</span>
                                 </div>
                             `
-                            : html``}
+                : html``}
                     ${exchangedQuantity > 0
-                            ? html`
+                ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Returned"
@@ -1150,7 +1150,7 @@ export class SingleSalesOrderViewComponent extends View {
                                     ></vaadin-icon>
                                     <span class="text-error text-xs"> ${exchangedQuantity} returned</span>
                                 </div>`
-                            : ``}
+                : ``}
                 </div> `,
             root
         );
@@ -1161,9 +1161,9 @@ export class SingleSalesOrderViewComponent extends View {
         const maxRefundQty = soItem.quantity - soItem.refundedQuantity;
         render(
             html`
-                <div>₹${soItem.quantity}</div>
+                <div>₫${soItem.quantity}</div>
                 ${this.showRefund
-                        ? html`
+                ? html`
                             <vaadin-number-field
                                     max=${maxRefundQty}
                                     min="0"
@@ -1171,7 +1171,7 @@ export class SingleSalesOrderViewComponent extends View {
                                     value="0"
                                     @value-changed=${(evt: CustomEvent) => this.refundItemChanged(soItem, evt.detail.value)}
                             ></vaadin-number-field>`
-                        : html``}
+                : html``}
             `,
             root
         );

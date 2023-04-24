@@ -19,7 +19,7 @@ import ProductVariation from 'Frontend/generated/com/xor/holdall/data/model/prod
 import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
 import {ProductGroupEndpoint} from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
-import {localCart} from 'Frontend/stores/local-cart';
+import {customerCart} from 'Frontend/stores/customer-cart';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {ProductUtils} from 'Frontend/utils/product-utils';
 import {AnimationBase} from 'Frontend/view';
@@ -131,7 +131,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                 id="variable-product-quantity"
                                                 has-controls
                                                 min="0"
-                                                max=${this.product.availableStock!}
+                                                max=${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}
                                                 @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
                                         ></vaadin-integer-field>
                                         <div>
@@ -157,7 +157,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                             value=${this.selectedQuantity}
                                                             has-controls
                                                             min="0"
-                                                            max=${this.product.availableStock!}
+                                                            max=${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}
                                                             @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
                                                     ></vaadin-integer-field>
                                                     <div>
@@ -175,6 +175,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                                     value=${this.selectedQuantity}
                                                                     has-controls
                                                                     min="0"
+                                                                    max="${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}"
                                                                     @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
                                                             ></vaadin-integer-field>
                                                             <vaadin-button theme="primary"
@@ -227,7 +228,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                             })}
                         </div>
                     </div>
-                    <div class="${!this.showReviews ? '' : 'hidden'} reviews-container p-l">
+                    <div class="${this.showReviews ? '' : 'hidden'} reviews-container p-l">
                         <product-reviews .product=${this.product}></product-reviews>
                     </div>
                 </div>
@@ -248,10 +249,12 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         this.selectedVariation = foundVariation;
 
         if (foundVariation && this.variableProductQuantityField) {
-            (this.variableProductQuantityField as HTMLInputElement).setAttribute(
-                'max',
-                foundVariation.availableStock!.toString()
-            );
+            if (foundVariation.maxQuantitySingleOrder && foundVariation.maxQuantitySingleOrder > 0) {
+                (this.variableProductQuantityField as HTMLInputElement).setAttribute(
+                    'max',
+                    foundVariation.maxQuantitySingleOrder.toString()
+                );
+            }
             (this.variableProductQuantityField as HTMLInputElement).value = 0 + '';
             this.priceRange = this.calculateVariationPrice(foundVariation);
         }
@@ -276,17 +279,17 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
             AppNotification.showError('Please enter quantity');
             return;
         }
-        if (localCart.addToCart(product, this.selectedVariation, this.selectedQuantity)) {
+        if (customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity)) {
             this.selectedQuantity = 0;
         }
     }
 
     calculateVariationPrice(product: Product): string {
-        return '₹' + product.price.price;
+        return '₫' + product.price.price;
     }
 
     async loadProduct() {
-        this.product = await ProductGroupEndpoint.get(this.productId);
+        this.product = await ProductGroupEndpoint.getProductFullInfo(this.productId, appStore.warehouseId);
         this.variations = this.product.variations;
         // if (this.variations && this.variations.length > 0) {
         //   this.variations.sort((a: ProductVariation, b: ProductVariation) => {

@@ -16,7 +16,6 @@ import javax.validation.constraints.NotNull;
         "firstName"}, defaultSortDirection = Sort.Direction.ASC)
 @Inheritance(strategy = InheritanceType.JOINED)
 public class WarehouseUser extends AppUser {
-
     @Nonnull
     @NotNull
     @ManyToOne

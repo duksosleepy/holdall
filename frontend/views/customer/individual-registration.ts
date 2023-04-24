@@ -2,7 +2,9 @@ import {Binder, field} from '@hilla/form';
 import '@vaadin/button';
 import '@vaadin/checkbox';
 import '@vaadin/combo-box';
-import {ComboBoxRenderer} from '@vaadin/combo-box';
+import {ComboBoxDataProvider, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
+import type {ComboBoxLitRenderer} from '@vaadin/combo-box/lit.js';
+import {comboBoxRenderer} from '@vaadin/combo-box/lit.js';
 import '@vaadin/date-picker';
 import '@vaadin/dialog';
 import '@vaadin/email-field';
@@ -19,17 +21,22 @@ import {BeforeEnterObserver, PreventAndRedirectCommands, Router, RouterLocation}
 import '@vaadin/text-field';
 import '@vaadin/vertical-layout';
 import {formatISO} from 'date-fns';
-import PostalState from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalState';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
 import CustomerModel from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerModel';
 import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
 import {CustomerEndpoint, PostalEndpoint, UserInfoEndpoint} from 'Frontend/generated/endpoints';
-import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {AnimationBase} from 'Frontend/view';
 import {html, render} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
+import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
+import AppUser from "Frontend/generated/com/xor/groundwork/domain/model/user/AppUser";
+import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
+import {
+    ComboBoxDataProviderCallback,
+    ComboBoxDataProviderParams
+} from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
 
 @customElement('individual-registration')
 export class IndividualRegistration extends AnimationBase implements BeforeEnterObserver {
@@ -52,13 +59,14 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
     enteredName: string = '';
     enteredOTP: string = '';
     validOtps: string[] = [];
-    postalStates: PostalState[] = [];
+
     @state()
     sentOTP: string = '';
     @state()
+    selectedPostalWard: PostalWard | null | undefined = undefined;
+    @state()
     private today = '';
     private binder = new Binder<Customer, CustomerModel>(this, CustomerModel);
-
     private responsiveSteps: FormLayoutResponsiveStep[] = [
         {minWidth: 0, columns: 1},
         {minWidth: '500px', columns: 2},
@@ -106,14 +114,14 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
             impliesRequired: true,
         });
 
-        this.binder.for(this.binder.model.password).addValidator({
+        this.binder.for(this.binder.model.userAccount.password).addValidator({
             message: 'Please enter valid password',
             validate: async (value: string) => {
                 return value ? value.length > 2 : false;
             },
             impliesRequired: true,
         });
-        this.binder.for(this.binder.model.repeatPassword).addValidator({
+        this.binder.for(this.binder.model.userAccount.repeatPassword).addValidator({
             message: 'Please enter valid password',
             validate: async (value: string) => {
                 return value ? value.length > 2 : false;
@@ -161,26 +169,6 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
             impliesRequired: false,
         });
 
-        this.binder.for(this.binder.model.billingAddress.city).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: true,
-        });
-
-        this.binder.for(this.binder.model.billingAddress.pin).addValidator({
-            message: 'Please enter valid pin code (max 6 digits)',
-            validate: async (value: string) => {
-                var regex = /^\d+$/;
-                const reg = new RegExp(regex);
-                return value ? reg.test(value) && value.length == 6 : false;
-            },
-            impliesRequired: true,
-        });
-
         this.binder.addValidator({
             message: 'Please enter valid mobile no',
             validate: (value: Customer) => {
@@ -196,8 +184,8 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
         this.binder.addValidator({
             message: 'Passwords do not match',
             validate: (value: Customer) => {
-                if (value.password != value.repeatPassword) {
-                    return [{property: this.binder.model.repeatPassword}];
+                if (value.userAccount?.password != value.userAccount?.repeatPassword) {
+                    return [{property: this.binder.model.userAccount.repeatPassword}];
                 }
                 return [];
             },
@@ -211,8 +199,8 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
             },
         });
 
-        this.binder.for(this.binder.model.username).addValidator({
-            message: 'Oops, this email id is already registred!!',
+        this.binder.for(this.binder.model.email).addValidator({
+            message: 'Oops, this email id is already registered!!',
             validate: async (emailId: string) => {
                 return await UserInfoEndpoint.isUserNameUnique(emailId, this.binder.value.id!);
             },
@@ -254,7 +242,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                                 label="Email"
                                 placeholder="e.g abc@gmail.com"
                                 required
-                                ${field(this.binder.model.username)}
+                                ${field(this.binder.model.email)}
                                 @value-changed=${(evt: CustomEvent) => (this.enteredEmailId = evt.detail.value)}
                         >
                         </vaadin-email-field>
@@ -262,13 +250,13 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                                 colspan="2"
                                 label="Password"
                                 required
-                                ${field(this.binder.model.password)}
+                                ${field(this.binder.model.userAccount.password)}
                         ></vaadin-password-field>
                         <vaadin-password-field
                                 colspan="2"
                                 label="Retype Password"
                                 required
-                                ${field(this.binder.model.repeatPassword)}
+                                ${field(this.binder.model.userAccount.repeatPassword)}
                                 @keypress=${(evt: KeyboardEvent) => {
                                     if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
                                         this.validatePrimaryInfo();
@@ -308,6 +296,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                                 }}
                         >
                         </vaadin-number-field>
+                        <div>${this.validOtps ? this.validOtps : ""}</div>
                     </vaadin-form-layout>
                     <div class="flex flex-row justify-center items-center w-full mt-xl gap-l">
                         <vaadin-button class="w-full" theme="primary large" @click=${this.goToPrimaryInfo}>
@@ -353,26 +342,23 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                                 label="Landmark"
                                 ${field(this.binder.model.billingAddress.landmark)}
                         ></vaadin-text-field>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="City"
-                                ${field(this.binder.model.billingAddress.city)}
-                        ></vaadin-text-field>
                         <vaadin-combo-box
-                                id="state-combo"
-                                label="State"
-                                placeholder="Select State"
+                                id="ward-combo"
+                                colspan="2"
+                                label="Ward"
+                                item-label-path="wardWithCode"
+                                placeholder="Select Ward"
                                 .selectedItem=${null}
-                                .items="${this.postalStates}"
-                                colspan="2"
-                                .renderer="${this.rendererPostal}"
-                                ${field(this.binder.model.billingAddress.state)}
+                                .dataProvider="${this.wardDataProvider}"
+                                ${field(this.binder.model.billingAddress.ward)}
+                                ${comboBoxRenderer(this.rendererWard, [])}
+                                @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
+                                    this.selectedPostalWard = evt.detail.value;
+                                }}"
                         ></vaadin-combo-box>
-                        <vaadin-number-field
-                                colspan="2"
-                                label="Pin Code"
-                                ${field(this.binder.model.billingAddress.pin)}
-                        ></vaadin-number-field>
+                        <div colspan="2">
+                            ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
+                        </div>
                     </vaadin-form-layout>
 
                     <div class="flex justify-center items-center w-full mt-xl gap-l">
@@ -438,6 +424,11 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
         try {
             const individual = this.binder.value;
             individual.approvalStatus = ApprovalStatus.APPROVED;
+            if (!individual.userAccount) {
+                individual.userAccount = {} as AppUser;
+            }
+
+            individual.userAccount.approvalStatus = ApprovalStatus.APPROVED;
             const saved = await CustomerEndpoint.registerAsCustomer(individual);
             if (saved.result) {
                 AppNotification.showSuccess('Thank you for registering with us. User your username and password to login');
@@ -457,8 +448,10 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
 
     validateOTP() {
         if (this.validOtps.includes(this.enteredOTP + '')) {
-            var combo = document.querySelector('#state-combo') as HTMLSelectElement;
-            combo.value = '';
+            var combo = document.querySelector('#ward-combo') as HTMLSelectElement;
+            if (combo) {
+                combo.value = '';
+            }
             this.nextClicked(false, false, true);
             return;
         }
@@ -503,22 +496,33 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
     async connectedCallback() {
         super.connectedCallback();
         this.classList.add('flex', 'flex-col', 'w-full', 'mt-20', 'p-l', 'box-border');
-        this.postalStates = await PostalEndpoint.getStates();
-        if (this.postalStates && this.postalStates.length > 0) {
-            this.postalStates.sort();
-        }
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
     }
 
-    private rendererPostal: ComboBoxRenderer<PostalState> = (root, _, {item: state}) => {
-        render(html`
-            <div style="display: flex;">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(state)}</div>`, root);
+    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
+        params: ComboBoxDataProviderParams,
+        callback: ComboBoxDataProviderCallback<PostalWard>
+    ) => {
+        let page: Pageable = {
+            pageNumber: params.page,
+            pageSize: params.pageSize,
+            sort: {
+                orders: [],
+            },
+        };
+
+        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
+        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
+        callback(gridData, itemCount);
     };
 
     private clearForm() {
         (document.querySelector('#otp-field') as HTMLInputElement).value = '';
         this.binder.clear();
     }
+
+    private rendererWard: ComboBoxLitRenderer<PostalWard> = (ward) => html`
+        <div style="display: flex;">${ward.wardName + " - " + ward.wardCode}</div>`;
 }

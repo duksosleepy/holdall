@@ -51,7 +51,7 @@
 }
 
 /* Action items */
-.app-bar__action-items>*:not(:last-child) {
+.app-bar__action-items > *:not(:last-child) {
   margin-right: var(--lumo-space-s);
 }
 
@@ -166,7 +166,8 @@
   display: none;
 }
 
-.navi-drawer[rail]:not([open]):hover .navi-drawer__content .brand-expression__logo {}
+.navi-drawer[rail]:not([open]):hover .navi-drawer__content .brand-expression__logo {
+}
 
 .details-drawer {
   background: var(--lumo-base-color);
@@ -318,7 +319,7 @@
   right: 0;
 }
 
-.list-item__prefix~.list-item__divider {
+.list-item__prefix ~ .list-item__divider {
   left: calc(var(--lumo-space-l) * 3);
 }
 
@@ -333,7 +334,7 @@ vaadin-grid .list-item * {
 }
 
 @media (max-width: 1023px) {
-  .list-item__prefix~.list-item__divider {
+  .list-item__prefix ~ .list-item__divider {
     left: calc(calc(var(--lumo-space-l) * 2) + var(--lumo-space-m));
   }
 }
@@ -342,7 +343,7 @@ vaadin-grid .list-item * {
   z-index: 3;
 }
 
-.navi-drawer[open]+* {
+.navi-drawer[open] + * {
   pointer-events: none;
 }
 
@@ -363,7 +364,8 @@ vaadin-grid .list-item * {
 .navi-drawer__content {
   /*   background-color: var(--lumo-base-color); */
   box-shadow: var(--lumo-box-shadow-xs);
-  background-color: #043168;
+  //background-color: #043168;
+  background-color: #333333;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -423,7 +425,7 @@ vaadin-grid .list-item * {
 }
 
 /* Push the content in rail mode. */
-.navi-drawer[rail]:not([open])+.root__column {
+.navi-drawer[rail]:not([open]) + .root__column {
   padding-left: var(--navi-drawer-rail-width);
 }
 
@@ -436,7 +438,7 @@ vaadin-grid .list-item * {
   }
 
   /* Don't push the content in rail mode on narrow viewports. */
-  .navi-drawer[rail]:not([open])+.root__column {
+  .navi-drawer[rail]:not([open]) + .root__column {
     padding-left: 0;
   }
 
@@ -557,7 +559,7 @@ vaadin-grid .list-item * {
   width: var(--lumo-icon-size-s);
 }
 
-.navi-item__link>div:first-child {
+.navi-item__link > div:first-child {
   display: flex;
 }
 
@@ -635,7 +637,7 @@ vaadin-grid .list-item * {
     padding: 0 var(--lumo-space-m);
   }
 
-  .tab-bar__action-items>*:not(:last-child) {
+  .tab-bar__action-items > *:not(:last-child) {
     margin-right: var(--lumo-space-s);
   }
 }
@@ -649,7 +651,7 @@ vaadin-grid .list-item * {
     display: none;
   }
 
-  .tab-bar__action-items>*:not(:last-child) {
+  .tab-bar__action-items > *:not(:last-child) {
     margin-right: var(--lumo-space-m);
   }
 }
@@ -1174,201 +1176,201 @@ iron-icon.size-l {
 }
 
 /* Bottom */
-.spacing-b-xs>*:not(:last-child) {
+.spacing-b-xs > *:not(:last-child) {
   margin-bottom: var(--lumo-space-xs);
 }
 
-.spacing-b-s>*:not(:last-child) {
+.spacing-b-s > *:not(:last-child) {
   margin-bottom: var(--lumo-space-s);
 }
 
-.spacing-b-m>*:not(:last-child) {
+.spacing-b-m > *:not(:last-child) {
   margin-bottom: var(--lumo-space-m);
 }
 
-.spacing-b-l>*:not(:last-child) {
+.spacing-b-l > *:not(:last-child) {
   margin-bottom: var(--lumo-space-l);
 }
 
-.spacing-b-xl>*:not(:last-child) {
+.spacing-b-xl > *:not(:last-child) {
   margin-bottom: var(--lumo-space-xl);
 }
 
 /* Horizontal */
-.spacing-h-xs>*:not(:last-child) {
+.spacing-h-xs > *:not(:last-child) {
   margin-left: var(--lumo-space-xs);
   margin-right: var(--lumo-space-xs);
 }
 
-.spacing-h-s>*:not(:last-child) {
+.spacing-h-s > *:not(:last-child) {
   margin-left: var(--lumo-space-s);
   margin-right: var(--lumo-space-s);
 }
 
-.spacing-h-m>*:not(:last-child) {
+.spacing-h-m > *:not(:last-child) {
   margin-left: var(--lumo-space-m);
   margin-right: var(--lumo-space-m);
 }
 
-.spacing-h-l>*:not(:last-child) {
+.spacing-h-l > *:not(:last-child) {
   margin-left: var(--lumo-space-l);
   margin-right: var(--lumo-space-l);
 }
 
-.spacing-h-xl>*:not(:last-child) {
+.spacing-h-xl > *:not(:last-child) {
   margin-left: var(--lumo-space-xl);
   margin-right: var(--lumo-space-xl);
 }
 
 /* Left */
-.spacing-l-xs>*:not(:last-child) {
+.spacing-l-xs > *:not(:last-child) {
   margin-left: var(--lumo-space-xs);
 }
 
-.spacing-l-s>*:not(:last-child) {
+.spacing-l-s > *:not(:last-child) {
   margin-left: var(--lumo-space-s);
 }
 
-.spacing-l-m>*:not(:last-child) {
+.spacing-l-m > *:not(:last-child) {
   margin-left: var(--lumo-space-m);
 }
 
-.spacing-l-l>*:not(:last-child) {
+.spacing-l-l > *:not(:last-child) {
   margin-left: var(--lumo-space-l);
 }
 
-.spacing-l-xl>*:not(:last-child) {
+.spacing-l-xl > *:not(:last-child) {
   margin-left: var(--lumo-space-xl);
 }
 
 /* Right */
-.spacing-r-xs>*:not(:last-child) {
+.spacing-r-xs > *:not(:last-child) {
   margin-right: var(--lumo-space-xs);
 }
 
-.spacing-r-s>*:not(:last-child) {
+.spacing-r-s > *:not(:last-child) {
   margin-right: var(--lumo-space-s);
 }
 
-.spacing-r-m>*:not(:last-child) {
+.spacing-r-m > *:not(:last-child) {
   margin-right: var(--lumo-space-m);
 }
 
-.spacing-r-l>*:not(:last-child) {
+.spacing-r-l > *:not(:last-child) {
   margin-right: var(--lumo-space-l);
 }
 
-.spacing-r-xl>*:not(:last-child) {
+.spacing-r-xl > *:not(:last-child) {
   margin-right: var(--lumo-space-xl);
 }
 
 /* Tall */
-.spacing-tall-xs>*:not(:last-child) {
+.spacing-tall-xs > *:not(:last-child) {
   margin: var(--lumo-space-tall-xs);
 }
 
-.spacing-tall-s>*:not(:last-child) {
+.spacing-tall-s > *:not(:last-child) {
   margin: var(--lumo-space-tall-s);
 }
 
-.spacing-tall-m>*:not(:last-child) {
+.spacing-tall-m > *:not(:last-child) {
   margin: var(--lumo-space-tall-m);
 }
 
-.spacing-tall-l>*:not(:last-child) {
+.spacing-tall-l > *:not(:last-child) {
   margin: var(--lumo-space-tall-l);
 }
 
-.spacing-tall-xl>*:not(:last-child) {
+.spacing-tall-xl > *:not(:last-child) {
   margin: var(--lumo-space-tall-xl);
 }
 
 /* Top */
-.spacing-t-xs>*:not(:last-child) {
+.spacing-t-xs > *:not(:last-child) {
   margin-top: var(--lumo-space-xs);
 }
 
-.spacing-t-s>*:not(:last-child) {
+.spacing-t-s > *:not(:last-child) {
   margin-top: var(--lumo-space-s);
 }
 
-.spacing-t-m>*:not(:last-child) {
+.spacing-t-m > *:not(:last-child) {
   margin-top: var(--lumo-space-m);
 }
 
-.spacing-t-l>*:not(:last-child) {
+.spacing-t-l > *:not(:last-child) {
   margin-top: var(--lumo-space-l);
 }
 
-.spacing-t-xl>*:not(:last-child) {
+.spacing-t-xl > *:not(:last-child) {
   margin-top: var(--lumo-space-xl);
 }
 
 /* Uniform */
-.spacing-xs>*:not(:last-child) {
+.spacing-xs > *:not(:last-child) {
   margin: var(--lumo-space-xs);
 }
 
-.spacing-s>*:not(:last-child) {
+.spacing-s > *:not(:last-child) {
   margin: var(--lumo-space-s);
 }
 
-.spacing-m>*:not(:last-child) {
+.spacing-m > *:not(:last-child) {
   margin: var(--lumo-space-m);
 }
 
-.spacing-l>*:not(:last-child) {
+.spacing-l > *:not(:last-child) {
   margin: var(--lumo-space-l);
 }
 
-.spacing-xl>*:not(:last-child) {
+.spacing-xl > *:not(:last-child) {
   margin: var(--lumo-space-xl);
 }
 
 /* Vertical */
-.spacing-v-xs>*:not(:last-child) {
+.spacing-v-xs > *:not(:last-child) {
   margin-bottom: var(--lumo-space-xs);
   margin-top: var(--lumo-space-xs);
 }
 
-.spacing-v-s>*:not(:last-child) {
+.spacing-v-s > *:not(:last-child) {
   margin-bottom: var(--lumo-space-s);
   margin-top: var(--lumo-space-s);
 }
 
-.spacing-v-m>*:not(:last-child) {
+.spacing-v-m > *:not(:last-child) {
   margin-bottom: var(--lumo-space-m);
   margin-top: var(--lumo-space-m);
 }
 
-.spacing-v-l>*:not(:last-child) {
+.spacing-v-l > *:not(:last-child) {
   margin-bottom: var(--lumo-space-l);
   margin-top: var(--lumo-space-l);
 }
 
-.spacing-v-xl>*:not(:last-child) {
+.spacing-v-xl > *:not(:last-child) {
   margin-bottom: var(--lumo-space-xl);
   margin-top: var(--lumo-space-xl);
 }
 
 /* Wide */
-.spacing-wide-xs>*:not(:last-child) {
+.spacing-wide-xs > *:not(:last-child) {
   margin: var(--lumo-space-wide-xs);
 }
 
-.spacing-wide-s>*:not(:last-child) {
+.spacing-wide-s > *:not(:last-child) {
   margin: var(--lumo-space-wide-s);
 }
 
-.spacing-wide-m>*:not(:last-child) {
+.spacing-wide-m > *:not(:last-child) {
   margin: var(--lumo-space-wide-m);
 }
 
-.spacing-wide-l>*:not(:last-child) {
+.spacing-wide-l > *:not(:last-child) {
   margin: var(--lumo-space-wide-l);
 }
 
-.spacing-wide-xl>*:not(:last-child) {
+.spacing-wide-xl > *:not(:last-child) {
   margin: var(--lumo-space-wide-xl);
 }
 

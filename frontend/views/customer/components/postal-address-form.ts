@@ -1,23 +1,25 @@
 import {Binder, field} from '@hilla/form';
 import '@vaadin/button';
 import '@vaadin/combo-box';
-import {ComboBoxRenderer} from '@vaadin/combo-box';
+import {ComboBoxDataProvider, ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
 import '@vaadin/number-field';
 import '@vaadin/scroller';
 import '@vaadin/text-field';
 import '@vaadin/vertical-layout';
 import PostalAddress from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress';
 import PostalAddressModel from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalAddressModel';
-import PostalState from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalState';
-import CustomerShippingAddress
-  from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerShippingAddress';
 import {CustomerEndpoint, PostalEndpoint} from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
-import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {AppComponent} from 'Frontend/view';
-import {html, PropertyValueMap, render} from 'lit';
+import {html, render} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
+import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
+import {
+    ComboBoxDataProviderCallback,
+    ComboBoxDataProviderParams
+} from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
+import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 
 @customElement('postal-address-form')
 export class PostalAddressForm extends AppComponent {
@@ -27,16 +29,20 @@ export class PostalAddressForm extends AppComponent {
     public static ON_ERROR_RESET_EVENT = 'on-error-reset';
 
     @state()
-    toEditAddress: CustomerShippingAddress = {} as CustomerShippingAddress;
+    toEditAddress: PostalAddress = {} as PostalAddress;
 
     @state()
     editMode: boolean = false;
 
-    @query('#state-combo')
-    stateCombo: any;
+    @query('#ward-combo')
+    wardCombo: any;
 
     savingAddress: boolean = false;
-    postalStates: PostalState[] = [];
+
+    @state()
+    selectedPostalWard: PostalWard | null | undefined = undefined;
+
+
     private binder = new Binder<PostalAddress, PostalAddressModel>(this, PostalAddressModel);
 
     constructor() {
@@ -45,7 +51,7 @@ export class PostalAddressForm extends AppComponent {
     }
 
     setupBinder() {
-        this.binder.for(this.binder.model.addressAttention).addValidator({
+        this.binder.for(this.binder.model.customerName).addValidator({
             message: 'Please enter valid name',
             validate: async (value: string) => {
                 return value ? value.length > 2 : false;
@@ -53,7 +59,7 @@ export class PostalAddressForm extends AppComponent {
             impliesRequired: true,
         });
 
-        this.binder.for(this.binder.model.addressAttention).addValidator({
+        this.binder.for(this.binder.model.customerName).addValidator({
             message: 'Please enter address (=,<,> not allowed)',
             validate: async (value: string) => {
                 var regex = /[=<>;`'~!@#$%^&*()-+=]/;
@@ -117,16 +123,6 @@ export class PostalAddressForm extends AppComponent {
             impliesRequired: true,
         });
 
-        this.binder.for(this.binder.model.city).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;`]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: true,
-        });
-
         this.binder.for(this.binder.model.addressPhoneNo).addValidator({
             message: 'Please enter valid contact no (max 10 digits)',
             validate: async (value: string) => {
@@ -160,7 +156,7 @@ export class PostalAddressForm extends AppComponent {
                     <h2
                             style="font-size: var(--lumo-font-size-xl); font-weight: 600; line-height: var(--lumo-line-height-xs); margin: 0;"
                     >
-                        Create new shipping address
+                        Address form
                     </h2>
                 </header>
                 <vaadin-scroller scroll-direction="vertical" style="padding: var(--lumo-space-l);">
@@ -173,7 +169,7 @@ export class PostalAddressForm extends AppComponent {
                                 colspan="2"
                                 label="Name"
                                 placeholder="e.g John Doe"
-                                ${field(this.binder.model.addressAttention)}
+                                ${field(this.binder.model.customerName)}
                         ></vaadin-text-field>
                         <vaadin-number-field
                                 class="w-full"
@@ -196,25 +192,23 @@ export class PostalAddressForm extends AppComponent {
                         ></vaadin-text-field>
                         <vaadin-text-field colspan="2" label="Landmark"
                                            ${field(this.binder.model.landmark)}></vaadin-text-field>
-                        <vaadin-text-field colspan="2" label="City"
-                                           ${field(this.binder.model.city)}></vaadin-text-field>
+
                         <vaadin-combo-box
-                                id="state-combo"
-                                label="State"
-                                placeholder="Select State"
+                                id="ward-combo"
+                                item-label-path="wardWithCode"
+                                label="Ward"
+                                placeholder="Select Ward"
                                 .selectedItem=${null}
-                                .items="${this.postalStates}"
-                                colspan="2"
-                                .renderer="${this.rendererPostal}"
-                                ${field(this.binder.model.state)}
-                                .value=${''}
+                                .dataProvider="${this.wardDataProvider}"
+                                ${field(this.binder.model.ward)}
+                                .renderer="${this.rendererWard}"
+                                @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
+                                    this.selectedPostalWard = evt.detail.value;
+                                }}"
                         ></vaadin-combo-box>
-                        <vaadin-number-field
-                                colspan="2"
-                                class="w-full"
-                                label="Pin Code"
-                                ${field(this.binder.model.pin)}
-                        ></vaadin-number-field>
+                        <div colspan="2">
+                            ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
+                        </div>
                     </vaadin-vertical-layout>
                 </vaadin-scroller>
                 <footer
@@ -259,7 +253,7 @@ export class PostalAddressForm extends AppComponent {
 
             const address = this.binder.value;
             if (this.editMode) {
-                this.toEditAddress.address = address;
+                this.toEditAddress = address;
                 const result = await CustomerEndpoint.updateShippingAddress(this.toEditAddress);
                 if (result) {
                     AppNotification.showSuccess('Address sucessfully added!');
@@ -289,15 +283,15 @@ export class PostalAddressForm extends AppComponent {
         this.clearForm();
     }
 
-    public setEditData(address: CustomerShippingAddress) {
+    public setEditData(address: PostalAddress) {
         this.clearForm();
-        this.binder.read(address.address);
+        this.binder.read(address);
         this.editMode = true;
     }
 
     clearForm() {
-        if (this.stateCombo) {
-            (this.stateCombo as HTMLInputElement).value = '';
+        if (this.wardCombo) {
+            (this.wardCombo as HTMLInputElement).value = '';
         }
         this.binder.clear();
         this.dispatchEvent(new Event(PostalAddressForm.ON_ERROR_RESET_EVENT, {bubbles: true, cancelable: false}));
@@ -305,9 +299,6 @@ export class PostalAddressForm extends AppComponent {
 
     async connectedCallback() {
         super.connectedCallback();
-        if (!this.postalStates || this.postalStates.length < 0) {
-            this.postalStates = await PostalEndpoint.getStates();
-        }
         this.clearForm();
         if (this.toEditAddress && this.toEditAddress.id && this.toEditAddress.id > 0) {
             this.setEditData(this.toEditAddress);
@@ -316,21 +307,29 @@ export class PostalAddressForm extends AppComponent {
         }
     }
 
-    protected firstUpdated(_changedProperties: PropertyValueMap<any> | Map<PropertyKey, unknown>): void {
-        if (
-            (!this.binder.value.state || !this.binder.value.state.length || this.binder.value.state.length <= 0) &&
-            this.stateCombo
-        ) {
-            if (this.postalStates.length == 1) {
-                (this.stateCombo as HTMLInputElement).value = this.postalStates[0];
-            } else {
-                (this.stateCombo as HTMLInputElement).value = '';
-            }
-        }
+    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
+        params: ComboBoxDataProviderParams,
+        callback: ComboBoxDataProviderCallback<PostalWard>
+    ) => {
+        let page: Pageable = {
+            pageNumber: params.page,
+            pageSize: params.pageSize,
+            sort: {
+                orders: [],
+            },
+        };
+
+        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
+        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
+        callback(gridData, itemCount);
+    };
+
+    protected firstUpdated() {
+        this.clearForm();
     }
 
-    private rendererPostal: ComboBoxRenderer<PostalState> = (root, _, {item: state}) => {
+    private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
         render(html`
-            <div style="display: flex;">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(state)}</div>`, root);
+            <div style="display: flex;">${ward.wardName + " - " + ward.wardCode}</div>`, root);
     };
 }

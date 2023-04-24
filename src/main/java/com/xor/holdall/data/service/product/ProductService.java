@@ -1,25 +1,31 @@
 package com.xor.holdall.data.service.product;
 
+import com.xor.groundwork.annotations.gwsearch.GWSearchBinding;
+import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
+import com.xor.groundwork.springboot.data.repository.GWFilter;
+import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.holdall.data.model.product.Product;
-import com.xor.holdall.data.model.product.ProductGroup;
+import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
-import com.xor.holdall.data.model.salesorder.SalesOrder;
-import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
+import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.repository.product.ProductRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 public class ProductService extends AbstractEntityFilterableCrudService<Product, String> {
@@ -27,13 +33,18 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
     private final ProductRepository _repo;
     private final ProductGroupRepository groupRepo;
     private final ProductCategoryRepository catRepo;
+    private final InventoryTransactionRepository inventoryTransactionRepository;
+
+    private final WarehouseRepository warehouseRepository;
     private ProductCategory uncategorized;
 
-    public ProductService(ProductRepository repo, ProductCategoryRepository catRepo, ProductGroupRepository groupRepo) {
+    public ProductService(ProductRepository repo, ProductCategoryRepository catRepo, ProductGroupRepository groupRepo, InventoryTransactionRepository inventoryTransactionRepository, WarehouseRepository warehouseRepository) {
         super(repo);
         this.groupRepo = groupRepo;
         this._repo = repo;
         this.catRepo = catRepo;
+        this.inventoryTransactionRepository = inventoryTransactionRepository;
+        this.warehouseRepository = warehouseRepository;
         addBeforeSaveNewCallback(this::beforeSaveNew);
     }
 
@@ -45,6 +56,7 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
             save.setProductCategory(cats);
         }
     }
+
 
     public ProductCategory getUncategorized() {
         ProductCategory category = catRepo.findByCategory(AppConstants.UNCATEGORIZED_CAT_NAME);
@@ -59,128 +71,73 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
         return category;
     }
 
-    synchronized public void orderPlaced(SalesOrder order) {
-        order.getItems().forEach(item -> {
-            this.commitStock(Objects.isNull(item.getVariation()) ? item.getProduct().getId()
-                    : item.getVariation().getId(), item.getQuantity(), order.getOrderNo(), order.getOrderStatus());
-        });
+    public List<Product> getTopSellingProducts(int limit) {
+        return _repo.findTopSelling(ApprovalStatus.getActiveCompatibleStatus(), PageRequest.of(0, limit));
     }
 
-    synchronized public void orderPaymentSuccess(SalesOrder order) {
-        order.getItems().forEach(item -> {
-            this.decrementStock(Objects.isNull(item.getVariation()) ? item.getProduct().getId()
-                    : item.getVariation().getId(), item.getQuantity(), order.getOrderNo(), order.getOrderStatus());
-        });
-    }
-
-    synchronized public void orderRefunded(SalesOrder order) {
-        order.getItems().forEach(item -> {
-            this.incrementForRefund(Objects.isNull(item.getVariation()) ? item.getProduct().getId()
-                            : item.getVariation().getId(), item.getNewRefundedQuantity(), order.getOrderNo(),
-                    order.getOrderStatus());
-        });
-    }
-
-    synchronized public void orderReverted(SalesOrder order) {
-        order.getItems().forEach(item -> {
-            this.incrementForRevert(Objects.isNull(item.getVariation()) ? item.getProduct().getId()
-                    : item.getVariation().getId(), item.getQuantity(), order.getOrderNo(), order.getOrderStatus());
-        });
-    }
-
-    synchronized public void orderCancelledFromProcessing(SalesOrder order) {
-        order.getItems().forEach(item -> {
-            this.incrementForRefund(Objects.isNull(item.getVariation()) ? item.getProduct().getId()
-                    : item.getVariation().getId(), item.getQuantity(), order.getOrderNo(), order.getOrderStatus());
-        });
-    }
-
-    synchronized public void commitStock(Long productId, Double quantity, String orderNo, SalesOrderStatus status) {
-        Optional<Product> findById = this.findById(productId);
-        if (findById.isPresent()) {
-            Product product = findById.get();
-            Double updatedStock = findById.get().getAvailableStock() - quantity;
-            Double updatedCommitted = findById.get().getCommittedStock() + quantity;
-            product.setAvailableStock(updatedStock);
-            product.setCommittedStock(updatedCommitted);
-            this.save(product);
+    public Stream<Product> getProductsByFilter(ProductFilters filters) {
+        try {
+            return EComAppUtils.addInventoryToPage(_repo.gwFindByFilter(getApplicableFilters(filters)), warehouseRepository, inventoryTransactionRepository).stream();
+        } catch (UnsupportedFilterTypeException e) {
+            e.printStackTrace();
+            return Stream.empty();
         }
     }
 
-    synchronized public void decrementStock(Long productId, Double quantity, String orderNo, SalesOrderStatus status) {
-        Optional<Product> findById = this.findById(productId);
-        if (findById.isPresent()) {
-            Product product = findById.get();
-            Double updatedCommitted = findById.get().getCommittedStock() - quantity;
-            Double updatedTotalSold = findById.get().getSoldTill() + quantity;
-            product.setCommittedStock(updatedCommitted);
-            product.setSoldTill(updatedTotalSold);
-            this.save(product);
+    public int countProductsByFilter(ProductFilters filters) {
+        try {
+            return (int) _repo.gwCountByFilter(getApplicableFilters(filters));
+        } catch (UnsupportedFilterTypeException e) {
+            e.printStackTrace();
+            return 0;
         }
     }
 
-    synchronized public void incrementForRevert(Long productId, Double quantity, String orderNo,
-                                                SalesOrderStatus status) {
-        Optional<Product> findById = this.findById(productId);
-        if (findById.isPresent()) {
-            Product product = findById.get();
-            Double updatedStock = findById.get().getAvailableStock() + quantity;
-            Double updatedCommitted = findById.get().getCommittedStock() - quantity;
-            product.setAvailableStock(updatedStock);
-            product.setCommittedStock(updatedCommitted);
-            this.save(product);
-        }
-    }
 
-    synchronized public void incrementForRefund(Long productId, Double quantity, String orderNo,
-                                                SalesOrderStatus status) {
-        Optional<Product> findById = this.findById(productId);
-        if (findById.isPresent()) {
-            Product product = findById.get();
-            Double updatedStock = findById.get().getAvailableStock() + quantity;
-            Double updatedTotalSold = findById.get().getSoldTill() - quantity;
-            product.setAvailableStock(updatedStock);
-            product.setSoldTill(updatedTotalSold);
-            this.save(product);
-        }
-    }
+    public GWFilter[] getApplicableFilters(ProductFilters filters) {
+        List<GWFilter> applicableFilters = new ArrayList<>();
+        double maxPrice = Objects.nonNull(filters) ? (Objects.nonNull(filters.getMaxPrice()) ? filters.getMaxPrice() : Double.MAX_VALUE) : Double.MAX_VALUE;
+        double minPrice = Objects.nonNull(filters) ? (Objects.nonNull(filters.getMinPrice()) ? filters.getMinPrice() : 0d) : 0d;
 
-    synchronized public void incrementForExchange(Long productId, Double quantity, String orderNo,
-                                                  SalesOrderStatus status) {
-        Optional<Product> findById = this.findById(productId);
-        if (findById.isPresent()) {
-            Product product = findById.get();
-            Double updatedStock = findById.get().getAvailableStock() + quantity;
-            Double updatedTotalSold = findById.get().getSoldTill() - quantity;
-            product.setAvailableStock(updatedStock);
-            product.setSoldTill(updatedTotalSold);
-            this.save(product);
-        }
-    }
+        GWFilter priceMin = GWFilter.build((int) minPrice, GWSearchFilterType.GREATER_THAN_EQUALS, GWSearchBinding.AND, "price.price");
+        GWFilter priceMax = GWFilter.build((int) maxPrice, GWSearchFilterType.LESS_THAN_EQUALS, GWSearchBinding.AND, "price.price");
+        GWFilter hasVariations = GWFilter.build(false, GWSearchFilterType.EQUALS, GWSearchBinding.AND, "hasVariations");
 
-    synchronized public Product updateAvailableStock(Product product, Double quantity) {
-        logInfo("Updating stock for " + product.getSku() + " current stock is " + product.getAvailableStock()
-                + " updating to " + quantity);
+        if (Objects.nonNull(filters)) {
+            String nameOrSKU = filters.getNameOrSKU();
+            List<ProductCategory> categories = filters.getCategories();
+            List<Brand> brands = filters.getBrands();
 
-        if (quantity.compareTo(product.getAvailableStock()) > 0) {
-            product.setLastInventoryUpdate(LocalDateTime.now());
+            GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.AND, "name", "sku", "barcode");
+            GWFilter categoriesFilter = GWFilter.build(categories, GWSearchFilterType.IN, GWSearchBinding.AND, "productCategory");
+            GWFilter brandsFilter = GWFilter.build(brands, GWSearchFilterType.IN, GWSearchBinding.AND, "brand");
 
-            ProductGroup foundGroup = groupRepo.findAllByVariations_id(product.getId());
-            if (foundGroup != null) {
-                foundGroup.setLastInventoryUpdate(LocalDateTime.now());
-                groupRepo.save(foundGroup);
+            if (StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands)) {
+                applicableFilters.add(nameSKUAndBarcodeFilter);
+                applicableFilters.add(categoriesFilter);
+                applicableFilters.add(brandsFilter);
+            } else if (StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands)) {
+                applicableFilters.add(nameSKUAndBarcodeFilter);
+                applicableFilters.add(categoriesFilter);
+            } else if (StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands)) {
+                applicableFilters.add(nameSKUAndBarcodeFilter);
+                applicableFilters.add(brandsFilter);
+            } else if (StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isEmpty(brands)) {
+                applicableFilters.add(nameSKUAndBarcodeFilter);
+            } else if (StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands)) {
+                applicableFilters.add(categoriesFilter);
+                applicableFilters.add(brandsFilter);
+            } else if (StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands)) {
+                applicableFilters.add(categoriesFilter);
+            } else if (StringUtils.isBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands)) {
+                applicableFilters.add(categoriesFilter);
             }
         }
 
-        if (quantity.compareTo(product.getAvailableStock()) != 0) {
-            product.setAvailableStock(quantity);
-            return this.save(product);
-        }
+        applicableFilters.add(priceMin);
+        applicableFilters.add(priceMax);
+        applicableFilters.add(hasVariations);
 
-        return product;
-    }
-
-    public List<Product> getTopSellingProducts(int limit) {
-        return _repo.findTopSelling(ApprovalStatus.getActiveCompatibleStatus(), PageRequest.of(0, limit));
+        return applicableFilters.toArray(GWFilter[]::new);
     }
 }

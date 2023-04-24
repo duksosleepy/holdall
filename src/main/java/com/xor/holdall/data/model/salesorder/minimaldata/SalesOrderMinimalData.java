@@ -54,12 +54,14 @@ public class SalesOrderMinimalData {
     @Nonnull
     private SOShippingDetails shippingDetails = new SOShippingDetails();
 
+    @Nonnull
+    private SalesOrderPaymentStatus paymentStatus;
 
     public SalesOrderMinimalData(SalesOrder order) {
         this.id = order.getId();
         this.orderNo = order.getOrderNo();
         this.customerName = order.getCustomer().getName();
-        this.customerUsername = order.getCustomer().getUsername();
+        this.customerUsername = order.getCustomer().getEmail();
         this.customerMobileNo = order.getCustomer().getMobileNo();
         this.invoicePath = order.getInvoicePath();
         this.packagingSlipPath = order.getPackagingSlipPath();
@@ -72,6 +74,7 @@ public class SalesOrderMinimalData {
         this.shippingDetails = order.getShippingDetails();
         this.isExchangeOrder = order.isExchangeOrder();
         this.warehouse = order.getWarehouse();
+        this.paymentStatus = order.getPaymentStatus();
     }
 
     public Long getId() {
@@ -194,4 +197,19 @@ public class SalesOrderMinimalData {
         this.shippingDetails = shippingDetails;
     }
 
+    public boolean isExchangeOrder() {
+        return isExchangeOrder;
+    }
+
+    public void setExchangeOrder(boolean exchangeOrder) {
+        isExchangeOrder = exchangeOrder;
+    }
+
+    public SalesOrderPaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(SalesOrderPaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
 }

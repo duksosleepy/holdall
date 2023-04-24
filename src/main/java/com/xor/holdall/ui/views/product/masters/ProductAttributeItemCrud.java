@@ -21,6 +21,7 @@ import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.security.RolesAllowed;
+import java.util.Objects;
 
 @Tag("product-attribute-item-crud-view")
 @Route(value = AppConstants.PAGE_ATTRIBUTES_ITEM_MASTER, layout = MainLayout.class)
@@ -49,7 +50,7 @@ public class ProductAttributeItemCrud extends AbstractEntityCrud<ProductAttribut
     protected void setupGrid(Grid<ProductAttributeItem> grid) {
         grid.addColumn(ProductAttributeItem::getName).setHeader("Name");
         grid.addColumn(ProductAttributeItem::getUiOrder).setHeader("UI order");
-        grid.addColumn(attrItem -> attrItem.getAttribute().getName()).setHeader("Attribute");
+        grid.addColumn(attrItem -> Objects.nonNull(attrItem.getAttribute()) ? attrItem.getAttribute().getName() : "NA").setHeader("Attribute");
         grid.addColumn(createFeaturedColumnRenderer()).setHeader("Don't show in menu");
 
         grid.setDropMode(GridDropMode.BETWEEN);

@@ -2,11 +2,11 @@ import {Grid, GridDataProvider, GridDataProviderCallback, GridDataProviderParams
 import type {GridColumnBodyLitRenderer} from '@vaadin/grid/lit.js';
 import {columnBodyRenderer} from '@vaadin/grid/lit.js';
 import SalesOrderMinimalData
-  from 'Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderMinimalData';
+    from 'Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderMinimalData';
 import SalesOrderStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderStatus';
 import SalesOrderFilters from 'Frontend/generated/com/xor/holdall/data/service/salesorder/SalesOrderFilters';
 import Pageable from 'Frontend/generated/dev/hilla/mappedtypes/Pageable';
-import {AdminSalesOrderEndpoint} from 'Frontend/generated/endpoints';
+import {AdminSalesOrderEndpoint, WarehouseEndpoint} from 'Frontend/generated/endpoints';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {View} from 'Frontend/view';
 import {html} from 'lit';
@@ -24,6 +24,7 @@ import '@vaadin/dialog';
 import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import type {DialogOpenedChangedEvent} from '@vaadin/dialog';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
+import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
 
 @customElement('exchange-orders-approval-view')
 export class ExchangeOrdersApprovalView extends View {
@@ -63,6 +64,8 @@ export class ExchangeOrdersApprovalView extends View {
 
     @state()
     private currentActionOrder: SalesOrderMinimalData | undefined = undefined;
+
+    private warehouses: Warehouse[] = [];
 
     render() {
         return html`
@@ -226,6 +229,7 @@ export class ExchangeOrdersApprovalView extends View {
             endDateFilter: '',
             orderStatus: this.orderStatusFiler,
             showExchangeOrders: undefined,
+            warehouses: this.warehouses
         };
 
         var page: Pageable = {
@@ -262,6 +266,7 @@ export class ExchangeOrdersApprovalView extends View {
             endDateFilter: '',
             orderStatus: [SalesOrderStatus.PENDING_FOR_APPROVAL],
             showExchangeOrders: undefined,
+            warehouses: this.warehouses
         };
 
         orderCount.push(await AdminSalesOrderEndpoint.count(soFilters));
@@ -271,6 +276,7 @@ export class ExchangeOrdersApprovalView extends View {
     async connectedCallback() {
         super.connectedCallback();
         this.classList.add('h-full', 'w-full', 'flex', 'flex-col');
+        this.warehouses = await WarehouseEndpoint.getAllWarehouses();
         this.haveApprovalAccess = appStore.isSystemAdmin || appStore.isEditor;
     }
 
@@ -330,7 +336,7 @@ export class ExchangeOrdersApprovalView extends View {
         <div
                 class="flex flex-col"
         >
-            <span>₹${CommonUIUtils.createTrimedDisplayAmount(salesOrder.totalAmount!)}</span>
+            <span>₫${CommonUIUtils.createTrimmedDisplayAmount(salesOrder.totalAmount!)}</span>
             ${salesOrder.refundedAmount && salesOrder.refundedAmount > 0
                     ? html`
                         <div class="">
@@ -341,7 +347,7 @@ export class ExchangeOrdersApprovalView extends View {
                                     title="Confirmed"
                                     class="text-error text-xs"
                             ></vaadin-icon>
-                            <span class="text-error"> ₹${CommonUIUtils.createTrimedDisplayAmount(salesOrder.refundedAmount)}</span>
+                            <span class="text-error"> ₫${CommonUIUtils.createTrimmedDisplayAmount(salesOrder.refundedAmount)}</span>
                         </div>`
                     : ''}
         </div>`;

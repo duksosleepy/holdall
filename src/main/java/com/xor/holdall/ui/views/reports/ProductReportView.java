@@ -1,6 +1,5 @@
 package com.xor.holdall.ui.views.reports;
 
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
@@ -8,21 +7,20 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexLayout.FlexDirection;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.xor.groundwork.result.OperationResult;
 import com.xor.holdall.data.excel.ReportExcelWriter;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
-import com.xor.holdall.data.repository.product.ProductGroupRepository;
+import com.xor.holdall.data.service.product.ProductFilters;
 import com.xor.holdall.data.service.product.ProductService;
+import com.xor.holdall.data.service.product.dataprovider.ProductFilterBasedDataProvider;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
-import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
-import com.xor.vaadinstarter.ui.utils.css.TextColor;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Bottom;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Right;
@@ -35,28 +33,26 @@ import java.util.Objects;
 @Tag("course-view")
 @Route(value = AppConstants.PAGE_PRODUCT_REPORT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_PRODUCT_REPORT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class ProductReportView extends Div {
 
-    private Grid<Product> grid;
-    private Button exportButton;
-
-    private TextField searchField;
-
-    private AbstractEntityBackendDataProvider<Product, String> dataProvider;
     private final ProductService service;
     private final transient ReportExcelWriter excelWriter;
-
-    private final ProductGroupRepository groupRepo;
+    private final ProductFilterBasedDataProvider dataProvider;
+    private final ProductFilters filters = new ProductFilters();
+    private Grid<Product> grid;
+    private Button exportButton;
+    private TextField searchField;
+    private ConfigurableFilterDataProvider<Product, Void, ProductFilters> filterDataProvider;
 
     @Autowired
-    public ProductReportView(ProductService service, ReportExcelWriter excelWriter, ProductGroupRepository groupRepo) {
+    public ProductReportView(ProductService service, ReportExcelWriter excelWriter, ProductFilterBasedDataProvider dataProvider) {
         this.service = service;
-        this.groupRepo = groupRepo;
         this.excelWriter = excelWriter;
-        dataProvider = AbstractEntityBackendDataProvider.createInstance(service);
+        this.dataProvider = dataProvider;
+        this.filterDataProvider = dataProvider.withConfigurableFilter();
         setupLayout();
     }
 
@@ -89,13 +85,18 @@ public class ProductReportView extends Div {
         content.add(topBar);
 
         grid = new Grid<>();
-        grid.setDataProvider(dataProvider);
+        grid.setItems(filterDataProvider);
         grid.addColumn(Product::getName).setHeader("Name");
         grid.addColumn(Product::getSku).setHeader("SKU");
-        grid.addColumn(product -> Objects.nonNull(product.getAvailableStock()) ? product.getAvailableStock() : "-")
-                .setHeader("Stock");
         grid.addColumn(product -> product.getPrice().getPrice()).setHeader("Price");
-        grid.addColumn(product -> product.getProductCategoriesStr()).setHeader("Category");
+        grid.addColumn(Product::getProductCategoriesStr).setHeader("Category");
+        grid.addColumn(product -> {
+            return Objects.nonNull(product.getBrand()) ? product.getBrand().getBrandName() : "-";
+        }).setHeader("Brand");
+        grid.addColumn(Product::getAvailableStock).setHeader("Stock available for sale");
+        grid.addColumn(Product::getCommittedStock).setHeader("Committed Stock");
+        grid.addColumn(Product::getStockInHand).setHeader("Stock in hand");
+        grid.addColumn(Product::getTotalSold).setHeader("Total Sold");
 
         content.add(grid);
 
@@ -103,12 +104,13 @@ public class ProductReportView extends Div {
     }
 
     private void search() {
-        dataProvider.setFilter(searchField.getValue());
+        filters.setNameOrSKU(searchField.getValue());
+        filterDataProvider.setFilter(filters);
         dataProvider.refreshAll();
     }
 
     private void export() {
-        String filter = searchField.getValue();
+        /*String filter = searchField.getValue();
         excelWriter.productReportExcelExport(filter, service, groupRepo);
         excelWriter.setOnTaskCompleted((filePath, notification) -> {
             if (filePath == null) {
@@ -119,7 +121,7 @@ public class ProductReportView extends Div {
                     UIUtils.createLabel(TextColor.SUCCESS, "Your download is ready!"), downloadButton);
             downloadComponent.setFlexDirection(FlexDirection.COLUMN);
             return OperationResult.ok(downloadComponent);
-        });
+        });*/
     }
 
     public void setOpened(boolean opened) {

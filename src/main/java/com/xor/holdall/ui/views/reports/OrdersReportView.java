@@ -38,19 +38,18 @@ import java.util.Arrays;
 @Tag("course-view")
 @Route(value = AppConstants.PAGE_ORDER_REPORT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_ORDER_REPORT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class OrdersReportView extends Div {
+    private final SalesOrderService soService;
+    private final transient ReportExcelWriter excelWriter;
     private Grid<SalesOrder> grid;
     private Button exportButton;
     private TextField searchField;
     private DatePicker startDateField;
     private DatePicker endDateField;
-
-    private final SalesOrderService soService;
     private AbstractEntityBackendDataProvider<SalesOrder, SalesOrderFilters> dataProvider;
-    private final transient ReportExcelWriter excelWriter;
 
     @Autowired
     public OrdersReportView(SalesOrderService soService, ReportExcelWriter excelWriter) {
@@ -107,7 +106,7 @@ public class OrdersReportView extends Div {
         grid.addColumn(SalesOrder::getShippingAddress).setHeader("Shipping Address");
         grid.addColumn(SalesOrder::getOrderSubTotal).setHeader("Sub Total");
         grid.addColumn(SalesOrder::getTotalDiscount).setHeader("Discount");
-        grid.addColumn(SalesOrder::getTotalTax).setHeader("Total GST");
+        grid.addColumn(SalesOrder::getTotalTax).setHeader("Total Tax");
         grid.addColumn(SalesOrder::getTotalAmount).setHeader("Total Amount");
 
         content.add(grid);

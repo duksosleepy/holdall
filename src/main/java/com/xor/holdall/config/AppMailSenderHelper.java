@@ -47,7 +47,7 @@ public class AppMailSenderHelper implements HasLogger {
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
             sendMail("PICT Store | Welcome Mail", response.getHTML(),
                     true,
-                    customer.getUsername());
+                    customer.getEmail());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -108,7 +108,7 @@ public class AppMailSenderHelper implements HasLogger {
             sendMail("PICT Store | Order Confirmation",
                     response.getHTML(),
                     true,
-                    customer.getUsername());
+                    customer.getEmail());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -134,7 +134,7 @@ public class AppMailSenderHelper implements HasLogger {
 
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
             sendMailWithAttachment("PICT Store | Shipment Confirmation", response.getHTML(), true,
-                    order.getInvoicePath(), order.getCustomer().getUsername());
+                    order.getInvoicePath(), order.getCustomer().getEmail());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -159,7 +159,7 @@ public class AppMailSenderHelper implements HasLogger {
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
             sendMailWithAttachment("PICT Store | Invoice",
                     response.getHTML(), true,
-                    order.getInvoicePath(), customer.getUsername());
+                    order.getInvoicePath(), customer.getEmail());
         } catch (IOException e) {
             e.printStackTrace();
         }

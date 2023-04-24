@@ -13,7 +13,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.Min;
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -37,7 +36,6 @@ public class CustomerPayment extends AuditableEntity {
 
     private LocalDateTime paymentReceviedAt = LocalDateTime.now();
 
-    @NotBlank
     private String paymentId = "";
 
     private String paymentSignature = "";
@@ -46,8 +44,7 @@ public class CustomerPayment extends AuditableEntity {
     @NotNull
     private String paymentURL = "";
 
-    @NotBlank
-    private String currency = "INR";
+    private String currency = "VND";
 
     @NotNull
     @Min(value = 0)
@@ -55,16 +52,14 @@ public class CustomerPayment extends AuditableEntity {
 
     @NotNull
     @Min(value = 0)
-    private Double fees;
+    private Double fees = 0D;
 
     @NotNull
     @Min(value = 0)
-    private Double totalTaxes;
+    private Double totalTaxes = 0D;
 
-    @NotBlank
     private String instrumentType;
 
-    @NotBlank
     private String billingInstrument;
 
     private String payoutURL = "";

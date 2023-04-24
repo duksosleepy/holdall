@@ -23,7 +23,7 @@ import java.util.*;
 @Entity
 @SoftDeleteAndFetch
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "sku",
-        "hsnCode"}, defaultSortProperties = {
+        "hsnCode", "barcode"}, defaultSortProperties = {
         "creationDate"}, defaultSortDirection = Direction.DESC)
 @Inheritance(strategy = InheritanceType.JOINED)
 @JsonIgnoreProperties({"createdBy", "lastModifiedBy", "restConnectionData"})
@@ -102,6 +102,8 @@ public class Product extends CommentableEntity {
     @CollectionTable(name = "product_opening_stock", joinColumns = {@JoinColumn(name = "product_id")})
     private Set<WarehouseOpeningStock> openingStock = new HashSet<>();
 
+    private Double maxQuantitySingleOrder = 0d;
+
     @Nonnull
     private boolean featured = false;
 
@@ -120,6 +122,8 @@ public class Product extends CommentableEntity {
     @JsonView(JsonDataView.Internal.class)
     private LocalDateTime lastInventoryUpdate = LocalDateTime.now();
 
+    private boolean hasVariations = false;
+
     @Transient
     private String categoryStr = "";
 
@@ -128,6 +132,12 @@ public class Product extends CommentableEntity {
 
     @Transient
     private Double committedStock = 0d;
+
+    @Transient
+    private Double stockInHand = 0d;
+
+    @Transient
+    private Double totalSold = 0d;
 
     public String getName() {
         return this.name;
@@ -270,20 +280,12 @@ public class Product extends CommentableEntity {
         this.openingStock = openingStock;
     }
 
-    public Double getAvailableStock() {
-        return Objects.isNull(this.availableStock) ? 0d : this.availableStock;
+    public Double getMaxQuantitySingleOrder() {
+        return maxQuantitySingleOrder;
     }
 
-    public void setAvailableStock(Double availableStock) {
-        this.availableStock = availableStock;
-    }
-
-    public Double getCommittedStock() {
-        return this.committedStock;
-    }
-
-    public void setCommittedStock(Double commitedStock) {
-        this.committedStock = commitedStock;
+    public void setMaxQuantitySingleOrder(Double maxQuantitySingleOrder) {
+        this.maxQuantitySingleOrder = maxQuantitySingleOrder;
     }
 
     public boolean isFeatured() {
@@ -360,5 +362,45 @@ public class Product extends CommentableEntity {
 
     public void setLastInventoryUpdate(LocalDateTime lastInventoryUpdate) {
         this.lastInventoryUpdate = lastInventoryUpdate;
+    }
+
+    public boolean isHasVariations() {
+        return hasVariations;
+    }
+
+    public void setHasVariations(boolean hasVariations) {
+        this.hasVariations = hasVariations;
+    }
+
+    public Double getAvailableStock() {
+        return Objects.isNull(this.availableStock) ? 0d : this.availableStock;
+    }
+
+    public void setAvailableStock(Double availableStock) {
+        this.availableStock = availableStock;
+    }
+
+    public Double getCommittedStock() {
+        return this.committedStock;
+    }
+
+    public void setCommittedStock(Double committedStock) {
+        this.committedStock = committedStock;
+    }
+
+    public Double getStockInHand() {
+        return stockInHand;
+    }
+
+    public void setStockInHand(Double stockInHand) {
+        this.stockInHand = stockInHand;
+    }
+
+    public Double getTotalSold() {
+        return totalSold;
+    }
+
+    public void setTotalSold(Double totalSold) {
+        this.totalSold = totalSold;
     }
 }

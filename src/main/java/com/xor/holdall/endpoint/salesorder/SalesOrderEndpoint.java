@@ -6,27 +6,27 @@ import com.xor.groundwork.result.OperationResult;
 import com.xor.holdall.data.model.LogEntry;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.product.Product;
-import com.xor.holdall.data.model.salesorder.SalesOrder;
-import com.xor.holdall.data.model.salesorder.SalesOrderItem;
-import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
-import com.xor.holdall.data.model.salesorder.exchange.ExchangeCartItem;
-import com.xor.holdall.data.model.salesorder.exchange.SalesReturn;
-import com.xor.holdall.data.model.salesorder.exchange.SalesReturnItem;
-import com.xor.holdall.data.model.user.customer.Customer;
-import com.xor.holdall.data.model.user.customer.CustomerShippingAddress;
+import com.xor.holdall.data.model.saleexchange.ExchangeCartItem;
+import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
+import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
+import com.xor.holdall.data.model.salesorder.*;
+import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
-import com.xor.holdall.data.repository.customer.CustomerShippingAddressRepository;
+import com.xor.holdall.data.repository.customer.CustomerRepository;
+import com.xor.holdall.data.repository.postal.PostalAddressRepository;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
+import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
-import com.xor.holdall.data.service.salesorder.exchange.SalesReturnService;
 import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
 import com.xor.holdall.restdataoperations.exceptions.ShippingAddressNotFoundException;
 import com.xor.holdall.restdataoperations.instamojo.InstamojoRestDataOperations;
 import com.xor.holdall.restdataoperations.instamojo.model.InstamojoPaymentRequest;
-import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
@@ -44,42 +44,62 @@ import java.util.*;
 public class SalesOrderEndpoint {
     private final SalesOrderService service;
     private final SalesOrderOperations operations;
-    private final SalesReturnService salesReturnService;
+    private final SalesExchangeReturnService salesReturnService;
+
+    private final WarehouseRepository warehouseRepository;
     private final CustomerCartRepo cartRepo;
-    private final CustomerShippingAddressRepository shippingAddressRepo;
+    private final PostalAddressRepository postalAddressRepository;
+    private final CustomerRepository customerRepository;
     private final InstamojoRestDataOperations instamojoClient;
 
     @Autowired
     public SalesOrderEndpoint(SalesOrderService service, SalesOrderOperations operations,
-                              SalesReturnService salesReturnService, CustomerCartRepo cartRepo,
-                              final CustomerShippingAddressRepository shippingAddressRepo, InstamojoRestDataOperations instamojoClient) {
+                              SalesExchangeReturnService salesReturnService, WarehouseRepository warehouseRepository,
+                              CustomerCartRepo cartRepo, PostalAddressRepository postalAddressRepository,
+                              CustomerRepository customerRepository,
+                              InstamojoRestDataOperations instamojoClient) {
         this.service = service;
         this.operations = operations;
         this.salesReturnService = salesReturnService;
+        this.warehouseRepository = warehouseRepository;
         this.cartRepo = cartRepo;
-        this.shippingAddressRepo = shippingAddressRepo;
+        this.postalAddressRepository = postalAddressRepository;
+        this.customerRepository = customerRepository;
         this.instamojoClient = instamojoClient;
     }
 
     @Nonnull
     public List<@Nonnull SalesOrder> getOrdersForCurrentUser(List<SalesOrderStatus> status) {
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-        if (currentAppUser instanceof Customer) {
-            return service.getOrdersByCustomer(currentAppUser.getId(), status);
+        if (Objects.isNull(currentAppUser)) {
+            return Collections.emptyList();
         }
 
-        return Collections.emptyList();
+        var customer = customerRepository.findByUserAccountId(currentAppUser.getId());
+        if (Objects.isNull(customer)) {
+            return Collections.emptyList();
+        }
+
+        return service.getOrdersByCustomer(customer.getId(), status);
     }
 
     @Nullable
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_CUSTOMER})
     public SalesOrder getOrderForCurrentUserByOrderId(@Nonnull Long orderId) {
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-        if (currentAppUser instanceof Customer) {
-            var foundOrder = service.findById(orderId).orElse(null);
-            if (Objects.equals(currentAppUser.getId(), foundOrder.getCustomer().getId())) {
-                return foundOrder;
-            }
+
+        if (Objects.isNull(currentAppUser)) {
+            return null;
+        }
+
+        var customer = customerRepository.findByUserAccountId(currentAppUser.getId());
+        var foundOrder = service.findById(orderId).orElse(null);
+        if (Objects.isNull(foundOrder)) {
+            return null;
+        }
+
+        if (Objects.equals(customer.getId(), foundOrder.getCustomer().getId())) {
+            return foundOrder;
         }
 
         return null;
@@ -94,43 +114,61 @@ public class SalesOrderEndpoint {
     }
 
     @Nonnull
-    public OperationResult<SalesOrder> placeOrderForCurrentCart(@Nonnull Long shippingAddressId) {
+    public OperationResult<SalesOrder> placeOrderForCurrentCart(@Nonnull Long shippingAddressId, long warehouseId, @Nonnull PaymentMethod paymentMethod, @Nonnull String couponApplied) {
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-        if (currentAppUser instanceof Customer) {
-            CustomerCart foundCart = cartRepo.findByCustomerId(currentAppUser.getId());
-            if (Objects.nonNull(foundCart)) {
-                Set<CartItem> items = foundCart.getItems();
-                if (CollectionUtils.isNotEmpty(items)) {
-                    CustomerShippingAddress shippingAddress = shippingAddressRepo.findById(shippingAddressId)
-                            .orElse(null);
-                    if (Objects.nonNull(shippingAddress)) {
-                        SalesOrder placedOrder = createSalesOrder(items, shippingAddress.getAddress());
-                        return OperationResult.ok(placedOrder);
-                    }
-
-                    return OperationResult.error("No address selected");
-                } else {
-                    return OperationResult.error("No items in cart");
-                }
-            } else {
-                return OperationResult.error("Cart not found");
-            }
+        if (Objects.isNull(currentAppUser)) {
+            return OperationResult.error("Not logged in");
         }
 
-        return OperationResult.error("Not logged in");
+        Warehouse warehouse = EComAppUtils.getWarehouseByIdSafe(warehouseRepository, warehouseId);
+        if (Objects.isNull(warehouse)) {
+            return OperationResult.error("Please select warehouse");
+        }
+
+        var customer = customerRepository.findByUserAccountId(currentAppUser.getId());
+        if (Objects.isNull(customer)) {
+            return OperationResult.error("Not logged in as customer");
+        }
+
+        CustomerCart foundCart = cartRepo.findByCustomerId(customer.getId());
+        if (Objects.nonNull(foundCart)) {
+            Set<CartItem> items = foundCart.getItems();
+            if (CollectionUtils.isNotEmpty(items)) {
+                PostalAddress shippingAddress = postalAddressRepository.findById(shippingAddressId)
+                        .orElse(null);
+                if (Objects.nonNull(shippingAddress)) {
+                    SalesOrder placedOrder = createSalesOrder(warehouse, items, shippingAddress, paymentMethod, couponApplied);
+                    return OperationResult.ok(placedOrder);
+                }
+
+                return OperationResult.error("No address selected");
+            } else {
+                return OperationResult.error("No items in cart");
+            }
+        } else {
+            return OperationResult.error("Cart not found");
+        }
     }
 
-    private SalesOrder createSalesOrder(Set<CartItem> items, PostalAddress shippingAddress) {
+    private SalesOrder createSalesOrder(Warehouse warehouse, Set<CartItem> items, PostalAddress shippingAddress, PaymentMethod paymentMethod, String couponApplied) {
+        Objects.requireNonNull(warehouse);
+
         SalesOrder order = new SalesOrder();
         order.setOrderDate(LocalDate.now());
         order.setShippingAddress(shippingAddress);
+        order.setWarehouse(warehouse);
+        order.setOrderType(SalesOrderType.ONLINE_ORDER);
+        order.setCouponApplied(couponApplied);
 
         Set<SalesOrderItem> soItems = new HashSet<>();
         items.forEach(item -> {
             SalesOrderItem soItem = new SalesOrderItem();
             soItem.setProduct(item.getProduct());
             soItem.setVariation(item.getVariation());
+            soItem.setPurchasedProduct(Objects.nonNull(item.getVariation()) ? item.getVariation() : item.getProduct());
             soItem.setQuantity(item.getQuantity());
+            soItem.setDiscount(item.getDiscount());
+            soItem.setCouponCodeApplied(item.getCouponCodeApplied());
 
             Product prod = Objects.isNull(item.getVariation()) ? item.getProduct() : item.getVariation();
             soItem.setPrice(prod.getPrice().getPrice());
@@ -139,6 +177,16 @@ public class SalesOrderEndpoint {
         });
 
         order.setItems(soItems);
+        if (Objects.equals(paymentMethod, PaymentMethod.CASH_ON_DELIVERY)) {
+            var paymentInfo = order.getPaymentInfo();
+            if (Objects.isNull(paymentInfo)) {
+                paymentInfo = new PaymentInformation();
+            }
+
+            paymentInfo.setPaymentMethod(paymentMethod);
+            order.setPaymentInfo(paymentInfo);
+        }
+
         SalesOrder save = service.save(order);
         operations.orderPlaced(save.getId(), false, 0d);
 
@@ -151,7 +199,7 @@ public class SalesOrderEndpoint {
         try {
             if (!salesOrder.isExchangeOrder()) {
                 var paymentRequest = instamojoClient.createPaymentRequest(new InstamojoPaymentRequest(salesOrder));
-                salesOrder.getPaymentInfo().setPaymentMethod(AppConstants.PAYMENT_METHOD_INSTAMOJO);
+                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.INSTAMOJO);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -160,7 +208,7 @@ public class SalesOrderEndpoint {
             } else {
                 var paymentRequest = instamojoClient
                         .createPaymentRequest(new InstamojoPaymentRequest(salesOrder, totalAmount));
-                salesOrder.getPaymentInfo().setPaymentMethod(AppConstants.PAYMENT_METHOD_INSTAMOJO);
+                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.INSTAMOJO);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -229,46 +277,53 @@ public class SalesOrderEndpoint {
     }
 
     @Nonnull
-    public OperationResult<SalesOrder> placeExchangeOrder(@Nonnull Long orignalOrerId, @Nonnull Long shippingAddressId,
+    public OperationResult<SalesOrder> placeExchangeOrder(@Nonnull Long originalId, @Nonnull Long shippingAddressId,
                                                           List<ExchangeCartItem> exchangeCartItems, Double customerTotal) {
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-        SalesOrder orignalOrder = service.findById(orignalOrerId).orElse(null);
-        if (currentAppUser instanceof Customer) {
-            if (Objects.isNull(orignalOrder)) {
-                return OperationResult.error("Orignal order not found");
-            }
-
-            if (orignalOrder.getOrderStatus() == SalesOrderStatus.SHIPPED
-                    || orignalOrder.getOrderStatus() == SalesOrderStatus.DELIVERED) {
-                if (CollectionUtils.isNotEmpty(exchangeCartItems)) {
-                    CustomerShippingAddress shippingAddress = shippingAddressRepo.findById(shippingAddressId)
-                            .orElse(null);
-                    if (Objects.nonNull(shippingAddress)) {
-                        SalesOrder placedOrder = createExchangeSalesOrder(orignalOrder, exchangeCartItems,
-                                shippingAddress.getAddress(), customerTotal);
-                        return OperationResult.ok(placedOrder);
-                    }
-
-                    return OperationResult.error("No address selected");
-                } else {
-                    return OperationResult.error("No items in cart");
-                }
-            }
-
+        if (Objects.isNull(currentAppUser)) {
+            return OperationResult.error("Not logged in");
         }
 
-        return OperationResult.error("Not logged in");
+        var customer = customerRepository.findByUserAccountId(currentAppUser.getId());
+        if (Objects.isNull(customer)) {
+            return OperationResult.error("Not logged in as customer");
+        }
+
+        SalesOrder originalOrder = service.findById(originalId).orElse(null);
+        if (Objects.isNull(originalOrder)) {
+            return OperationResult.error("Original order not found");
+        }
+
+        if (originalOrder.getOrderStatus() == SalesOrderStatus.SHIPPED
+                || originalOrder.getOrderStatus() == SalesOrderStatus.DELIVERED) {
+            if (CollectionUtils.isNotEmpty(exchangeCartItems)) {
+                PostalAddress shippingAddress = postalAddressRepository.findById(shippingAddressId)
+                        .orElse(null);
+                if (Objects.nonNull(shippingAddress)) {
+                    SalesOrder placedOrder = createExchangeSalesOrder(originalOrder, exchangeCartItems,
+                            shippingAddress, customerTotal);
+                    return OperationResult.ok(placedOrder);
+                }
+
+                return OperationResult.error("No address selected");
+            } else {
+                return OperationResult.error("No items in cart");
+            }
+        }
+
+        return OperationResult.error("Order is not shipped yet");
     }
 
-    private SalesOrder createExchangeSalesOrder(SalesOrder orignalOrder, List<ExchangeCartItem> exchangeCartItems,
+    private SalesOrder createExchangeSalesOrder(SalesOrder originalOrder, List<ExchangeCartItem> exchangeCartItems,
                                                 PostalAddress shippingAddress, Double customerTotal) {
         SalesOrder order = new SalesOrder();
         order.setOrderDate(LocalDate.now());
         order.setShippingAddress(shippingAddress);
         order.setIsExchangeOrder(true);
+        order.setWarehouse(originalOrder.getWarehouse());
 
         Set<SalesOrderItem> soItems = new HashSet<>();
-        Set<SalesReturnItem> salesReturnItems = new HashSet<>();
+        Set<SalesExchangeReturnItem> salesReturnItems = new HashSet<>();
 
         exchangeCartItems.forEach(item -> {
             if (!item.isSelectedForExchange()) {
@@ -278,6 +333,7 @@ public class SalesOrderEndpoint {
             SalesOrderItem soItem = new SalesOrderItem();
             soItem.setProduct(item.getExhnageItem().getProduct());
             soItem.setVariation(item.getExhnageItem().getVariation());
+            soItem.setPurchasedProduct(Objects.nonNull(item.getExhnageItem().getVariation()) ? item.getExhnageItem().getVariation() : item.getExhnageItem().getProduct());
             soItem.setQuantity(item.getQuantity());
 
             Product prod = Objects.isNull(item.getExhnageItem().getVariation()) ? item.getExhnageItem().getProduct()
@@ -286,7 +342,7 @@ public class SalesOrderEndpoint {
             soItem.setTax(prod.getPrice().getTaxClass().getTax());
             soItems.add(soItem);
 
-            SalesReturnItem returnItem = new SalesReturnItem();
+            SalesExchangeReturnItem returnItem = new SalesExchangeReturnItem();
             returnItem.setProduct(item.getSoItem().getProduct());
             returnItem.setVariation(item.getSoItem().getVariation());
             returnItem.setQuantity(item.getQuantity());
@@ -299,8 +355,8 @@ public class SalesOrderEndpoint {
         SalesOrder save = service.save(order);
         operations.orderPlaced(save.getId(), true, customerTotal);
 
-        SalesReturn salesReturn = new SalesReturn();
-        salesReturn.setForOrder(orignalOrder);
+        SalesExchangeReturn salesReturn = new SalesExchangeReturn();
+        salesReturn.setForOrder(originalOrder);
         salesReturn.setPlacedOrder(save);
         salesReturn.setOrderDate(LocalDate.now());
         salesReturn.setItems(salesReturnItems);
@@ -309,12 +365,12 @@ public class SalesOrderEndpoint {
         salesReturn = salesReturnService.save(salesReturn);
         if (Objects.nonNull(salesReturn)) {
             AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-            orignalOrder.getLogEntries()
+            originalOrder.getLogEntries()
                     .add(new LogEntry("Order exchange initiated, exchage order no is " + save.getOrderNo(),
                             currentAppUser.getId(),
                             currentAppUser.getUsername(),
                             currentAppUser.getName()));
-            service.save(orignalOrder);
+            service.save(originalOrder);
         }
 
         return save;
@@ -322,7 +378,7 @@ public class SalesOrderEndpoint {
 
     @PermitAll
     public boolean isOrderExchanged(Long orderId) {
-        SalesReturn salesReturn = this.salesReturnService.findByPlacedOrderId(orderId,
+        SalesExchangeReturn salesReturn = this.salesReturnService.findByPlacedOrderId(orderId,
                 ApprovalStatus.getActiveCompatibleStatus());
         return Objects.isNull(salesReturn);
     }

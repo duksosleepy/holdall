@@ -1,15 +1,19 @@
 package com.xor.holdall.data.model.salesorder;
 
+import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
+
 import javax.annotation.Nonnull;
 import javax.persistence.Embeddable;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.validation.constraints.NotNull;
 
 @Embeddable
 public class PaymentInformation {
 
     @Nonnull
-    @NotNull
-    private String paymentMethod = "";
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod paymentMethod = PaymentMethod.INSTAMOJO;
 
     @Nonnull
     @NotNull
@@ -43,11 +47,11 @@ public class PaymentInformation {
     @NotNull
     private Double amountReceived = 0d;
 
-    public String getPaymentMethod() {
+    public PaymentMethod getPaymentMethod() {
         return this.paymentMethod;
     }
 
-    public void setPaymentMethod(String paymentMethod) {
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
     }
 

@@ -1,6 +1,6 @@
 import {Binder, field} from '@hilla/form';
 import '@vaadin/combo-box';
-import {ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
+import {ComboBoxDataProvider, ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
 import '@vaadin/dialog';
 import '@vaadin/email-field';
 import {FormLayoutResponsiveStep} from '@vaadin/form-layout';
@@ -11,12 +11,9 @@ import '@vaadin/vaadin-lumo-styles/vaadin-iconset';
 import '@vaadin/vertical-layout';
 import PostalAddress from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress';
 import PostalAddressModel from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalAddressModel';
-import PostalState from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalState';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
 import CustomerGender from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerGender';
 import CustomerModel from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerModel';
-import CustomerShippingAddress
-    from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerShippingAddress';
 import {AdminCustomerEndpoint, PostalEndpoint, UserInfoEndpoint} from 'Frontend/generated/endpoints';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
@@ -24,8 +21,13 @@ import {View} from 'Frontend/view';
 import {html, render} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
-import './components/business-affiliation-admin';
 import './components/postal-address-form-admin';
+import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
+import {
+    ComboBoxDataProviderCallback,
+    ComboBoxDataProviderParams
+} from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
+import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 
 @customElement('admin-customer-profile-view')
 export class CustomerProfileView extends View {
@@ -36,16 +38,19 @@ export class CustomerProfileView extends View {
     @state()
     showShippingAddressDialog: boolean = false;
     @state()
-    currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
-    @state()
-    showBuesinessAffiliation: boolean = false;
+    currentEditShippingAddress: PostalAddress | undefined = undefined;
+
     @state()
     showProfileInfo: boolean = false;
     @state()
     showOtherField: boolean = false;
+
     @state()
     showCompanyCode: boolean = false;
-    postalStates: PostalState[] = [];
+
+    @state()
+    selectedPostalWard: PostalWard | null | undefined = undefined;
+
     private responsiveSteps: FormLayoutResponsiveStep[] = [
         {minWidth: 0, columns: 1},
         {minWidth: '500px', columns: 2},
@@ -103,7 +108,7 @@ export class CustomerProfileView extends View {
             },
         });
 
-        this.binder.for(this.binder.model.username).addValidator({
+        this.binder.for(this.binder.model.email).addValidator({
             message: 'Oops, this email id is already registred!!',
             validate: async (emailId: string) => {
                 return await UserInfoEndpoint.isUserNameUnique(emailId, this.binder.value.id!);
@@ -163,26 +168,6 @@ export class CustomerProfileView extends View {
             },
             impliesRequired: true,
         });
-
-        this.billingAddressBinder.for(this.billingAddressBinder.model.city).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: true,
-        });
-
-        this.billingAddressBinder.for(this.billingAddressBinder.model.pin).addValidator({
-            message: 'Please enter valid pin code (max 6 digits)',
-            validate: async (value: string) => {
-                var regex = /^\d+$/;
-                const reg = new RegExp(regex);
-                return value ? reg.test(value) && value.length == 6 : false;
-            },
-            impliesRequired: true,
-        });
     }
 
     render() {
@@ -213,7 +198,7 @@ export class CustomerProfileView extends View {
                                     label="Email"
                                     placeholder="e.g abc@gmail.com"
                                     required
-                                    ${field(this.binder.model.username)}
+                                    ${field(this.binder.model.email)}
                             >
                             </vaadin-email-field>
                             <vaadin-number-field
@@ -253,34 +238,6 @@ export class CustomerProfileView extends View {
                                 </div>`
                             : html`
                                 <div class="personla-info flex flex-col shadow-xs bg-base p-l flex-1">
-                                    <div class="flex gap-s">
-                                        <h4 class="">No business affiliated yet.</h4>
-                                        <span
-                                                @click="${() => {
-                                                    this.showBuesinessAffiliation = true;
-                                                }}"
-                                                class="${this.showBuesinessAffiliation ? 'hidden' : ''} cursor-pointer text-primary"
-                                        >Affiliate Business</span
-                                        >
-
-                                        <span
-                                                @click="${() => {
-                                                    this.showBuesinessAffiliation = false;
-                                                }}"
-                                                class="${this.showBuesinessAffiliation ? '' : 'hidden'} cursor-pointer text-error"
-                                        >Cancel</span
-                                        >
-                                    </div>
-                                    <div class="${this.showBuesinessAffiliation ? '' : 'hidden'} mb-l">
-                                        <business-affiliation-view-admin
-                                                .customer=${this.customer}
-                                                @on-save=${() => {
-                                                    this.showBuesinessAffiliation = false;
-                                                    this.refreshCustomerData();
-                                                }}
-                                        ></business-affiliation-view-admin>
-                                    </div>
-
                                     <div class="flex">
                                         <h3 class="flex-1">Billing Address</h3>
                                     </div>
@@ -290,7 +247,7 @@ export class CustomerProfileView extends View {
                                             <vaadin-text-field
                                                     label="Name"
                                                     placeholder="e.g John Doe"
-                                                    ${field(this.billingAddressBinder.model.addressAttention)}
+                                                    ${field(this.billingAddressBinder.model.customerName)}
                                             ></vaadin-text-field>
                                             <vaadin-number-field
                                                     class="w-full"
@@ -310,24 +267,28 @@ export class CustomerProfileView extends View {
                                                     ${field(this.billingAddressBinder.model.addressLine2)}
                                             ></vaadin-text-field>
                                             <vaadin-text-field
+                                                    colspan="2"
                                                     label="Landmark"
                                                     ${field(this.billingAddressBinder.model.landmark)}
                                             ></vaadin-text-field>
-                                            <vaadin-text-field label="City"
-                                                               ${field(this.billingAddressBinder.model.city)}></vaadin-text-field>
                                             <vaadin-combo-box
-                                                    id="state-combo"
-                                                    label="State"
-                                                    placeholder="Select State"
+                                                    id="ward-combo"
+                                                    colspan="2"
+                                                    item-label-path="wardWithCode"
+                                                    label="Ward"
+                                                    placeholder="Select Ward"
                                                     .selectedItem=${null}
-                                                    .items="${this.postalStates}"
-                                                    .renderer="${this.rendererPostal}"
-                                                    ${field(this.billingAddressBinder.model.state)}
+                                                    .dataProvider="${this.wardDataProvider}"
+                                                    ${field(this.billingAddressBinder.model.ward)}
+                                                    .renderer="${this.rendererWard}"
+                                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
+                                                        this.selectedPostalWard = evt.detail.value;
+                                                    }}"
                                             ></vaadin-combo-box>
-                                            <vaadin-number-field
-                                                    label="Pin Code"
-                                                    ${field(this.billingAddressBinder.model.pin)}
-                                            ></vaadin-number-field>
+                                            <div colspan="2">
+                                                ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
+                                            </div>
+
                                             <div class="flex justify-end mt-l" colspan="2">
                                                 <vaadin-button theme="" @click="${() => this.updateBillingAddress()}">
                                                     Update
@@ -366,7 +327,7 @@ export class CustomerProfileView extends View {
                                                             >
                                                                 <div class="address-details h-full">
                                                                     <div>
-                                                                        ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
                                                                     </div>
                                                                 </div>
                                                                 <div class="flex gap-s buttons-container z-index-3 justify-end">
@@ -469,7 +430,7 @@ export class CustomerProfileView extends View {
                                 this.currentEditShippingAddress = undefined;
                             }}
                             .customerId=${this.customer.id!}
-                            .postalStates="${[this.customer.billingAddress?.state]}"
+                            .ward="${[this.customer.billingAddress?.ward]}"
                     ></postal-address-form-admin>`,
                 root
             );
@@ -494,21 +455,21 @@ export class CustomerProfileView extends View {
                                 this.showShippingAddressDialog = false;
                             }}
                             .customerId=${this.customer.id!}
-                            .postalStates="${[this.customer.billingAddress?.state]}"
+                            .ward="${[this.customer.billingAddress?.ward]}"
                     ></postal-address-form-admin>`,
                 root
             );
         }
     };
 
-    async deleteShippingAddress(address: CustomerShippingAddress) {
+    async deleteShippingAddress(address: PostalAddress) {
         var result = await AdminCustomerEndpoint.deleteShippingAddress(address, this.customer.id!);
         if (result) {
             this.refreshCustomerData();
         }
     }
 
-    editShippingAddress(shippingAddr: CustomerShippingAddress) {
+    editShippingAddress(shippingAddr: PostalAddress) {
         this.currentEditShippingAddress = shippingAddr;
         this.showShippingAddressDialog = true;
     }
@@ -533,12 +494,29 @@ export class CustomerProfileView extends View {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.postalStates = await PostalEndpoint.getStates();
         this.setBinderData(this.customer);
     }
 
-    private rendererPostal: ComboBoxRenderer<PostalState> = (root, _, {item: state}) => {
-        render(html`
-            <div style="display: flex;">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(state)}</div>`, root);
+    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
+        params: ComboBoxDataProviderParams,
+        callback: ComboBoxDataProviderCallback<PostalWard>
+    ) => {
+        let page: Pageable = {
+            pageNumber: params.page,
+            pageSize: params.pageSize,
+            sort: {
+                orders: [],
+            },
+        };
+
+        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
+        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
+        callback(gridData, itemCount);
     };
+
+    private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
+        render(html`
+            <div style="display: flex;">${ward.wardName + " - " + ward.wardCode}</div>`, root);
+    };
+
 }

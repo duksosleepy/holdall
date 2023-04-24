@@ -15,6 +15,7 @@ import com.xor.holdall.data.model.product.WarehouseOpeningStock;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.views.media.AppMediaMultiSelectorField;
+import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.ui.views.HasNotifications;
 import org.apache.commons.collections4.CollectionUtils;
@@ -53,7 +54,10 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
     private TextField sku;
     private TextField barcode;
     private NumberField price;
+    private NumberField maxQuantitySingleOrder;
     private AppMediaMultiSelectorField imgGallery;
+
+    private AppMediaSingleSelectorField featuredImage;
 
     public ProductVariationEditor(AppMediaService mediaService, WarehouseRepository warehouseRepository) {
         setupLayout(mediaService);
@@ -68,6 +72,15 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
             }
         });
 
+        maxQuantitySingleOrder = new NumberField("Maximum quantity can be purchased in single order");
+        maxQuantitySingleOrder.addValueChangeListener(evt -> {
+            if (evt.isFromClient()) {
+                getValue().setMaxQuantitySingleOrder(evt.getValue());
+            }
+        });
+        maxQuantitySingleOrder.setHelperText("Leave blank or enter 0 or less amount to remove this limit");
+
+
         sku = new TextField("Product SKU");
         sku.setPlaceholder("Enter SKU");
         sku.addValueChangeListener(evt -> {
@@ -78,6 +91,11 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
         barcode.setPlaceholder("Enter/Scan Barcode");
         barcode.addValueChangeListener(evt -> {
             getValue().setBarcode(evt.getValue());
+        });
+
+        featuredImage = new AppMediaSingleSelectorField(mediaService);
+        featuredImage.addValueChangeListener(evt -> {
+            getValue().setFeaturedImage(evt.getValue());
         });
 
         imgGallery = new AppMediaMultiSelectorField(mediaService);
@@ -93,17 +111,32 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
         warehouseOpeningStockGrid.addColumn(new ComponentRenderer<>(NumberField::new, stockComponent)).setHeader("Stock")
                 .setAutoWidth(true).setFrozen(true).setFlexGrow(1);
         warehouseOpeningStockGrid.setAllRowsVisible(true);
+        warehouseOpeningStockGrid.addClassNames("mt-m");
 
 
         FormLayout salesInfoForm = new FormLayout();
-        salesInfoForm.addClassNames("p-l");
         salesInfoForm.setResponsiveSteps(new ResponsiveStep("0", 1), new ResponsiveStep("500px", 2));
-        salesInfoForm.add(sku, barcode);
-        salesInfoForm.add(price, 2);
-        salesInfoForm.add(new Div(UIUtils.createH3Label("Image Gallery"), imgGallery), 2);
+        salesInfoForm.add(sku, barcode, price, maxQuantitySingleOrder);
+
+        var imageGalleryLabel = UIUtils.createH3Label("Image Gallery");
+        imageGalleryLabel.addClassNames("mt-m", "mb-m");
+
+        var featuredImageLabel = UIUtils.createH3Label("Featured Image");
+        featuredImageLabel.addClassNames("mt-m", "mb-m");
+
+        var featuredImageContainer = new Div(featuredImageLabel, featuredImage);
+
+        var imgGalleryContainer = new Div(imageGalleryLabel, imgGallery);
+        imgGalleryContainer.addClassNames("flex-1");
+
+        Div imageComponentsContainer = new Div(featuredImageContainer, imgGalleryContainer);
+        imageComponentsContainer.addClassNames("flex", "gap-m");
+
+        salesInfoForm.add(imageComponentsContainer, 2);
         salesInfoForm.add(warehouseOpeningStockGrid, 2);
 
         Div content = new Div(salesInfoForm);
+        content.addClassNames("p-l", "border-l", "border-contrast-20", "bg-base");
 
         add(content);
 
@@ -136,6 +169,8 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
             price.setValue(value.getPrice().getPrice());
         }
 
+        maxQuantitySingleOrder.setValue(Objects.nonNull(value.getMaxQuantitySingleOrder()) ? value.getMaxQuantitySingleOrder() : 0);
+
         if (StringUtils.isEmpty(value.getParentSKU())) {
             value.setParentSKU(Objects.nonNull(value.getParentGroup().getSku()) ? "" : value.getParentGroup().getSku());
         }
@@ -144,8 +179,17 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
             sku.setValue(value.getSku());
         }
 
+        if (Objects.nonNull(value.getFeaturedImage())) {
+            featuredImage.setValue(value.getFeaturedImage());
+        } else {
+            featuredImage.clear();
+        }
+
+
         if (Objects.nonNull(value.getImgGallery())) {
             imgGallery.setValue(value.getImgGallery());
+        } else {
+            imgGallery.clear();
         }
 
         if (CollectionUtils.isNotEmpty(value.getOpeningStock())) {
@@ -185,6 +229,6 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
     }
 
     public void setEditMode(boolean b) {
-        warehouseOpeningStockGrid.setVisible(!b);
+//        warehouseOpeningStockGrid.setVisible(!b);
     }
 }

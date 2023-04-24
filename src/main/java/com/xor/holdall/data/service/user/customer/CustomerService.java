@@ -4,9 +4,11 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.commons.utils.CalendarConverter;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.user.role.AppUserRole;
+import com.xor.groundwork.domain.model.user.service.AppUserService;
 import com.xor.groundwork.springboot.data.repository.GWFilter;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.holdall.config.AppMailSenderHelper;
+import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNote;
@@ -15,23 +17,17 @@ import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.user.customer.Customer;
-import com.xor.holdall.data.model.user.customer.CustomerShippingAddress;
 import com.xor.holdall.data.model.user.customer.business.Business;
 import com.xor.holdall.data.model.user.customer.ledger.CLETransactionType;
 import com.xor.holdall.data.model.user.customer.ledger.CustomerLedger;
 import com.xor.holdall.data.model.user.customer.ledger.CustomerLedgerEntry;
-import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
 import com.xor.holdall.data.repository.customer.BusinessRepository;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.data.service.salesorder.creditnote.CreditNoteService;
 import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentService;
-import com.xor.holdall.data.service.user.gstapiresponse.GSTAPIResponse;
-import com.xor.holdall.data.service.user.gstapiresponse.GSTAPITaxpayerInfo;
-import com.xor.holdall.restdataoperations.RestDataOperationsHelper;
-import com.xor.holdall.utils.AppConstants;
-import dev.hilla.Nonnull;
+import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,29 +52,37 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
     private final CustomerPaymentService customerPaymentService;
     private final CreditNoteService creditNoteService;
 
+    private final AppUserService appUserService;
+
+
     @Autowired
     public CustomerService(CustomerRepository repo, BusinessRepository businessRepository,
                            PasswordEncoder passwordEncoder, AppMailSenderHelper mailSender, SalesOrderService soService,
-                           CustomerPaymentService customerPaymentService, CreditNoteService creditNoteService) {
+                           CustomerPaymentService customerPaymentService, CreditNoteService creditNoteService, AppUserService appUserService) {
         super(repo);
         this._repo = repo;
         this.businessRepository = businessRepository;
         this.passwordEncoder = passwordEncoder;
         this.mailSender = mailSender;
-        addBeforeSaveNewCallback(this::beforeCreateNew);
-        addBeforeSaveNewCallback(this::afterCreateNew);
         this.soService = soService;
         this.customerPaymentService = customerPaymentService;
         this.creditNoteService = creditNoteService;
+        this.appUserService = appUserService;
+        addBeforeSaveNewCallback(this::beforeCreateNew);
+        addBeforeSaveNewCallback(this::afterCreateNew);
     }
 
     public Customer updatePassword(Customer user) {
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        if (Objects.nonNull(user.getUserAccount())) {
+            user.getUserAccount().setPassword(passwordEncoder.encode(user.getUserAccount().getPassword()));
+        }
         return save(user);
     }
 
     public Customer changeActivationStatus(Customer user, boolean activation) {
-        user.setAccountNonExpired(activation);
+        if (Objects.nonNull(user.getUserAccount())) {
+            user.getUserAccount().setAccountNonExpired(activation);
+        }
         return save(user);
     }
 
@@ -96,9 +100,19 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
     }
 
     private void beforeCreateNew(Customer data) {
-        data.setPassword(passwordEncoder.encode(data.getPassword()));
-        data.setAccountNonExpired(true);
-        data.setCredentialsNonExpired(true);
+        if (Objects.nonNull(data.getUserAccount())) {
+            var user = EComAppUtils.setupAppUserFromCustomer(data);
+            user.setAccountNonExpired(true);
+            user.setCredentialsNonExpired(true);
+            user = appUserService.save(user);
+
+            data.setUserAccount(user);
+
+            Set<AppUserRole<?>> roles = new HashSet<>();
+            roles.add(new CustomerRole());
+
+            data.getUserAccount().setRole(roles);
+        }
 
         if (data.getParentBusiness() != null && data.getParentBusiness().getDateOfIncorporation() == null) {
             data.getParentBusiness().setDateOfIncorporation(LocalDate.now());
@@ -108,116 +122,63 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
             data.setCreationDate(LocalDateTime.now());
         }
 
-        if (StringUtils.isBlank(data.getBillingAddress().getAddressAttention())) {
-            data.getBillingAddress().setAddressAttention(data.getName());
+        if (StringUtils.isBlank(data.getBillingAddress().getCustomerName())) {
+            data.getBillingAddress().setCustomerName(data.getName());
         }
         data.getBillingAddress().setAddressPhoneNo(data.getMobileNo());
 
         if (CollectionUtils.isEmpty(data.getShippingAddresses())) {
-            Set<CustomerShippingAddress> shippingAddresses = new HashSet<>();
-            shippingAddresses.add(new CustomerShippingAddress(data.getBillingAddress()));
+            Set<PostalAddress> shippingAddresses = new HashSet<>();
+            shippingAddresses.add(new PostalAddress(data.getBillingAddress()));
             data.setShippingAddresses(shippingAddresses);
         }
-
-        Set<AppUserRole<?>> roles = new HashSet<>();
-        roles.add(new CustomerRole());
-
-        data.setRole(roles);
     }
 
     public Business findByGstNo(String gstNo) {
         return businessRepository.findByGstNo(gstNo);
     }
 
-    public Business createBusiness(@Nonnull String gstNo) {
-        try {
-
-            String gstApiEndpoint = AppConstants.GST_API_ENDPOINT + gstNo;
-            GSTAPIResponse response = RestDataOperationsHelper.createDefault().getData(gstApiEndpoint,
-                    GSTAPIResponse.class);
-
-            if (!response.getError()) {
-                GSTAPITaxpayerInfo taxpayerInfo = response.getTaxpayerInfo();
-                Business convertToBusiness = taxpayerInfo.convertToBusiness();
-                if (StringUtils.equalsAnyIgnoreCase(convertToBusiness.getStauts(), "active")) {
-                    Business save = businessRepository.save(convertToBusiness);
-                    return save;
-                } else {
-                    return convertToBusiness;
-                }
-            } else {
-                return null;
-            }
-
-        } catch (Exception e) {
-            logWarning("Failed to save business");
-        }
-
-        return null;
-    }
-
     @Override
     public Page<Customer> findAnyMatching(Optional<CustomerFilters> filter, Pageable pageable) {
-        List<String> defaultRoles = Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER);
 
-        if (filter == null || !filter.isPresent()) {
-            return _repo.findDistinctByRoleRoleIn(defaultRoles, pageable);
+        if (filter.isEmpty()) {
+            return _repo.findAll(pageable);
         }
 
         CustomerFilters customerFilters = filter.get();
-        if (CollectionUtils.isEmpty(customerFilters.getRoles())) {
-            customerFilters.setRoles(
-                    Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER));
-        }
-
         if (StringUtils.isNotBlank(customerFilters.getSearchTerm())) {
-            return _repo.findDistinctByFilters(customerFilters.getSearchTerm(),
-                    customerFilters.getRoles(), pageable);
+            return _repo.findDistinctByFilters(customerFilters.getSearchTerm(), pageable);
         }
 
-        return _repo.findDistinctByRoleRoleIn(customerFilters.getRoles(), pageable);
+        return _repo.findAll(pageable);
     }
 
     @Override
     public List<Customer> findAnyMatching(Optional<CustomerFilters> filter) {
-        List<String> defaultRoles = Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER);
-
-        if (filter == null || !filter.isPresent()) {
-            return _repo.findDistinctByRoleRoleIn(defaultRoles);
+        if (filter.isEmpty()) {
+            return CommonUtils.iterableToList(_repo.findAll());
         }
 
         CustomerFilters customerFilters = filter.get();
-        if (CollectionUtils.isEmpty(customerFilters.getRoles())) {
-            customerFilters.setRoles(
-                    Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER));
-        }
-
         if (StringUtils.isNotBlank(customerFilters.getSearchTerm())) {
-            return _repo.findDistinctByFilters(customerFilters.getSearchTerm(),
-                    customerFilters.getRoles());
+            return _repo.findDistinctByFilters(customerFilters.getSearchTerm());
         }
 
-        return _repo.findDistinctByRoleRoleIn(customerFilters.getRoles());
+        return CommonUtils.iterableToList(_repo.findAll());
     }
 
     @Override
     public long countAnyMatchingByFilter(Optional<CustomerFilters> filter) {
-        List<String> defaultRoles = Arrays.asList(SystemUserDefaultRoles.STR_ROLE_CUSTOMER);
-        if (filter == null || !filter.isPresent()) {
-            return _repo.countDistinctByRoleRoleIn(defaultRoles);
+        if (filter.isEmpty()) {
+            return _repo.count();
         }
 
         CustomerFilters customerFilters = filter.get();
-        if (CollectionUtils.isEmpty(customerFilters.getRoles())) {
-            customerFilters.setRoles(defaultRoles);
-        }
-
         if (StringUtils.isNotBlank(customerFilters.getSearchTerm())) {
-            return _repo.countDistinctByUsernameNameAndRoles(customerFilters.getSearchTerm(),
-                    customerFilters.getRoles());
+            return _repo.countDistinctByUsername(customerFilters.getSearchTerm());
         }
 
-        return _repo.countDistinctByRoleRoleIn(customerFilters.getRoles());
+        return _repo.count();
     }
 
     public CustomerLedger getCustomerLedger(Long customerId, LocalDate startDate, LocalDate endDate) {

@@ -4,10 +4,9 @@ import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.user.customer.Customer;
-import com.xor.holdall.data.model.user.customer.CustomerShippingAddress;
 import com.xor.holdall.data.model.user.customer.ledger.CustomerLedger;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
-import com.xor.holdall.data.repository.customer.CustomerShippingAddressRepository;
+import com.xor.holdall.data.repository.postal.PostalAddressRepository;
 import com.xor.holdall.data.service.user.customer.CustomerFilters;
 import com.xor.holdall.data.service.user.customer.CustomerService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
@@ -23,17 +22,17 @@ import java.util.HashSet;
 import java.util.Objects;
 
 @Endpoint
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR })
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+        SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR})
 public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Customer, CustomerFilters> {
 
+    private final PostalAddressRepository postalAddressRepository;
     private CustomerService service;
-    private final CustomerShippingAddressRepository shippingAddressRepo;
 
     public AdminCustomerEndpoint(CustomerService service,
-            CustomerShippingAddressRepository shippingAddressRepo) {
+                                 PostalAddressRepository postalAddressRepository) {
         this.service = service;
-        this.shippingAddressRepo = shippingAddressRepo;
+        this.postalAddressRepository = postalAddressRepository;
     }
 
     @Override
@@ -42,14 +41,17 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR })
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
     public boolean updateCustomerData(@Nonnull Customer customer) {
         Customer toUpdate = service.findById(customer.getId()).orElse(null);
         Objects.requireNonNull(toUpdate);
 
         toUpdate.setFirstName(customer.getFirstName());
         toUpdate.setLastName(customer.getLastName());
-        toUpdate.setUsername(customer.getUsername());
+        toUpdate.setEmail(customer.getEmail());
+        if (Objects.nonNull(toUpdate.getUserAccount())) {
+            toUpdate.getUserAccount().setUsername(toUpdate.getEmail());
+        }
         toUpdate.setMobileNo(customer.getMobileNo());
         toUpdate.setGender(customer.getGender());
         toUpdate.setBirthDate(customer.getBirthDate());
@@ -59,18 +61,16 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR })
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
     public boolean updateCustomerBillingAddress(@Nonnull PostalAddress billingAddress, @Nonnull Long customerId) {
         Customer toUpdate = service.findById(customerId).orElse(null);
         Objects.requireNonNull(toUpdate);
         if (toUpdate.getParentBusiness() == null) {
-            toUpdate.getBillingAddress().setAddressAttention(billingAddress.getAddressAttention());
+            toUpdate.getBillingAddress().setCustomerName(billingAddress.getCustomerName());
             toUpdate.getBillingAddress().setAddressPhoneNo(billingAddress.getAddressPhoneNo());
             toUpdate.getBillingAddress().setAddressLine1(billingAddress.getAddressLine1());
             toUpdate.getBillingAddress().setAddressLine2(billingAddress.getAddressLine2());
-            toUpdate.getBillingAddress().setCity(billingAddress.getCity());
-            toUpdate.getBillingAddress().setState(billingAddress.getState());
-            toUpdate.getBillingAddress().setPin(billingAddress.getPin());
+            toUpdate.getBillingAddress().setWard(billingAddress.getWard());
         }
 
         Customer saved = service.save(toUpdate);
@@ -78,7 +78,7 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR })
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
     public boolean addNewShippingAddress(@Nonnull PostalAddress address, Long customerId) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;
@@ -90,13 +90,13 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
             toAdd.setShippingAddresses(new HashSet<>());
         }
 
-        CustomerShippingAddress shippingAddress = new CustomerShippingAddress(address);
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressAttention())) {
-            shippingAddress.getAddress().setAddressAttention(toAdd.getName());
+        PostalAddress shippingAddress = new PostalAddress(address);
+        if (StringUtils.isBlank(shippingAddress.getCustomerName())) {
+            shippingAddress.setCustomerName(toAdd.getName());
         }
 
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressPhoneNo())) {
-            shippingAddress.getAddress().setAddressAttention(toAdd.getMobileNo());
+        if (StringUtils.isBlank(shippingAddress.getAddressPhoneNo())) {
+            shippingAddress.setAddressPhoneNo(toAdd.getMobileNo());
         }
 
         toAdd.getShippingAddresses().add(shippingAddress);
@@ -106,28 +106,29 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR })
-    public boolean updateShippingAddress(@Nonnull CustomerShippingAddress shippingAddress, Long customerId) {
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    public boolean updateShippingAddress(@Nonnull PostalAddress shippingAddress, Long customerId) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;
         }
 
         Customer toEdit = service.findById(customerId).orElse(null);
         Objects.requireNonNull(toEdit);
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressAttention())) {
-            shippingAddress.getAddress().setAddressAttention(toEdit.getName());
+        if (StringUtils.isBlank(shippingAddress.getCustomerName())) {
+            shippingAddress.setCustomerName(toEdit.getName());
         }
 
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressPhoneNo())) {
-            shippingAddress.getAddress().setAddressAttention(toEdit.getMobileNo());
+        if (StringUtils.isBlank(shippingAddress.getAddressPhoneNo())) {
+            shippingAddress.setAddressPhoneNo(toEdit.getMobileNo());
         }
-        CustomerShippingAddress save = shippingAddressRepo.save(shippingAddress);
+
+        PostalAddress save = postalAddressRepository.save(shippingAddress);
         return save != null;
     }
 
     @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR })
-    public boolean deleteShippingAddress(@Nonnull CustomerShippingAddress shippingAddress, @Nonnull Long customerId) {
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    public boolean deleteShippingAddress(@Nonnull PostalAddress shippingAddress, @Nonnull Long customerId) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;
         }
@@ -137,20 +138,14 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
         toDelete.getShippingAddresses().remove(shippingAddress);
         service.save(toDelete);
 
-        shippingAddressRepo.setOperationSettings(GWPagingAndSortingRepoSettings.HARD_DELETE_SETTINGS);
-        shippingAddressRepo.delete(shippingAddress);
+        postalAddressRepository.setOperationSettings(GWPagingAndSortingRepoSettings.HARD_DELETE_SETTINGS);
+        postalAddressRepository.delete(shippingAddress);
         return true;
     }
 
     @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR })
-    public boolean isCompanyUser(Customer customer) {
-        return Objects.nonNull(customer) && customer.hasRole(SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN);
-    }
-
-    @Nonnull
-    @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER })
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER})
     public CustomerLedger getCustomerLedger(@Nonnull Long customerId, LocalDate starDate, LocalDate endDate) {
         if (Objects.isNull(customerId)) {
             return null;

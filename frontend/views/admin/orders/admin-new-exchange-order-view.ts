@@ -8,18 +8,14 @@ import '@vaadin/select';
 import {SelectItem} from '@vaadin/select';
 import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
 import ProductVariation from 'Frontend/generated/com/xor/holdall/data/model/product/ProductVariation';
-import ExchangeCartItem from 'Frontend/generated/com/xor/holdall/data/model/salesorder/exchange/ExchangeCartItem';
-import SalesReturn from 'Frontend/generated/com/xor/holdall/data/model/salesorder/exchange/SalesReturn';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
-import CustomerShippingAddress
-  from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerShippingAddress';
 import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
 import {
-  AdminCustomerEndpoint,
-  AdminSalesOrderEndpoint,
-  ProductEndpoint,
-  RecaptchaEndpoint,
+    AdminCustomerEndpoint,
+    AdminSalesOrderEndpoint,
+    ProductEndpoint,
+    RecaptchaEndpoint,
 } from 'Frontend/generated/endpoints';
 import {isLoggedIn} from 'Frontend/login/auth';
 import {localAdminExchangeCart} from 'Frontend/stores/admin-exchange-cart';
@@ -31,6 +27,9 @@ import {View} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
+import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress";
+import SalesExchangeReturn from "Frontend/generated/com/xor/holdall/data/model/saleexchange/SalesExchangeReturn";
+import ExchangeCartItem from "Frontend/generated/com/xor/holdall/data/model/saleexchange/ExchangeCartItem";
 
 @customElement('admin-new-exchange-order-view')
 export class AdminNewExchangeOrderView extends View {
@@ -43,7 +42,7 @@ export class AdminNewExchangeOrderView extends View {
     loadingData = false;
 
     @state()
-    pendingOrApprovedSalesReturn: SalesReturn | undefined = undefined;
+    pendingOrApprovedSalesReturn: SalesExchangeReturn | undefined = undefined;
 
     @state()
     salesOrderToExchange: SalesOrder | undefined = undefined;
@@ -60,7 +59,7 @@ export class AdminNewExchangeOrderView extends View {
     selectedShippingAddressId: number = -1;
 
     @state()
-    currentEditShippingAddress: CustomerShippingAddress | undefined = undefined;
+    currentEditShippingAddress: PostalAddress | undefined = undefined;
 
     @state()
     showShippingAddressDialog: boolean = false;
@@ -156,9 +155,9 @@ export class AdminNewExchangeOrderView extends View {
                                                     ? html`<span
                                                             class="text-l text-primary mr-xs">${exchangeItem.quantity}</span
                                                     ><span class="text-xs">x</span><span
-                                                            class="text-l ml-xs">₹${exchangeItemSalePrice}</span>
+                                                            class="text-l ml-xs">₫${exchangeItemSalePrice}</span>
                                                     =
-                                                    <span class="text-l ml-xs">₹${exchangeItemSalePrice * exchangeItem.quantity}</span>
+                                                    <span class="text-l ml-xs">₫${exchangeItemSalePrice * exchangeItem.quantity}</span>
                                                     <br/>`
                                                     : exchangeItem.quantity <= 0
                                                             ? html`<span class="text-s">Please add quantity</span>`
@@ -253,11 +252,11 @@ export class AdminNewExchangeOrderView extends View {
                         >${salesOrderItem.quantity}</span
                         ><span class="text-xs ${exchangeCartItem.selectedForExchange ? '' : 'text-disabled'}">x</span
                                                 ><span class="text-l ml-xs ${exchangeCartItem.selectedForExchange ? '' : 'text-disabled'}"
-                                                >₹${soItemSalePrice}</span
+                                                >₫${soItemSalePrice}</span
                                                 >
                                                     =
                                                     <span class="text-l ml-xs ${exchangeCartItem.selectedForExchange ? '' : 'text-disabled'}"
-                                                    >₹${soItemSalePrice * salesOrderItem.quantity}</span
+                                                    >₫${soItemSalePrice * salesOrderItem.quantity}</span
                                                     >
                                                     <br/>
                                                 </div>
@@ -309,7 +308,7 @@ export class AdminNewExchangeOrderView extends View {
                                         <h3>BILLING DETAILS</h3>
                                         <div class="flex text-l flex-col bg-contrast-10 p-m border border-contrast-20 mb-m">
                                             ${gst && gst.length > 0
-                                                    ? CommonUIUtils.parsePostalAddressWithGSTInStringHTML(billingAddress, gst)
+                                                    ? CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)
                                                     : CommonUIUtils.parsePostalAddressInStringHTML(billingAddress)}
                                         </div>
                                     </div>
@@ -340,7 +339,7 @@ export class AdminNewExchangeOrderView extends View {
                                                                         >
                                                                             <div class="address-details h-full">
                                                                                 <div>
-                                                                                    ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                                    ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
                                                                                 </div>
                                                                             </div>
                                                                             <div class="flex gap-s buttons-container z-index-3 justify-end">
@@ -370,7 +369,7 @@ export class AdminNewExchangeOrderView extends View {
                                                                         >
                                                                             <div class="address-details h-full">
                                                                                 <div>
-                                                                                    ${CommonUIUtils.parseAddressInStringHTML(shippingAddr!)}
+                                                                                    ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
                                                                                 </div>
                                                                             </div>
                                                                             <div class="flex gap-s buttons-container z-index-3 justify-end">
@@ -445,8 +444,8 @@ export class AdminNewExchangeOrderView extends View {
                                                 </h5>
                                                 <div>
                           <span class="text-m text-primary mr-xs">${exchangeCartItem.quantity}</span
-                          ><span class="text-xs">x</span><span class="text-m ml-xs">₹${salePrice}</span> =
-                                                    <span class="text-m ml-xs">₹${salePrice * exchangeCartItem.quantity}</span>
+                          ><span class="text-xs">x</span><span class="text-m ml-xs">₫${salePrice}</span> =
+                                                    <span class="text-m ml-xs">₫${salePrice * exchangeCartItem.quantity}</span>
                                                 </div>
                                             </div>
                                         `;
@@ -454,16 +453,16 @@ export class AdminNewExchangeOrderView extends View {
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h5 class="flex-1">Subtotal</h5>
-                                    <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(subTotal)}</span>
+                                    <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal)}</span>
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h5 class="flex-1">Credit</h5>
-                                    <span class="text-m text-secondary">-₹${CommonUIUtils.createTrimedDisplayAmount(discount)}</span>
+                                    <span class="text-m text-secondary">-₫${CommonUIUtils.createTrimmedDisplayAmount(discount)}</span>
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h5 class="flex-1">Your Total</h5>
                                     <span class="text-m text-secondary"
-                                    >₹${CommonUIUtils.createTrimedDisplayAmount(subTotal - discount)}</span
+                                    >₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal - discount)}</span
                                     >
                                 </div>
                                 <div class="flex flex-row border-b border-contrast-10 pb-s pt-s">
@@ -476,16 +475,16 @@ export class AdminNewExchangeOrderView extends View {
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h5 class="flex-1">Shipping</h5>
                                     <span class="text-m text-secondary"
-                                    >${shipping >= 0 ? 'Flat rate: ₹' + shipping : 'Free Shipping: ₹0'}</span
+                                    >${shipping >= 0 ? 'Flat rate: ₫' + shipping : 'Free Shipping: ₫0'}</span
                                     >
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                                    <h5 class="flex-1">Total GST</h5>
-                                    <span class="text-m text-secondary">₹${totalTax}</span>
+                                    <h5 class="flex-1">Total Tax</h5>
+                                    <span class="text-m text-secondary">₫${totalTax}</span>
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h3 class="flex-1">${total >= 0 ? 'Total' : 'Total Refund'}</h3>
-                                    <span class="text-m text-primary">${'₹' + total}</span>
+                                    <span class="text-m text-primary">${'₫' + total}</span>
                                 </div>
                                 <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
                                     <vaadin-radio-group
@@ -632,7 +631,7 @@ export class AdminNewExchangeOrderView extends View {
                             this.currentEditShippingAddress = undefined;
                         }}
                         .customerId=${this.customer.id!}
-                        .postalStates="${[this.customer.billingAddress?.state]}"
+                        .ward="${[this.customer.billingAddress?.ward]}"
                 ></postal-address-form-admin>`;
         } else {
             return html`
@@ -654,17 +653,17 @@ export class AdminNewExchangeOrderView extends View {
                             this.showShippingAddressDialog = false;
                         }}
                         .customerId=${this.customer.id!}
-                        .postalStates="${[this.customer.billingAddress?.state]}"
+                        .ward="${[this.customer.billingAddress?.ward]}"
                 ></postal-address-form-admin>`;
         }
     };
 
-    editShippingAddress(shippingAddr: CustomerShippingAddress) {
+    editShippingAddress(shippingAddr: PostalAddress) {
         this.currentEditShippingAddress = shippingAddr;
         this.showShippingAddressDialog = true;
     }
 
-    async deleteShippingAddress(address: CustomerShippingAddress) {
+    async deleteShippingAddress(address: PostalAddress) {
         let result = await AdminCustomerEndpoint.deleteShippingAddress(address, this.salesOrderToExchange?.customer!.id!);
         if (result) {
             await this.refreshCustomerData();
@@ -702,7 +701,8 @@ export class AdminNewExchangeOrderView extends View {
     }
 
     async fetchProductStock(id: number) {
-        var current = await ProductEndpoint.getAvailableQuantity(id);
+
+        var current = await ProductEndpoint.getAvailableQuantity(id, this.salesOrderToExchange?.warehouse?.id!);
         return current ? current : 0;
     }
 

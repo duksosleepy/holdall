@@ -2,9 +2,11 @@ package com.xor.holdall.endpoint.homepage;
 
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.holdall.data.model.homepage.CheckoutPageConditions;
 import com.xor.holdall.data.model.homepage.HomepageBannerMedia;
 import com.xor.holdall.data.model.homepage.HomepagePopup;
 import com.xor.holdall.data.model.homepage.HomepageProductsSlider;
+import com.xor.holdall.data.repository.homepage.CheckoutPageConditionsRepository;
 import com.xor.holdall.data.repository.homepage.HomepageBannerMediaRepository;
 import com.xor.holdall.data.repository.homepage.HomepagePopupRepository;
 import com.xor.holdall.data.repository.homepage.HomepageProductsSliderRepository;
@@ -23,12 +25,15 @@ public class HomePageEndpoint {
 
     private final HomepageProductsSliderRepository productsSliderRepository;
 
-    public HomePageEndpoint(HomepagePopupRepository popupRepository,
-            HomepageBannerMediaRepository bannerMediaRepository,
-            HomepageProductsSliderRepository productsSliderRepository) {
+    private final CheckoutPageConditionsRepository checkoutPageConditionsRepository;
+
+    public HomePageEndpoint(HomepagePopupRepository popupRepository, HomepageBannerMediaRepository bannerMediaRepository,
+                            HomepageProductsSliderRepository productsSliderRepository,
+                            CheckoutPageConditionsRepository checkoutPageConditionsRepository) {
         this.popupRepository = popupRepository;
         this.bannerMediaRepository = bannerMediaRepository;
         this.productsSliderRepository = productsSliderRepository;
+        this.checkoutPageConditionsRepository = checkoutPageConditionsRepository;
     }
 
     @Nonnull
@@ -46,4 +51,8 @@ public class HomePageEndpoint {
         return CommonUtils.iterableToList(this.productsSliderRepository.findAll());
     }
 
+    @Nonnull
+    public List<@Nonnull CheckoutPageConditions> getCheckoutPageConditions() {
+        return CommonUtils.iterableToList(this.checkoutPageConditionsRepository.findAll());
+    }
 }

@@ -40,15 +40,15 @@ public class AppMediaMultiSelectorField extends CustomField<List<AppMedia>> impl
             this.setValue(evt.getValue());
             fireComponentValueChangedEvent();
         });
-        FlexBoxLayout layout = new FlexBoxLayout();
-        layout.setFlexDirection(FlexDirection.COLUMN);
-        layout.addClassNames("gap-m", "p-m");
+        Div layout = new Div();
+        layout.addClassNames("flex","flex-col", "gap-m", "p-m", "bg-base", "shadow-s", "border", "border-contrast-40", "rounded-s", "items-center", "justify-center");
         noData.addClassNames("no-data-notice", "mt-m");
         noData.add(new H4("Select Image"));
 
-        preview.addClassNames("flex", "flex-wrap");
+        preview.addClassNames("flex", "flex-wrap", "gap-m");
         Image previewImg = new Image();
-        previewImg.getStyle().set("max-width", "100px");
+        previewImg.addClassNames("shadow-xs");
+        previewImg.getStyle().set("max-width", "160px");
         previewImg.setSrc("/images/no-image.png");
         preview.add(previewImg);
 
@@ -85,7 +85,7 @@ public class AppMediaMultiSelectorField extends CustomField<List<AppMedia>> impl
         if (CollectionUtils.isNotEmpty(value)) {
             for (AppMedia appMedia : value) {
                 Image previewImg = new Image();
-                previewImg.getStyle().set("max-width", "100px");
+                previewImg.getStyle().set("max-width", "160px");
                 previewImg.setSrc("/images/no-image.png");
                 var file = new File(appMedia.getMediaPath());
                 if (file.exists()) {
@@ -109,9 +109,10 @@ public class AppMediaMultiSelectorField extends CustomField<List<AppMedia>> impl
 
         } else {
             Image previewImg = new Image();
-            previewImg.getStyle().set("max-width", "100px");
+            previewImg.getStyle().set("max-width", "160px");
             previewImg.setSrc("/images/no-image.png");
             preview.add(previewImg);
+            mediaSelector.clear();
         }
 
         removeImages.setVisible(CollectionUtils.isNotEmpty(value));

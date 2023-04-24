@@ -71,8 +71,8 @@ export class AdminCustomerUserOrdersView extends View {
                                                         <span>Total Amount</span>
                                                         <span
                                                         ><strong
-                                                        >₹${Math.round(order.totalAmount!)}
-                            ${order.totalDiscount! > 0 ? html`(You saved: ₹${order.totalDiscount})` : ''}</strong
+                                                        >₫${Math.round(order.totalAmount!)}
+                            ${order.totalDiscount! > 0 ? html`(You saved: ₫${order.totalDiscount})` : ''}</strong
                                                         ></span
                                                         >
                                                     </div>
@@ -109,25 +109,25 @@ export class AdminCustomerUserOrdersView extends View {
                                                         return html`
                                                             <div
                                                                     class="flex gap-l ${index < order.items!.length - 1
-                                                                            ? 'border-b border-contrast-10'
-                                                                            : ''} pt-m pb-m"
+                                                                ? 'border-b border-contrast-10'
+                                                                : ''} pt-m pb-m"
                                                             >
                                                                 ${featuredImagePath && featuredImagePath.length > 0
-                                                                        ? html`<img
+                                                                ? html`<img
                                                                                 class="w-xl"
                                                                                 src="${'app_uploads/media/' + featuredImagePath.replace(/^.*[\\\/]/, '')}"
                                                                                 alt="${product.name}"
                                                                         />`
-                                                                        : html`<img class="w-xl"
+                                                                : html`<img class="w-xl"
                                                                                     src="/images/no-image.png"
                                                                                     alt="${product.name}"/>`}
                                                                 <div class="flex-1 flex flex-col">
                                                                     <span><a href="/product-view/${soItem?.product.id}">${product.name}</a></span>
-                                                                    <span>₹${product.price.price} * ${soItem?.quantity}</span>
+                                                                    <span>₫${product.price.price} * ${soItem?.quantity}</span>
                                                                     <span>${product.sku}</span>
                                                                 </div>
                                                                 ${soItem!.refundedQuantity > 0
-                                                                        ? html`
+                                                                ? html`
                                                                             <div>
                                                                                 <div class="p-m bg-success-10 border border-success rounded-l">
                                                                                     <vaadin-icon
@@ -141,7 +141,7 @@ export class AdminCustomerUserOrdersView extends View {
                                                                                 </div>
                                                                             </div>
                                                                         `
-                                                                        : html``}
+                                                                : html``}
                                                             </div> `;
                                                     })}
                                                 </div>
@@ -193,7 +193,7 @@ export class AdminCustomerUserOrdersView extends View {
                                                         </p>
                                                     </div>
 
-                                                    ${order.orderStatus === SalesOrderStatus.PENDING_PAYMNET
+                                                    ${order.orderStatus === SalesOrderStatus.PENDING_PAYMENT
                                                             ? html`
                                                                 <div class="order-tracking flex-1 current-status">
                                                                     <span class="is-complete"></span>
@@ -232,25 +232,25 @@ export class AdminCustomerUserOrdersView extends View {
                                                             ? html`
                                                                 <div
                                                                         class="order-tracking ${order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                                        order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                                ? 'completed'
-                                                                                : ''} flex-1"
+                                                            order.orderStatus === SalesOrderStatus.DELIVERED
+                                                                    ? 'completed'
+                                                                    : ''} flex-1"
                                                                 >
                                                                     <span class="is-complete"></span>
                                                                     <p>
                                                                         ${order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                                        order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                                ? 'Shipped'
-                                                                                : 'Shipping Soon'}
+                                                            order.orderStatus === SalesOrderStatus.DELIVERED
+                                                                    ? 'Shipped'
+                                                                    : 'Shipping Soon'}
                                                                         ${order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                                        order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                                ? html`<br/><span
+                                                            order.orderStatus === SalesOrderStatus.DELIVERED
+                                                                    ? html`<br/><span
                                                                                 >${format(
-                                                                                        parseISO(order.shippingDetails.shipmentDate!),
-                                                                                        'dd, MMM yyyy'
-                                                                                )}<br/>${format(parseISO(order.shippingDetails.shipmentDate!), 'p')}</span
+                                                                            parseISO(order.shippingDetails.shipmentDate!),
+                                                                            'dd, MMM yyyy'
+                                                                    )}<br/>${format(parseISO(order.shippingDetails.shipmentDate!), 'p')}</span
                                                                                 >`
-                                                                                : ''}
+                                                                    : ''}
                                                                     </p>
                                                                 </div>`
                                                             : html``}
@@ -270,16 +270,16 @@ export class AdminCustomerUserOrdersView extends View {
                                                                     return html`
                                                                         <div
                                                                                 class="order-tracking flex-1 ${!lastItem && !isOutForDelivery && !isDelivered
-                                                                                        ? 'processing current-status'
-                                                                                        : 'completed'}"
+                                                                            ? 'processing current-status'
+                                                                            : 'completed'}"
                                                                         >
                                                                             <span class="is-complete"></span>
                                                                             <p>
                                                                                 In Transit<br/><span
                                                                             >${format(
-                                                                                    parseISO(trackDetails.shipmentLastUpdatedDate!),
-                                                                                    'dd, MMM yyyy'
-                                                                            )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
+                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
+                                                                            'dd, MMM yyyy'
+                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
                                                                             >
                                                                             </p>
                                                                         </div>`;
@@ -289,16 +289,16 @@ export class AdminCustomerUserOrdersView extends View {
                                                                     return html`
                                                                         <div
                                                                                 class="order-tracking flex-1 ${!lastItem && !isDelivered
-                                                                                        ? 'processing current-status'
-                                                                                        : 'completed'}"
+                                                                            ? 'processing current-status'
+                                                                            : 'completed'}"
                                                                         >
                                                                             <span class="is-complete"></span>
                                                                             <p>
                                                                                 Out For Delivery<br/><span
                                                                             >${format(
-                                                                                    parseISO(trackDetails.shipmentLastUpdatedDate!),
-                                                                                    'dd, MMM yyyy'
-                                                                            )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
+                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
+                                                                            'dd, MMM yyyy'
+                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
                                                                             >
                                                                             </p>
                                                                         </div>`;
@@ -311,9 +311,9 @@ export class AdminCustomerUserOrdersView extends View {
                                                                             <p>
                                                                                 Delivered<br/><span
                                                                             >${format(
-                                                                                    parseISO(trackDetails.shipmentLastUpdatedDate!),
-                                                                                    'dd, MMM yyyy'
-                                                                            )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
+                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
+                                                                            'dd, MMM yyyy'
+                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
                                                                             >
                                                                             </p>
                                                                         </div>`;
@@ -331,8 +331,8 @@ export class AdminCustomerUserOrdersView extends View {
                                                                     <p>
                                                                         Estimated Delivery<br/><span
                                                                     >${expectedDate.length > 0
-                                                                            ? format(parseISO(expectedDate), 'dd, MMM yyyy')
-                                                                            : 'NA'}</span
+                                                                    ? format(parseISO(expectedDate), 'dd, MMM yyyy')
+                                                                    : 'NA'}</span
                                                                     >
                                                                     </p>
                                                                 </div>`
@@ -361,7 +361,7 @@ export class AdminCustomerUserOrdersView extends View {
         this.orderStatusFiler = [];
         if (e.detail.value == 3) {
             this.orderStatusFiler.push(SalesOrderStatus.PAYMENT_FAILED);
-            this.orderStatusFiler.push(SalesOrderStatus.PAYMNET_CANCELLED);
+            this.orderStatusFiler.push(SalesOrderStatus.PAYMENT_CANCELLED);
         } else if (e.detail.value == 2) {
             this.orderStatusFiler.push(SalesOrderStatus.DELIVERED);
         } else if (e.detail.value == 1) {
@@ -373,7 +373,7 @@ export class AdminCustomerUserOrdersView extends View {
             this.orderStatusFiler.push(SalesOrderStatus.SHIPPED);
             this.orderStatusFiler.push(SalesOrderStatus.DELIVERED);
             this.orderStatusFiler.push(SalesOrderStatus.PAYMENT_FAILED);
-            this.orderStatusFiler.push(SalesOrderStatus.PAYMNET_CANCELLED);
+            this.orderStatusFiler.push(SalesOrderStatus.PAYMENT_CANCELLED);
         }
 
         this.refreshOrdersData();

@@ -46,12 +46,12 @@ public class VendorCrud extends AbstractEntityCrud<Vendor> {
     @Override
     public boolean haveEditAccess() {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
-                SystemUserDefaultRoles.STR_ROLE_EDITOR);
+                SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER);
     }
 
     @Override
     public boolean haveDeleteAccess() {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
-                SystemUserDefaultRoles.STR_ROLE_EDITOR);
+                SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER);
     }
 }

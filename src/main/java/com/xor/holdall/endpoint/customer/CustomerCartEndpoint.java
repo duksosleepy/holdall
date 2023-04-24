@@ -2,11 +2,11 @@ package com.xor.holdall.endpoint.customer;
 
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
-import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
 import com.xor.holdall.data.repository.customer.CartItemRepository;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
+import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
@@ -21,30 +21,38 @@ import java.util.Set;
 @Endpoint
 @PermitAll
 public class CustomerCartEndpoint {
+    private final CustomerRepository customerRepository;
+
     private final CustomerCartRepo cartRepo;
     private final CartItemRepository itemRepo;
 
     @Autowired
-    public CustomerCartEndpoint(CustomerCartRepo cartRepo, CartItemRepository itemRepo) {
+    public CustomerCartEndpoint(CustomerRepository customerRepository, CustomerCartRepo cartRepo, CartItemRepository itemRepo) {
+        this.customerRepository = customerRepository;
         this.cartRepo = cartRepo;
         this.itemRepo = itemRepo;
     }
 
     public CustomerCart getCurrentUserCart() {
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-        if (currentAppUser instanceof Customer) {
-            CustomerCart foundCart = cartRepo.findByCustomerId(currentAppUser.getId());
-            if (Objects.isNull(foundCart)) {
-                foundCart = new CustomerCart();
-                foundCart.setCustomer((Customer) currentAppUser);
-                CustomerCart save = cartRepo.save(foundCart);
-                return save;
-            }
-
-            return foundCart;
+        if (Objects.isNull(currentAppUser)) {
+            return null;
         }
 
-        return null;
+        var customer = customerRepository.findByUserAccountId(currentAppUser.getId());
+        if (Objects.isNull(customer)) {
+            return null;
+        }
+        
+        CustomerCart foundCart = cartRepo.findByCustomerId(customer.getId());
+        if (Objects.isNull(foundCart)) {
+            foundCart = new CustomerCart();
+            foundCart.setCustomer(customer);
+            CustomerCart save = cartRepo.save(foundCart);
+            return save;
+        }
+
+        return foundCart;
     }
 
     @Nonnull

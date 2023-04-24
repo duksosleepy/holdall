@@ -14,9 +14,7 @@ import javax.annotation.security.RolesAllowed;
 @Tag("admin-new-order-view")
 @Route(value = AppConstants.PAGE_NEW_ORDER, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_NEW_ORDER)
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN,
-        SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
-        SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 @JsModule("./views/admin/orders/new-sales-order-view.ts")
 public class NewSalesOrderView extends LitTemplate {
 

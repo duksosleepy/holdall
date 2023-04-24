@@ -8,25 +8,34 @@ import com.xor.groundwork.domain.model.user.service.AppUserService;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
 import com.xor.holdall.data.model.LogEntry;
+import com.xor.holdall.data.model.inventory.InventoryTransaction;
+import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.product.BackOrderDetails;
 import com.xor.holdall.data.model.product.Product;
+import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
 import com.xor.holdall.data.model.salesorder.*;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNote;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteCreditApply;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
-import com.xor.holdall.data.model.salesorder.exchange.SalesReturn;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
+import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
+import com.xor.holdall.data.model.salesrefund.SalesRefund;
+import com.xor.holdall.data.model.salesrefund.SalesRefundItem;
+import com.xor.holdall.data.model.salesreturn.SalesReturn;
+import com.xor.holdall.data.model.salesreturn.SalesReturnItem;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
-import com.xor.holdall.data.model.user.customer.company.CompanyAccount;
 import com.xor.holdall.data.repository.customer.CartItemRepository;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
+import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.service.product.ProductService;
+import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.creditnote.CreditNoteService;
 import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentService;
-import com.xor.holdall.data.service.salesorder.exchange.SalesReturnService;
+import com.xor.holdall.data.service.salesrefund.SalesRefundService;
+import com.xor.holdall.data.service.salesreturn.SalesReturnService;
 import com.xor.holdall.exceptions.OrderMarkedAsPaymentFailedBySystem;
 import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
 import com.xor.holdall.restdataoperations.exceptions.ShippingAddressNotFoundException;
@@ -46,28 +55,35 @@ import java.util.*;
 
 @Service
 public class SalesOrderOperations implements HasLogger {
-
     private final AppUserService appUserService;
     private final SalesOrderService soService;
     private final CustomerPaymentService customerPaymentService;
     private final CreditNoteService creditNoteService;
-    private final SalesReturnService soReturnService;
+    private final SalesExchangeReturnService soExchangeReturnService;
+    private final SalesReturnService salesReturnService;
+    private final SalesRefundService salesRefundService;
     private final ProductService productService;
+    private final InventoryTransactionRepository inventoryTransactionRepository;
     private final CustomerCartRepo cartRepo;
     private final CartItemRepository cartItemRepo;
     private final InstamojoRestDataOperations instamojoOperations;
 
     public SalesOrderOperations(AppUserService appUserService, SalesOrderService soService,
                                 CustomerPaymentService customerPaymentService,
-                                SalesReturnService soReturnService, CreditNoteService creditNoteService,
-                                ProductService productService, CustomerCartRepo cartRepo,
+                                SalesExchangeReturnService soReturnService, SalesReturnService salesReturnService,
+                                SalesRefundService salesRefundService, CreditNoteService creditNoteService,
+                                ProductService productService, InventoryTransactionRepository inventoryTransactionRepository,
+                                CustomerCartRepo cartRepo,
                                 CartItemRepository cartItemRepo, InstamojoRestDataOperations instamojoOperations) {
         this.appUserService = appUserService;
         this.soService = soService;
         this.customerPaymentService = customerPaymentService;
-        this.soReturnService = soReturnService;
+        this.soExchangeReturnService = soReturnService;
+        this.salesReturnService = salesReturnService;
+        this.salesRefundService = salesRefundService;
         this.creditNoteService = creditNoteService;
         this.productService = productService;
+        this.inventoryTransactionRepository = inventoryTransactionRepository;
         this.cartRepo = cartRepo;
         this.cartItemRepo = cartItemRepo;
         this.instamojoOperations = instamojoOperations;
@@ -120,12 +136,16 @@ public class SalesOrderOperations implements HasLogger {
             }
         }
 
-        order.setOrderStatus(SalesOrderStatus.PENDING_PAYMNET);
+        if (Objects.equals(order.getPaymentInfo().getPaymentMethod(), PaymentMethod.CASH_ON_DELIVERY)) {
+            order.setOrderStatus(SalesOrderStatus.PROCESSING);
+        } else {
+            order.setOrderStatus(SalesOrderStatus.PENDING_PAYMENT);
+        }
+
         if (isExchangeOrder && customerTotal <= AppConstants.MIN_EXCHANGE_AMOUNT_PAYMNET_THRESHOLD) {
             order.setOrderStatus(SalesOrderStatus.PENDING_FOR_APPROVAL);
         }
         SalesOrder updatedOrder = soService.save(order);
-        productService.orderPlaced(updatedOrder);
 
         if (!isExchangeOrder) {
             CustomerCart customerCart = cartRepo.findByCustomerId(updatedOrder.getCustomer().getId());
@@ -155,10 +175,9 @@ public class SalesOrderOperations implements HasLogger {
 
         order.setOrderStatus(SalesOrderStatus.PAYMENT_SUCCESS);
         order = soService.save(order);
-        productService.orderPaymentSuccess(order);
     }
 
-    synchronized public void approveExchageOrderPayment(SalesOrder salesOrder)
+    synchronized public void approveExchangeOrderPayment(SalesOrder salesOrder)
             throws ShippingAddressNotFoundException, CustomerNotSavedException {
         if (salesOrder.isExchangeOrder()) {
             var order = soService.findById(salesOrder.getId()).orElse(null);
@@ -171,11 +190,10 @@ public class SalesOrderOperations implements HasLogger {
 
             order.setOrderStatus(SalesOrderStatus.PAYMENT_SUCCESS);
             order = soService.save(order);
-            productService.orderPaymentSuccess(order);
 
-            var salesReturn = soReturnService.findByPlacedOrderId(order.getId(), ApprovalStatus.asList());
+            var salesReturn = soExchangeReturnService.findByPlacedOrderId(order.getId(), ApprovalStatus.asList());
             salesReturn.setApprovalStatus(ApprovalStatus.APPROVED);
-            soReturnService.save(salesReturn);
+            soExchangeReturnService.save(salesReturn);
 
             SalesOrder originalOrder = salesReturn.getForOrder();
             originalOrder.addLogEntry("Exchange approved, exchange order no is "
@@ -191,10 +209,6 @@ public class SalesOrderOperations implements HasLogger {
                 || Objects.equals(order.getOrderStatus(), SalesOrderStatus.PROCESSING)
                 || Objects.equals(order.getOrderStatus(), SalesOrderStatus.READY_FOR_DISPATCH)
                 || Objects.equals(order.getOrderStatus(), SalesOrderStatus.SHIPPED)) {
-            return null;
-        }
-
-        if (order.getCustomer() instanceof CompanyAccount) {
             return null;
         }
 
@@ -222,9 +236,9 @@ public class SalesOrderOperations implements HasLogger {
         customerPayment = customerPaymentService.save(customerPayment);
 
         if (order.isExchangeOrder()) {
-            var salesReturn = soReturnService.findByPlacedOrderId(order.getId(), ApprovalStatus.asList());
+            var salesReturn = soExchangeReturnService.findByPlacedOrderId(order.getId(), ApprovalStatus.asList());
             salesReturn.setApprovalStatus(ApprovalStatus.APPROVED);
-            soReturnService.save(salesReturn);
+            soExchangeReturnService.save(salesReturn);
 
             SalesOrder orignalOrder = salesReturn.getForOrder();
             orignalOrder.getLogEntries()
@@ -240,7 +254,6 @@ public class SalesOrderOperations implements HasLogger {
         }
 
         order = soService.save(order);
-        productService.orderPaymentSuccess(order);
         return order;
     }
 
@@ -284,17 +297,24 @@ public class SalesOrderOperations implements HasLogger {
                         currentAppUser.getUsername(),
                         currentAppUser.getName()));
         order = soService.save(order);
-        productService.orderCancelledFromProcessing(order);
+        order.getItems().forEach(item -> {
+            var transaction =
+                    inventoryTransactionRepository.findByProductIdAndReferenceIdAndTransactionTypeIn(item.getPurchasedProduct().getId(), item.getId(), List.of(InventoryTransactionType.INVENTORY_COMMITTED));
+            if (Objects.nonNull(transaction)) {
+                transaction.setTransactionType(InventoryTransactionType.INVENTORY_RETURN_CANCELLED);
+                inventoryTransactionRepository.save(transaction);
+            }
+        });
 
         for (CustomerPaymentApply orderPayments : order.getOrderPayments()) {
             // TODO create refund and refund amount applied
         }
 
         if (order.isExchangeOrder()) {
-            var salesReturn = soReturnService.findByPlacedOrderId(order.getId(),
+            var salesReturn = soExchangeReturnService.findByPlacedOrderId(order.getId(),
                     Arrays.asList(ApprovalStatus.NEWLY_CREATED));
             salesReturn.setApprovalStatus(ApprovalStatus.REJECTED);
-            soReturnService.save(salesReturn);
+            soExchangeReturnService.save(salesReturn);
 
             SalesOrder orignalOrder = salesReturn.getForOrder();
             orignalOrder.getLogEntries()
@@ -314,38 +334,42 @@ public class SalesOrderOperations implements HasLogger {
     synchronized public SalesOrder orderCancelled(SalesOrder order, String reason) {
         Objects.requireNonNull(order);
 
-        if (!(order.getCustomer() instanceof CompanyAccount)) {
-            order.setFailMarkBySystem(true);
-            order.setOrderStatus(SalesOrderStatus.CANCELLED);
-            PaymentInformation paymentInfo = order.getPaymentInfo();
-            paymentInfo.setReason(reason);
-            order.getLogEntries()
-                    .add(new LogEntry("Order cancelled by " + UIInfoMessages.ORDER_LOG_AUTO_USER_NAME, -1l,
+        order.setFailMarkBySystem(true);
+        order.setOrderStatus(SalesOrderStatus.CANCELLED);
+        PaymentInformation paymentInfo = order.getPaymentInfo();
+        paymentInfo.setReason(reason);
+        order.getLogEntries()
+                .add(new LogEntry("Order cancelled by " + UIInfoMessages.ORDER_LOG_AUTO_USER_NAME, -1l,
+                        UIInfoMessages.ORDER_LOG_AUTO_USER_NAME,
+                        UIInfoMessages.ORDER_LOG_AUTO_NAME));
+        order = soService.save(order);
+        order.getItems().forEach(item -> {
+            var transaction = inventoryTransactionRepository.findByProductIdAndReferenceIdAndTransactionTypeIn(item.getPurchasedProduct().getId(),
+                    item.getId(), List.of(InventoryTransactionType.INVENTORY_COMMITTED));
+            if (Objects.nonNull(transaction)) {
+                transaction.setTransactionType(InventoryTransactionType.INVENTORY_RETURN_CANCELLED);
+                inventoryTransactionRepository.save(transaction);
+            }
+        });
+
+
+        if (order.isExchangeOrder()) {
+            var salesReturn = soExchangeReturnService.findByPlacedOrderId(order.getId(),
+                    Arrays.asList(ApprovalStatus.NEWLY_CREATED));
+            salesReturn.setApprovalStatus(ApprovalStatus.REJECTED);
+            soExchangeReturnService.save(salesReturn);
+
+            SalesOrder orignalOrder = salesReturn.getForOrder();
+            orignalOrder.getLogEntries()
+                    .add(new LogEntry(
+                            "Exchange canclled, exchange order no "
+                                    + order.getOrderNo() + " was cancelled.",
+                            -1l,
                             UIInfoMessages.ORDER_LOG_AUTO_USER_NAME,
                             UIInfoMessages.ORDER_LOG_AUTO_NAME));
-            order = soService.save(order);
-            productService.orderReverted(order);
 
-            if (order.isExchangeOrder()) {
-                var salesReturn = soReturnService.findByPlacedOrderId(order.getId(),
-                        Arrays.asList(ApprovalStatus.NEWLY_CREATED));
-                salesReturn.setApprovalStatus(ApprovalStatus.REJECTED);
-                soReturnService.save(salesReturn);
-
-                SalesOrder orignalOrder = salesReturn.getForOrder();
-                orignalOrder.getLogEntries()
-                        .add(new LogEntry(
-                                "Exchange canclled, exchange order no "
-                                        + order.getOrderNo() + " was cancelled.",
-                                -1l,
-                                UIInfoMessages.ORDER_LOG_AUTO_USER_NAME,
-                                UIInfoMessages.ORDER_LOG_AUTO_NAME));
-
-                soService.save(orignalOrder);
-            }
-            return order;
+            soService.save(orignalOrder);
         }
-
         return order;
     }
 
@@ -356,16 +380,22 @@ public class SalesOrderOperations implements HasLogger {
             return;
         }
 
-        if (!(order.getCustomer() instanceof CompanyAccount)) {
-            order.setOrderStatus(SalesOrderStatus.PAYMENT_FAILED);
-            PaymentInformation paymentInfo = order.getPaymentInfo();
-            paymentInfo.setReason(reason);
-            order.getLogEntries()
-                    .add(new LogEntry("Order Payment failed", -1l, UIInfoMessages.ORDER_LOG_AUTO_USER_NAME,
-                            UIInfoMessages.ORDER_LOG_AUTO_NAME));
-            order = soService.save(order);
-            productService.orderReverted(order);
-        }
+        order.setOrderStatus(SalesOrderStatus.PAYMENT_FAILED);
+        PaymentInformation paymentInfo = order.getPaymentInfo();
+        paymentInfo.setReason(reason);
+        order.getLogEntries()
+                .add(new LogEntry("Order Payment failed", -1l, UIInfoMessages.ORDER_LOG_AUTO_USER_NAME,
+                        UIInfoMessages.ORDER_LOG_AUTO_NAME));
+        order = soService.save(order);
+
+        order.getItems().forEach(item -> {
+            var transaction = inventoryTransactionRepository.findByProductIdAndReferenceIdAndTransactionTypeIn(item.getPurchasedProduct().getId(),
+                    item.getId(), List.of(InventoryTransactionType.INVENTORY_COMMITTED));
+            if (Objects.nonNull(transaction)) {
+                transaction.setTransactionType(InventoryTransactionType.INVENTORY_RETURN_PAYMENT_FAILED);
+                inventoryTransactionRepository.save(transaction);
+            }
+        });
     }
 
     synchronized public void processLatePayment(SalesOrder order) {
@@ -373,7 +403,7 @@ public class SalesOrderOperations implements HasLogger {
     }
 
     synchronized public OperationResult<SalesOrder> processPayment(SalesOrder salesOrder, String paymentId,
-                                                                   boolean ingnoreSystemMarks) {
+                                                                   boolean ignoreSystemMarks) {
         var order = soService.findById(salesOrder.getId()).orElse(null);
         if (Objects.isNull(order)) {
             return OperationResult.error("Invalid order");
@@ -391,7 +421,7 @@ public class SalesOrderOperations implements HasLogger {
             if (StringUtils.equals(paymentDetails.getBillingInstrument(),
                     InstamojoRestDataOperations.INSTAMOJO_BILLING_INSTRUMENT_BANK_TRANSFER)) {
                 List<SalesOrder> otherPendingOrders = soService.getOrdersByCustomer(order.getCustomer().getId(),
-                        Arrays.asList(SalesOrderStatus.PENDING_PAYMNET));
+                        Arrays.asList(SalesOrderStatus.PENDING_PAYMENT));
                 for (SalesOrder sOrder : otherPendingOrders) {
                     logInfo("Checking " + sOrder.getOrderNo());
                     if (Double.compare(paymentDetails.getAmount(), order.getTotalAmount()) == 0) {
@@ -409,16 +439,11 @@ public class SalesOrderOperations implements HasLogger {
         }
 
         if (Objects.equals(Boolean.TRUE, paymentDetails.getStatus())) {
-            if (!ingnoreSystemMarks && (order.getOrderStatus() == SalesOrderStatus.PAYMENT_FAILED
+            if (!ignoreSystemMarks && (order.getOrderStatus() == SalesOrderStatus.PAYMENT_FAILED
                     || order.getOrderStatus() == SalesOrderStatus.CANCELLED) && order.getFailMarkBySystem()) {
                 throw new OrderMarkedAsPaymentFailedBySystem();
             } else {
                 logInfo("Marking success " + order.getOrderNo());
-                if (order.getOrderStatus() == SalesOrderStatus.PAYMENT_FAILED) {
-                    logInfo("Decrementing inventory");
-                    productService.orderPlaced(order);
-                }
-
                 Double amount = CommonUtils.mathRound(paymentDetails.getAmount());
                 Double fees = CommonUtils.mathRound(paymentDetails.getFees());
                 Double totalTax = CommonUtils.mathRound(paymentDetails.getTotalTaxes());
@@ -480,12 +505,12 @@ public class SalesOrderOperations implements HasLogger {
             order = soService.save(order);
 
             if (order.isExchangeOrder()) {
-                SalesReturn salesReturn = soReturnService.findByPlacedOrderId(order.getId(),
+                SalesExchangeReturn salesExchangeReturn = soExchangeReturnService.findByPlacedOrderId(order.getId(),
                         ApprovalStatus.getActiveCompatibleStatus());
-                salesReturn = soReturnService.save(salesReturn);
+                salesExchangeReturn = soExchangeReturnService.save(salesExchangeReturn);
 
                 // Create Credit Note
-                CreditNote creditNote = new CreditNote(salesReturn);
+                CreditNote creditNote = new CreditNote(salesExchangeReturn);
                 creditNote = creditNoteService.save(creditNote);
 
                 // Apply to invoice
@@ -514,7 +539,7 @@ public class SalesOrderOperations implements HasLogger {
                 if (remainingCredits > 0) {
                     // Refund remaining amount
                     Double creditsRefunded = 0d;
-                    for (CustomerPaymentApply customerPaymentApplied : salesReturn.getForOrder().getOrderPayments()) {
+                    for (CustomerPaymentApply customerPaymentApplied : salesExchangeReturn.getForOrder().getOrderPayments()) {
                         if (creditsRefunded >= remainingCredits) {
                             break;
                         }
@@ -532,10 +557,13 @@ public class SalesOrderOperations implements HasLogger {
                         creditNoteRefund.setRefundMode(customerPaymentApplied.getPayment().getBillingInstrument());
                         creditNoteRefund.setReferenceNo(order.getOrderNo());
                         creditNoteRefund.setDescription("Refund against exchage order no " + order.getOrderNo()
-                                + ", Refunded from " + salesReturn.getForOrder().getOrderNo());
+                                + ", Refunded from " + salesExchangeReturn.getForOrder().getOrderNo());
 
                         try {
                             creditNoteRefund = creditNoteService.getCreditNoteRefundRepository().save(creditNoteRefund);
+
+                            // TODO Refund extra amount
+
 //                            if (StringUtils.equals(creditNoteRefund.getRefundedFrom().getPaymentMethod(),
 //                                    AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
 //                                createInstamojoRefund(creditNoteRefund);
@@ -551,14 +579,18 @@ public class SalesOrderOperations implements HasLogger {
                     }
                 }
 
-                String orderNo = salesReturn.getForOrder().getOrderNo();
-                SalesOrderStatus orderStatus = salesReturn.getForOrder().getOrderStatus();
-                salesReturn.getItems().forEach(soReturnItem -> {
-                    Product product = Objects.nonNull(soReturnItem.getSoItem().getVariation())
-                            ? soReturnItem.getSoItem().getVariation()
-                            : soReturnItem.getSoItem().getProduct();
-                    productService.incrementForExchange(product.getId(), soReturnItem.getQuantity(), orderNo,
-                            orderStatus);
+                String orderNo = salesExchangeReturn.getForOrder().getOrderNo();
+                SalesOrderStatus orderStatus = salesExchangeReturn.getForOrder().getOrderStatus();
+                salesExchangeReturn.getItems().forEach(soReturnItem -> {
+                    Product product = soReturnItem.getSoItem().getPurchasedProduct();
+                    InventoryTransaction transaction = new InventoryTransaction();
+                    transaction.setProduct(product);
+                    transaction.setQuantity(soReturnItem.getQuantity());
+                    transaction.setWarehouse(soReturnItem.getSoItem().getOrder().getWarehouse());
+                    transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN);
+                    transaction.setReferenceId(soReturnItem.getId());
+                    transaction.setCreationDate(LocalDate.now());
+                    inventoryTransactionRepository.save(transaction);
                 });
             }
 
@@ -585,6 +617,19 @@ public class SalesOrderOperations implements HasLogger {
             var savedOrder = soService.save(order);
             soService.sendOrderDispatchMail(order);
 
+            order.getItems().forEach(item -> {
+                var transaction = inventoryTransactionRepository.findByProductIdAndReferenceIdAndTransactionTypeIn(item.getPurchasedProduct().getId(),
+                        item.getId(), List.of(InventoryTransactionType.INVENTORY_COMMITTED));
+                if (Objects.nonNull(transaction)) {
+                    transaction.setTransactionType(InventoryTransactionType.INVENTORY_OUTWARD_SHIPPED);
+                    inventoryTransactionRepository.save(transaction);
+
+                    var product = Objects.nonNull(item.getVariation()) ? item.getVariation() : item.getProduct();
+                    product.setSoldTill(product.getSoldTill() + transaction.getQuantity());
+                    this.productService.save(product);
+                }
+            });
+
             return OperationResult.ok(savedOrder);
         }
 
@@ -596,63 +641,68 @@ public class SalesOrderOperations implements HasLogger {
                                                Double totalRefundAmount, String refundReason) {
 
         SalesOrder salesOrder = this.soService.findById(orderId).orElse(null);
-        if (Objects.nonNull(salesOrder)) {
-            Set<SalesOrderItem> items = salesOrder.getItems();
-            for (SalesOrderItem salesOrderItem : items) {
-                for (SalesOrderItem refundItem : refundItems) {
-                    if (salesOrderItem.getId().equals(refundItem.getId())) {
-                        salesOrderItem
-                                .setNewRefundedQuantity(refundItem.getRefundedQuantity());
-                        salesOrderItem.setRefundedQuantity(
-                                salesOrderItem.getRefundedQuantity() + refundItem.getRefundedQuantity());
-                        salesOrderItem.setRefundReason(refundReason);
-                        break;
-                    }
+        if (Objects.isNull(salesOrder)) {
+            return false;
+        }
+
+        Set<SalesOrderItem> items = salesOrder.getItems();
+        for (SalesOrderItem salesOrderItem : items) {
+            for (SalesOrderItem refundItem : refundItems) {
+                if (salesOrderItem.getId().equals(refundItem.getId())) {
+                    salesOrderItem
+                            .setNewRefundedQuantity(refundItem.getRefundedQuantity());
+                    salesOrderItem.setRefundedQuantity(
+                            salesOrderItem.getRefundedQuantity() + refundItem.getRefundedQuantity());
+                    salesOrderItem.setRefundReason(refundReason);
+                    break;
                 }
             }
         }
 
-        Double finalRefundAmount = salesOrder.getRefundedAmount() + totalRefundAmount;
+        double finalRefundAmount = salesOrder.getRefundedAmount() + totalRefundAmount;
         if (finalRefundAmount >= (salesOrder.getOrderSubTotal() - salesOrder.getTotalDiscount())) {
-            return this.initateCompleteRefund(orderId, refundReason);
+            return this.initiateCompleteRefund(orderId, refundReason);
         }
 
         salesOrder.setRefundedAmount(salesOrder.getRefundedAmount() + totalRefundAmount);
-        salesOrder.setRefundReson(refundReason);
+        salesOrder.setRefundReason(refundReason);
         salesOrder.setRefundStatus(SalesOrderRefundStatus.PARTIAL_REFUND);
 
-        if (!(salesOrder.getCustomer() instanceof CompanyAccount)) {
-            Double amountProcessed = 0d;
+        Double amountProcessed = 0d;
 
-            for (CustomerPaymentApply paymentApplied : salesOrder.getOrderPayments()) {
-                if (amountProcessed == totalRefundAmount) {
-                    break;
-                }
+        for (CustomerPaymentApply paymentApplied : salesOrder.getOrderPayments()) {
+            if (amountProcessed == totalRefundAmount) {
+                break;
+            }
 
-                Double refundAmount = (totalRefundAmount > paymentApplied.getAmountApplied())
-                        ? paymentApplied.getAmountApplied()
-                        : totalRefundAmount;
-                CustomerPaymentRefund refund = new CustomerPaymentRefund();
-                refund.setOnOrder(salesOrder);
-                refund.setRefundAmount(refundAmount);
-                refund.setRefundMode(paymentApplied.getPayment().getPaymentMethod());
-                refund.setReferenceNo(salesOrder.getOrderNo());
-                refund.setDescription(refundReason);
-                refund.setPayment(paymentApplied.getPayment());
+            Double refundAmount = (totalRefundAmount > paymentApplied.getAmountApplied())
+                    ? paymentApplied.getAmountApplied()
+                    : totalRefundAmount;
 
-                refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
-                amountProcessed += refundAmount;
+            CustomerPaymentRefund refund = new CustomerPaymentRefund();
+            refund.setOnOrder(salesOrder);
+            refund.setRefundAmount(refundAmount);
+            refund.setRefundMode(paymentApplied.getPayment().getPaymentMethod());
+            refund.setReferenceNo(salesOrder.getOrderNo());
+            refund.setDescription(refundReason);
+            refund.setPayment(paymentApplied.getPayment());
 
-                if (Objects.nonNull(refund)) {
-                    if (StringUtils.equals(salesOrder.getPaymentInfo().getPaymentMethod(),
-                            AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
-                        this.createInstamojoRefund(refund);
-                    }
-                }
+            refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
+            amountProcessed += refundAmount;
+
+            if (Objects.equals(salesOrder.getPaymentInfo().getPaymentMethod(),
+                    PaymentMethod.INSTAMOJO)) {
+                this.createInstamojoRefund(refund);
             }
         }
 
         SalesOrder savedOrder = this.processRefund(salesOrder);
+        if (Objects.equals(SalesOrderStatus.SHIPPED, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.DELIVERED, salesOrder.getOrderStatus())) {
+            this.createSalesReturn(salesOrder, totalRefundAmount, refundReason);
+        } else if (Objects.equals(SalesOrderStatus.PROCESSING, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.PENDING_PAYMENT, salesOrder.getOrderStatus())) {
+            this.createSalesRefund(salesOrder, totalRefundAmount, refundReason);
+        }
+
 
         try {
             new Thread(new Runnable() {
@@ -669,49 +719,50 @@ public class SalesOrderOperations implements HasLogger {
 
     }
 
-    public boolean initateCompleteRefund(Long orderId, String refundReason) {
+    public boolean initiateCompleteRefund(Long orderId, String refundReason) {
         SalesOrder salesOrder = this.soService.findById(orderId).orElse(null);
-        if (Objects.nonNull(salesOrder)) {
-            Set<SalesOrderItem> items = salesOrder.getItems();
-            for (SalesOrderItem salesOrderItem : items) {
-                salesOrderItem
-                        .setNewRefundedQuantity(salesOrderItem.getQuantity() - salesOrderItem.getRefundedQuantity());
-                salesOrderItem.setRefundedQuantity(salesOrderItem.getQuantity());
-                salesOrderItem.setRefundReason(refundReason);
-            }
+        if (Objects.isNull(salesOrder)) {
+            return false;
         }
 
-        assert salesOrder != null;
+        Set<SalesOrderItem> items = salesOrder.getItems();
+        List<SalesOrderItem> refundItems = new ArrayList<>();
+
+        for (SalesOrderItem salesOrderItem : items) {
+            salesOrderItem
+                    .setNewRefundedQuantity(salesOrderItem.getQuantity() - salesOrderItem.getRefundedQuantity());
+            salesOrderItem.setRefundedQuantity(salesOrderItem.getQuantity());
+            salesOrderItem.setRefundReason(refundReason);
+
+        }
+
         Double totalRefundAmount = salesOrder.getTotalAmount();
         totalRefundAmount -= salesOrder.getRefundedAmount();
 
         salesOrder.setRefundedAmount(salesOrder.getTotalAmount());
-        salesOrder.setRefundReson(refundReason);
+        salesOrder.setRefundReason(refundReason);
         salesOrder.setRefundStatus(SalesOrderRefundStatus.COMPLETE_REFUND);
         salesOrder.setOrderStatus(SalesOrderStatus.CANCELLED);
 
         try {
-            if (!(salesOrder.getCustomer() instanceof CompanyAccount)) {
-                for (CustomerPaymentApply paymentApplied : salesOrder.getOrderPayments()) {
-                    Double refundAmount = paymentApplied.getAmountApplied();
-                    CustomerPaymentRefund refund = new CustomerPaymentRefund();
-                    refund.setOnOrder(salesOrder);
-                    refund.setRefundAmount(refundAmount);
-                    refund.setRefundMode(paymentApplied.getPayment().getPaymentMethod());
-                    refund.setReferenceNo(salesOrder.getOrderNo());
-                    refund.setDescription(refundReason);
-                    refund.setPayment(paymentApplied.getPayment());
+            for (CustomerPaymentApply paymentApplied : salesOrder.getOrderPayments()) {
+                Double refundAmount = paymentApplied.getAmountApplied();
+                CustomerPaymentRefund refund = new CustomerPaymentRefund();
+                refund.setOnOrder(salesOrder);
+                refund.setRefundAmount(refundAmount);
+                refund.setRefundMode(paymentApplied.getPayment().getPaymentMethod());
+                refund.setReferenceNo(salesOrder.getOrderNo());
+                refund.setDescription(refundReason);
+                refund.setPayment(paymentApplied.getPayment());
 
-                    refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
-                    if (Objects.nonNull(refund)) {
-                        if (StringUtils.equals(refund.getPayment().getPaymentMethod(),
-                                AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
-                            this.createInstamojoRefund(refund);
-                        }
-
+                refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
+                if (Objects.nonNull(refund)) {
+                    if (StringUtils.equals(refund.getPayment().getPaymentMethod(),
+                            AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
+                        this.createInstamojoRefund(refund);
                     }
-                }
 
+                }
             }
         } catch (Exception e) {
             salesOrder.getLogEntries()
@@ -722,6 +773,14 @@ public class SalesOrderOperations implements HasLogger {
         }
 
         SalesOrder savedOrder = this.processRefund(salesOrder);
+
+        if (Objects.equals(SalesOrderStatus.SHIPPED, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.DELIVERED, salesOrder.getOrderStatus())) {
+            this.createSalesReturn(salesOrder, totalRefundAmount, refundReason);
+        } else if (Objects.equals(SalesOrderStatus.PROCESSING, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.PENDING_PAYMENT, salesOrder.getOrderStatus())) {
+            this.createSalesRefund(salesOrder, totalRefundAmount, refundReason);
+        }
+
+
         try {
             new Thread(new Runnable() {
                 @Override
@@ -734,6 +793,48 @@ public class SalesOrderOperations implements HasLogger {
         }
         return true;
     }
+
+
+    private void createSalesRefund(SalesOrder salesOrder, Double totalRefundAmount, String refundReason) {
+        Set<SalesRefundItem> salesRefundItems = new HashSet<>();
+        for (var refundItem :
+                salesOrder.getItems()) {
+            var salesRefundItem = new SalesRefundItem();
+            salesRefundItem.setProduct(refundItem.getPurchasedProduct());
+            salesRefundItem.setQuantity(refundItem.getNewRefundedQuantity());
+            salesRefundItem.setRefundReason(refundReason);
+            salesRefundItem.setSoItem(refundItem);
+            salesRefundItems.add(salesRefundItem);
+        }
+
+        SalesRefund salesRefund = new SalesRefund();
+        salesRefund.setForOrder(salesOrder);
+        salesRefund.setOrderDate(LocalDate.now());
+        salesRefund.setTotalRefundAmount(totalRefundAmount);
+        salesRefund.setItems(salesRefundItems);
+        salesRefundService.save(salesRefund);
+    }
+
+    private void createSalesReturn(SalesOrder salesOrder, Double totalRefundAmount, String refundReason) {
+        Set<SalesReturnItem> salesReturnItems = new HashSet<>();
+        for (var refundItem :
+                salesOrder.getItems()) {
+            var salesReturnItem = new SalesReturnItem();
+            salesReturnItem.setProduct(refundItem.getPurchasedProduct());
+            salesReturnItem.setQuantity(refundItem.getNewRefundedQuantity());
+            salesReturnItem.setReturnReason(refundReason);
+            salesReturnItem.setSoItem(refundItem);
+            salesReturnItems.add(salesReturnItem);
+        }
+
+        SalesReturn salesReturn = new SalesReturn();
+        salesReturn.setForOrder(salesOrder);
+        salesReturn.setOrderDate(LocalDate.now());
+        salesReturn.setTotalReturnAmount(totalRefundAmount);
+        salesReturn.setItems(salesReturnItems);
+        salesReturnService.save(salesReturn);
+    }
+
 
     private void createInstamojoRefund(CustomerPaymentRefund refund) {
         InstamojoRefundRequest request = new InstamojoRefundRequest();
@@ -765,7 +866,6 @@ public class SalesOrderOperations implements HasLogger {
     }
 
     synchronized public SalesOrder processRefund(SalesOrder order) {
-        productService.orderRefunded(order);
         return soService.save(order);
     }
 }

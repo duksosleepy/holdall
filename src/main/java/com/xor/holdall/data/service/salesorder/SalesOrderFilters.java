@@ -2,6 +2,7 @@ package com.xor.holdall.data.service.salesorder;
 
 import com.xor.groundwork.commons.utils.CalendarConverter;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import dev.hilla.Nonnull;
 import org.apache.commons.lang3.StringUtils;
 
@@ -25,6 +26,10 @@ public class SalesOrderFilters {
 
     @Nullable
     private LocalDate endDateFilter;
+
+    @Nonnull
+    private List<Warehouse> warehouses;
+
 
     public String getFilter() {
         return this.filter;
@@ -97,5 +102,13 @@ public class SalesOrderFilters {
     public String getDateFilterDescription() {
         return ("Start Date: " + CalendarConverter.localDateInString(startDateFilter) + " and End Date: "
                 + CalendarConverter.localDateInString(endDateFilter));
+    }
+
+    public List<Warehouse> getWarehouses() {
+        return warehouses;
+    }
+
+    public void setWarehouses(List<Warehouse> warehouses) {
+        this.warehouses = warehouses;
     }
 }

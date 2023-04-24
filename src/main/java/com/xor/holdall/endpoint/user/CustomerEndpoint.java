@@ -7,9 +7,8 @@ import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.user.customer.Customer;
-import com.xor.holdall.data.model.user.customer.CustomerShippingAddress;
 import com.xor.holdall.data.model.user.customer.business.Business;
-import com.xor.holdall.data.repository.customer.CustomerShippingAddressRepository;
+import com.xor.holdall.data.repository.postal.PostalAddressRepository;
 import com.xor.holdall.data.service.user.customer.CustomerFilters;
 import com.xor.holdall.data.service.user.customer.CustomerService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
@@ -31,14 +30,14 @@ import java.util.Set;
 public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Customer, CustomerFilters> {
     private final CustomerService service;
     private final AppUserService appUserService;
-    private final CustomerShippingAddressRepository shippingAddressRepo;
+    private final PostalAddressRepository postalAddressRepository;
     private final transient PasswordEncoder passwordEncoder;
 
     @Autowired
-    public CustomerEndpoint(CustomerService service, CustomerShippingAddressRepository shippingAddressRepo,
+    public CustomerEndpoint(CustomerService service, PostalAddressRepository shippingAddressRepo,
                             AppUserService appUserService, PasswordEncoder passwordEncoder) {
         this.service = service;
-        this.shippingAddressRepo = shippingAddressRepo;
+        this.postalAddressRepository = shippingAddressRepo;
         this.appUserService = appUserService;
         this.passwordEncoder = passwordEncoder;
     }
@@ -61,15 +60,23 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return OperationResult.error("Not logged in");
         }
 
-        Customer toUpdate = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        Customer toUpdate = service.findById(Objects.requireNonNull(SecurityUtils.getCurrentAppUser()).getId()).orElse(null);
         Objects.requireNonNull(toUpdate);
 
         toUpdate.setFirstName(customer.getFirstName());
         toUpdate.setLastName(customer.getLastName());
-        toUpdate.setUsername(customer.getUsername());
+        toUpdate.setEmail(customer.getEmail());
         toUpdate.setMobileNo(customer.getMobileNo());
         toUpdate.setGender(customer.getGender());
         toUpdate.setBirthDate(customer.getBirthDate());
+
+        if (Objects.nonNull(toUpdate.getUserAccount())) {
+            toUpdate.getUserAccount().setFirstName(customer.getFirstName());
+            toUpdate.getUserAccount().setLastName(customer.getLastName());
+            toUpdate.getUserAccount().setUsername(customer.getEmail());
+            toUpdate.getUserAccount().setMobileNo(customer.getMobileNo());
+        }
+
 
         Customer saved = service.save(toUpdate);
         if (saved != null) {
@@ -90,13 +97,11 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
         Objects.requireNonNull(toUpdate);
 
         if (toUpdate.getParentBusiness() == null) {
-            toUpdate.getBillingAddress().setAddressAttention(billingAddress.getAddressAttention());
+            toUpdate.getBillingAddress().setCustomerName(billingAddress.getCustomerName());
             toUpdate.getBillingAddress().setAddressPhoneNo(billingAddress.getAddressPhoneNo());
             toUpdate.getBillingAddress().setAddressLine1(billingAddress.getAddressLine1());
             toUpdate.getBillingAddress().setAddressLine2(billingAddress.getAddressLine2());
-            toUpdate.getBillingAddress().setCity(billingAddress.getCity());
-            toUpdate.getBillingAddress().setState(billingAddress.getState());
-            toUpdate.getBillingAddress().setPin(billingAddress.getPin());
+            toUpdate.getBillingAddress().setWard(billingAddress.getWard());
         }
 
         Customer saved = service.save(toUpdate);
@@ -114,16 +119,22 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return OperationResult.error("Not logged in");
         }
 
+
         Customer toUpdate = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
-        if (passwordEncoder.matches(oldPassword, toUpdate.getPassword())) {
-            toUpdate.setPassword(newPassword);
-            AppUser updated = appUserService.updatePassword(toUpdate);
-            if (updated != null) {
-                return OperationResult.ok("Password updated");
+        if (Objects.nonNull(toUpdate) && Objects.nonNull(toUpdate.getUserAccount())) {
+            if (passwordEncoder.matches(oldPassword, toUpdate.getUserAccount().getPassword())) {
+                toUpdate.getUserAccount().setPassword(newPassword);
+                AppUser updated = appUserService.updatePassword(toUpdate.getUserAccount());
+                if (updated != null) {
+                    return OperationResult.ok("Password updated");
+                }
+            } else {
+                return OperationResult.error("Invalid old password");
             }
-        } else {
-            return OperationResult.error("Invalid old password");
+        } else if (Objects.nonNull(toUpdate) && Objects.isNull(toUpdate.getUserAccount())) {
+            return OperationResult.error("Unable to perform this action Customer dosen't have user account");
         }
+
 
         return OperationResult.error("Failed to update the password, please try again after some time");
     }
@@ -136,8 +147,11 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
         }
 
         Customer toAdd = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
-        if (passwordEncoder.matches(password, toAdd.getPassword())) {
-            return OperationResult.ok("Matches");
+
+        if (Objects.nonNull(toAdd) && Objects.nonNull(toAdd.getUserAccount())) {
+            if (passwordEncoder.matches(password, toAdd.getUserAccount().getPassword())) {
+                return OperationResult.ok("Matches");
+            }
         }
 
         return OperationResult.error("Invalid old password");
@@ -157,22 +171,13 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             toAdd.setShippingAddresses(new HashSet<>());
         }
 
-        CustomerShippingAddress shippingAddress = new CustomerShippingAddress(address);
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressAttention())) {
-            shippingAddress.getAddress().setAddressAttention(toAdd.getName());
-        }
-
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressPhoneNo())) {
-            shippingAddress.getAddress().setAddressAttention(toAdd.getMobileNo());
-        }
-
-        toAdd.getShippingAddresses().add(shippingAddress);
+        toAdd.getShippingAddresses().add(address);
         Customer save = service.save(toAdd);
         Long newlyAddedId = -1l;
         if (Objects.nonNull(save)) {
-            Set<CustomerShippingAddress> updatedAddresses = save.getShippingAddresses();
-            for (CustomerShippingAddress customerShippingAddress : updatedAddresses) {
-                if (customerShippingAddress.getAddress().compareTo(address) == 0) {
+            Set<PostalAddress> updatedAddresses = save.getShippingAddresses();
+            for (PostalAddress customerShippingAddress : updatedAddresses) {
+                if (customerShippingAddress.compareTo(address) == 0) {
                     newlyAddedId = customerShippingAddress.getId();
                 }
 
@@ -184,28 +189,28 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
 
     @Nonnull
     @PermitAll
-    public boolean updateShippingAddress(@Nonnull CustomerShippingAddress shippingAddress) {
+    public boolean updateShippingAddress(@Nonnull PostalAddress shippingAddress) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;
         }
 
         Customer toEdit = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
         Objects.requireNonNull(toEdit);
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressAttention())) {
-            shippingAddress.getAddress().setAddressAttention(toEdit.getName());
+        if (StringUtils.isBlank(shippingAddress.getCustomerName())) {
+            shippingAddress.setCustomerName(toEdit.getName());
         }
 
-        if (StringUtils.isBlank(shippingAddress.getAddress().getAddressPhoneNo())) {
-            shippingAddress.getAddress().setAddressAttention(toEdit.getMobileNo());
+        if (StringUtils.isBlank(shippingAddress.getAddressPhoneNo())) {
+            shippingAddress.setAddressPhoneNo(toEdit.getMobileNo());
         }
 
-        CustomerShippingAddress save = shippingAddressRepo.save(shippingAddress);
+        PostalAddress save = postalAddressRepository.save(shippingAddress);
         return save != null;
     }
 
     @Nonnull
     @PermitAll
-    public boolean deleteShippingAddress(@Nonnull CustomerShippingAddress shippingAddress, @Nonnull Long toEditId) {
+    public boolean deleteShippingAddress(@Nonnull PostalAddress shippingAddress, @Nonnull Long toEditId) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;
         }
@@ -215,8 +220,8 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
         toDelete.getShippingAddresses().remove(shippingAddress);
         service.save(toDelete);
 
-        shippingAddressRepo.setOperationSettings(GWPagingAndSortingRepoSettings.HARD_DELETE_SETTINGS);
-        shippingAddressRepo.delete(shippingAddress);
+        postalAddressRepository.setOperationSettings(GWPagingAndSortingRepoSettings.HARD_DELETE_SETTINGS);
+        postalAddressRepository.delete(shippingAddress);
         return true;
     }
 
@@ -228,17 +233,6 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
         }
         var user = service.findByGstNo(gstNo);
         return user == null || user.getId().equals(id);
-    }
-
-    @Nonnull
-    @AnonymousAllowed
-    public OperationResult<@Nonnull Business> findBusinessByGSTNo(@Nonnull String gstNo) {
-        Business business = this.service.findByGstNo(gstNo);
-        if (business == null) {
-            business = this.service.createBusiness(gstNo);
-        }
-
-        return business != null ? OperationResult.ok(business) : OperationResult.error("GST not found");
     }
 
     @Nonnull

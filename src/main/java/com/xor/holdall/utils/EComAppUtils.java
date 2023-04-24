@@ -1,0 +1,542 @@
+package com.xor.holdall.utils;
+
+import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.domain.model.entities.ApprovalStatus;
+import com.xor.groundwork.domain.model.user.AppUser;
+import com.xor.groundwork.result.OperationResult;
+import com.xor.holdall.data.model.inventory.InventoryTransactionType;
+import com.xor.holdall.data.model.product.Product;
+import com.xor.holdall.data.model.product.ProductGroup;
+import com.xor.holdall.data.model.product.ProductVariation;
+import com.xor.holdall.data.model.product.minimaldata.ProductGroupMinimalData;
+import com.xor.holdall.data.model.product.minimaldata.ProductMinimalData;
+import com.xor.holdall.data.model.promotions.PromotionalCoupon;
+import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salesorder.SalesOrderRefundStatus;
+import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
+import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
+import com.xor.holdall.data.model.user.customer.Customer;
+import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
+import com.xor.holdall.data.model.user.warehouse.WarehouseUser;
+import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.data.repository.customer.CustomerRepository;
+import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
+import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
+import com.xor.vaadinstarter.utils.SecurityUtils;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+public class EComAppUtils {
+    public static String generateOTP(int len) {
+        // Using numeric values
+        String numbers = "0123456789";
+
+        // Using random method
+        Random rndm_method = new Random();
+
+        char[] otp = new char[len];
+
+        for (int i = 0; i < len; i++) {
+            // Use of charAt() method : to get character value
+            // Use of nextInt() as it is scanning the value as int
+            otp[i] = numbers.charAt(rndm_method.nextInt(numbers.length()));
+        }
+
+        System.out.print("You OTP is : " + new String(otp));
+        return new String(otp);
+    }
+
+    public static String getThemeByStatus(String prependTheme, SalesOrderRefundStatus status) {
+        String result = prependTheme + " ";
+        switch (status) {
+            case COMPLETE_REFUND:
+                result += "primary error";
+                break;
+            case PARTIAL_REFUND:
+                result += "error";
+                break;
+            case NO_REFUND:
+            default:
+                break;
+        }
+
+        return result;
+    }
+
+    public static String getThemeByStatus(String prependTheme, SalesOrderStatus status) {
+        String result = prependTheme + " ";
+        switch (status) {
+            case CANCELLED:
+            case DELETED:
+            case PAYMENT_FAILED:
+            case PAYMENT_CANCELLED:
+            case REJECTED:
+                result += "primary error";
+                break;
+            case SHIPPED:
+                result += "success";
+                break;
+            case DELIVERED:
+            case PAYMENT_SUCCESS:
+                result += "primary success";
+                break;
+            case APPROVED:
+            case PROCESSING:
+            case REQUEST_FOR_AMENDMENT:
+            case DRAFT:
+                result += "";
+                break;
+            case READY_FOR_DISPATCH:
+                result += "primary";
+                break;
+            case ON_HOLD:
+                result += "contrast";
+                break;
+            case PENDING_FOR_APPROVAL:
+            case PENDING_PAYMENT:
+                result += "contrast";
+                break;
+            default:
+                break;
+
+        }
+
+        return result;
+    }
+
+    public static Double createTrimedDisplayAmount(Double amount) {
+        if (amount.toString().indexOf('.') > 0) {
+            var endIndex = amount.toString().indexOf('.') + 3;
+
+            return Double.parseDouble(amount.toString().substring(0,
+                    amount.toString().length() >= endIndex ? endIndex : amount.toString().length()));
+        }
+
+        return amount;
+    }
+
+    public static String convertUserRoleToHumanFriendly(String role) {
+        switch (role) {
+            case "ROLE_OTHER":
+                return "Other";
+            case "ROLE_ADMIN":
+                return "Admin";
+            case "ROLE_THIRD_PARTY_COMPANY_ADMIN":
+                return "Company Admin";
+            case "ROLE_CONTRIBUTOR":
+                return "Contributor";
+            case "ROLE_VIEWER":
+                return "Viewer";
+            case "ROLE_RM":
+                return "Company User";
+            case "ROLE_DEALER":
+                return "Dealer";
+            case "ROLE_RETAILER":
+                return "Retailer";
+            case "ROLE_EMPLOYEE":
+                return "Employee";
+        }
+
+        return "NA";
+    }
+
+    public static String calculatePriceRange(ProductGroup product) {
+        if (CollectionUtils.isEmpty(product.getVariations())) {
+            return CommonUtils.formatToINRCurreny(product.getPrice().getPrice());
+        }
+
+        var minPrice = 0d;
+        var maxPrice = 0d;
+
+        Set<ProductVariation> variations = product.getVariations();
+        for (ProductVariation productVariation : variations) {
+            if (minPrice == 0 || minPrice > productVariation.getPrice().getPrice()) {
+                minPrice = productVariation.getPrice().getPrice();
+            }
+        }
+
+        for (ProductVariation productVariation : variations) {
+            if (maxPrice == 0 || maxPrice < productVariation.getPrice().getPrice()) {
+                maxPrice = productVariation.getPrice().getPrice();
+            }
+        }
+
+        if (minPrice == maxPrice) {
+            return CommonUtils.formatToINRCurreny(maxPrice);
+        }
+
+        return CommonUtils.formatToINRCurreny(minPrice) + " - " + CommonUtils.formatToINRCurreny(maxPrice);
+    }
+
+    public static String calculateSalePriceRange(ProductGroup product) {
+        if (CollectionUtils.isEmpty(product.getVariations())) {
+            return CommonUtils.formatToINRCurreny(product.getPrice().getPrice());
+        }
+
+        var minPrice = 0d;
+        var maxPrice = 0d;
+
+        Set<ProductVariation> variations = product.getVariations();
+        for (ProductVariation productVariation : variations) {
+            if (minPrice == 0 || minPrice > productVariation.getPrice().getPrice()) {
+                minPrice = productVariation.getPrice().getPrice();
+            }
+        }
+
+        for (ProductVariation productVariation : variations) {
+            if (maxPrice == 0 || maxPrice < productVariation.getPrice().getPrice()) {
+                maxPrice = productVariation.getPrice().getPrice();
+            }
+        }
+
+        if (minPrice == maxPrice) {
+            return CommonUtils.formatToINRCurreny(maxPrice);
+        }
+
+        return CommonUtils.formatToINRCurreny(minPrice) + " - " + CommonUtils.formatToINRCurreny(maxPrice);
+    }
+
+    public static LocalDateTime parseDTDCDatetoLocalDateTime(String date, String time) {
+        if (StringUtils.isBlank(date)) {
+            return null;
+        }
+
+        char[] dateArray = date.toCharArray();
+        String day = "";
+        String month = "";
+        String year = "";
+
+        for (int i = 0; i < dateArray.length; i++) {
+            if (i < 2) {
+                day += dateArray[i];
+            } else if (i < 4) {
+                month += dateArray[i];
+            } else {
+                year += dateArray[i];
+            }
+        }
+
+        String finalDate = "";
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        if (time.contains(":")) {
+            finalDate = year + "-" + month + "-" + day + " " + time;
+        } else {
+            char[] timeArray = time.toCharArray();
+
+            String hh = "";
+            String mm = "";
+
+            for (int i = 0; i < timeArray.length; i++) {
+                if (i < 2) {
+                    hh += timeArray[i];
+                } else {
+                    mm += timeArray[i];
+                }
+            }
+
+            finalDate = year + "-" + month + "-" + day + " " + hh + ":" + mm;
+            formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        }
+
+        return LocalDateTime.parse(finalDate, formatter);
+    }
+
+    public static LocalDate parseDTDCDatetoLocalDate(String date) {
+        if (StringUtils.isBlank(date)) {
+            return null;
+        }
+
+        char[] dateArray = date.toCharArray();
+        String day = "";
+        String month = "";
+        String year = "";
+
+        for (int i = 0; i < dateArray.length; i++) {
+            if (i < 2) {
+                day += dateArray[i];
+            } else if (i < 4) {
+                month += dateArray[i];
+            } else {
+                year += dateArray[i];
+            }
+        }
+
+        String finalDate = year + "-" + month + "-" + day;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        return LocalDate.parse(finalDate, formatter);
+    }
+
+    public static List<ProductGroupMinimalData> convertGroupToMinData(Collection<ProductGroup> toConvert, InventoryTransactionRepository transactionRepository, long warehouseId) {
+        List<ProductGroupMinimalData> result = new ArrayList<>();
+
+        for (ProductGroup productGroup : toConvert) {
+            result.add(new ProductGroupMinimalData(productGroup, warehouseId, transactionRepository));
+        }
+
+        return result;
+    }
+
+    public static Page<ProductMinimalData> convertProductToMinData(Page<Product> page, InventoryTransactionRepository transactionRepository, long warehouseId) {
+        var products = page.getContent();
+        List<ProductMinimalData> result = new ArrayList<>();
+        for (Product product : products) {
+            result.add(new ProductMinimalData(product, warehouseId, transactionRepository));
+        }
+
+        return new PageImpl<>(result, PageRequest.of(page.getNumber(), page.getSize()), result.size());
+    }
+
+
+    public static List<SalesOrderMinimalData> convertSalesOrderToMinData(Collection<SalesOrder> toConvert) {
+        List<SalesOrderMinimalData> result = new ArrayList<>();
+
+        toConvert.forEach(so -> {
+            result.add(new SalesOrderMinimalData(so));
+        });
+
+        return result;
+    }
+
+    public static SalesOrderMinimalData convertSalesOrderToMinData(SalesOrder toConvert) {
+        return new SalesOrderMinimalData(toConvert);
+    }
+
+    public static AppUser setupAppUserFromCustomer(Customer customer) {
+        AppUser appUser = customer.getUserAccount();
+        Objects.requireNonNull(appUser);
+
+        appUser.setUsername(customer.getEmail());
+        appUser.setFirstName(customer.getFirstName());
+        appUser.setLastName(customer.getLastName());
+        appUser.setRole(new HashSet<>(List.of(new CustomerRole())));
+        appUser.setMobileNo(customer.getMobileNo());
+
+        return appUser;
+    }
+
+    public static List<Warehouse> getCurrentUserWarehouses(WarehouseRepository warehouseRepository) {
+        var currentUser = SecurityUtils.getCurrentAppUser();
+
+        if (Objects.isNull(currentUser) || !(currentUser instanceof WarehouseUser)) {
+            return CommonUtils.iterableToList(warehouseRepository.findAll());
+        }
+
+        return Collections.singletonList(((WarehouseUser) currentUser).getWarehouse());
+    }
+
+    public static Warehouse getCurrentWarehouseUserWarehouse(WarehouseRepository warehouseRepository) {
+        var currentUser = SecurityUtils.getCurrentAppUser();
+
+        if ((currentUser instanceof WarehouseUser)) {
+            return ((WarehouseUser) currentUser).getWarehouse();
+        }
+
+        return null;
+    }
+
+
+    public static Customer getCurrentCustomer(CustomerRepository customerRepository) {
+        AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
+        if (Objects.isNull(currentAppUser)) {
+            return null;
+        }
+
+        return customerRepository.findByUserAccountId(currentAppUser.getId());
+    }
+
+    public static Product setAvailableInventoryToProduct(Product product, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        if (Objects.isNull(product)) {
+            return null;
+        }
+        product.setAvailableStock(EComAppUtils.getAvailableForSaleInventoryForProduct(product.getId(), warehouseId, inventoryTransactionRepository));
+        return product;
+    }
+
+    public static ProductGroup setAvailableInventoryToProductGroup(ProductGroup group, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        if (Objects.isNull(group)) {
+            return null;
+        }
+
+        if (CollectionUtils.isEmpty(group.getVariations())) {
+            group.setAvailableStock(EComAppUtils.getAvailableForSaleInventoryForProduct(group.getId(), warehouseId, inventoryTransactionRepository));
+        } else {
+
+            for (ProductVariation variation : group.getVariations()) {
+                variation.setAvailableStock(EComAppUtils.getAvailableForSaleInventoryForProduct(variation.getId(), warehouseId, inventoryTransactionRepository));
+            }
+        }
+
+        return group;
+    }
+
+    public static List<Product> addInventoryToPage(List<Product> data, WarehouseRepository warehouseRepository, InventoryTransactionRepository transactionRepository) {
+        for (Product product : data) {
+            double totalAvailableForSale = 0d;
+            double totalCommitted = 0d;
+            double totalSold = 0d;
+            double totalStockInHand = 0d;
+
+            var warehouses = getCurrentUserWarehouses(warehouseRepository);
+            for (Warehouse warehouse : warehouses) {
+                if (Objects.isNull(warehouse)) {
+                    continue;
+                }
+
+                totalAvailableForSale += getAvailableForSaleInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                totalCommitted += getTotalCommittedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                totalSold += getTotalOutwardInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                totalStockInHand += totalAvailableForSale + totalCommitted;
+            }
+
+            product.setAvailableStock(totalAvailableForSale);
+            product.setCommittedStock(totalCommitted);
+            product.setTotalSold(totalSold);
+            product.setStockInHand(totalStockInHand);
+        }
+
+        return data;
+    }
+
+    public static double getAvailableForSaleInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        double totalInward = getTotalInwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+        double totalOutward = getTotalOutwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+        double totalCommitted = getTotalCommittedInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+
+        return totalInward - totalOutward - totalCommitted;
+    }
+
+    public static double getTotalInwardInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        Double totalInward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
+                InventoryTransactionType.getAllInwardTypes(), ApprovalStatus.getActiveCompatibleStatus());
+        totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
+        return totalInward;
+    }
+
+    public static double getTotalOutwardInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        Double totalOutward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
+                InventoryTransactionType.getAllOutwardTypes(), ApprovalStatus.getActiveCompatibleStatus());
+        totalOutward = Objects.isNull(totalOutward) ? 0 : totalOutward;
+        return totalOutward;
+    }
+
+    public static double getTotalCommittedInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        Double totalCommitted = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
+                InventoryTransactionType.getAllCommittedTypes(), ApprovalStatus.getActiveCompatibleStatus());
+        totalCommitted = Objects.isNull(totalCommitted) ? 0 : totalCommitted;
+        return totalCommitted;
+    }
+
+
+    public static long getWarehouseIdByIdSafe(WarehouseRepository warehouseRepository, long warehouseId) {
+        Warehouse warehouse = null;
+        if (warehouseRepository.count() <= 0) {
+            return -1;
+        } else if (warehouseRepository.count() == 1) {
+            warehouse = CommonUtils.iterableToList(warehouseRepository.findAll()).get(0);
+        } else {
+            warehouse = warehouseRepository.findById(warehouseId).orElse(null);
+        }
+
+        return Objects.isNull(warehouse) ? -1 : warehouse.getId();
+    }
+
+    public static Warehouse getWarehouseByIdSafe(WarehouseRepository warehouseRepository, long warehouseId) {
+        Warehouse warehouse = null;
+
+        if (warehouseRepository.count() == 1) {
+            warehouse = CommonUtils.iterableToList(warehouseRepository.findAll()).get(0);
+        } else {
+            warehouse = warehouseRepository.findById(warehouseId).orElse(null);
+        }
+
+        return warehouse;
+    }
+
+    public static OperationResult<PromotionalCoupon> isCouponValidForCurrentUser(PromotionalCoupon coupon,
+                                                                                 SalesOrderRepository salesOrderRepository,
+                                                                                 CustomerRepository customerRepository) {
+        if (Objects.isNull(coupon)) {
+            return OperationResult.error("Sorry coupon code is not valid!");
+        }
+
+        boolean startDateValid = true;
+        boolean endDateValid = true;
+        var nowDate = LocalDate.now();
+        if (Objects.nonNull(coupon.getStartDate())) {
+            startDateValid = nowDate.isAfter(coupon.getStartDate()) || nowDate.isEqual(coupon.getStartDate());
+        }
+
+        if (Objects.nonNull(coupon.getEndDate())) {
+            endDateValid = nowDate.isBefore(coupon.getEndDate()) || nowDate.isEqual(coupon.getEndDate());
+        }
+
+        if (!startDateValid) {
+            return OperationResult.error("Sorry this offer is not applicable yet!");
+        }
+
+        if (!endDateValid) {
+            return OperationResult.error("Sorry this coupon is already expired!");
+        }
+
+        if (coupon.getMaxUsage() > 0) {
+            Long totalApplied = salesOrderRepository.countAllByCouponAppliedAndOrderStatusIn(coupon.getCouponCode(), SalesOrderStatus.getActiveCompatibleStatus());
+            totalApplied = Objects.isNull(totalApplied) ? 0 : totalApplied;
+
+            if (totalApplied >= coupon.getMaxUsage()) {
+                return OperationResult.error("Sorry this coupon was available for first " + coupon.getMaxUsage() + " customers only");
+            }
+        }
+
+
+        if (!SecurityUtils.isUserLoggedIn()) {
+            if (coupon.isAllCustomers()) {
+                return OperationResult.ok(coupon);
+            } else {
+                return OperationResult.error("You are not logged in, Please login to use coupon");
+            }
+        }
+
+        var customer = EComAppUtils.getCurrentCustomer(customerRepository);
+        if (Objects.isNull(customer)) {
+            return OperationResult.error("Invalid customer!");
+        }
+
+        if (coupon.isNewCustomerOnly()) {
+            var orders = salesOrderRepository.findAllByCustomerIdAndOrderStatusInOrderByCreationDateDesc(customer.getId(), SalesOrderStatus.getActiveCompatibleStatus());
+            if (CollectionUtils.isEmpty(orders)) {
+                return OperationResult.ok(coupon);
+            } else {
+                return OperationResult.error("Sorry offer is applicable to new customers only!");
+            }
+        }
+
+        Long ordersForCouponByCurrentUser = salesOrderRepository.countAllByCouponAppliedAndCustomerIdAndOrderStatusIn(coupon.getCouponCode(), customer.getId(), SalesOrderStatus.getActiveCompatibleStatus());
+        ordersForCouponByCurrentUser = Objects.isNull(ordersForCouponByCurrentUser) ? 0 : ordersForCouponByCurrentUser;
+
+        if (ordersForCouponByCurrentUser > 0) {
+            return OperationResult.error("Sorry you have already used this coupon!");
+        }
+
+        if (coupon.isAllCustomers()) {
+            return OperationResult.ok(coupon);
+        }
+
+        if (CollectionUtils.isNotEmpty(coupon.getCustomers())) {
+            if (coupon.getCustomers().contains(customer)) {
+                return OperationResult.ok(coupon);
+            }
+        }
+
+        return OperationResult.error("Sorry coupon is not applicable to your account!");
+    }
+
+}

@@ -9,7 +9,6 @@ import javax.persistence.ManyToOne;
 
 @Embeddable
 public class WarehouseOpeningStock {
-
     @ManyToOne
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;

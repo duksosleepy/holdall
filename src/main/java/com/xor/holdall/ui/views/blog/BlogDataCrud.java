@@ -1,0 +1,126 @@
+package com.xor.holdall.ui.views.blog;
+
+import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.BeanValidationBinder;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+import com.vaadin.flow.spring.annotation.SpringComponent;
+import com.xor.groundwork.commons.utils.CalendarConverter;
+import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.springboot.data.service.FilterableCrudService;
+import com.xor.holdall.data.model.blog.BlogData;
+import com.xor.holdall.data.model.blog.BlogDataStatus;
+import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.repository.blog.BlogDataRepository;
+import com.xor.holdall.data.service.media.AppMediaService;
+import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
+import com.xor.holdall.utils.AppConstants;
+import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
+import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
+import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
+import com.xor.vaadinstarter.ui.utils.UIUtils;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+
+import javax.annotation.security.RolesAllowed;
+import java.util.Objects;
+
+@Tag("blog-data-view")
+@SpringComponent
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+@Route(value = AppConstants.PAGE_BLOG_DATA_MASTERS, layout = MainLayout.class)
+@PageTitle(AppConstants.TITLE_BLOG_DATA_MASTERS)
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+        SystemUserDefaultRoles.STR_ROLE_EDITOR})
+public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
+
+    public BlogDataCrud(BlogDataRepository blogDataRepository, AppMediaService appMediaService) {
+        super(BlogData.class, new Grid<>(), buildCrudEditor(appMediaService), FilterableCrudService.createService(blogDataRepository));
+    }
+
+    public static CrudEntityEditor<BlogData> buildCrudEditor(AppMediaService mediaService) {
+        TextField title = new TextField("Title");
+        title.setPlaceholder("Enter title");
+
+        TextField authorName = new TextField("Author name");
+        authorName.setPlaceholder("Enter author name");
+
+        TextArea content = new TextArea("Content");
+        content.setPlaceholder("Add content");
+        content.setMaxHeight("250px");
+
+        TextField videoLink = new TextField("Video Link");
+        videoLink.setPlaceholder("Enter video link");
+        videoLink.setAllowedCharPattern("https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)\n");
+
+        AppMediaSingleSelectorField featuredImage = new AppMediaSingleSelectorField(mediaService);
+
+        ComboBox<BlogDataStatus> status = new ComboBox<>("Status");
+        status.setItems(BlogDataStatus.values());
+        status.setPlaceholder("Please select status");
+
+        var categoryImageLabel = UIUtils.createH3Label("Featured Image");
+        categoryImageLabel.addClassNames("mt-m", "mb-m");
+        FormLayout form = new FormLayout(title, authorName, content, videoLink, new Div(categoryImageLabel, featuredImage), status);
+
+        BeanValidationBinder<BlogData> binder = new BeanValidationBinder<>(BlogData.class);
+
+        binder.bind(title, "title");
+        binder.bind(authorName, "authorName");
+        binder.bind(content, "content");
+        binder.bind(videoLink, "videoLink");
+        binder.bind(featuredImage, "featuredImage");
+        binder.bind(status, "status");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<BlogData>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
+    }
+
+
+    @Override
+    protected void setupGrid(Grid<BlogData> grid) {
+        grid.addColumn(BlogData::getTitle).setHeader("Title").setAutoWidth(true);
+        grid.addColumn(BlogData::getAuthorName).setHeader("Author").setAutoWidth(true);
+        grid.addColumn(createStatusColumnRenderer()).setHeader("Status");
+        grid.addColumn(blogData -> CalendarConverter.localDateInString(blogData.getCreationDate())).setHeader("Creation Date");
+    }
+
+    private ComponentRenderer<Span, BlogData> createStatusColumnRenderer() {
+        return new ComponentRenderer<>(Span::new, (statusSpan,
+                                                   blogData) -> {
+
+            if (Objects.equals(blogData.getStatus(), BlogDataStatus.PUBLISHED)) {
+                statusSpan.getElement().getThemeList().add("badge success");
+            } else {
+                statusSpan.getElement().getThemeList().add("badge error");
+            }
+
+            statusSpan.setText(CommonUtils.upperCaseUnderscoreToHumanFriendly(blogData.getStatus().name()));
+        });
+    }
+
+    @Override
+    public boolean haveEditAccess() {
+        return true;
+    }
+
+    @Override
+    public boolean haveDeleteAccess() {
+        return true;
+    }
+}

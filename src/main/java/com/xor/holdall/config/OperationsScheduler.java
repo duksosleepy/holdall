@@ -1,18 +1,20 @@
 package com.xor.holdall.config;
 
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.groundwork.utils.GWConstants;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.trackingdetails.SalesOrderTrackingDetails;
 import com.xor.holdall.data.model.salesorder.trackingdetails.ShipmentStatus;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.restdataoperations.DTDC.DTDCRestDataOperations;
 import com.xor.holdall.restdataoperations.DTDC.model.DTDCTrackingRequest;
 import com.xor.holdall.restdataoperations.DTDC.model.DTDCTrackingResponse;
 import com.xor.holdall.restdataoperations.DTDC.model.TrackDetail;
-import com.xor.holdall.utils.FVAppUtils;
+import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Configuration;
@@ -34,11 +36,14 @@ public class OperationsScheduler implements HasLogger {
     private final SalesOrderOperations soOperations;
     private final DTDCRestDataOperations dtdcOperations;
 
+    private final WarehouseRepository warehouseRepository;
+
     public OperationsScheduler(SalesOrderService soService, SalesOrderOperations soOperations,
-                               DTDCRestDataOperations dtdcOperations) {
+                               DTDCRestDataOperations dtdcOperations, WarehouseRepository warehouseRepository) {
         this.soService = soService;
         this.soOperations = soOperations;
         this.dtdcOperations = dtdcOperations;
+        this.warehouseRepository = warehouseRepository;
     }
 
     @Transactional
@@ -48,7 +53,7 @@ public class OperationsScheduler implements HasLogger {
             return;
         }
 
-        List<SalesOrder> pendingPaymentOrders = soService.findByOrderStatus(SalesOrderStatus.PENDING_PAYMNET);
+        List<SalesOrder> pendingPaymentOrders = soService.findByOrderStatus(SalesOrderStatus.PENDING_PAYMENT, CommonUtils.iterableToList(warehouseRepository.findAll()));
         for (SalesOrder salesOrder : pendingPaymentOrders) {
             long differenceMin = ChronoUnit.MINUTES.between(salesOrder.getCreationDate(),
                     LocalDateTime.now());
@@ -67,14 +72,14 @@ public class OperationsScheduler implements HasLogger {
         }
     }
 
-    @Transactional
-    @Scheduled(fixedDelay = 2, timeUnit = TimeUnit.HOURS)
+    //    @Transactional
+//    @Scheduled(fixedDelay = 2, timeUnit = TimeUnit.HOURS)
     public void salesOrderTrackingInfoUpdater() {
         if (GWConstants.DEV_MODE_ENABLED) {
             return;
         }
 
-        List<SalesOrder> pendingPaymentOrders = soService.findByOrderStatus(SalesOrderStatus.SHIPPED);
+        List<SalesOrder> pendingPaymentOrders = soService.findByOrderStatus(SalesOrderStatus.SHIPPED, CommonUtils.iterableToList(warehouseRepository.findAll()));
         int totalProcessed = 0;
         for (SalesOrder salesOrder : pendingPaymentOrders) {
             if (StringUtils.equals(salesOrder.getShippingDetails().getCarrier().getName(), "DTDC")) {
@@ -103,17 +108,17 @@ public class OperationsScheduler implements HasLogger {
                     }
 
                     if (trackingDetails.getStatusCode() == 200) {
-                        LocalDateTime bookingDate = FVAppUtils.parseDTDCDatetoLocalDateTime(
+                        LocalDateTime bookingDate = EComAppUtils.parseDTDCDatetoLocalDateTime(
                                 trackingDetails.getTrackHeader().getStrBookedDate(),
                                 trackingDetails.getTrackHeader().getStrBookedTime());
 
-                        LocalDate expectedDate = FVAppUtils.parseDTDCDatetoLocalDate(
+                        LocalDate expectedDate = EComAppUtils.parseDTDCDatetoLocalDate(
                                 trackingDetails.getTrackHeader().getStrExpectedDeliveryDate());
 
                         for (TrackDetail trackDetail : trackingDetails
                                 .getTrackDetails()) {
                             ShipmentStatus shipmentStatus = parseShipmentStatus(trackDetail);
-                            LocalDateTime lastUpdatedDate = FVAppUtils.parseDTDCDatetoLocalDateTime(
+                            LocalDateTime lastUpdatedDate = EComAppUtils.parseDTDCDatetoLocalDateTime(
                                     trackDetail.getStrActionDate(),
                                     trackDetail.getStrActionTime());
 

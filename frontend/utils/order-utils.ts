@@ -1,23 +1,22 @@
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
-import PostalState from "Frontend/generated/com/xor/holdall/data/model/postal/PostalState";
 import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
-import SalesReturn from "Frontend/generated/com/xor/holdall/data/model/salesorder/exchange/SalesReturn";
 import {AdminSalesOrderEndpoint} from "Frontend/generated/endpoints";
+import SalesExchangeReturn from "Frontend/generated/com/xor/holdall/data/model/saleexchange/SalesExchangeReturn";
 
 
 export class OrderUtils {
 
-    public static calculateAmountToPay(order: SalesOrder, salesReturn: SalesReturn) {
+    public static calculateAmountToPay(order: SalesOrder, salesReturn: SalesExchangeReturn) {
         if (!order || !order.isExchangeOrder) {
             return 0;
         }
 
-        let total: number = order.orderSubTotal! + order.totalShpping! + order.totalTax!;
+        let total: number = order.orderSubTotal! + order.totalShipping! + order.totalTax!;
         total = total - this.calculateCreditsApplied(order, salesReturn);
         return CommonUIUtils.roundUpTwoDecimals(total);
     }
 
-    public static calculateCreditsApplied(order: SalesOrder, salesReturn: SalesReturn): number {
+    public static calculateCreditsApplied(order: SalesOrder, salesReturn: SalesExchangeReturn): number {
         if (!order || !order.isExchangeOrder || !salesReturn) {
             return 0;
         }
@@ -25,16 +24,8 @@ export class OrderUtils {
         let cartDiscount = 0;
         for (let returnItem of salesReturn?.items!) {
             let taxAmount = 0;
-            let currentState = returnItem!.soItem.billingState;
-
-            if (currentState === PostalState.MAHARASHTRA) {
-                let taxPercent = returnItem?.soItem!.tax! / 2;
-                let itemTax: number = CommonUIUtils.roundUpTwoDecimals(returnItem?.soItem!.price! * (taxPercent / 100));
-                taxAmount = itemTax + itemTax;
-            } else {
-                let itemTax: number = returnItem?.soItem!.price! * (returnItem?.soItem!.tax! / 100);
-                taxAmount = CommonUIUtils.roundUpTwoDecimals(itemTax);
-            }
+            let itemTax: number = returnItem?.soItem!.price! * (returnItem?.soItem!.tax! / 100);
+            taxAmount = CommonUIUtils.roundUpTwoDecimals(itemTax);
 
             cartDiscount += (returnItem?.soItem!.price! + taxAmount) * (returnItem?.quantity ? returnItem?.quantity : 0);
         }

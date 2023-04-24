@@ -4,7 +4,7 @@ import AppUser from 'Frontend/generated/com/xor/groundwork/domain/model/user/App
 import {UserInfoEndpoint} from 'Frontend/generated/endpoints';
 import {isLoggedIn, logout} from 'Frontend/login/auth';
 import {makeAutoObservable} from 'mobx';
-import {localCart} from './local-cart';
+import {customerCart} from './customer-cart';
 
 interface PopupDisplayed {
     popUpDisplayed: boolean;
@@ -14,14 +14,17 @@ interface PopupDisplayed {
 const TEN_MIN_MS = 600000;
 
 export class AppStore {
+    warehouseId: number = -1;
+
     applicationName = 'Holdall | Online Shop';
     location = '';
     currentViewTitle = '';
     expandedMenu = false;
-    loggedIn = false;
     popupDisplayed: PopupDisplayed | undefined = undefined;
+
+    loggedIn = false;
     isSystemAdmin = false;
-    isContrinutor = false;
+    isContributor = false;
     isEditor = false;
     isBackendUser = false;
     isWarehouseManager = false;
@@ -57,7 +60,7 @@ export class AppStore {
                     'ROLE_STORE_EMPLOYEE'
                 ]);
 
-                this.isContrinutor = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_CONTRIBUTOR']);
+                this.isContributor = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_CONTRIBUTOR']);
                 this.isEditor = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_EDITOR']);
                 this.isSystemAdmin = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_ADMIN']);
             } else if (isLoggedIn()) {
@@ -70,14 +73,14 @@ export class AppStore {
     async customerLoggedIn() {
         this.loggedIn = true;
         await this.updateCurrentUser();
-        await localCart.synchronizeCart();
+        await customerCart.synchronizeCart();
     }
 
     customerLoggedOut() {
         this.loggedIn = false;
         this.currentUser = {} as AppUser;
         this.currentCustomer = {} as Customer;
-        localCart.resetCart();
+        customerCart.resetCart();
     }
 
     setLocation(location: RouterLocation) {

@@ -6,7 +6,6 @@ import '@vaadin/select';
 import {SelectItem} from '@vaadin/select';
 import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
 import ProductVariation from 'Frontend/generated/com/xor/holdall/data/model/product/ProductVariation';
-import ExchangeCartItem from 'Frontend/generated/com/xor/holdall/data/model/salesorder/exchange/ExchangeCartItem';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
 import {ProductEndpoint, SalesOrderEndpoint} from 'Frontend/generated/endpoints';
@@ -18,6 +17,7 @@ import {ProductUtils} from 'Frontend/utils/product-utils';
 import {View} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
+import ExchangeCartItem from "Frontend/generated/com/xor/holdall/data/model/saleexchange/ExchangeCartItem";
 
 @customElement('exhange-cart-view')
 export class ExchangeCartView extends View implements BeforeEnterObserver {
@@ -107,9 +107,9 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                                                 ? html`<span
                                                         class="text-l text-primary mr-xs">${exchangeItem.quantity}</span
                                                 ><span class="text-xs">x</span><span
-                                                        class="text-l ml-xs">₹${exchangeItemSalePrice}</span>
+                                                        class="text-l ml-xs">₫${exchangeItemSalePrice}</span>
                                                 =
-                                                <span class="text-l ml-xs">₹${exchangeItemSalePrice * exchangeItem.quantity}</span>
+                                                <span class="text-l ml-xs">₫${exchangeItemSalePrice * exchangeItem.quantity}</span>
                                                 <br/>`
                                                 : exchangeItem.quantity <= 0
                                                         ? html`<span class="text-s">Please add quantity</span>`
@@ -173,7 +173,7 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                                     >
                                         <vaadin-checkbox
                                                 @checked-changed="${(evt: CustomEvent) => {
-                                                    this.exhangeItemExchaneSelectionChanged(exchangeCartItem, evt.detail.value);
+                                                    this.exchangeItemExchangeSelectionChanged(exchangeCartItem, evt.detail.value);
                                                 }}"
                                                 value="${exchangeCartItem.selectedForExchange}"
                                         ></vaadin-checkbox>
@@ -205,11 +205,11 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                       >${salesOrderItem.quantity}</span
                       ><span class="text-xs ${exchangeCartItem.selectedForExchange ? '' : 'text-disabled'}">x</span
                                             ><span class="text-l ml-xs ${exchangeCartItem.selectedForExchange ? '' : 'text-disabled'}"
-                                            >₹${soItemSalePrice}</span
+                                            >₫${soItemSalePrice}</span
                                             >
                                                 =
                                                 <span class="text-l ml-xs ${exchangeCartItem.selectedForExchange ? '' : 'text-disabled'}"
-                                                >₹${soItemSalePrice * salesOrderItem.quantity}</span
+                                                >₫${soItemSalePrice * salesOrderItem.quantity}</span
                                                 >
                                                 <br/>
                                             </div>
@@ -237,7 +237,7 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                                                                         label="Exchange Size"
                                                                         .items="${availableVariations}"
                                                                         @value-changed="${(evt: CustomEvent) => {
-                                                                            this.exhangeVariationChanged(exchangeCartItem, evt.detail.value);
+                                                                            this.exchangeVariationChanged(exchangeCartItem, evt.detail.value);
                                                                         }}"
                                                                         value="${exchangeItem.variation?.id + ''}"
                                                                 ></vaadin-select>`
@@ -256,33 +256,33 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                         <h3>EXCHANGE TOTALS</h3>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Subtotal</h5>
-                            <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(subTotal)}</span>
+                            <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal)}</span>
                         </div>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Credit</h5>
-                            <span class="text-m text-s econdary">-₹${CommonUIUtils.createTrimedDisplayAmount(discount)}</span>
+                            <span class="text-m text-s econdary">-₫${CommonUIUtils.createTrimmedDisplayAmount(discount)}</span>
                         </div>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Your Total</h5>
                             <span class="text-m text-secondary"
-                            >₹${CommonUIUtils.createTrimedDisplayAmount(subTotal - discount)}</span
+                            >₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal - discount)}</span
                             >
                         </div>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Shipping</h5>
                             <span class="text-m text-secondary"
-                            >${shipping <= 0 ? 'Free Shipping: ₹0' : 'Flat rate: ₹' + shipping}</span
+                            >${shipping <= 0 ? 'Free Shipping: ₫0' : 'Flat rate: ₫' + shipping}</span
                             >
                         </div>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                            <h5 class="flex-1">Total GST</h5>
-                            <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(totalTax)}</span>
+                            <h5 class="flex-1">Total Tax</h5>
+                            <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(totalTax)}</span>
                         </div>
                         <div class="flex flex-row mt-l pb-s">
                             <h3 class="flex-1">Total</h3>
-                                <!-- <span class="text-m text-primary">${'₹' + CommonUIUtils.createTrimedDisplayAmount(total)}
+                                <!-- <span class="text-m text-primary">${'₫' + CommonUIUtils.createTrimmedDisplayAmount(total)}
                                 </span> -->
-                            <span class="text-m text-primary">${'₹' + total}</span>
+                            <span class="text-m text-primary">${'₫' + total}</span>
                         </div>
                         <vaadin-button
                                 class="w-full mt-l rounded-l"
@@ -304,13 +304,13 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
             </div>`;
     }
 
-    exhangeItemExchaneSelectionChanged(exchangeCartItem: ExchangeCartItem, selected: boolean) {
+    exchangeItemExchangeSelectionChanged(exchangeCartItem: ExchangeCartItem, selected: boolean) {
         exchangeCartItem.selectedForExchange = selected;
         localExchangeCart.updateCartItem(exchangeCartItem);
         this.checkIfExchangeCartValid();
     }
 
-    exhangeVariationChanged(exchangeCartItem: ExchangeCartItem, variationId: any) {
+    exchangeVariationChanged(exchangeCartItem: ExchangeCartItem, variationId: any) {
         if (isNaN(variationId)) {
             exchangeCartItem.exhnageItem.variation = undefined;
         } else {
@@ -330,7 +330,7 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
     }
 
     async fetchProductStock(id: number) {
-        var current = await ProductEndpoint.getAvailableQuantity(id);
+        var current = await ProductEndpoint.getAvailableQuantity(id, this.salesOrderToExchange?.warehouse?.id!);
         return current ? current : 0;
     }
 

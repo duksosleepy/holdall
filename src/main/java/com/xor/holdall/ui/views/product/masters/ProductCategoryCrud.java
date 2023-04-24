@@ -60,7 +60,7 @@ public class ProductCategoryCrud extends AbstractEntityCrudTreeGrid<ProductCateg
         grid.addColumn(category -> {
             return Objects.isNull(category.getParentCategory()) ? "NA" : category.getParentCategory().getCategory();
         }).setHeader("Parent");
-        grid.addColumn(createFeaturedColumnRenderer()).setHeader("Top Categories");
+        grid.addColumn(createFeaturedColumnRenderer()).setHeader("Featured");
         grid.addColumn(createInMenuColumnRenderer()).setHeader("In Menu");
 
         grid.setDropMode(GridDropMode.ON_TOP_OR_BETWEEN);

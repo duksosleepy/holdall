@@ -8,10 +8,13 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.*;
 import com.vaadin.flow.data.binder.BeanValidationBinder;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.holdall.data.model.faq.Question;
+import com.xor.holdall.data.model.homepage.CheckoutPageConditions;
 import com.xor.holdall.data.model.homepage.HomepageBannerMedia;
 import com.xor.holdall.data.model.homepage.HomepagePopup;
 import com.xor.holdall.data.model.homepage.HomepageProductsSlider;
+import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.product.attribute.ProductAttribute;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.masters.Brand;
@@ -20,21 +23,22 @@ import com.xor.holdall.data.model.product.masters.ProductUnit;
 import com.xor.holdall.data.model.product.masters.TaxClass;
 import com.xor.holdall.data.model.purchase.Vendor;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.data.repository.postal.PostalWardRepository;
 import com.xor.holdall.data.repository.product.attribute.ProductAttributeItemRepository;
 import com.xor.holdall.data.repository.product.attribute.ProductAttributeRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
-import com.xor.vaadinstarter.binder.VSIntegerToStringConverter;
-import com.xor.vaadinstarter.binder.VSStringToIntegerConverter;
 import com.xor.vaadinstarter.ui.crud.dialogeditor.EntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.ui.utils.css.FontSize;
 
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 
 public class CrudFormBuilder {
     private static String COL_SPAN = "colspan";
@@ -87,6 +91,26 @@ public class CrudFormBuilder {
         };
     }
 
+    public static CrudEntityEditor<CheckoutPageConditions> buildCheckoutPageConditionsCrudEditor() {
+        TextField conditions = new TextField("Enter Condition");
+        conditions.setPlaceholder("e.g No returns in case of COD");
+        conditions.getElement().setAttribute(COL_SPAN, "2");
+
+        FormLayout form = new FormLayout(conditions);
+        BeanValidationBinder<CheckoutPageConditions> binder = new BeanValidationBinder<>(CheckoutPageConditions.class);
+
+        binder.bind(conditions, "checkoutCondition");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<CheckoutPageConditions>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
+    }
+
     public static CrudEntityEditor<ProductCategory> buildProductCategoryCrudEditor(ProductCategoryRepository repo, AppMediaService mediaService) {
         TextField category = new TextField("Category");
         category.setPlaceholder("Enter Category");
@@ -98,18 +122,19 @@ public class CrudFormBuilder {
         parentCategory.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(repo));
         parentCategory.setItemLabelGenerator(ProductCategory::getCategory);
 
-        TextField uiOrder = new TextField("UI Order");
+        IntegerField uiOrder = new IntegerField("UI Order");
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
-        uiOrder.setAllowedCharPattern("^[0-9]*$");
 
         AppMediaSingleSelectorField catImage = new AppMediaSingleSelectorField(mediaService);
 
-        FormLayout form = new FormLayout(category, uiOrder, parentCategory, new Div(UIUtils.createH3Label("Category Image"), catImage));
+        var categoryImageLabel = UIUtils.createH3Label("Category Image");
+        categoryImageLabel.addClassNames("mt-m", "mb-m");
+        FormLayout form = new FormLayout(category, uiOrder, parentCategory, new Div(categoryImageLabel, catImage));
         BeanValidationBinder<ProductCategory> binder = new BeanValidationBinder<>(ProductCategory.class);
 
         binder.bind(category, "category");
-        binder.forField(uiOrder).withConverter(new VSStringToIntegerConverter("Please enter UI order")).bind("uiOrder");
+        binder.bind(uiOrder, "uiOrder");
         binder.bind(parentCategory, "parentCategory");
         binder.bind(catImage, "catImage");
 
@@ -151,26 +176,35 @@ public class CrudFormBuilder {
         };
     }
 
-    public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor() {
+    public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalWardRepository wardRepository) {
         TextField warehouseName = new TextField("Store Name");
         warehouseName.setPlaceholder("Enter Store Name");
         warehouseName.getElement().setAttribute(COL_SPAN, "2");
 
+        TextField warehouseCode = new TextField("Warehouse Code");
+
         TextField phoneNumber = new TextField("Contact no");
-        phoneNumber.setAllowedCharPattern("^[0-9]*$");
+        phoneNumber.setAllowedCharPattern("[0-9()+-]");
         phoneNumber.setPlaceholder("Enter Contact No");
         phoneNumber.getElement().setAttribute(COL_SPAN, "2");
 
         TextField addressLine1 = new TextField("Address Line 1");
         TextField addressLine2 = new TextField("Address Line 2");
+        TextField landMark = new TextField("Landmark");
 
-        FormLayout form = new FormLayout(warehouseName, phoneNumber, addressLine1, addressLine2);
+        ComboBox<PostalWard> ward = new ComboBox<>("Select Ward");
+        ward.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(wardRepository));
+
+        FormLayout form = new FormLayout(warehouseName, warehouseCode, phoneNumber, addressLine1, addressLine2, landMark, ward);
         BeanValidationBinder<Warehouse> binder = new BeanValidationBinder<>(Warehouse.class);
 
         binder.bind(warehouseName, "name");
-        binder.forField(phoneNumber).bind("addressPhoneNo");
-        binder.forField(addressLine1).bind("addressLine1");
-        binder.forField(addressLine2).bind("addressLine2");
+        binder.bind(warehouseCode, "code");
+        binder.bind(phoneNumber, "address.addressPhoneNo");
+        binder.bind(addressLine1, "address.addressLine1");
+        binder.bind(addressLine2, "address.addressLine2");
+        binder.bind(landMark, "address.landmark");
+        binder.bind(ward, "address.ward");
 
         form.getElement().getStyle().set("padding", "20px");
 
@@ -192,17 +226,18 @@ public class CrudFormBuilder {
         EmailField contactPersonEmail = new EmailField("Email");
         contactPersonEmail.setPlaceholder("Enter Contact Person Email");
 
-        IntegerField contactPersonMobile = new IntegerField("Contact no");
-        contactPersonMobile.setPlaceholder("Enter Contact No");
-        contactPersonMobile.getElement().setAttribute(COL_SPAN, "2");
+        TextField phoneNumber = new TextField("Contact no");
+        phoneNumber.setAllowedCharPattern("[0-9()+-]");
+        phoneNumber.setPlaceholder("Enter Contact No");
+        phoneNumber.getElement().setAttribute(COL_SPAN, "2");
 
-        FormLayout form = new FormLayout(companyName, contactPersonName, contactPersonEmail, contactPersonMobile);
+        FormLayout form = new FormLayout(companyName, contactPersonName, contactPersonEmail, phoneNumber);
         BeanValidationBinder<Vendor> binder = new BeanValidationBinder<>(Vendor.class);
 
         binder.bind(companyName, "companyName");
         binder.forField(contactPersonName).bind("contactPersonName");
         binder.forField(contactPersonEmail).bind("contactPersonEmail");
-        binder.forField(contactPersonMobile).withConverter(new VSIntegerToStringConverter()).bind("contactPersonMobile");
+        binder.forField(phoneNumber).bind("contactPersonMobile");
 
         form.getElement().getStyle().set("padding", "20px");
 
@@ -224,18 +259,16 @@ public class CrudFormBuilder {
         tax.getElement().setAttribute(COL_SPAN, "2");
         tax.setSuffixComponent(UIUtils.createLabel(FontSize.M, "%"));
 
-        TextField uiOrder = new TextField("UI Order");
+        IntegerField uiOrder = new IntegerField("UI Order");
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
-        uiOrder.setPattern("^[0-9]*$");
-        uiOrder.setPreventInvalidInput(true);
 
         FormLayout form = new FormLayout(name, tax, uiOrder);
         BeanValidationBinder<TaxClass> binder = new BeanValidationBinder<>(TaxClass.class);
 
         binder.bind(name, "name");
         binder.bind(tax, "tax");
-        binder.forField(uiOrder).withConverter(new VSStringToIntegerConverter("Please enter UI order")).bind("uiOrder");
+        binder.bind(uiOrder, "uiOrder");
 
         form.getElement().getStyle().set("padding", "20px");
 
@@ -252,17 +285,15 @@ public class CrudFormBuilder {
         name.setPlaceholder("Enter Unit Name");
         name.getElement().setAttribute(COL_SPAN, "2");
 
-        TextField uiOrder = new TextField("UI Order");
+        IntegerField uiOrder = new IntegerField("UI Order");
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
-        uiOrder.setPattern("^[0-9]*$");
-        uiOrder.setPreventInvalidInput(true);
 
         FormLayout form = new FormLayout(name, uiOrder);
         BeanValidationBinder<ProductUnit> binder = new BeanValidationBinder<>(ProductUnit.class);
 
         binder.bind(name, "unit");
-        binder.forField(uiOrder).withConverter(new VSStringToIntegerConverter("Please enter UI order")).bind("uiOrder");
+        binder.bind(uiOrder, "uiOrder");
 
         form.getElement().getStyle().set("padding", "20px");
 
@@ -283,7 +314,7 @@ public class CrudFormBuilder {
         MultiSelectComboBox<ProductAttributeItem> items = new MultiSelectComboBox<>();
         items.setLabel("Select Attribute Item");
         items.getElement().setAttribute(COL_SPAN, "2");
-        items.setDataProvider(AbstractEntityBackendDataProvider.createInstanceStringFilter(itemRepo));
+        items.setItems(CommonUtils.iterableToList(itemRepo.findAll()));
         items.setItemLabelGenerator(ProductAttributeItem::getName);
 
         Button newItemButton = UIUtils.createPrimaryButton("Create New Item");
@@ -291,7 +322,13 @@ public class CrudFormBuilder {
             EntityEditor<ProductAttributeItem> productItemEditor = EntityEditor.createEntityEditor(
                     buildProductAttributeItemCrudEditor(itemRepo), itemRepo,
                     "Attribute Item", ProductAttributeItem.class);
-            productItemEditor.createNew();
+            productItemEditor.createNewInDialog();
+            productItemEditor.addSaveSuccessCallback(newValue -> {
+                Set<ProductAttributeItem> newSelected = new HashSet<>(items.getSelectedItems());
+                newSelected.add(newValue);
+                items.setItems(CommonUtils.iterableToList(itemRepo.findAll()));
+                items.setValue(newSelected);
+            });
         });
 
         FormLayout form = new FormLayout(name, items, newItemButton);
@@ -344,18 +381,16 @@ public class CrudFormBuilder {
         name.setPlaceholder("Enter Attribute Item Name");
         name.getElement().setAttribute(COL_SPAN, "2");
 
-        TextField uiOrder = new TextField("UI Order");
+        IntegerField uiOrder = new IntegerField("UI Order");
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
-        uiOrder.setPattern("^[0-9]*$");
-        uiOrder.setPreventInvalidInput(true);
-        uiOrder.setValue((getMaxUIOrder(itemRepo) + 1) + "");
+        uiOrder.setValue((getMaxUIOrder(itemRepo) + 1));
 
         FormLayout form = new FormLayout(name, uiOrder);
         BeanValidationBinder<ProductAttributeItem> binder = new BeanValidationBinder<>(ProductAttributeItem.class);
 
         binder.bind(name, "name");
-        binder.forField(uiOrder).withConverter(new VSStringToIntegerConverter("Please enter UI order")).bind("uiOrder");
+        binder.bind(uiOrder, "uiOrder");
 
         form.getElement().getStyle().set("padding", "20px");
 

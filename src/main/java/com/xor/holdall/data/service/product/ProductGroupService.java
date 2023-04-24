@@ -2,18 +2,23 @@ package com.xor.holdall.data.service.product;
 
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
+import com.xor.holdall.data.model.inventory.InventoryTransaction;
+import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
+import com.xor.holdall.data.model.product.WarehouseOpeningStock;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
+import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.repository.product.ProductRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.utils.AppConstants;
-import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -21,22 +26,23 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
     private final ProductGroupRepository _repo;
     private final ProductCategoryRepository catRepo;
     private final ProductRepository productRepo;
+
+    private final InventoryTransactionRepository inventoryTransactionRepository;
+
     private ProductCategory uncategorized;
 
     protected ProductGroupService(ProductGroupRepository repo, ProductCategoryRepository categoryRepo,
-                                  ProductRepository productRepo) {
+                                  ProductRepository productRepo, InventoryTransactionRepository inventoryTransactionRepository) {
         super(repo);
         this._repo = repo;
         this.catRepo = categoryRepo;
         this.productRepo = productRepo;
+        this.inventoryTransactionRepository = inventoryTransactionRepository;
         addBeforeSaveCallback(this::beforeSave);
+        addAfterSaveCallback(this::afterSave);
     }
 
     private void beforeSave(ProductGroup save) {
-        if (save.getSku() == "FX-PT-BG" || save.getSku() == "FX-SS-NB") {
-            System.out.println();
-        }
-
         if (CollectionUtils.isEmpty(save.getProductCategory())) {
             uncategorized = getUncategorized();
             HashSet<ProductCategory> cats = new HashSet<>();
@@ -63,6 +69,42 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
 
         }
     }
+
+    private void afterSave(ProductGroup save) {
+        if (CollectionUtils.isEmpty(save.getVariations())) {
+            if (CollectionUtils.isNotEmpty(save.getOpeningStock())) {
+                save.getOpeningStock().forEach(opening -> {
+                    createOpeningTransactionFor(save, opening);
+                });
+            }
+        } else {
+            save.getVariations().forEach(productVariation -> {
+                if (CollectionUtils.isNotEmpty(productVariation.getOpeningStock())) {
+                    productVariation.getOpeningStock().forEach(warehouseOpeningStock -> {
+                        createOpeningTransactionFor(productVariation, warehouseOpeningStock);
+                    });
+                }
+            });
+        }
+
+    }
+
+    private void createOpeningTransactionFor(Product product, WarehouseOpeningStock openingStock) {
+        if (Objects.nonNull(openingStock.getStock()) && openingStock.getStock() > 0) {
+            InventoryTransaction transaction = inventoryTransactionRepository.findByReferenceId(product.getId());
+            if (Objects.isNull(transaction)) {
+                transaction = new InventoryTransaction();
+                transaction.setProduct(product);
+                transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_OPENING);
+                transaction.setReferenceId(product.getId());
+                transaction.setWarehouse(openingStock.getWarehouse());
+                transaction.setCreationDate(LocalDate.now());
+            }
+            transaction.setQuantity(openingStock.getStock());
+            inventoryTransactionRepository.save(transaction);
+        }
+    }
+
 
     public ProductCategory getUncategorized() {
         ProductCategory category = catRepo.findByCategory(AppConstants.UNCATEGORIZED_CAT_NAME);

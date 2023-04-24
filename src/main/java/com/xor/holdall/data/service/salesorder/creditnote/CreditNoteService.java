@@ -1,7 +1,6 @@
 package com.xor.holdall.data.service.salesorder.creditnote;
 
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
-import com.xor.holdall.data.model.postal.PostalState;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNote;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteCreditApply;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteItem;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 
 @Service
@@ -27,7 +25,7 @@ public class CreditNoteService extends AbstractEntityFilterableCrudService<Credi
     private final CreditNoteRefundRepository creditNoteRefundRepository;
 
     public CreditNoteService(CreditNoteRepository repo, CreditNoteCreditApplyRepository creditApplyRepository,
-            CreditNoteRefundRepository creditNoteRefundRepository) {
+                             CreditNoteRefundRepository creditNoteRefundRepository) {
         super(repo);
         this._repo = repo;
         this.creditApplyRepository = creditApplyRepository;
@@ -79,24 +77,7 @@ public class CreditNoteService extends AbstractEntityFilterableCrudService<Credi
     }
 
     private Double calculateTax(CreditNote creditNote) {
-        PostalState billingState = creditNote.getForReturn().getForOrder().getBillingAddress().getState();
-        if (billingState != PostalState.MAHARASHTRA) {
-            return caculateIGST(creditNote);
-        } else {
-            Map<Double, Double> totalsMap = getTotals(creditNote);
-            Double finalTax = 0d;
-
-            Iterator<Entry<Double, Double>> iterator = totalsMap.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Entry<Double, Double> entry = iterator.next();
-                Double taxPercent = entry.getKey() / 2;
-                Double halfTax = (entry.getValue() * (taxPercent / 100));
-                Double taxAmount = Math.round(halfTax * 100) / 100d;
-                finalTax += (taxAmount * 2);
-            }
-
-            return finalTax;
-        }
+        return caculateIGST(creditNote);
     }
 
     private Map<Double, Double> getTotals(CreditNote creditNote) {

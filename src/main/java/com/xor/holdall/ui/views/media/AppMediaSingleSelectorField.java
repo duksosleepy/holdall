@@ -33,9 +33,8 @@ public class AppMediaSingleSelectorField extends CustomField<AppMedia> implement
 
     private void setupLayout(AppMediaService mediaService) {
         mediaSelectorSingle = new AppMediaSelectorSingle(mediaService);
-        FlexBoxLayout layout = new FlexBoxLayout();
-        layout.setFlexDirection(FlexDirection.COLUMN);
-        layout.addClassNames("gap-m", "p-m");
+        Div layout = new Div();
+        layout.addClassNames("flex","flex-col", "gap-m", "p-m", "bg-base", "shadow-s", "border", "border-contrast-20", "rounded-s","items-center", "justify-center");
         noData.addClassNames("no-data-notice", "mt-m");
         noData.add(new H4("Select Image"));
         preview.getStyle().set("max-width", "160px");
@@ -84,6 +83,7 @@ public class AppMediaSingleSelectorField extends CustomField<AppMedia> implement
             }
         } else {
             preview.setSrc("/images/no-image.png");
+            mediaSelectorSingle.clear();
         }
 
         removeImage.setVisible(Objects.nonNull(value));

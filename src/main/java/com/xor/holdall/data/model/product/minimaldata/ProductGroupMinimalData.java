@@ -4,6 +4,8 @@ import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.holdall.data.model.media.AppMedia;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
+import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
@@ -53,7 +55,12 @@ public class ProductGroupMinimalData {
     @Nonnull
     private String categoryStr = "";
 
-    public ProductGroupMinimalData(ProductGroup fromGroup) {
+    public ProductGroupMinimalData(ProductGroup fromGroup, long warehouseId, InventoryTransactionRepository transactionRepository) {
+        fromGroup = EComAppUtils.setAvailableInventoryToProductGroup(fromGroup, warehouseId, transactionRepository);
+        if (Objects.isNull(fromGroup)) {
+            return;
+        }
+
         this.id = fromGroup.getId();
         this.featuredImage = fromGroup.getFeaturedImage();
         this.name = fromGroup.getName();

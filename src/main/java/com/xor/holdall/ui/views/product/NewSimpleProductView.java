@@ -71,6 +71,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
     private TextArea description;
     private NumberField price;
+    private NumberField maxQuantitySingleOrder;
     private ComboBox<TaxClass> taxClass;
     private AppMediaSingleSelectorField featuredImage;
     private AppMediaMultiSelectorField imgGallery;
@@ -135,6 +136,8 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
         price = new NumberField("Price");
 
+        maxQuantitySingleOrder = new NumberField("Maximum quantity can be purchased in single order");
+
         taxClass = new ComboBox<>("Tax Class");
         taxClass.setPlaceholder("Select Tax Class");
         taxClass.setItemLabelGenerator(TaxClass::getName);
@@ -181,7 +184,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         Div container = new Div(inner1, inner2);
         container.addClassNames("flex", "flex-col", "mt-l");
 
-        FormLayout salesInfoForm = new FormLayout(price, taxClass);
+        FormLayout salesInfoForm = new FormLayout(price, maxQuantitySingleOrder, taxClass);
         inner1.add(UIUtils.createH3Label("Sales Information"));
         inner1.add(salesInfoForm);
 
@@ -235,6 +238,9 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         Div sidebar = new Div();
         sidebar.addClassNames("page-sidebar", "flex", "flex-col", "overflow-auto");
 
+        Label featuredImageLabel = UIUtils.createH3Label("Featured Image");
+        featuredImageLabel.addClassNames("mb-l", "mt-m");
+
         Label imgGalleryLabel = UIUtils.createH3Label("Image Gallary");
         imgGalleryLabel.addClassNames("mb-l", "mt-m");
 
@@ -242,7 +248,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 //                new Div(imgGalleryLabel,
 //                        imgGallery),
 //                createHr(), new Div(UIUtils.createH3Label("Size Guide"), sizeGuide), createHr());
-        sidebar.add(new Div(UIUtils.createH3Label("Featured Image"), featuredImage), createHr(),
+        sidebar.add(new Div(featuredImageLabel, featuredImage), createHr(),
                 new Div(imgGalleryLabel,
                         imgGallery), createHr());
 

@@ -4,7 +4,7 @@ import {BeforeEnterObserver, PreventAndRedirectCommands, Router, RouterLocation}
 import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
 import {ProductEndpoint} from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
-import {localCart} from 'Frontend/stores/local-cart';
+import {customerCart} from 'Frontend/stores/customer-cart';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {View} from 'Frontend/view';
 import {html} from 'lit';
@@ -19,7 +19,7 @@ export class CartView extends View implements BeforeEnterObserver {
     invalidCartMessage: string[] = [];
 
     render() {
-        if (!localCart.userCart.size || localCart.userCart.size <= 0) {
+        if (!customerCart.userCart.size || customerCart.userCart.size <= 0) {
             return html`
                 <div class="container">
                     <div class="m-xl">
@@ -28,15 +28,15 @@ export class CartView extends View implements BeforeEnterObserver {
                 </div>`;
         }
 
-        var userCart = Array.from(localCart.userCart.values());
-        var subTotal: number = localCart.calculateCartSubtotal();
-        var discount: number = localCart.calculateCartDiscount();
-        var shipping: number = localCart.calculateShipping();
-        var totalTax: number = localCart.calculateTotalTax();
-        var total: number = subTotal + shipping + totalTax - discount;
+        let userCart = Array.from(customerCart.userCart.values());
+        let subTotal: number = customerCart.calculateCartSubtotal();
+        let discount: number = customerCart.calculateCartDiscount();
+        let shipping: number = customerCart.calculateShipping();
+        let totalTax: number = customerCart.calculateTotalTax();
+        let total: number = subTotal + shipping + totalTax - discount;
         total = CommonUIUtils.roundUpTwoDecimals(total);
 
-        var invalidMessage = Array.from(this.invalidCartMessage.values());
+        let invalidMessage = Array.from(this.invalidCartMessage.values());
 
         return html`
             <div class="container featured-products ${this.cartValid ? 'hidden' : ''}">
@@ -62,9 +62,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                 salePrice =
                                         cartItem.variation != undefined ? cartItem.variation?.price.price! : cartItem.product.price.price!;
                                 let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
-                                let availableStk = hasVariation
-                                        ? cartItem.variation?.availableStock!
-                                        : cartItem.product.availableStock!;
+
                                 let variationNames = '';
                                 if (hasVariation) {
                                     for (let index = 0; index < cartItem.variation!.attributeItems!.length; index++) {
@@ -81,10 +79,10 @@ export class CartView extends View implements BeforeEnterObserver {
                                         <a href=${'/product-view/' + cartItem.product.id} target="_blank"
                                            rel="noopener noreferrer">
                                             <img
-                                                    src="${'app_uploads/media/' +
-                                                    (cartItem.product.featuredImage
-                                                            ? cartItem.product.featuredImage!.mediaPath!.replace(/^.*[\\\/]/, '')
-                                                            : '/images/no-image.png')}"
+                                                    src="${
+                                                            (cartItem.product.featuredImage
+                                                                    ? 'app_uploads/media/' + cartItem.product.featuredImage!.mediaPath!.replace(/^.*[\\\/]/, '')
+                                                                    : '/images/no-image.png')}"
                                                     alt=""
                                             />
                                         </a>
@@ -102,10 +100,9 @@ export class CartView extends View implements BeforeEnterObserver {
                                                     value="${cartItem.quantity}"
                                                     has-controls
                                                     min="0"
-                                                    max=${availableStk}
                                                     @value-changed=${(evt: CustomEvent) => {
                                                         if (+evt.detail.value != cartItem.quantity) {
-                                                            localCart.updateCartItem(cartItem, +evt.detail.value);
+                                                            customerCart.updateCartItem(cartItem, +evt.detail.value);
                                                             this.checkIfCartValid();
                                                         }
                                                     }}
@@ -114,7 +111,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                                 <vaadin-button
                                                         theme="tertiary-inline error"
                                                         class="mt-s cursor-pointer"
-                                                        @click=${() => localCart.removeItemFromCart(cartItem)}
+                                                        @click=${() => customerCart.removeItemFromCart(cartItem)}
                                                 >Delete Item
                                                 </vaadin-button
                                                 >
@@ -123,13 +120,13 @@ export class CartView extends View implements BeforeEnterObserver {
                                         <div class="text-right">
                                             <span class="text-l text-primary mr-xs">${cartItem.quantity}</span><span
                                                 class="text-xs">x</span
-                                        ><span class="text-l ml-xs">₹${salePrice}</span>
+                                        ><span class="text-l ml-xs">₫${salePrice}</span>
                                             =
-                                            <span class="text-l ml-xs">₹${salePrice * cartItem.quantity}</span>
+                                            <span class="text-l ml-xs">₫${salePrice * cartItem.quantity}</span>
                                             <br/>
                                                 <!-- <span class="text-s ml-xs text-secondary"
                       >Including GST at ${tax.tax}% =
-                      ₹${salePrice * cartItem.quantity + salePrice * cartItem.quantity * (tax.tax / 100)}</span
+                      ₫${salePrice * cartItem.quantity + salePrice * cartItem.quantity * (tax.tax / 100)}</span
                     > -->
                                         </div>
                                     </li>`;
@@ -140,33 +137,33 @@ export class CartView extends View implements BeforeEnterObserver {
                         <h3>CART TOTALS</h3>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Subtotal</h5>
-                            <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(subTotal)}</span>
+                            <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal)}</span>
                         </div>
                             <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
               <h5 class="flex-1">Discount</h5>
-              <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(discount)}</span>
+              <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(discount)}</span>
             </div> -->
                             <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
               <h5 class="flex-1">Your Total</h5>
               <span class="text-m text-secondary"
-                >₹${CommonUIUtils.createTrimedDisplayAmount(subTotal - discount)}</span
+                >₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal - discount)}</span
               >
             </div> -->
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Shipping</h5>
                             <span class="text-m text-secondary"
-                            >${shipping <= 0 ? 'Free Shipping: ₹0' : 'Flat rate: ₹' + shipping}</span
+                            >${shipping <= 0 ? 'Free Shipping: ₫0' : 'Flat rate: ₫' + shipping}</span
                             >
                         </div>
-                        <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                            <h5 class="flex-1">Total GST</h5>
-                            <span class="text-m text-secondary">₹${CommonUIUtils.createTrimedDisplayAmount(totalTax)}</span>
-                        </div>
+                            <!--<div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
+                            <h5 class="flex-1">Total Tax</h5>
+                            <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(totalTax)}</span>
+                        </div>-->
                         <div class="flex flex-row mt-l pb-s">
                             <h3 class="flex-1">Total</h3>
-                                <!-- <span class="text-m text-primary">${'₹' + CommonUIUtils.createTrimedDisplayAmount(total)}
+                                <!-- <span class="text-m text-primary">${'₫' + CommonUIUtils.createTrimmedDisplayAmount(total)}
                                 </span> -->
-                            <span class="text-m text-primary">${'₹' + total}</span>
+                            <span class="text-m text-primary">${'₫' + total}</span>
                         </div>
                         <vaadin-button
                                 class="w-full mt-l rounded-l"
@@ -189,17 +186,27 @@ export class CartView extends View implements BeforeEnterObserver {
     }
 
     async checkIfCartValid() {
-        var userCart = Array.from(localCart.userCart.values());
-        var valid = true;
+        let userCart = Array.from(customerCart.userCart.values());
+        let valid = true;
         this.invalidCartMessage = [];
 
         for (let index = 0; index < userCart.length; index++) {
             const cartItem = userCart[index];
-            var hasVariation = cartItem.variation != undefined;
-            var isAvailableForBackOrder = this.isAvailableForBackOrder(hasVariation ? cartItem.variation! : cartItem.product);
-            var currentStock = await this.fetchProductStock(hasVariation ? cartItem.variation?.id! : cartItem.product.id!);
+            let hasVariation = cartItem.variation != undefined;
+            let product = hasVariation ? cartItem.variation! : cartItem.product;
+            let isAvailableForBackOrder = this.isAvailableForBackOrder(hasVariation ? cartItem.variation! : cartItem.product);
+            let currentStock = await this.fetchProductStock(hasVariation ? cartItem.variation?.id! : cartItem.product.id!);
 
-            if (!isAvailableForBackOrder && currentStock < cartItem.quantity) {
+            if (product.maxQuantitySingleOrder && product.maxQuantitySingleOrder > 0) {
+                if (cartItem.quantity > product.maxQuantitySingleOrder) {
+                    valid = false;
+                    this.invalidCartMessage.push(
+                        'Maximum of ' + product.maxQuantitySingleOrder + ' quantity allowed for ' + cartItem.product.name + ' in single order'
+                    );
+                }
+            }
+
+            if (valid && !isAvailableForBackOrder && currentStock < cartItem.quantity) {
                 valid = false;
                 this.invalidCartMessage.push(
                     cartItem.quantity +
@@ -216,7 +223,7 @@ export class CartView extends View implements BeforeEnterObserver {
     }
 
     async fetchProductStock(id: number) {
-        var current = await ProductEndpoint.getAvailableQuantity(id);
+        let current = await ProductEndpoint.getAvailableQuantity(id, appStore.warehouseId);
         return current ? current : 0;
     }
 

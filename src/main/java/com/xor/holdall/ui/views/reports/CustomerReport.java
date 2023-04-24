@@ -35,17 +35,17 @@ import javax.annotation.security.RolesAllowed;
 @Tag("course-view")
 @Route(value = AppConstants.PAGE_CUSTOMER_REPORT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_CUSTOMER_REPORT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER })
+        SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class CustomerReport extends Div {
 
+    private final transient ReportExcelWriter excelWriter;
+    private final CustomerService customerService;
     private Grid<Customer> grid;
     private Button exportButton;
     private TextField searchField;
     private AbstractEntityBackendDataProvider<Customer, CustomerFilters> dataProvider;
-    private final transient ReportExcelWriter excelWriter;
-    private final CustomerService customerService;
 
     @Autowired
     public CustomerReport(CustomerService customerService, ReportExcelWriter excelWriter) {
@@ -87,7 +87,7 @@ public class CustomerReport extends Div {
         grid.setDataProvider(dataProvider);
         grid.addColumn(Customer::getName).setHeader("Name");
         grid.addColumn(Customer::getMobileNo).setHeader("Mobile No");
-        grid.addColumn(Customer::getRoles).setHeader("Role");
+//        grid.addColumn("CUSTOMER").setHeader("Role");
         grid.addComponentColumn(customer -> {
             if (customer.getParentBusiness() != null) {
                 return new Span("Business");

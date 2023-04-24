@@ -14,9 +14,12 @@ import javax.annotation.security.RolesAllowed;
 @Tag("sale-report-view")
 @Route(value = AppConstants.PAGE_SALES_REPORT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_SALES_REPORT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
-                SystemUserDefaultRoles.STR_ROLE_EDITOR,
-                SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR })
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN,
+        SystemUserDefaultRoles.STR_ROLE_EDITOR,
+        SystemUserDefaultRoles.STR_ROLE_VIEWER,
+        SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+        SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER,
+        SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 @JsModule("./views/admin/dashboard/sale-report-view.ts")
 public class SalesReportView extends LitTemplate {
 

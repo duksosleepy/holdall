@@ -12,32 +12,31 @@ import java.util.List;
 
 @Repository
 public interface CustomerRepository extends GWPagingSortingAndSearchRepo<Customer, Long> {
-    /** name + role **/
-    @Query("select u from Customer u where ((CONCAT(TRIM(u.firstName), ' ', TRIM(u.lastName)) like %?1%) or u.username like %?1% or u.mobileNo like %?1%) and u.id in (select apur.user.id from AppUserRole apur where apur.role in ?2)")
-    public List<Customer> findDistinctByFilters(String filter, List<String> roles);
 
-    /** name + role **/
-    @Query("select u from Customer u where ((CONCAT(TRIM(u.firstName), ' ', TRIM(u.lastName)) like %?1%) or u.username like %?1% or u.mobileNo like %?1%) and u.id in (select apur.user.id from AppUserRole apur where apur.role in ?2)")
-    public Page<Customer> findDistinctByFilters(String filter, List<String> roles, Pageable pageable);
+    public Customer findByUserAccountId(Long id);
 
-    /** only roles **/
-    @Query("select u from Customer u where u.id in (select apurd.user.id from AppUserRole apurd where apurd.role in ?1)")
-    public Page<Customer> findDistinctByRoleRoleIn(List<String> roles, Pageable pageable);
+    /**
+     * name + email + mobile
+     **/
+    @Query("select u from Customer u where ((CONCAT(TRIM(u.firstName), ' ', TRIM(u.lastName)) like %?1%) or u.email like %?1% or u.mobileNo like %?1%)")
+    public List<Customer> findDistinctByFilters(String filter);
 
-    /** only roles **/
-    @Query("select u from Customer u where u.id in (select apurd.user.id from AppUserRole apurd where apurd.role in ?1)")
-    public List<Customer> findDistinctByRoleRoleIn(List<String> roles);
+    /**
+     * name + email + mobile and pageable
+     **/
+    @Query("select u from Customer u where ((CONCAT(TRIM(u.firstName), ' ', TRIM(u.lastName)) like %?1%) or u.email like %?1% or u.mobileNo like %?1%)")
+    public Page<Customer> findDistinctByFilters(String filter, Pageable pageable);
 
-    /** name + role **/
-    @Query("select count(u) from Customer u where ((CONCAT(TRIM(u.firstName), ' ', TRIM(u.lastName)) like %?1%) or u.username like %?1% or u.mobileNo like %?1%) and u.id in (select apurd.user.id from AppUserRole apurd where apurd.role in ?2)")
-    public long countDistinctByUsernameNameAndRoles(String username, List<String> roles);
+    /**
+     * count by name + email + mobile
+     **/
+    @Query("select count(u) from Customer u where ((CONCAT(TRIM(u.firstName), ' ', TRIM(u.lastName)) like %?1%) or u.email like %?1% or u.mobileNo like %?1%)")
+    public long countDistinctByUsername(String username);
 
-    /** only roles **/
-    @Query("select count(u) from Customer u where u.id in (select apurd.user.id from AppUserRole apurd where apurd.role in ?1)")
-    public long countDistinctByRoleRoleIn(List<String> roles);
-
-    /** total by roles and regn date **/
-    @Query("select count(u) from Customer u where u.id in (select apurd.user.id from AppUserRole apurd where apurd.role in ?1) and u.creationDate between ?2 and ?3")
-    public Long countDistinctByRoleRoleInAndRegDate(List<String> roles, LocalDateTime startDate, LocalDateTime endDate);
+    /**
+     * total registration date
+     **/
+    @Query("select count(u) from Customer u where u.creationDate between ?1 and ?2")
+    public Long countDistinctByRegDate(LocalDateTime startDate, LocalDateTime endDate);
 
 }

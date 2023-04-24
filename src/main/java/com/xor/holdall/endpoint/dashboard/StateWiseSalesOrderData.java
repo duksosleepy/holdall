@@ -1,7 +1,7 @@
 package com.xor.holdall.endpoint.dashboard;
 
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
-import com.xor.holdall.data.model.postal.PostalState;
+import com.xor.holdall.data.model.postal.PostalWard;
 import dev.hilla.Nonnull;
 
 import javax.persistence.EnumType;
@@ -12,7 +12,7 @@ public class StateWiseSalesOrderData extends AbstractEntity
 
     @Enumerated(EnumType.STRING)
     @Nonnull
-    private PostalState state;
+    private PostalWard ward;
 
     @Nonnull
     private Double totoalValue = 0d;
@@ -23,19 +23,19 @@ public class StateWiseSalesOrderData extends AbstractEntity
     public StateWiseSalesOrderData() {
     }
 
-    public StateWiseSalesOrderData(PostalState state, Double totoalValue,
-            String totoalAsCurrency) {
-        this.state = state;
-        this.totoalValue = totoalValue != null ? totoalValue : 0d;
-        this.totoalAsCurrency = totoalAsCurrency;
+    public StateWiseSalesOrderData(PostalWard ward, Double totalValue,
+                                   String totalAsCurrency) {
+        this.ward = ward;
+        this.totoalValue = totalValue != null ? totalValue : 0d;
+        this.totoalAsCurrency = totalAsCurrency;
     }
 
-    public PostalState getState() {
-        return this.state;
+    public PostalWard getWard() {
+        return this.ward;
     }
 
-    public void setState(PostalState state) {
-        this.state = state;
+    public void setWard(PostalWard ward) {
+        this.ward = ward;
     }
 
     public Double getTotoalValue() {

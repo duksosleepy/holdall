@@ -1,11 +1,10 @@
-import PostalState from 'Frontend/generated/com/xor/holdall/data/model/postal/PostalState';
 import ProductGroup from 'Frontend/generated/com/xor/holdall/data/model/product/ProductGroup';
-import ExchangeCartItem from 'Frontend/generated/com/xor/holdall/data/model/salesorder/exchange/ExchangeCartItem';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import SalesOrderItem from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderItem';
 import CartItem from 'Frontend/generated/com/xor/holdall/data/model/user/customer/cart/CartItem';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {makeAutoObservable} from 'mobx';
+import ExchangeCartItem from "Frontend/generated/com/xor/holdall/data/model/saleexchange/ExchangeCartItem";
 
 export class AdminExchangeCart {
     adminExchangeCart: Set<ExchangeCartItem> = new Set();
@@ -104,15 +103,8 @@ export class AdminExchangeCart {
                 let soItem = exchangeCartItem.soItem;
                 let taxAmount = 0;
                 let currentState = exchangeCartItem.soItem.billingState;
-
-                if (currentState === PostalState.MAHARASHTRA) {
-                    let taxPercent = soItem.tax! / 2;
-                    let itemTax: number = CommonUIUtils.roundUpTwoDecimals(soItem.price! * (taxPercent / 100));
-                    taxAmount = itemTax + itemTax;
-                } else {
-                    let itemTax: number = soItem.price! * (soItem.tax! / 100);
-                    taxAmount = CommonUIUtils.roundUpTwoDecimals(itemTax);
-                }
+                let itemTax: number = soItem.price! * (soItem.tax! / 100);
+                taxAmount = CommonUIUtils.roundUpTwoDecimals(itemTax);
 
                 cartDiscount += (soItem.price! + taxAmount) * (exchangeCartItem.quantity ? exchangeCartItem.quantity : 0);
             }
@@ -127,10 +119,6 @@ export class AdminExchangeCart {
         }
 
         let totalsMap: Map<number, number> = new Map();
-        let currentState = this.originalOrder.customer!.parentBusiness
-            ? this.originalOrder.customer!.parentBusiness.billingAddress?.state
-            : this.originalOrder.customer!.billingAddress?.state;
-
         this.adminExchangeCart.forEach((exchangeCartItem) => {
             if (!exchangeCartItem.selectedForExchange) {
                 return;
@@ -165,14 +153,8 @@ export class AdminExchangeCart {
 
         let cartTax = 0;
         totalsMap.forEach((value: number, key: number) => {
-            if (currentState === PostalState.MAHARASHTRA) {
-                let taxPercent = key / 2;
-                let keyTax: number = CommonUIUtils.roundUpTwoDecimals(value * (taxPercent / 100));
-                cartTax += keyTax + keyTax;
-            } else {
-                let keyTax: number = value * (key / 100);
-                cartTax += CommonUIUtils.roundUpTwoDecimals(keyTax);
-            }
+            let keyTax: number = value * (key / 100);
+            cartTax += CommonUIUtils.roundUpTwoDecimals(keyTax);
         });
 
         return cartTax;

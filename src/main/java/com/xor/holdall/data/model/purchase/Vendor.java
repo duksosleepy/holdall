@@ -14,7 +14,7 @@ import javax.validation.constraints.Size;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"vendorName", "contactPersonName", "contactPersonEmail", "contactPersonMobile"}, defaultSortProperties = {
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"companyName", "contactPersonName", "contactPersonEmail", "contactPersonMobile"}, defaultSortProperties = {
         "companyName"}, defaultSortDirection = Sort.Direction.DESC)
 public class Vendor extends AuditableEntity {
 

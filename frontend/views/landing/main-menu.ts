@@ -8,7 +8,7 @@ import ProductCategory from 'Frontend/generated/com/xor/holdall/data/model/produ
 import {ProductCategoryEndpoint} from 'Frontend/generated/endpoints';
 import {isLoggedIn, logout} from 'Frontend/login/auth';
 import {appStore} from 'Frontend/stores/app-store';
-import {localCart} from 'Frontend/stores/local-cart';
+import {customerCart} from 'Frontend/stores/customer-cart';
 import {AppComponent} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
@@ -31,8 +31,8 @@ export class MainMenu extends AppComponent {
 
     render() {
         var cartQuantity = 0;
-        if (localCart.userCart) {
-            localCart.userCart.forEach((cartItem) => {
+        if (customerCart.userCart) {
+            customerCart.userCart.forEach((cartItem) => {
                 cartQuantity += +cartItem.quantity;
             });
         }
@@ -67,15 +67,15 @@ export class MainMenu extends AppComponent {
                                         <a href="/faqs">FAQ</a>
                                     </li>
                                     ${isLoggedIn()
-                                            ? html`
+            ? html`
                                                 <li
                                                         @click="${() => {
-                                                            this.logout();
-                                                        }}"
+                this.logout();
+            }}"
                                                 >
                                                     <a href="#">LOG OUT</a>
                                                 </li>`
-                                            : html``}
+            : html``}
                                 </ul>
                             </div>
                         </div>
@@ -99,13 +99,13 @@ export class MainMenu extends AppComponent {
                                     class="w-full"
                                     placeholder="Search for products"
                                     @value-changed=${(evt: CustomEvent) => {
-                                        this.searchTerm = evt.detail.value;
-                                    }}
+            this.searchTerm = evt.detail.value;
+        }}
                                     @keydown=${(evt: KeyboardEvent) => {
-                                        if (evt.key === 'Enter' && this.searchTerm && this.searchTerm.length > 0) {
-                                            Router.go('/shop/' + this.searchTerm);
-                                        }
-                                    }}
+            if (evt.key === 'Enter' && this.searchTerm && this.searchTerm.length > 0) {
+                Router.go('/shop/' + this.searchTerm);
+            }
+        }}
                             >
                                 <vaadin-icon theme="search-field-icon" class="text-xs" slot="suffix"
                                              icon="vaadin:search"></vaadin-icon>
@@ -114,28 +114,28 @@ export class MainMenu extends AppComponent {
                         <div class="cart-container">
                             <ul class="text-s">
                                 ${appStore.loggedIn
-                                        ? html`
+            ? html`
                                             <li
                                                     class="mt-01"
                                                     @click="${() => {
-                                                        Router.go('my-account');
-                                                    }}"
+                Router.go('my-account');
+            }}"
                                             >
                                                 <span class="text-m">My Account</span>
                                             </li>
 
                                             ${appStore.isBackendUser
-                                                    ? html`
+                ? html`
                                                         <li
                                                                 class="mt-01"
                                                                 @click="${() => {
-                                                                    Router.go('/secured/dashboard');
-                                                                }}"
+                    Router.go('/secured/dashboard');
+                }}"
                                                         >
                                                             <span class="text-m">Dashboard</span>
                                                         </li>`
-                                                    : ''}`
-                                        : html`
+                : ''}`
+            : html`
                                             <li class="mt-01">
                                                 <a aria-label="Login / Register" href="/login-register">LOGIN /
                                                     REGISTER</a>
@@ -146,8 +146,8 @@ export class MainMenu extends AppComponent {
                                     >
                                         <vaadin-icon icon="vaadin:cart"></vaadin-icon>
                                         ${cartQuantity > 0
-                                                ? html`<span class="cart-badge">${cartQuantity}</span>`
-                                                : ''}</a
+            ? html`<span class="cart-badge">${cartQuantity}</span>`
+            : ''}</a
                                     >
                                 </li>
                             </ul>
@@ -155,13 +155,13 @@ export class MainMenu extends AppComponent {
                         <div id="mobile-menu" @click=${() => this.mobileMeuClicked()}>
                             <ul>
                                 ${this.featuredCategories && this.featuredCategories.length > 0
-                                        ? html`
+            ? html`
                                             <li>
                                                 <a class="mmenu-item menu-title">Top Categories</a>
                                                 <ul>
                                                     ${this.featuredCategories.map(
-                                                            (fcat) =>
-                                                                    html`
+                (fcat) =>
+                    html`
                                                                         <li>
                                                                             <a aria-label="Shop category ${fcat.category}"
                                                                                class="mmenu-item"
@@ -169,19 +169,19 @@ export class MainMenu extends AppComponent {
                                                                             >${fcat.category}</a
                                                                             >
                                                                         </li>`
-                                                    )}
+            )}
                                                 </ul>
                                             </li>`
-                                        : ''}
+            : ''}
                             </ul>
 
                             <nav>
-                                ${this.menuCategories && this.menuCategories.length > 0
-                                        ? html`
-                                            <ul>
+                                <ul>
+                                    ${this.menuCategories && this.menuCategories.length > 0
+            ? html`
                                                 ${this.menuCategories.map((cat) => {
-                                                    var subCats = cat.subCategories;
-                                                    return html`
+                var subCats = cat.subCategories;
+                return html`
                                                         <li>
                                                             <a
                                                                     aria-label="Shop category ${cat.category}"
@@ -190,10 +190,10 @@ export class MainMenu extends AppComponent {
                                                             >${cat.category}</a
                                                             >
                                                             ${subCats && subCats.length > 0
-                                                                    ? html`
+                    ? html`
                                                                         <ul>
                                                                             ${subCats.map(
-                                                                                    (subCat) => html`
+                        (subCat) => html`
                                                                                         <li>
                                                                                             <a
                                                                                                     aria-label="Shop category ${subCat?.category}"
@@ -203,18 +203,19 @@ export class MainMenu extends AppComponent {
                                                                                             >
                                                                                         </li>
                                                                                     `
-                                                                            )}
+                    )}
                                                                         </ul>
                                                                     `
-                                                                    : ''}
+                    : ''}
                                                         </li>`;
-                                                })}
+            })}
 
-                                                <li class="menu-title-2-li">
-                                                    <a class="mmenu-item menu-title-2" aria-label="Shop" href="/shop/">Shop</a>
-                                                </li>
-                                            </ul>`
-                                        : ''}
+                                            `
+            : ''}
+                                    <li class="menu-title-2-li">
+                                        <a class="mmenu-item menu-title-2" aria-label="Shop" href="/shop/">Shop</a>
+                                    </li>
+                                </ul>
                             </nav>
                         </div>
                     </div>
@@ -223,7 +224,7 @@ export class MainMenu extends AppComponent {
                 <div class="desktop-menu border-t border-contrast-10">
                     <div class="container main-menu-container">
                         ${this.featuredCategories && this.featuredCategories.length > 0
-                                ? html`
+            ? html`
                                     <ul class="categories">
                                         <li class="categories-container ${expandTopCat ? 'opened' : ''}">
                                             <vaadin-icon icon="lumo:menu"></vaadin-icon>
@@ -231,62 +232,58 @@ export class MainMenu extends AppComponent {
                                             <vaadin-icon icon="lumo:angle-down"></vaadin-icon>
                                             <ul class="sub-menu">
                                                 ${this.featuredCategories.map(
-                                                        (fcat) =>
-                                                                html`
+                (fcat) =>
+                    html`
                                                                     <li
                                                                             @click="${() => {
-                                                                                Router.go('/shop/' + fcat.id);
-                                                                            }}"
+                        Router.go('/shop/' + fcat.id);
+                    }}"
                                                                     >
                                                                         <a href="/shop/${fcat.id}">${fcat.category}</a>
                                                                     </li>`
-                                                )}
+            )}
                                             </ul>
                                         </li>
                                     </ul>`
-                                : ''}
+            : ''}
 
                         <nav>
-                            ${this.menuCategories && this.menuCategories.length > 0
-                                    ? html`
-                                        <ul>
+                            <ul>
+                                ${this.menuCategories && this.menuCategories.length > 0
+            ? html`
                                             ${this.menuCategories.map((cat) => {
-                                                var subCats = cat.subCategories;
-                                                return html`
+                var subCats = cat.subCategories;
+                return html`
                                                     <li
                                                             @click="${() => {
-                                                                Router.go('/shop/' + cat.id);
-                                                            }}"
+                    Router.go('/shop/' + cat.id);
+                }}"
                                                     >
                                                         <h4><a href="/shop/${cat?.id}">${cat.category}</a></h4>
                                                         ${subCats && subCats.length > 0
-                                                                ? html`
+                    ? html`
                                                                     <vaadin-icon icon="lumo:angle-down"></vaadin-icon>
                                                                     <ul class="sub-menu">
                                                                         ${subCats.map(
-                                                                                (subCat) => html`
+                        (subCat) => html`
                                                                                     <li>
                                                                                         <a href="/shop/${subCat?.id}">${subCat?.category}</a>
                                                                                     </li>
                                                                                 `
-                                                                        )}
+                    )}
                                                                     </ul>
                                                                 `
-                                                                : ''}
+                    : ''}
                                                     </li>`;
-                                            })}
-                                            <li>
-                                                <h4>
-                                                    <a aria-label="Shop" href="/shop/">SHOP</a>
-                                                </h4>
-                                            </li>
-                                            <li>
-                                                <h4>
-                                                    <a aria-label="Size Guide" href="/size-guide/">Size Guide</a>
-                                                </h4>
-                                            </li>
-                                        </ul>`
-                                    : ''}
+            })}
+                                        `
+            : ''}
+                                <li>
+                                    <h4>
+                                        <a aria-label="Shop" href="/shop/">SHOP</a>
+                                    </h4>
+                                </li>
+                            </ul>
                         </nav>
                         <div class="menu-special"></div>
                     </div>

@@ -1,27 +1,106 @@
 package com.xor.holdall.endpoint.product;
 
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.holdall.data.model.product.Product;
+import com.xor.holdall.data.model.product.minimaldata.ProductMinimalData;
+import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
+import com.xor.holdall.data.repository.product.ProductRepository;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.product.ProductService;
+import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Endpoint;
+import dev.hilla.Nonnull;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import javax.annotation.Nullable;
+import javax.annotation.security.RolesAllowed;
+import java.util.Objects;
+import java.util.Optional;
 
 @Endpoint
 @AnonymousAllowed
 public class ProductEndpoint {
     private final ProductService service;
 
-    public ProductEndpoint(ProductService service) {
+    private final ProductRepository productRepository;
+
+    private final WarehouseRepository warehouseRepository;
+
+    private final InventoryTransactionRepository inventoryTransactionRepository;
+
+    public ProductEndpoint(ProductService service, ProductRepository productRepository, WarehouseRepository warehouseRepository, InventoryTransactionRepository inventoryTransactionRepository) {
         this.service = service;
+        this.productRepository = productRepository;
+        this.warehouseRepository = warehouseRepository;
+        this.inventoryTransactionRepository = inventoryTransactionRepository;
     }
 
     @AnonymousAllowed
-    public Double getAvailableQuantity(Long productId) {
+    public Double getAvailableQuantity(Long productId, long warehouseId) {
+        warehouseId = EComAppUtils.getWarehouseIdByIdSafe(warehouseRepository, warehouseId);
         Product product = service.findById(productId).orElse(null);
         if (product != null) {
-            return product.getAvailableStock();
+            return EComAppUtils.getAvailableForSaleInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
         }
 
         return 0d;
     }
 
+    @Nonnull
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+    public Page<@Nonnull ProductMinimalData> getMinProductsPaged(@Nonnull String filter, Pageable page) {
+        Warehouse warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
+        assert warehouse != null;
+
+        if (StringUtils.isBlank(filter)) {
+            return EComAppUtils.convertProductToMinData(productRepository.findAll(page), inventoryTransactionRepository, warehouse.getId());
+        }
+
+        try {
+            return EComAppUtils.convertProductToMinData(
+                    productRepository.gwFindByFilter(Optional.of(filter), page, "name", "sku", "barcode"),
+                    inventoryTransactionRepository, warehouse.getId());
+        } catch (UnsupportedFilterTypeException e) {
+            return Page.empty();
+        }
+    }
+
+    @Nonnull
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+    public long countProductsPaged(@Nonnull String filter) {
+        if (StringUtils.isBlank(filter)) {
+            return productRepository.count();
+        }
+
+        try {
+            return productRepository.gwCountByFilter(Optional.of(filter), "name", "sku", "barcode");
+        } catch (UnsupportedFilterTypeException e) {
+            return 0;
+        }
+    }
+
+    @Nullable
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+    public Product getProductInfo(@Nonnull Long id) {
+        Warehouse warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
+        if (Objects.isNull(warehouse)) {
+            return null;
+        }
+
+        var product = productRepository.findById(id).orElse(null);
+        if (Objects.isNull(product)) {
+            return null;
+        }
+
+        long safeWarehouseId = EComAppUtils.getWarehouseIdByIdSafe(warehouseRepository, warehouse.getId());
+        product = EComAppUtils.setAvailableInventoryToProduct(product, safeWarehouseId, inventoryTransactionRepository);
+        assert product != null;
+
+        return product;
+    }
 }

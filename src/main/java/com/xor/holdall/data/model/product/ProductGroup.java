@@ -5,12 +5,14 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import dev.hilla.Nonnull;
-import org.apache.commons.collections4.CollectionUtils;
 import org.hibernate.annotations.SortNatural;
 import org.springframework.data.domain.Sort.Direction;
 
 import javax.annotation.Nullable;
-import javax.persistence.*;
+import javax.persistence.CascadeType;
+import javax.persistence.Entity;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToMany;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -33,9 +35,6 @@ public class ProductGroup extends Product {
     @SortNatural
     private SortedSet<@Nonnull ProductVariation> variations = new TreeSet<>();
 
-    @Transient
-    private String hasVariations = "";
-
     public SortedSet<ProductVariation> getVariations() {
         return this.variations;
     }
@@ -51,13 +50,5 @@ public class ProductGroup extends Product {
 
     public void setSelectedAttributes(@Nullable SortedSet<ProductGroupAttributeInformation> selectedAttributes) {
         this.selectedAttributes = selectedAttributes;
-    }
-
-    public String getHasVariations() {
-        return CollectionUtils.isNotEmpty(getVariations()) ? "yes" : "";
-    }
-
-    public void setHasVariations(String hasVariations) {
-        this.hasVariations = hasVariations;
     }
 }
