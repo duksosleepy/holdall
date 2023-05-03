@@ -12,8 +12,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class RecaptchaRestDataOperations implements RestDataOperationsHelper {
     private static final String BASE_URL = "https://www.google.com/recaptcha/api/siteverify";
 
-    private static final String SITE_KEY = "6LcGNegfAAAAAJxsNT52iT0EQT5hn-EnGUdPfTuq";
-    private static final String SITE_SECRET = "6LcGNegfAAAAAGaQI7oRXxrCoWeD_ZNBiFDjydIi";
+    private static final String SITE_KEY = "6LfVfLclAAAAACCb9RRsCxThpS2MF4W6fIpFGx6p";
+    private static final String SITE_SECRET = "6LfVfLclAAAAACKsfDXKmpDjU9JSOQQfBGX3v5LX";
 
     @Override
     public WebClient getWebClient() {

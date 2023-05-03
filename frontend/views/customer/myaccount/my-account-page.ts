@@ -19,6 +19,7 @@ import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import './my-orders';
 import './user-profile';
+import {isLoggedIn} from "Frontend/login/auth";
 
 @customElement('my-account-view')
 export class MyAccount extends View implements BeforeEnterObserver {
@@ -92,7 +93,7 @@ export class MyAccount extends View implements BeforeEnterObserver {
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
-        if (!appStore.loggedIn) {
+        if (!isLoggedIn()) {
             return _commands.redirect('/login-register');
         }
 

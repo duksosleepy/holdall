@@ -1,13 +1,12 @@
 package com.xor.holdall.data.model.product.attribute;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import dev.hilla.Nonnull;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Entity;
 import javax.persistence.JoinColumn;
 import javax.persistence.OneToMany;
@@ -25,7 +24,7 @@ public class ProductAttribute extends AuditableEntity {
     @NotBlank
     private String name;
 
-    @JsonIgnore
+    @JsonManagedReference(value = "attribute_items")
     @OneToMany
     @JoinColumn(name = "attribute_id")
     private Set<ProductAttributeItem> items = new HashSet<>();

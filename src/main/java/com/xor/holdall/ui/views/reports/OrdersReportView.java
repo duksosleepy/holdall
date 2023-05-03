@@ -100,8 +100,8 @@ public class OrdersReportView extends Div {
                 .setFlexGrow(0);
         grid.addColumn(so -> {
             return so.getOrderStatus().getDisplayName();
-        }).setHeader("order Date");
-        grid.addColumn(so -> FormattingUtils.getFullDate(so.getOrderDate())).setHeader("order Date");
+        }).setHeader("Status");
+        grid.addColumn(so -> FormattingUtils.getFullDate(so.getOrderDate())).setHeader("Order Date");
         grid.addColumn(so -> so.getCustomer().getName()).setHeader("Customer Name");
         grid.addColumn(SalesOrder::getShippingAddress).setHeader("Shipping Address");
         grid.addColumn(SalesOrder::getOrderSubTotal).setHeader("Sub Total");

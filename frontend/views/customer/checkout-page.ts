@@ -13,7 +13,6 @@ import '@vaadin/scroller';
 import '@vaadin/text-field';
 import '@vaadin/vaadin-lumo-styles/vaadin-iconset';
 import '@vaadin/vertical-layout';
-import {showNotification} from 'Frontend/../target/flow-frontend/a-notification';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
 import {
@@ -42,6 +41,7 @@ import CheckoutPageConditions from "Frontend/generated/com/xor/holdall/data/mode
 import PromotionalCoupon from "Frontend/generated/com/xor/holdall/data/model/promotions/PromotionalCoupon";
 import {DialogOpenedChangedEvent} from "@vaadin/dialog";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
+import {isLoggedIn} from "Frontend/login/auth";
 
 declare let Instamojo: any;
 
@@ -113,13 +113,14 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     render() {
         if (this.loadingData) {
             return html`
+                <div class="mt-xl"></div>
                 <div class="xorapp-page-loading-indicator"></div>`;
         }
 
         if (!this.currentCustomer || !this.currentCustomer.id) {
             return html`
-                <div class="container">
-                    <div class="flex flex-row p-xl">
+                <div class="container min-h-70vh flex items-center justify-center">
+                    <div class="flex flex-row p-xl mt-xl">
                         <h2 class="text-error">Oops! Something went please logging out and logging in again</h2>
                     </div>
                 </div>`;
@@ -127,12 +128,12 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
         if (this.orderError) {
             return html`
-                <div class="container min-h-70vh">
-                    <div class="flex flex-col content-center items-center p-l m-l">
+                <div class="container min-h-70vh flex items-center justify-center">
+                    <div class="flex flex-col content-center items-center p-l m-l mt-xl">
                         <h1 class="m-0 mb-m text-error">
                             <vaadin-icon icon="vaadin:close-circle"></vaadin-icon>
                         </h1>
-                        <h2 class="text-error">Your order can not be processed, Please check your mobile no</h2>
+                        <h2 class="text-error">Your order can not be processed, Please try again</h2>
                         <span class="text-error">Unable to process order</span>
                     </div>
                 </div>`;
@@ -140,7 +141,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
         if (this.orderPlaced) {
             return html`
-                <div class="container min-h-70vh">
+                <div class="container min-h-70vh flex items-center justify-center">
                     <div class="flex flex-col content-center items-center p-l m-l">
                         <h1 class="m-0 mb-m text-success">
                             <vaadin-icon icon="vaadin:check-circle"></vaadin-icon>
@@ -153,7 +154,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
         if (this.showPaymentFailed || this.showPaymentCanceled) {
             return html`
-                <div class="container min-h-70vh">
+                <div class="container min-h-70vh flex items-center justify-center">
                     <div class="flex flex-col content-center items-center p-l m-l">
                         <h1 class="m-0 mb-m text-error">
                             <vaadin-icon icon="vaadin:close-circle"></vaadin-icon>
@@ -169,7 +170,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         let userCart = Array.from(customerCart.userCart.values());
         if (userCart.length <= 0) {
             return html`
-                <div class="container min-h-70vh">
+                <div class="container min-h-70vh flex items-center justify-center">
                     <div class="flex flex-col content-center items-center p-l m-l">
                         <h1 class="m-0 mb-m text-success text-3xl">
                             <vaadin-icon icon="vaadin:clock"></vaadin-icon>
@@ -204,6 +205,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         console.log(shippingAddresses);
 
         return html`
+            <div class="pt-xl"></div>
             <div class="container">
                 <div class="flex flex-row p-xl pt-0 gap-xl">
                     <div class="address-details flex-1 mt-xl">
@@ -312,7 +314,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             >
                         </div>
                     </div>
-                    <div class="order-summary flex-1 bg-contrast-5 shadow-xs p-m  mt-l">
+                    <div class="order-summary flex-1 bg-contrast-5 shadow-xs p-m mt-l">
                         <h2 class="text-center">Order Summary</h2>
                         <div class="p-m bg-base flex flex-col">
                             <vaadin-text-field label="Have a coupon?" theme="align-center"
@@ -331,21 +333,20 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                     let salePrice = hasVariation
                                             ? cartItem.variation?.price.price!
                                             : cartItem.product.price.price!;
-                                    let variationNames = '';
+
                                     if (hasVariation) {
                                         for (let index = 0; index < cartItem.variation!.attributeItems!.length; index++) {
                                             const attrItem = cartItem.variation!.attributeItems![index];
-                                            variationNames += attrItem?.attribute?.name + ': ' + attrItem?.name;
-                                            if (index + 1 < cartItem.variation!.attributeItems!.length) {
-                                                variationNames += ', ';
-                                            }
+                                            console.warn(attrItem?.id);
+                                            console.warn(attrItem?.attribute);
                                         }
                                     }
+
 
                                     return html`
                                         <div class="flex">
                                             <h5 class="flex-1 mt-xs">
-                                                ${hasVariation ? cartItem.variation?.name + ' (' + variationNames + ')' : cartItem.product.name}
+                                                ${hasVariation ? cartItem.variation?.name : cartItem.product.name}
                                             </h5>
                                             <div>
                                                 <span class="text-m text-primary mr-xs">${cartItem.quantity}</span><span
@@ -530,7 +531,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                 return true;
             }
 
-            if (appStore.loggedIn) {
+            if (isLoggedIn()) {
                 for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
                     const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
                     if (appStore.currentUser.id === allowdUser?.id) {
@@ -635,23 +636,13 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         }
 
         if (!this.addressId || this.addressId <= 0) {
-            showNotification('Please select delivery address', {
-                position: 'middle',
-                theme: 'error',
-                duration: 4000,
-            });
-
+            AppNotification.showError('Please select delivery address', 4000)
             this.processingOrder = false;
             return;
         }
 
         if (!this.paymentMethod) {
-            showNotification('Please select payment method', {
-                position: 'middle',
-                theme: 'error',
-                duration: 4000,
-            });
-
+            AppNotification.showError('Please select payment method', 4000)
             this.processingOrder = false;
             return;
         }
@@ -667,11 +658,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
             await this.performPayment(result.resultData!);
             this.processingOrder = false;
         } else {
-            showNotification('Trouble communicating with server, please try after some time', {
-                position: 'middle',
-                theme: 'error',
-                duration: 4000,
-            });
+            AppNotification.showError('Trouble communicating with server, please try after some time', 4000)
         }
         this.processingOrder = false;
     }
@@ -756,7 +743,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
-        if (!appStore.loggedIn) {
+        if (!isLoggedIn()) {
             return _commands.redirect('/login-register/');
         }
 

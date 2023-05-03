@@ -1,15 +1,17 @@
 product-item-small {
-  text-align: center;
   display: flex;
   flex-direction: column;
   line-height: 22px;
   margin-bottom: 1rem;
   transition: all 0.25s ease;
-  // position: absolute;
-  background: var(--lumo-base-color);
-  padding-top: 1rem;
+  align-items: center;
 
   .image-container {
+    position: relative;
+    width: 100%;
+    height: 350px;
+
+
     .product-labels {
       position: absolute;
       display: flex;
@@ -32,7 +34,8 @@ product-item-small {
     }
 
     .product-label.onsale {
-      background-color: var(--lumo-primary-color);
+      background-color: #1F5FD1;
+      //background-color: var(--lumo-primary-color);
       max-width: 40px;
     }
 
@@ -58,8 +61,8 @@ product-item-small {
   }
 
   img {
-    width: 250px;
-    height: 290px;
+    width: 100%;
+    height: 100%;
     // margin-bottom: 2rem;
   }
 
@@ -85,7 +88,12 @@ product-item-small {
   .view-product-button {
     visibility: hidden;
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.6s ease 0s;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
   }
 
   &:hover {
@@ -102,6 +110,14 @@ product-item-small {
     .view-product-button {
       visibility: visible;
       opacity: 1;
+    }
+  }
+}
+
+shop-page {
+  product-item-small {
+    .image-container {
+      height: 290px;
     }
   }
 }

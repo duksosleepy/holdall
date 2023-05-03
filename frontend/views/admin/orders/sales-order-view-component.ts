@@ -5,7 +5,6 @@ import '@vaadin/vaadin-tabs/vaadin-tab';
 import '@vaadin/grid';
 import type {GridItemModel} from '@vaadin/grid';
 import {format} from 'date-fns';
-import {showNotification} from 'Frontend/../target/flow-frontend/a-notification';
 import DispatchCarrier from 'Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier';
 import LogEntry from 'Frontend/generated/com/xor/holdall/data/model/LogEntry';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
@@ -145,17 +144,17 @@ export class SingleSalesOrderViewComponent extends View {
                                                             </div>
                                                             <span
                                                             >${DateFormatter.formatDateFromStr(this.order.shippingDetails.shipmentDate!) +
-                                                ' @ ' +
-                                                DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
+                                                            ' @ ' +
+                                                            DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
                                                             >
 
                                                             ${this.isRefundAccess
-                                                        ? html`<span
+                                                                    ? html`<span
                                                                             class="text-s text-primary cursor-pointer"
                                                                             @click=${() => this.editShippingDetails()}
                                                                     >Edit Details</span
                                                                     >`
-                                                        : html``}
+                                                                    : html``}
                                                         </div>
                                                     </div> `
                                                 : this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND &&
@@ -195,17 +194,17 @@ export class SingleSalesOrderViewComponent extends View {
                                                         </div>
                                                         <span
                                                         >${DateFormatter.formatDateFromStr(this.order.shippingDetails.shipmentDate!) +
-                                    ' @ ' +
-                                    DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
+                                                        ' @ ' +
+                                                        DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
                                                         >
 
                                                         ${this.isRefundAccess
-                                            ? html`<span
+                                                                ? html`<span
                                                                         class="text-s text-primary cursor-pointer"
                                                                         @click=${() => this.editShippingDetails()}
                                                                 >Edit Details</span
                                                                 >`
-                                            : html``}
+                                                                : html``}
                                                     </div>
                                                 </div>
                                             </div>
@@ -334,10 +333,10 @@ export class SingleSalesOrderViewComponent extends View {
                                         <span>₫${this.order.refundedAmount}</span>
                                         <span
                                         >${CommonUIUtils.formatToCurrency(
-                                    (this.order.totalAmount ? this.order.totalAmount : 0) -
-                                    (this.order.refundedAmount ? this.order.refundedAmount : 0),
-                                    2
-                            )}</span
+                                                (this.order.totalAmount ? this.order.totalAmount : 0) -
+                                                (this.order.refundedAmount ? this.order.refundedAmount : 0),
+                                                2
+                                        )}</span
                                         >
                                         <span>₫${this.order.totalAmount}</span>
                                         <vaadin-combo-box
@@ -427,7 +426,7 @@ export class SingleSalesOrderViewComponent extends View {
                                         </div>
 
                                         ${this.order.refundedAmount! > 0
-                                            ? html`
+                                                ? html`
                                                     <div class="flex flex justify-end p-l border-b border-contrast-30">
                                                         <div class="flex flex-col text-right">
                                                             <span class="text-error">Refunded Amount:</span>
@@ -437,20 +436,20 @@ export class SingleSalesOrderViewComponent extends View {
                                                             <span class="text-error">₫${CommonUIUtils.roundUpTwoDecimals(this.order.refundedAmount!)}</span>
                                                             <span
                                                             >₫${CommonUIUtils.roundUpTwoDecimals(
-                                                    this.order.totalAmount! - this.order.refundedAmount!
-                                            )}</span
+                                                                    this.order.totalAmount! - this.order.refundedAmount!
+                                                            )}</span
                                                             >
                                                         </div>
                                                     </div>`
-                                            : html``}
+                                                : html``}
                                         ${this.isRefundAccess
-                                            ? html`
+                                                ? html`
                                                     <div class="p-l">
                                                         <div class="flex-1 flex gap-l">
                                                             ${(this.order.orderStatus === SalesOrderStatus.PROCESSING ||
-                                                    this.order.orderStatus === SalesOrderStatus.ON_HOLD) &&
-                                            this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND
-                                                    ? html`
+                                                                    this.order.orderStatus === SalesOrderStatus.ON_HOLD) &&
+                                                            this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND
+                                                                    ? html`
                                                                         <vaadin-button theme=""
                                                                                        @click=${() => (this.showRefund = true)}
                                                                         >Partial Refund
@@ -461,13 +460,13 @@ export class SingleSalesOrderViewComponent extends View {
                                                                         >Complete Refund
                                                                         </vaadin-button
                                                                         >`
-                                                    : this.order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                    this.order.orderStatus === SalesOrderStatus.DELIVERED
-                                                            ? html`<span theme="badge">Order is not editable anymore</span>`
-                                                            : html``}
+                                                                    : this.order.orderStatus === SalesOrderStatus.SHIPPED ||
+                                                                    this.order.orderStatus === SalesOrderStatus.DELIVERED
+                                                                            ? html`<span theme="badge">Order is not editable anymore</span>`
+                                                                            : html``}
                                                         </div>
                                                     </div>`
-                                            : html``} `}
+                                                : html``} `}
                 </div>
 
                 <div
@@ -488,13 +487,13 @@ export class SingleSalesOrderViewComponent extends View {
                                     </vaadin-button
                                     >
                                     ${this.isRefundAccess
-                                    ? html`
+                                            ? html`
                                                 <vaadin-button theme="error"
                                                                @click=${() => (this.showCancelProcessingConfirmDialog = true)}
                                                 >Cancel Order
                                                 </vaadin-button
                                                 >`
-                                    : html``}
+                                            : html``}
                                 </div>`
                             : html``}
                     ${this.showActionButtons &&
@@ -511,8 +510,8 @@ export class SingleSalesOrderViewComponent extends View {
                                     >
 
                                     ${this.order.orderStatus == SalesOrderStatus.SHIPPED ||
-                            this.order.orderStatus == SalesOrderStatus.DELIVERED
-                                    ? html`
+                                    this.order.orderStatus == SalesOrderStatus.DELIVERED
+                                            ? html`
                                                 <vaadin-button theme="secondary contrast"
                                                                @click=${() => this.printInvoice()}
                                                 >Print Invoice
@@ -523,7 +522,7 @@ export class SingleSalesOrderViewComponent extends View {
                                                 >Create Exchange
                                                 </vaadin-button
                                                 >`
-                                    : html``}
+                                            : html``}
                                 </div>`
                             : html``}
 
@@ -730,11 +729,7 @@ export class SingleSalesOrderViewComponent extends View {
 
         this.processingRefund = true;
         if (!this.refundReason || this.refundReason.length <= 0) {
-            showNotification('Please select refund reason', {
-                duration: 4000,
-                position: 'top-center',
-                theme: 'error',
-            });
+            AppNotification.show('Please select refund reason', 'top-center', 'error', 4000);
 
             this.processingRefund = false;
             return;
@@ -744,11 +739,7 @@ export class SingleSalesOrderViewComponent extends View {
         if (result) {
             this.showRefund = false;
             this.clearRefundForm();
-            showNotification('Refund request initated', {
-                duration: 4000,
-                position: 'top-center',
-                theme: 'success',
-            });
+            AppNotification.show('Refund request initiated', 'top-center', 'success', 4000);
 
             this.processingRefund = false;
             this.loadOrder();
@@ -769,23 +760,14 @@ export class SingleSalesOrderViewComponent extends View {
         });
 
         if (!haveRefundQuantity) {
-            showNotification('Please add refund quantity', {
-                duration: 4000,
-                position: 'top-center',
-                theme: 'error',
-            });
+            AppNotification.show('Please add refund quantity', 'top-center', 'error', 4000);
 
             this.processingRefund = false;
             return;
         }
 
         if (!this.refundReason || this.refundReason.length <= 0) {
-            showNotification('Please select refund reason', {
-                duration: 4000,
-                position: 'top-center',
-                theme: 'error',
-            });
-
+            AppNotification.show('Please select refund reason', 'top-center', 'error', 4000);
             this.processingRefund = false;
             return;
         }
@@ -800,11 +782,7 @@ export class SingleSalesOrderViewComponent extends View {
         if (result) {
             this.showRefund = false;
             this.clearRefundForm();
-            showNotification('Refund request initated', {
-                duration: 4000,
-                position: 'top-center',
-                theme: 'success',
-            });
+            AppNotification.show('Refund request initiated', 'top-center', 'success', 4000);
 
             this.loadOrder();
         }
@@ -979,11 +957,7 @@ export class SingleSalesOrderViewComponent extends View {
         const result = await AdminSalesOrderEndpoint.addShippingDetails(shippingDetails, this.order.id!);
 
         if (result) {
-            showNotification('Details sucessfully updated!', {
-                duration: 4000,
-                position: 'top-stretch',
-                theme: 'success',
-            });
+            AppNotification.show('Details successfully updated!', 'top-center', 'success', 4000);
 
             this.loadOrder();
             this.showShippingDetails = false;
@@ -1037,7 +1011,7 @@ export class SingleSalesOrderViewComponent extends View {
                 <div class="flex flex-col">
                     <div class="text-right pr-s"><span>₫${total}</span></div>
                     ${refundTotal > 0
-                ? html`
+                            ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Refunded"
@@ -1049,7 +1023,7 @@ export class SingleSalesOrderViewComponent extends View {
                                     <span class="text-error text-xs"> ₫${refundTotal}</span>
                                 </div>
                             `
-                : html``}
+                            : html``}
                 </div>`,
             root
         );
@@ -1072,7 +1046,7 @@ export class SingleSalesOrderViewComponent extends View {
                         <span> (${soItem.tax}%)</span>
                     </div>
                     ${refundedTaxAmt > 0
-                ? html`
+                            ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Refunded"
@@ -1085,7 +1059,7 @@ export class SingleSalesOrderViewComponent extends View {
                                     <span class="text-error text-xs"> (${soItem.tax}%)</span>
                                 </div>
                             `
-                : html``}
+                            : html``}
                 </div>
             `,
             root
@@ -1100,9 +1074,9 @@ export class SingleSalesOrderViewComponent extends View {
                 <div class="flex flex-col">
                     <div class="text-right pr-s">₫${CommonUIUtils.roundUpTwoDecimals(itemPrice)}</div>
                     ${soItem.refundedQuantity > 0
-                ? html`
+                            ? html`
                                 <div class="text-right pr-s" style="visibility: hidden">refunded</div> `
-                : html``}
+                            : html``}
                 </div>
                 <span></span> `,
             root
@@ -1125,7 +1099,7 @@ export class SingleSalesOrderViewComponent extends View {
                 <div class="flex flex-col">
                     <div class="text-right pr-s">${soItem.quantity}</div>
                     ${soItem.refundedQuantity > 0
-                ? html`
+                            ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Refunded"
@@ -1137,9 +1111,9 @@ export class SingleSalesOrderViewComponent extends View {
                                     <span class="text-error text-xs"> ${soItem.refundedQuantity}</span>
                                 </div>
                             `
-                : html``}
+                            : html``}
                     ${exchangedQuantity > 0
-                ? html`
+                            ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
                                             aria-label="Returned"
@@ -1150,7 +1124,7 @@ export class SingleSalesOrderViewComponent extends View {
                                     ></vaadin-icon>
                                     <span class="text-error text-xs"> ${exchangedQuantity} returned</span>
                                 </div>`
-                : ``}
+                            : ``}
                 </div> `,
             root
         );
@@ -1163,7 +1137,7 @@ export class SingleSalesOrderViewComponent extends View {
             html`
                 <div>₫${soItem.quantity}</div>
                 ${this.showRefund
-                ? html`
+                        ? html`
                             <vaadin-number-field
                                     max=${maxRefundQty}
                                     min="0"
@@ -1171,7 +1145,7 @@ export class SingleSalesOrderViewComponent extends View {
                                     value="0"
                                     @value-changed=${(evt: CustomEvent) => this.refundItemChanged(soItem, evt.detail.value)}
                             ></vaadin-number-field>`
-                : html``}
+                        : html``}
             `,
             root
         );

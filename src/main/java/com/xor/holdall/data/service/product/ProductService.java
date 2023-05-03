@@ -21,10 +21,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Stream;
 
 @Service
@@ -100,17 +97,17 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
         double minPrice = Objects.nonNull(filters) ? (Objects.nonNull(filters.getMinPrice()) ? filters.getMinPrice() : 0d) : 0d;
 
         GWFilter priceMin = GWFilter.build((int) minPrice, GWSearchFilterType.GREATER_THAN_EQUALS, GWSearchBinding.AND, "price.price");
-        GWFilter priceMax = GWFilter.build((int) maxPrice, GWSearchFilterType.LESS_THAN_EQUALS, GWSearchBinding.AND, "price.price");
-        GWFilter hasVariations = GWFilter.build(false, GWSearchFilterType.EQUALS, GWSearchBinding.AND, "hasVariations");
+        GWFilter priceMax = GWFilter.build((int) maxPrice, GWSearchFilterType.LESS_THAN_EQUALS, GWSearchBinding.OR, "price.price");
+        GWFilter hasVariations = GWFilter.build(false, GWSearchFilterType.EQUALS, GWSearchBinding.OR, "hasVariations");
 
         if (Objects.nonNull(filters)) {
             String nameOrSKU = filters.getNameOrSKU();
-            List<ProductCategory> categories = filters.getCategories();
-            List<Brand> brands = filters.getBrands();
+            Set<ProductCategory> categories = filters.getCategories();
+            Set<Brand> brands = filters.getBrands();
 
-            GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.AND, "name", "sku", "barcode");
-            GWFilter categoriesFilter = GWFilter.build(categories, GWSearchFilterType.IN, GWSearchBinding.AND, "productCategory");
-            GWFilter brandsFilter = GWFilter.build(brands, GWSearchFilterType.IN, GWSearchBinding.AND, "brand");
+            GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.OR, "name", "sku", "barcode");
+            GWFilter categoriesFilter = GWFilter.build(categories, GWSearchFilterType.IN, GWSearchBinding.OR, "productCategory");
+            GWFilter brandsFilter = GWFilter.build(brands, GWSearchFilterType.IN, GWSearchBinding.OR, "brand");
 
             if (StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands)) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);

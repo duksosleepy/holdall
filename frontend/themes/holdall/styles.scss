@@ -11,8 +11,29 @@
 
 
 html {
-  --lumo-font-family: 'Lato', sans-serif;
+  --lumo-font-family: 'Nunito Sans', sans-serif;
 }
+
+main-layout {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  --lumo-primary-color: rgba(0, 0, 0, 1);
+  --_lumo-button-primary-background-color: rgba(0, 0, 0, 1);
+  --footer-color: #F5F5F5;
+  --lumo-contrast-90pct: rgba(0, 0, 0, 0.9);
+}
+
+#main-layout-main-page {
+  margin-top: 140px;
+}
+
 
 h1,
 h2,
@@ -21,6 +42,7 @@ h4,
 h5,
 h6 {
   margin-top: 0;
+  font-family: 'Castoro Titling', cursive;
 }
 
 .mt-1px {
@@ -45,6 +67,10 @@ h6 {
 
 .z-index-3 {
   z-index: 3;
+}
+
+.rounded-50 {
+  border-radius: 50%;
 }
 
 .backend-page {
@@ -92,11 +118,11 @@ h6 {
 
 footer {
   // background-color: rgba(0, 123, 196, 1);
-  background-color: #2957A4;
+  background-color: var(--footer-color);
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1440px;
   margin: auto;
   padding: 0 1rem;
 }
@@ -107,6 +133,14 @@ footer {
 
 .w-97-5 {
   width: 97.5%;
+}
+
+.w-10 {
+  width: 10%;
+}
+
+.w-15 {
+  width: 15%;
 }
 
 .w-20 {
@@ -135,6 +169,15 @@ footer {
 
 .w-50 {
   width: 50%;
+}
+
+.h-150px {
+  height: 150px;
+}
+
+.image-m {
+  height: 150px;
+  width: 150px;
 }
 
 .cursor-pointer {
@@ -177,6 +220,10 @@ footer {
   min-height: 90vh;
 }
 
+.min-h-100vh {
+  min-height: 100vh;
+}
+
 .max-h-10vh {
   max-height: 10vh;
 }
@@ -201,8 +248,16 @@ footer {
   max-height: 60vh;
 }
 
+.max-h-65vh {
+  max-height: 60vh;
+}
+
 .max-h-70vh {
   max-height: 70vh;
+}
+
+.max-h-72vh {
+  max-height: 72vh;
 }
 
 .max-h-80vh {
@@ -213,12 +268,21 @@ footer {
   max-height: 90vh;
 }
 
+.max-h-100vh {
+  max-height: 100vh;
+}
+
+
 .max-h-57vh {
   max-height: 57vh;
 }
 
 .h-40vh {
   height: 40vh;
+}
+
+.variation-selection-image {
+  height: 90px;
 }
 
 .graph-height {
@@ -228,7 +292,7 @@ footer {
 .xorapp-page-loading-indicator {
   border: 16px solid #f3f3f3;
   border-radius: 50%;
-  border-top: 16px solid var(--lumo-primary-text-color);
+  border-top: 16px solid var(--lumo-primary-color);
   width: 90px;
   height: 90px;
   -webkit-animation: pageloaderspin 2s linear infinite;
@@ -257,18 +321,83 @@ footer {
   }
 }
 
+.animateSlideIn {
+  animation: slideIn 0.6s;
+  opacity: 1;
+  transform: translateX(0%);
+}
+
+.animateSlideOut {
+  animation: slideOut 0.6s;
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+
+
+.animateSlideInRight {
+  animation: slideInRight 0.6s;
+  opacity: 1;
+  transform: translateX(0%);
+}
+
+.animateSlideOutRight {
+  animation: slideOutRight 0.6s;
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+
 [part='required-indicator']::after {
   content: var(--lumo-required-field-indicator, '*');
 }
 
 .menu-wrapper {
   position: relative;
-}
-
-.menu-wrapper .toggler,
-.menu-wrapper .hamburger,
-.menu-wrapper .hamburger-container {
-  display: none;
 }
 
 dashboard-view {
@@ -439,7 +568,53 @@ dashboard-view {
 
 .swiper-button-next:after,
 .swiper-button-prev:after {
-  visibility: hidden;
+  //visibility: hidden;
+  background-color: var(--footer-color);
+  padding: 1rem;
+  font-size: 1rem;
+  color: var(--lumo-primary-color);
+}
+
+//.swiper-button-prev:after {
+//  padding: 1rem;
+//}
+
+.swiper-button-next, .swiper-rtl .swiper-button-prev {
+}
+
+.social-fixed {
+  position: fixed;
+  right: -10px;
+  width: 40px;
+  background: #fff;
+  z-index: 5000;
+  top: 40%;
+  padding: 1rem;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.chat-icon {
+  position: fixed;
+  bottom: 50px;
+  right: 30px;
+  z-index: 6;
+}
+
+.chat-container {
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 6;
+}
+
+.bg-blue {
+  background-color: rgba(12, 108, 233);
+}
+
+.text-blue {
+  color: rgba(12, 108, 233);
 }
 
 // .slider-container {

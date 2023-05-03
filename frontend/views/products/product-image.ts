@@ -1,11 +1,16 @@
 import ProductGroup from 'Frontend/generated/com/xor/holdall/data/model/product/ProductGroup';
 import {css, html, LitElement} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
+import ProductVariation from "Frontend/generated/com/xor/holdall/data/model/product/ProductVariation";
+import Product from "Frontend/generated/com/xor/holdall/data/model/product/Product";
 
 @customElement('product-image')
 export class ProductImage extends LitElement {
   @state()
   product: ProductGroup = {} as ProductGroup;
+
+  @state()
+  productVariation: ProductVariation = {} as ProductVariation;
 
   @query('#product-img')
   productImage: any;
@@ -15,6 +20,12 @@ export class ProductImage extends LitElement {
       return html``;
     }
 
+    let currentProduct : Product = this.product;
+    if (this.productVariation && this.productVariation.featuredImage) {
+      currentProduct = this.productVariation;
+    }
+
+
     return html`
       <div class="main-container">
         <div
@@ -23,10 +34,10 @@ export class ProductImage extends LitElement {
           @mouseout=${(evt: CustomEvent) => this.mouseOut(evt)}
           @mousemove=${(evt: MouseEvent) => this.mouseMove(evt)}
         >
-          ${this.product.featuredImage && this.product.featuredImage.mediaPath!.length > 0
+          ${currentProduct.featuredImage && currentProduct.featuredImage.mediaPath!.length > 0
             ? html`<img
                 id="product-img"
-                src="${'/app_uploads/media/' + this.product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                src="${'/app_uploads/media/' + currentProduct.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
                 alt="${this.product.name}"
               />`
             : html`<img src="/images/no-image.png" alt="${this.product.name}" />`}
@@ -34,12 +45,12 @@ export class ProductImage extends LitElement {
         ${this.product.imgGallery.length > 0
           ? html`<div class="image-gallery">
               <img
-                src="${'app_uploads/media/' + this.product.featuredImage?.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                src="${'app_uploads/media/' + currentProduct.featuredImage?.mediaPath!.replace(/^.*[\\\/]/, '')}"
                 alt=""
                 @click=${(evt: CustomEvent) => this.changeFeaturedImg(this.product.featuredImage?.mediaPath!)}
                 class="selected"
               />
-              ${this.product.imgGallery.map((img) => {
+              ${currentProduct.imgGallery.map((img) => {
                 return html`<img
                   src="${'app_uploads/media/' + img?.mediaPath!.replace(/^.*[\\\/]/, '')}"
                   alt=""
@@ -100,7 +111,7 @@ export class ProductImage extends LitElement {
       transform-origin: center center;
       object-fit: cover;
       height: 100%;
-      width: 98%;
+      width: 75%;
       cursor: zoom-in;
     }
 

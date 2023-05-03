@@ -66,6 +66,9 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
     private TextField sku;
     private TextArea description;
     private ComboBox<Brand> brand;
+
+    private MultiSelectComboBox<ProductGroup> relatedProducts;
+
     private ComboBox<TaxClass> taxClass;
     private MultiSelectComboBox<ProductCategory> productCategory;
     private ComboBox<ProductUnit> productUnit;
@@ -108,6 +111,13 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
         brand.setItemLabelGenerator(Brand::getBrandName);
         brand.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(brandRepository));
 
+        relatedProducts = new MultiSelectComboBox<>("Related Products");
+        relatedProducts.setPlaceholder("Please select related Products");
+        relatedProducts.setItemLabelGenerator(group -> {
+            return group.getName() + " (" + group.getSku() + ")";
+        });
+        relatedProducts.setItems(AbstractEntityBackendDataProvider.createInstance(service));
+
         taxClass = new ComboBox<>("Tax Class");
         taxClass.setPlaceholder("Select Tax Class");
         taxClass.setItemLabelGenerator(TaxClass::getName);
@@ -149,6 +159,7 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
         productInfoForm.add(description, 2);
         productInfoForm.add(sku, 2);
         productInfoForm.add(brand, taxClass);
+        productInfoForm.add(relatedProducts, 2);
         productInfoForm.add(productCategory, productUnit);
         productInfoForm.add(selectedAttributes, 2);
 

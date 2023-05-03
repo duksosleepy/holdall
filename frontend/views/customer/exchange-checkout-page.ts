@@ -13,7 +13,6 @@ import '@vaadin/scroller';
 import '@vaadin/text-field';
 import '@vaadin/vaadin-lumo-styles/vaadin-iconset';
 import '@vaadin/vertical-layout';
-import {showNotification} from 'Frontend/../target/flow-frontend/a-notification';
 import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
@@ -40,6 +39,7 @@ import './components/postal-address-form';
 import {dialogRenderer} from '@vaadin/dialog/lit.js';
 import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress";
 import CheckoutPageConditions from "Frontend/generated/com/xor/holdall/data/model/homepage/CheckoutPageConditions";
+import {isLoggedIn} from "Frontend/login/auth";
 
 declare var Instamojo: any;
 
@@ -511,7 +511,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                 return true;
             }
 
-            if (appStore.loggedIn) {
+            if (isLoggedIn()) {
                 for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
                     const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
                     if (appStore.currentUser.id === allowdUser?.id) {
@@ -544,19 +544,19 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                 html`
                     <postal-address-form
                             @on-error=${() => {
-                    this.shippingDialogError = true;
-                }}
+                                this.shippingDialogError = true;
+                            }}
                             @on-error-reset=${() => {
-                    this.shippingDialogError = false;
-                }}
+                                this.shippingDialogError = false;
+                            }}
                             @on-save=${(evt: CustomEvent) => {
-                    this.selectedShippingAddressId = evt.detail.createdAddressId;
-                    console.log(this.selectedShippingAddressId);
-                    this.refreshCustomerData();
-                }}
+                                this.selectedShippingAddressId = evt.detail.createdAddressId;
+                                console.log(this.selectedShippingAddressId);
+                                this.refreshCustomerData();
+                            }}
                             @on-cancel=${() => {
-                    this.showNewAddressDialog = false;
-                }}
+                                this.showNewAddressDialog = false;
+                            }}
                             .currentCustomer=${this.currentCustomer}
                             .ward="${[this.currentCustomer.billingAddress?.ward]}"
                     ></postal-address-form>`,
@@ -568,23 +568,23 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                     <postal-address-form
                             .toEditAddress=${this.currentEditShippingAddress}
                             @on-error=${() => {
-                    this.shippingDialogError = true;
-                }}
+                                this.shippingDialogError = true;
+                            }}
                             @on-error-reset=${() => {
-                    this.shippingDialogError = false;
-                    this.currentEditShippingAddress = undefined;
-                    this.showNewAddressDialog = false;
-                }}
+                                this.shippingDialogError = false;
+                                this.currentEditShippingAddress = undefined;
+                                this.showNewAddressDialog = false;
+                            }}
                             @on-save=${(evt: CustomEvent) => {
-                    this.currentEditShippingAddress = undefined;
-                    this.selectedShippingAddressId = evt.detail.createdAddressId;
-                    console.log(this.selectedShippingAddressId);
-                    this.refreshCustomerData();
-                }}
+                                this.currentEditShippingAddress = undefined;
+                                this.selectedShippingAddressId = evt.detail.createdAddressId;
+                                console.log(this.selectedShippingAddressId);
+                                this.refreshCustomerData();
+                            }}
                             @on-cancel=${() => {
-                    this.currentEditShippingAddress = undefined;
-                    this.showNewAddressDialog = false;
-                }}
+                                this.currentEditShippingAddress = undefined;
+                                this.showNewAddressDialog = false;
+                            }}
                             .currentCustomer=${this.currentCustomer}
                             .ward="${[this.currentCustomer.billingAddress?.ward]}"
                     ></postal-address-form>`,
@@ -618,11 +618,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
         }
 
         if (!this.addressId || this.addressId <= 0) {
-            showNotification('Please select delivery address', {
-                position: 'middle',
-                theme: 'error',
-                duration: 4000,
-            });
+            AppNotification.showError('Please select delivery address', 4000)
 
             this.processingOrder = false;
             return;
@@ -662,12 +658,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
         } else {
             this.addressId = -1;
             this.termsAccepted = false;
-
-            showNotification('Trouble communicating with server, please try after some time', {
-                position: 'middle',
-                theme: 'error',
-                duration: 4000,
-            });
+            AppNotification.showError('Trouble communicating with server, please try after some time', 4000)
         }
         this.processingOrder = false;
     }
@@ -733,7 +724,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
-        if (!appStore.loggedIn) {
+        if (!isLoggedIn()) {
             return _commands.redirect('/login-register/');
         }
 

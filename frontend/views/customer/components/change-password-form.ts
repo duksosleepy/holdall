@@ -5,6 +5,7 @@ import {AppComponent} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import '@vaadin/password-field';
+import {isLoggedIn} from "Frontend/login/auth";
 
 @customElement('change-password-form')
 export class ChangePasswordForm extends AppComponent {
@@ -112,7 +113,7 @@ export class ChangePasswordForm extends AppComponent {
 
   async updatePassword() {
     this.dispatchEvent(new Event(ChangePasswordForm.ON_ERROR_RESET_EVENT, { bubbles: true, cancelable: false }));
-    if (!appStore.loggedIn) {
+    if (!isLoggedIn()) {
       throw new Error('Invalid usage, please set customer data');
     }
 

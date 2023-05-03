@@ -20,6 +20,7 @@ import {
     ComboBoxDataProviderParams
 } from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
 import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
+import {isLoggedIn} from "Frontend/login/auth";
 
 @customElement('postal-address-form-admin')
 export class PostalAddressFormAdmin extends AppComponent {
@@ -235,7 +236,7 @@ export class PostalAddressFormAdmin extends AppComponent {
 
     async saveAddress() {
         this.dispatchEvent(new Event(PostalAddressFormAdmin.ON_ERROR_RESET_EVENT, {bubbles: true, cancelable: false}));
-        if (!appStore.loggedIn) {
+        if (!isLoggedIn()) {
             throw new Error('Invalid usage, please set customer data');
         }
 

@@ -21,8 +21,6 @@ import './charts/channel-wise-sale-chart';
 import './charts/new-customer-chart';
 import './charts/company-account-sales-chart';
 import './charts/customer-sales-chart';
-import './charts/state-wise-data-bar-chart';
-import './charts/state-wise-data-chart';
 import './charts/top-selling-products-bar-chart';
 import './charts/top-customers-bar-chart';
 import './charts/total-stock-value-guage';

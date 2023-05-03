@@ -64,6 +64,9 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
     private MultiSelectComboBox<ProductCategory> productCategory;
     private TextField barCode;
     private ComboBox<Brand> brand;
+
+    private MultiSelectComboBox<ProductGroup> relatedProducts;
+
     //    private Checkbox allowBackOrders;
 //    private Checkbox allowBackOrdersAllUsers;
 //    private MultiSelectComboBox<AppUser> backOrdersAllowedUsers;
@@ -71,6 +74,8 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
     private TextArea description;
     private NumberField price;
+
+    private NumberField oldPrice;
     private NumberField maxQuantitySingleOrder;
     private ComboBox<TaxClass> taxClass;
     private AppMediaSingleSelectorField featuredImage;
@@ -132,9 +137,17 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         brand.setItemLabelGenerator(Brand::getBrandName);
         brand.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(brandRepository));
 
+        relatedProducts = new MultiSelectComboBox<>("Related Products");
+        relatedProducts.setPlaceholder("Please select related Products");
+        relatedProducts.setItemLabelGenerator(group -> {
+            return group.getName() + " (" + group.getSku() + ")";
+        });
+        relatedProducts.setItems(AbstractEntityBackendDataProvider.createInstance(service));
+
         description = new TextArea("Description");
 
         price = new NumberField("Price");
+        oldPrice = new NumberField("Old Price");
 
         maxQuantitySingleOrder = new NumberField("Maximum quantity can be purchased in single order");
 
@@ -171,7 +184,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
         productInfoForm.add(name, 2);
         productInfoForm.add(description, 2);
-        productInfoForm.add(productCategory, productUnit, brand);
+        productInfoForm.add(productCategory, productUnit, brand, relatedProducts);
 
         pageBody.add(productInfoForm, createHr());
 
@@ -184,7 +197,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         Div container = new Div(inner1, inner2);
         container.addClassNames("flex", "flex-col", "mt-l");
 
-        FormLayout salesInfoForm = new FormLayout(price, maxQuantitySingleOrder, taxClass);
+        FormLayout salesInfoForm = new FormLayout(price, oldPrice, maxQuantitySingleOrder, taxClass);
         inner1.add(UIUtils.createH3Label("Sales Information"));
         inner1.add(salesInfoForm);
 
@@ -317,6 +330,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
     private void setupBinder() {
         binder.forMemberField(price).bind("price.price");
+        binder.forMemberField(oldPrice).bind("price.oldPrice");
         binder.forMemberField(taxClass).bind("price.taxClass");
         binder.forMemberField(openingStock).bind("openingStock");
 //        binder.forMemberField(length).bind("shippingDetails.length");
@@ -341,7 +355,6 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
                 binder.readBean(editGroup);
                 successCaption = "Product successfully updated";
             }
-            openingStock.setVisible(false);
         } else {
             editGroup = new ProductGroup();
             var warehouses = CommonUtils.iterableToList(warehouseRepository.findAll());
@@ -356,7 +369,6 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
                 }
             }
             editGroup.setOpeningStock(openingStocks);
-            openingStock.setVisible(true);
             binder.readBean(editGroup);
         }
     }

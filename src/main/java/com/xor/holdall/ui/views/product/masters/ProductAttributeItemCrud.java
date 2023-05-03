@@ -36,7 +36,7 @@ public class ProductAttributeItemCrud extends AbstractEntityCrud<ProductAttribut
 
     @Autowired
     public ProductAttributeItemCrud(ProductAttributeItemRepository repo, ProductAttributeRepository attrRepo) {
-        super(ProductAttributeItem.class, new Grid<>(), CrudFormBuilder.buildProductAttributeItemCrudEditor(attrRepo),
+        super(ProductAttributeItem.class, new Grid<>(), CrudFormBuilder.buildProductAttributeItemCrudEditor(attrRepo, true),
                 FilterableCrudService.createService(repo));
         _repo = repo;
     }

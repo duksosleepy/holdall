@@ -1,4 +1,4 @@
-import {customElement} from "lit/decorators.js";
+import {customElement, query, state} from "lit/decorators.js";
 import {View} from "Frontend/view";
 import {html, render} from "lit";
 import '@vaadin/icon';
@@ -24,7 +24,6 @@ import CustomerFilters from "Frontend/generated/com/xor/holdall/data/service/use
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {ComboBoxLitRenderer} from "@vaadin/combo-box/lit";
 import Customer from "Frontend/generated/com/xor/holdall/data/model/user/customer/Customer";
-import {query, state} from "lit/decorators";
 import {Binder, field} from "@hilla/form";
 import CustomerModel from "Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerModel";
 import Product from "Frontend/generated/com/xor/holdall/data/model/product/Product";

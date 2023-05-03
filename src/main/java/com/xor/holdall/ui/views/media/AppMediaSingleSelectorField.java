@@ -5,7 +5,6 @@ import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Image;
-import com.vaadin.flow.component.orderedlayout.FlexLayout.FlexDirection;
 import com.vaadin.flow.server.StreamResource;
 import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.holdall.data.model.media.AppMedia;
@@ -34,7 +33,7 @@ public class AppMediaSingleSelectorField extends CustomField<AppMedia> implement
     private void setupLayout(AppMediaService mediaService) {
         mediaSelectorSingle = new AppMediaSelectorSingle(mediaService);
         Div layout = new Div();
-        layout.addClassNames("flex","flex-col", "gap-m", "p-m", "bg-base", "shadow-s", "border", "border-contrast-20", "rounded-s","items-center", "justify-center");
+        layout.addClassNames("flex", "flex-col", "gap-m", "p-m", "bg-base", "shadow-s", "border", "border-contrast-20", "rounded-s", "items-center", "justify-center");
         noData.addClassNames("no-data-notice", "mt-m");
         noData.add(new H4("Select Image"));
         preview.getStyle().set("max-width", "160px");

@@ -1,18 +1,25 @@
 import {Router} from '@vaadin/router';
 import ProductGroupMinimalData
-  from 'Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData';
+    from 'Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData';
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
+import {ProductUtils} from "Frontend/utils/product-utils";
+import {CustomerWishListEndpoint} from "Frontend/generated/endpoints";
+import {AppNotification} from "Frontend/utils/messages/show-notifications";
+import {appStore} from "Frontend/stores/app-store";
 
 @customElement('product-item-small')
 export class ProductItemSmall extends AnimationBase {
     @state()
     product: ProductGroupMinimalData = {} as ProductGroupMinimalData;
 
-    hasVariations: boolean = false;
-    stockAvailable: boolean = false;
-    discount: number = 0;
+    @state()
+    variationImagePath = "";
+
+    private hasVariations: boolean = false;
+    private stockAvailable: boolean = false;
+    private discount: number = 0;
 
     render() {
         if (!this.product) {
@@ -23,24 +30,32 @@ export class ProductItemSmall extends AnimationBase {
         this.stockAvailable = this.product.hasStock;
         this.discount = this.product.discount;
         this.discount = Math.round(this.discount);
-
         return html`
-            <div class="image-container">
-                <a href=${'product-view/' + this.product.id}>
-                    ${this.product.featuredImage && this.product.featuredImage.mediaPath!.length > 0
-                            ? html`<img
-                                    src="${'app_uploads/media/' + this.product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                    alt="${this.product.name}"
-                            />`
-                            : html`<img src="/images/no-image.png" alt="${this.product.name}"/>`}
-                </a>
+            <div class="image-container mb-m">
+                ${!this.variationImagePath || this.variationImagePath.length <= 0 ?
+                        html`
+                            <a
+                                    href=${'product-view/' + this.product.id}>
+                                ${this.product.featuredImage && this.product.featuredImage.mediaPath!.length > 0
+                                        ? html`<img
+                                                src="${'app_uploads/media/' + this.product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                                alt="${this.product.name}"
+                                        />`
+                                        : html`<img src="/images/no-image.png" alt="${this.product.name}"/>`}
+                            </a>` :
+                        html`
+                            <a href=${'product-view/' + this.product.id}>
+                                <img src="${this.variationImagePath}"
+                                     alt="${this.product.name}"/>
+                            </a>`}
+
 
                 ${this.stockAvailable
                         ? html`${this.discount > 0
                                 ? html`
                                     <div class="product-labels labels-rounded">
                   <span class="onsale product-label">
-                    ${this.hasVariations ? '-' + this.discount : '-' + this.discount}%
+                    ${this.hasVariations ? 'Upto ' + this.discount : '-' + this.discount}%
                   </span>
                                     </div>`
                                 : ''}`
@@ -48,41 +63,67 @@ export class ProductItemSmall extends AnimationBase {
                             <div class="product-labels labels-rounded">
                                 <span class="out-of-stock product-label">Out Of Stock</span>
                             </div>`}
+                <div class="view-product-button pt-s pb-s flex items-center justify-center gap-m">
+                    <vaadin-button theme="contrast round"
+                                   @click=${() => Router.go('product-view/' + this.product.id)}>
+                        <vaadin-icon icon="lumo:eye" class="text-m"></vaadin-icon>
+                    </vaadin-button>
+                    <vaadin-button theme="contrast round"
+                                   @click=${() => this.addToWishList(this.product)}
+                    >
+                        <vaadin-icon icon="vaadin:heart" class="text-m"></vaadin-icon>
+                    </vaadin-button
+                    >
+                </div>
             </div>
-            <h5><a href=${'product-view/' + this.product.id}>${this.product.name}</a></h5>
-            <span class="category">${this.product.categoryStr}</span>
-            <div class="price-container">
+            <h6><a class="text-body" href=${'product-view/' + this.product.id}>${this.product.name}</a></h6>
+            <div class="price-container flex flex-col mt-xs">
                 ${this.discount && this.discount > 0
-                        ? html`<span class="price">${this.calculatePriceRange(this.product)}</span>
-                        <span class="sale-price">${this.calculateSalePriceRange(this.product)}</span>`
-                        : html`<span class="sale-price">${this.calculatePriceRange(this.product)}</span>`}
+                        ? html`<span class="price">${ProductUtils.calculateOldRangeOfMinData(this.product)}</span>
+                        <span class="sale-price">${ProductUtils.calculateSalePriceRangeOfMinData(this.product)}</span>`
+                        : html`<span
+                                class="sale-price">${ProductUtils.calculateOldRangeOfMinData(this.product)}</span>`}
             </div>
-            <div class="view-product-button">
-                <vaadin-button theme="primary" @click=${() => Router.go('product-view/' + this.product.id)}
-                >View Product
-                </vaadin-button
-                >
-            </div>
+            ${this.product.variationColors ?
+                    html`
+                        <div class="flex gap-s mt-s">
+                            ${Object.entries(this.product.variationColors).map(colorData => {
+                                if (colorData[0] && colorData[0].length > 0) {
+                                    return html`
+                                        <div class="rounded-50 p-m border border-contrast-40 cursor-pointer"
+                                             style="background: ${colorData[0]}; border-width: 3px" @click="${() => {
+                                            this.changeVariationImageIfValid(colorData[1]);
+                                        }}"></div>`;
+                                }
+
+                                return '';
+                            })}
+                        </div>` :
+                    html``}
+
         `;
     }
 
-    calculatePriceRange(product: ProductGroupMinimalData): string {
-        if (!this.hasVariations) {
-            return '₫' + product.minPrice;
+    async addToWishList(product: ProductGroupMinimalData) {
+        let result = await CustomerWishListEndpoint.addItemToWishListFromId(product.id);
+        if (result.result) {
+            AppNotification.showSuccess("Product added to your wishlist!");
+            appStore.updateWishListCount().then();
+        } else {
+            AppNotification.showError(result.message!);
         }
-
-        return product.minPrice === product.maxPrice
-            ? '₫' + product.minPrice
-            : '₫' + product.minPrice + ' - ₫' + product.maxPrice;
     }
 
-    calculateSalePriceRange(product: ProductGroupMinimalData): string {
-        if (!this.hasVariations) {
-            return '₫' + product.minSalePrice;
+    connectedCallback() {
+        super.connectedCallback();
+        this.changeVariationImageIfValid('');
+    }
+
+    private changeVariationImageIfValid(imagePath: string) {
+        if (!imagePath || imagePath.length <= 0) {
+            return;
         }
 
-        return product.minSalePrice === product.maxSalePrice
-            ? '₫' + product.minSalePrice
-            : '₫' + product.minSalePrice + ' - ₫' + product.maxSalePrice;
+        this.variationImagePath = "app_uploads/media/" + imagePath.replace(/^.*[\\\/]/, '');
     }
 }

@@ -40,6 +40,7 @@ public enum AppNavigationMenus {
             AppnavigationSubMenus.STOCK_REPORT),
     SETTINGS(HomepageBannerCrud.class, "Settings", VaadinIcon.COGS, AppnavigationSubMenus.USER_MANAGEMENT),
     CONTENT_MANAGEMENT(HomepageBannerCrud.class, "Content Management", VaadinIcon.PACKAGE,
+            AppnavigationSubMenus.NEWSLETTER_SUBSCRIBERS,
             AppnavigationSubMenus.HOME_PAGE_BANNER,
             AppnavigationSubMenus.HOME_PAGE_POPUP, AppnavigationSubMenus.FAQ,
             AppnavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER, AppnavigationSubMenus.CHECKOUT_CONDITIONS, AppnavigationSubMenus.BLOG_MANAGEMENT);

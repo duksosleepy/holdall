@@ -49,7 +49,6 @@ export class LoginView extends LitElement implements AfterEnterObserver {
 
     private onSuccess = (_: LoginResult) => {
         try {
-            appStore.loggedIn = true;
             appStore.updateCurrentUser().then(() => {
                 if (appStore.isWarehouseManager) {
                     Router.go(this.returnUrlWarehouseManager);

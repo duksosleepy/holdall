@@ -4,7 +4,7 @@ import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 
-import java.util.List;
+import java.util.Set;
 
 public class ProductFilters {
     private String nameOrSKU;
@@ -13,11 +13,11 @@ public class ProductFilters {
 
     private Double maxPrice;
 
-    private List<ProductCategory> categories;
+    private Set<ProductCategory> categories;
 
-    private List<Brand> brands;
+    private Set<Brand> brands;
 
-    private List<ProductAttributeItem> attributeItems;
+    private Set<ProductAttributeItem> attributeItems;
 
     public String getNameOrSKU() {
         return nameOrSKU;
@@ -43,27 +43,27 @@ public class ProductFilters {
         this.maxPrice = maxPrice;
     }
 
-    public List<ProductCategory> getCategories() {
+    public Set<ProductCategory> getCategories() {
         return categories;
     }
 
-    public void setCategories(List<ProductCategory> categories) {
+    public void setCategories(Set<ProductCategory> categories) {
         this.categories = categories;
     }
 
-    public List<Brand> getBrands() {
+    public Set<Brand> getBrands() {
         return brands;
     }
 
-    public void setBrands(List<Brand> brands) {
+    public void setBrands(Set<Brand> brands) {
         this.brands = brands;
     }
 
-    public List<ProductAttributeItem> getAttributeItems() {
+    public Set<ProductAttributeItem> getAttributeItems() {
         return attributeItems;
     }
 
-    public void setAttributeItems(List<ProductAttributeItem> attributeItems) {
+    public void setAttributeItems(Set<ProductAttributeItem> attributeItems) {
         this.attributeItems = attributeItems;
     }
 }

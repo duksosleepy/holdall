@@ -8,12 +8,14 @@ import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
 import com.xor.holdall.data.model.product.WarehouseOpeningStock;
+import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.repository.product.ProductRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -50,13 +52,13 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
             save.setProductCategory(cats);
         }
 
+        Double minPrice = Double.MAX_VALUE;
+        Double maxPrice = 0D;
         if (CollectionUtils.isNotEmpty(save.getVariations())) {
             save.getVariations().forEach(variation -> {
                 variation.setProductCategory(save.getProductCategory());
             });
-        }
 
-        if (CollectionUtils.isNotEmpty(save.getVariations())) {
             Set<ProductVariation> variations = save.getVariations();
             for (ProductVariation productVariation : variations) {
                 if (CollectionUtils.isEmpty(productVariation.getProductCategory())) {
@@ -65,9 +67,22 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                     cats.add(uncategorized);
                     productVariation.setProductCategory(cats);
                 }
-            }
 
+                if (productVariation.getPrice().getPrice() < minPrice) {
+                    minPrice = productVariation.getPrice().getPrice();
+                }
+
+                if (productVariation.getPrice().getPrice() > maxPrice) {
+                    maxPrice = productVariation.getPrice().getPrice();
+                }
+            }
+        } else {
+            minPrice = maxPrice = save.getPrice().getPrice();
         }
+
+        save.setMaxPrice(maxPrice);
+        save.setMinPrice(minPrice);
+        save.setFullTextIndex(createFullTextIndex(save));
     }
 
     private void afterSave(ProductGroup save) {
@@ -86,12 +101,49 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                 }
             });
         }
+    }
 
+    public void updateFullTextIndex(ProductGroup productGroup) {
+        productGroup.setFullTextIndex(createFullTextIndex(productGroup));
+        this.save(productGroup);
+    }
+
+    private String createFullTextIndex(ProductGroup productGroup) {
+        StringBuilder fullTextIndex = new StringBuilder();
+
+        StringBuilder skuBuilder = new StringBuilder();
+        skuBuilder.append("SKUS:").append(productGroup.getSku()).append(",");
+
+        StringBuilder attributeItemBuilder = new StringBuilder();
+        attributeItemBuilder.append("ATTRIBUTE_ITEMS:");
+
+        if (CollectionUtils.isNotEmpty(productGroup.getVariations())) {
+            var iterator = productGroup.getVariations().iterator();
+            while (iterator.hasNext()) {
+                var variation = iterator.next();
+                skuBuilder.append(variation.getSku());
+
+                List<String> attrItemIds = new ArrayList<>();
+                for (ProductAttributeItem attributeItem : variation.getAttributeItems()) {
+                    attrItemIds.add(attributeItem.getId().toString());
+                }
+
+                attributeItemBuilder.append(String.join(",", attrItemIds));
+
+                if (iterator.hasNext()) {
+                    skuBuilder.append(",");
+                    attributeItemBuilder.append(",");
+                }
+            }
+        }
+
+        fullTextIndex.append(skuBuilder).append(":::").append(attributeItemBuilder);
+        return fullTextIndex.toString();
     }
 
     private void createOpeningTransactionFor(Product product, WarehouseOpeningStock openingStock) {
         if (Objects.nonNull(openingStock.getStock()) && openingStock.getStock() > 0) {
-            InventoryTransaction transaction = inventoryTransactionRepository.findByReferenceId(product.getId());
+            InventoryTransaction transaction = inventoryTransactionRepository.findByProductIdAndTransactionTypeAndReferenceId(product.getId(), InventoryTransactionType.INVENTORY_INWARD_OPENING, product.getId());
             if (Objects.isNull(transaction)) {
                 transaction = new InventoryTransaction();
                 transaction.setProduct(product);
@@ -129,7 +181,7 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                 ApprovalStatus.getActiveCompatibleStatus());
     }
 
-    public Set<ProductGroup> getNewArrivals() {
+    public Set<ProductGroup> getNewArrivals(long warehouseId) {
         Set<ProductGroup> result = new HashSet<>();
         List<Product> newArrivalProducts = productRepo.findNewArrivals(ApprovalStatus.getActiveCompatibleStatus(),
                 PageRequest.of(0, 10000));
@@ -138,7 +190,8 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                 break;
             }
 
-            if (Objects.isNull(product.getAvailableStock()) || product.getAvailableStock() <= 0) {
+            var availableStock = EComAppUtils.getAvailableForSaleInventoryForProduct(product.getId(), warehouseId, inventoryTransactionRepository);
+            if (Objects.isNull(availableStock) || availableStock <= 0) {
                 continue;
             }
 
@@ -159,7 +212,7 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
         // PageRequest.ofSize(8)).getContent();
     }
 
-    public Set<ProductGroup> getTopSellingProducts(int limit) {
+    public Set<ProductGroup> getTopSellingProducts(int limit, long warehouseId) {
         Set<ProductGroup> result = new HashSet<>();
         List<Product> topSellingProducts = productRepo.findTopSelling(ApprovalStatus.getActiveCompatibleStatus(),
                 PageRequest.of(0, 10000));
@@ -168,7 +221,8 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                 break;
             }
 
-            if (Objects.isNull(product.getAvailableStock()) || product.getAvailableStock() <= 0) {
+            var availableStock = EComAppUtils.getAvailableForSaleInventoryForProduct(product.getId(), warehouseId, inventoryTransactionRepository);
+            if (Objects.isNull(availableStock) || availableStock <= 0) {
                 continue;
             }
 

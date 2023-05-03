@@ -38,7 +38,6 @@ import {html, render} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
 import '../../../components/confirm-dailog';
-import './packaging-slip/packaging-slip-view-component';
 import './single-sales-order-view';
 import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
 import SalesOrderPaymentStatus

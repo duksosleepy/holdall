@@ -112,6 +112,10 @@ public class AppConstants {
     public static final String TITLE_STORE_FRONT = "Storefront";
     public static final String PAGE_DISPATCH_CARRIER = "dispatch-carrier-management";
     public static final String TITLE_DISPATCH_CARRIER = "Carriers";
+
+    public static final String PAGE_NEWSLETTER_SUBSCRIBER = "newsletter-subscribers";
+    public static final String TITLE_NEWSLETTER_SUBSCRIBER = "Newsletter Subscribers";
+
     public static final String UNCATEGORIZED_CAT_NAME = "Uncategorized";
     public static final Double MIN_EXCHANGE_AMOUNT_PAYMNET_THRESHOLD = 0d;
     public static final Double SHIPPING_TAX = 0D;

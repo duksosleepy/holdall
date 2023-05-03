@@ -28,3 +28,30 @@
 :host([theme~='app-media'][checked]) ::slotted(.app-media-container) {
   border-color: var(--lumo-primary-text-color) !important;
 }
+
+:host([theme~='color-check-box']) .vaadin-checkbox-container {
+  position: relative;
+  margin-right: 0.3rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+
+:host([theme~='color-check-box']) .vaadin-checkbox-container > [part='checkbox'] {
+  display: none;
+}
+
+:host([theme~='color-check-box']) .vaadin-checkbox-container ::slotted(input) {
+  position: absolute;
+  opacity: 1;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+}
+
+:host([theme~='color-check-box'][checked]) .vaadin-checkbox-container {
+  border-color: #000;
+}
+

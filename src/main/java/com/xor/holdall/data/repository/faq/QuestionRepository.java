@@ -4,6 +4,9 @@ import com.xor.groundwork.springboot.data.repository.GWPagingSortingAndSearchRep
 import com.xor.holdall.data.model.faq.Question;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface QuestionRepository extends GWPagingSortingAndSearchRepo<Question, Long> {
+    public List<Question> findAllByQuestionContainsOrAnswerContains(String question, String answer);
 }

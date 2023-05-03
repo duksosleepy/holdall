@@ -3,6 +3,11 @@
     margin-bottom: 0.4rem;
 }
 
+:host([theme~='address-card']) [part='radio'] {
+    display: none;
+}
+
+
 :host([theme~='address-card']) .vaadin-radio-button-container {
     position: relative;
     width: 100%;
@@ -127,7 +132,7 @@
 }
 
 
-:host([theme~='product-variation']) .vaadin-radio-button-wrapper {
+:host([theme~='product-variation']) [part='radio'] {
     display: none;
 }
 
@@ -144,6 +149,8 @@
 :host([theme~='product-variation']) ::slotted(input) {
     width: 120px;
     height: 50px;
+    position: absolute;
+    z-index: -1;
 }
 
 :host([theme~='product-variation'][checked]) ::slotted(label) {
@@ -177,6 +184,63 @@
     }
 }
 
+:host([theme~='product-variation-color']) [part='radio'] {
+    display: none;
+}
+
+:host([theme~='product-variation-color']) ::slotted(label) {
+    border: 2px solid transparent !important;
+    background-color: transparent;
+    margin-bottom: 1rem;
+    margin-right: 0.6rem;
+    cursor: pointer;
+    border-radius: 50%;
+    max-width: 32px;
+    max-height: 32px;
+    padding: 0;
+}
+
+:host([theme~='product-variation-color']) ::slotted(input) {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    position: absolute;
+    z-index: -1;
+}
+
+:host([theme~='product-variation-color'][checked]) ::slotted(label) {
+    border-color: var(--lumo-primary-color) !important;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+}
+
+
+
+:host([theme~='product-variation-image']) [part='radio'] {
+    display: none;
+}
+
+:host([theme~='product-variation-image']) ::slotted(label) {
+    border: 2px solid transparent !important;
+    background-color: transparent;
+    margin-bottom: 1rem;
+    margin-right: 0.6rem;
+    cursor: pointer;
+    max-height: 90px;
+    padding: 0;
+}
+
+:host([theme~='product-variation-image']) ::slotted(input) {
+    width: 32px;
+    height: 32px;
+    position: absolute;
+    z-index: -1;
+}
+
+:host([theme~='product-variation-image'][checked]) ::slotted(label) {
+    border-color: var(--lumo-primary-color) !important;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+}
+
 :host([theme~='app-media']) .vaadin-radio-button-container {
     position: relative;
     width: 100%;
@@ -190,8 +254,15 @@
     cursor: pointer;
 }
 
-:host([theme~='app-media']) .vaadin-radio-button-wrapper ::slotted(input) {
-    width: 100%;
+:host([theme~='app-media']) [part='radio'] {
+    display: none;
+}
+
+
+:host([theme~='app-media']) .vaadin-radio-button-container ::slotted(input) {
+    width: 154px;
+    height: 190px;
+    position: absolute;
 }
 
 :host([theme~='app-media']) ::slotted(.app-media-container) {

@@ -1,9 +1,10 @@
 import '@vaadin/dialog';
 import '@vaadin/icon';
+import '@vaadin/vaadin-lumo-styles/vaadin-iconset.js';
 import '@vaadin/icons';
 import '@vaadin/login';
+import '@vaadin/text-field';
 import {Router} from '@vaadin/router';
-import {showNotification} from 'Frontend/../target/flow-frontend/a-notification';
 import ProductCategory from 'Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory';
 import {ProductCategoryEndpoint} from 'Frontend/generated/endpoints';
 import {isLoggedIn, logout} from 'Frontend/login/auth';
@@ -12,6 +13,9 @@ import {customerCart} from 'Frontend/stores/customer-cart';
 import {AppComponent} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
+import {AppNotification} from "Frontend/utils/messages/show-notifications";
+import "./search-wrapper";
+import {SearchWrapper} from "Frontend/views/landing/search-wrapper";
 
 @customElement('main-menu')
 export class MainMenu extends AppComponent {
@@ -22,284 +26,207 @@ export class MainMenu extends AppComponent {
     menuCategories: ProductCategory[] = [];
 
     @state()
-    showRegisterDialog: boolean = false;
+    private showSearch = false;
 
-    searchTerm: string = '';
+    @state()
+    private showAllCategories = false;
 
-    @query('#mobile_checkbox')
-    _mobileToggler: any;
+    @state()
+    private firstLoad = true;
+
+    @query("#search-wrapper")
+    searchWrapper: any;
 
     render() {
-        var cartQuantity = 0;
+        let cartQuantity = 0;
         if (customerCart.userCart) {
             customerCart.userCart.forEach((cartItem) => {
                 cartQuantity += +cartItem.quantity;
             });
         }
 
-        let width = screen.width;
-        var expandTopCat = appStore.expandedMenu && width > 768;
+        let isXSScreen = false;
+        if (window.screen) {
+            isXSScreen = window.screen.availWidth < 500;
+        }
 
         return html`
-            <div class="main-menu">
-                <div class="top-menu">
-                    <div class="container flex top-menu-inner justify-between">
-                        <div class="flex items-center justify-start">
-                            <h4 class="text-primary-contrast"></h4>
-                        </div>
-                        <div class="flex items-end justify-end">
-                            <div></div>
-                            <div>
-                                <ul>
-                                    <li>
-                                        <a href="">CONTACT US</a>
-                                    </li>
-                                    <li>
-                                        <a href="">help@example.com</a>
-                                    </li>
-                                    <li>
-                                        <a href="">Mon-Sat, 11AM - 5PM</a>
-                                    </li>
-                                    <!--                                    <li>-->
-                                    <!--                                        <a href="">+84&nbsp;7666717939 / 9665444672</a>-->
-                                    <!--                                    </li>-->
-                                    <li>
-                                        <a href="/faqs">FAQ</a>
-                                    </li>
-                                    ${isLoggedIn()
-            ? html`
-                                                <li
-                                                        @click="${() => {
-                this.logout();
-            }}"
-                                                >
-                                                    <a href="#">LOG OUT</a>
-                                                </li>`
-            : html``}
-                                </ul>
-                            </div>
-                        </div>
+            <div class="border-b border-contrast-30 flex flex-col desktop-menu">
+                <div class="flex items-center pb-0 pt-xs">
+                    <div class="hidden-s flex-1 flex flex-col items-start pl-xl">
+                        <ul class="list-none">
+                            <li class="text-secondary text-l">24/7 customer support</li>
+                            <li class="text-center">
+                                <vaadin-icon icon="vaadin:headset" class="text-xs mr-xs text-primary"></vaadin-icon>
+                                <span>1800-256548621</span>
+                            </li>
+                        </ul>
                     </div>
-                </div>
-                <div class="container menu-wrapper">
-                    <div class="logo-container flex items-center">
-                        <input id="mobile_checkbox" type="checkbox" class="toggler"/>
-                        <div class="hamburger-container">
-                            <div class="hamburger">
-                                <div></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <a href="/"><img id="logo" src="/icons/logo.png" alt=""/></a>
-                        </div>
-                        <div class="flex-1 flex items-center justify-center hidden-s">
-                            <vaadin-text-field
-                                    theme="search-field"
-                                    class="w-full"
-                                    placeholder="Search for products"
-                                    @value-changed=${(evt: CustomEvent) => {
-            this.searchTerm = evt.detail.value;
-        }}
-                                    @keydown=${(evt: KeyboardEvent) => {
-            if (evt.key === 'Enter' && this.searchTerm && this.searchTerm.length > 0) {
-                Router.go('/shop/' + this.searchTerm);
-            }
-        }}
-                            >
-                                <vaadin-icon theme="search-field-icon" class="text-xs" slot="suffix"
-                                             icon="vaadin:search"></vaadin-icon>
-                            </vaadin-text-field>
-                        </div>
-                        <div class="cart-container">
-                            <ul class="text-s">
-                                ${appStore.loggedIn
-            ? html`
+                    <div class="flex flex-1 justify-center logo-container">
+                        <a href="/"><img id="logo" class="mr-s" src="/icons/logo-horizontal.png" alt=""/></a>
+                    </div>
+                    <div class="cart-container flex-1 pr-xl">
+                        <ul class="text-s list-none flex items-center justify-end">
+                            <li @click="${() => {
+                                if (this.searchWrapper) {
+                                    (this.searchWrapper as SearchWrapper).showWrapper();
+                                }
+                            }}">
+                                <vaadin-icon class="text-l mt-s cursor-pointer" icon="lumo:search"></vaadin-icon>
+                            </li>
+                            ${isLoggedIn()
+                                    ? html`
+                                        ${!appStore.isBackendUser ? html`
                                             <li
-                                                    class="mt-01"
+                                                    class="text-body"
                                                     @click="${() => {
-                Router.go('my-account');
-            }}"
+                                                        Router.go('my-account');
+                                                    }}"
                                             >
-                                                <span class="text-m">My Account</span>
-                                            </li>
-
-                                            ${appStore.isBackendUser
-                ? html`
-                                                        <li
-                                                                class="mt-01"
-                                                                @click="${() => {
-                    Router.go('/secured/dashboard');
-                }}"
-                                                        >
-                                                            <span class="text-m">Dashboard</span>
-                                                        </li>`
-                : ''}`
-            : html`
-                                            <li class="mt-01">
-                                                <a aria-label="Login / Register" href="/login-register">LOGIN /
-                                                    REGISTER</a>
-                                            </li>`}
-
-                                <li>
-                                    <a aria-label="Your Cart" href="/cart"
-                                    >
-                                        <vaadin-icon icon="vaadin:cart"></vaadin-icon>
-                                        ${cartQuantity > 0
-            ? html`<span class="cart-badge">${cartQuantity}</span>`
-            : ''}</a
-                                    >
-                                </li>
-                            </ul>
-                        </div>
-                        <div id="mobile-menu" @click=${() => this.mobileMeuClicked()}>
-                            <ul>
-                                ${this.featuredCategories && this.featuredCategories.length > 0
-            ? html`
-                                            <li>
-                                                <a class="mmenu-item menu-title">Top Categories</a>
-                                                <ul>
-                                                    ${this.featuredCategories.map(
-                (fcat) =>
-                    html`
-                                                                        <li>
-                                                                            <a aria-label="Shop category ${fcat.category}"
-                                                                               class="mmenu-item"
-                                                                               href="/shop/${fcat.id}"
-                                                                            >${fcat.category}</a
-                                                                            >
-                                                                        </li>`
-            )}
-                                                </ul>
-                                            </li>`
-            : ''}
-                            </ul>
-
-                            <nav>
-                                <ul>
-                                    ${this.menuCategories && this.menuCategories.length > 0
-            ? html`
-                                                ${this.menuCategories.map((cat) => {
-                var subCats = cat.subCategories;
-                return html`
-                                                        <li>
-                                                            <a
-                                                                    aria-label="Shop category ${cat.category}"
-                                                                    class="mmenu-item menu-title"
-                                                                    href="/shop/${cat?.id}"
-                                                            >${cat.category}</a
-                                                            >
-                                                            ${subCats && subCats.length > 0
-                    ? html`
-                                                                        <ul>
-                                                                            ${subCats.map(
-                        (subCat) => html`
-                                                                                        <li>
-                                                                                            <a
-                                                                                                    aria-label="Shop category ${subCat?.category}"
-                                                                                                    class="mmenu-item"
-                                                                                                    href="/shop/${subCat?.id}"
-                                                                                            >${subCat?.category}</a
-                                                                                            >
-                                                                                        </li>
-                                                                                    `
-                    )}
-                                                                        </ul>
-                                                                    `
-                    : ''}
-                                                        </li>`;
-            })}
-
-                                            `
-            : ''}
-                                    <li class="menu-title-2-li">
-                                        <a class="mmenu-item menu-title-2" aria-label="Shop" href="/shop/">Shop</a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="desktop-menu border-t border-contrast-10">
-                    <div class="container main-menu-container">
-                        ${this.featuredCategories && this.featuredCategories.length > 0
-            ? html`
-                                    <ul class="categories">
-                                        <li class="categories-container ${expandTopCat ? 'opened' : ''}">
-                                            <vaadin-icon icon="lumo:menu"></vaadin-icon>
-                                            <h4 class="text-primary-contrast">Top Categories</h4>
-                                            <vaadin-icon icon="lumo:angle-down"></vaadin-icon>
-                                            <ul class="sub-menu">
-                                                ${this.featuredCategories.map(
-                (fcat) =>
-                    html`
-                                                                    <li
-                                                                            @click="${() => {
-                        Router.go('/shop/' + fcat.id);
-                    }}"
-                                                                    >
-                                                                        <a href="/shop/${fcat.id}">${fcat.category}</a>
-                                                                    </li>`
-            )}
-                                            </ul>
+                                                <vaadin-icon icon="lumo:user"
+                                                             class="text-xl mt-s cursor-pointer"></vaadin-icon>
+                                            </li>` : html``}
+                                        <li
+                                                class="mt-01 text-body"
+                                                @click="${() => {
+                                                    this.logout();
+                                                }}"
+                                        >
+                                            <vaadin-icon icon="vaadin:power-off"
+                                                         class="text-s mt-s cursor-pointer"></vaadin-icon>
                                         </li>
-                                    </ul>`
-            : ''}
 
-                        <nav>
-                            <ul>
-                                ${this.menuCategories && this.menuCategories.length > 0
-            ? html`
-                                            ${this.menuCategories.map((cat) => {
-                var subCats = cat.subCategories;
-                return html`
+                                        ${appStore.isBackendUser
+                                                ? html`
                                                     <li
+                                                            class="mt-01 cursor-pointer"
                                                             @click="${() => {
-                    Router.go('/shop/' + cat.id);
-                }}"
+                                                                Router.go('/secured/dashboard');
+                                                            }}"
                                                     >
-                                                        <h4><a href="/shop/${cat?.id}">${cat.category}</a></h4>
-                                                        ${subCats && subCats.length > 0
-                    ? html`
-                                                                    <vaadin-icon icon="lumo:angle-down"></vaadin-icon>
-                                                                    <ul class="sub-menu">
-                                                                        ${subCats.map(
-                        (subCat) => html`
-                                                                                    <li>
-                                                                                        <a href="/shop/${subCat?.id}">${subCat?.category}</a>
-                                                                                    </li>
-                                                                                `
-                    )}
-                                                                    </ul>
-                                                                `
-                    : ''}
-                                                    </li>`;
-            })}
-                                        `
-            : ''}
-                                <li>
-                                    <h4>
-                                        <a aria-label="Shop" href="/shop/">SHOP</a>
-                                    </h4>
-                                </li>
-                            </ul>
-                        </nav>
-                        <div class="menu-special"></div>
+                                                        <vaadin-icon icon="vaadin:dashboard"
+                                                                     class="text-s mt-s"></vaadin-icon>
+                                                    </li>`
+                                                : ''}`
+                                    : html`
+                                        <li>
+                                            <a aria-label="Login / Register" href="/login-register" class="text-body">
+                                                <vaadin-icon icon="lumo:user" class="text-xl mt-s"></vaadin-icon>
+                                            </a>
+                                        </li>`}
+
+
+                            <li>
+                                <a aria-label="Your WishList" href="/wishlist" class="text-body">
+                                    <vaadin-icon class="mt-s" icon="vaadin:heart"></vaadin-icon>
+                                    ${appStore.wishlistItemCount > 0
+                                            ? html`<span class="cart-badge">${appStore.wishlistItemCount}</span>`
+                                            : ''}
+                                </a>
+                            </li>
+                            <li>
+                                <a aria-label="Your Cart" href="/cart" class="text-body">
+                                    <vaadin-icon class="mt-s" icon="vaadin:cart"></vaadin-icon>
+                                    ${cartQuantity > 0
+                                            ? html`<span class="cart-badge">${cartQuantity}</span>`
+                                            : ''}</a>
+                            </li>
+                            <li>
+                                <a aria-label="Zalo" href="#" class="text-body">
+                                    <img class="w-s mt-m" src="/icons/zalo_icon.png" alt="">
+                                </a>
+                            </li>
+                        </ul>
                     </div>
                 </div>
-            </div>
-        `;
-    }
+                <div class="flex justify-between">
+                    <div class="hamburger-container cursor-pointer" @click="${() => {
+                        this.firstLoad = false;
+                        this.showAllCategories = true;
+                    }}">
+                        <div class="hamburger">
+                            <div></div>
+                        </div>
+                    </div>
+                    <ul class="flex-1 list-none flex justify-center main-menu-container">
+                        <li class="p-m font-bold text-l" @click="${() => Router.go('/')}">Home</li>
+                        ${!isXSScreen && this.featuredCategories && this.featuredCategories.length > 0
+                                ? html`
+                                    ${this.featuredCategories.map((cat) => {
+                                        var subCats = cat.subCategories;
+                                        return html`
+                                            <li class="p-m font-bold text-l"
+                                                @click="${() => Router.go('/shop/' + cat.id)}">
+                                                ${cat.category}
+                                                ${subCats && subCats.length > 0
+                                                        ? html`
+                                                            <ul class="sub-menu list-none bg-base">
+                                                                ${subCats.map(
+                                                                        (subCat) => html`
+                                                                            <li>
+                                                                                <a class="text-body"
+                                                                                   href="/shop/${subCat?.id}">${subCat?.category}</a>
+                                                                            </li>
+                                                                        `
+                                                                )}
+                                                            </ul>
+                                                        `
+                                                        : ''}
+                                            </li>`;
+                                    })}
+                                `
+                                : ''}
+                        <li class="p-m font-bold text-l" @click="${() => Router.go('/shop/')}">Shop</li>
+                    </ul>
+                </div>
 
-    mobileMeuClicked() {
-        let checkBox = this._mobileToggler as HTMLInputElement;
-        checkBox.checked = false;
+                ${!this.firstLoad && this.menuCategories && this.menuCategories.length > 0 ? html`
+                    <div class="all-categories bg-base flex flex-col border-r border-contrast-30 w-25 w-xs-70 fixed min-h-100vh shadow-s ${this.showAllCategories ? 'animateSlideIn' : 'animateSlideOut'}">
+                        <div class="flex items-center p-l border-b">
+                            <h5 class="flex-1">All Categories</h5>
+                            <vaadin-icon class="text-xl mb-xs cursor-pointer" icon="lumo:cross" @click="${() => {
+                                this.hideAllCategories();
+                            }}"></vaadin-icon>
+                        </div>
+                        <div class="flex items-start flex-1">
+                            <ul class="flex-1 list-none flex flex-col justify-center main-menu-container">
+                                ${isXSScreen && this.featuredCategories && this.featuredCategories.length > 0 ? html`
+                                    ${this.featuredCategories.map(cat => {
+                                        return html`
+                                            <li class="pl-l pt-l font-bold text-l"
+                                                @click="${() => {
+                                                    Router.go('/shop/' + cat.id);
+                                                    this.hideAllCategories();
+                                                }}">
+                                                ${cat.category}
+                                            </li>`;
+                                    })}
+                                ` : ''}
+                                ${this.menuCategories.map((cat) => {
+                                    if (cat.category.toLowerCase() === "uncategorized") {
+                                        return '';
+                                    }
+
+                                    return html`
+                                        <li class="pl-l pt-l font-bold text-l"
+                                            @click="${() => {
+                                                Router.go('/shop/' + cat.id);
+                                                this.hideAllCategories();
+                                            }}">
+                                            ${cat.category}
+                                        </li>`;
+                                })}
+                            </ul>
+                        </div>
+                    </div>` : ''}
+            </div>
+            <search-wrapper id="search-wrapper"></search-wrapper>
+        `;
     }
 
     async logout() {
         await logout();
-        showNotification('Successfully logged out');
+        AppNotification.showSuccess('Successfully logged out');
         Router.go('/');
         window.location.reload();
     }
@@ -308,5 +235,10 @@ export class MainMenu extends AppComponent {
         super.connectedCallback();
         this.featuredCategories = await ProductCategoryEndpoint.getFeaturedCategories();
         this.menuCategories = await ProductCategoryEndpoint.getInMenuCategories();
+    }
+
+    private hideAllCategories() {
+        this.firstLoad = false;
+        this.showAllCategories = false;
     }
 }

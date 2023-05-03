@@ -134,22 +134,22 @@ export class LoginRegisterComponent extends View {
             return;
         }
 
-        const token = await this.recaptcha.execute('submit');
-        var valid = await RecaptchaEndpoint.validateToken(token);
-        if (!valid.result) {
-            AppNotification.showError('Captcha validation failed, Please try again');
-            this.communicating = false;
-            return;
-        }
+        // const token = await this.recaptcha.execute('submit');
+        // let valid = await RecaptchaEndpoint.validateToken(token);
+        // if (!valid.result) {
+        //     AppNotification.showError('Captcha validation failed, Please try again');
+        //     this.communicating = false;
+        //     return;
+        // }
 
-        var expired = await UserInfoEndpoint.isPasswordExpired(this.email);
+        let expired = await UserInfoEndpoint.isPasswordExpired(this.email);
         if (expired) {
             this.showPasswordExpired = true;
             this.communicating = false;
             return;
         }
 
-        var haveError = false;
+        let haveError = false;
         if ((!this.email || this.email.length <= 0) && this.emailField) {
             (this.emailField as HTMLInputElement).setAttribute('invalid', 'true');
             haveError = true;

@@ -4,6 +4,7 @@ import com.vaadin.flow.component.Component;
 import com.xor.holdall.ui.dashboard.SalesReportView;
 import com.xor.holdall.ui.views.blog.BlogDataCrud;
 import com.xor.holdall.ui.views.carrier.DispatchCarrierCrud;
+import com.xor.holdall.ui.views.contact.NewsletterSubscriberCrud;
 import com.xor.holdall.ui.views.customer.CustomerView;
 import com.xor.holdall.ui.views.homepage.*;
 import com.xor.holdall.ui.views.orders.ExchangeApprovalView;
@@ -35,6 +36,7 @@ public enum AppnavigationSubMenus {
     HOME_PAGE_POPUP(HomepagePopupCrud.class, "Popup"),
     HOME_PAGE_PRODUCTS_SLIDER(HomepageProductsSliderCrud.class, "Products Slider"),
     FAQ(QuestionCrud.class, "FAQ's"),
+    NEWSLETTER_SUBSCRIBERS(NewsletterSubscriberCrud.class, "Newsletter Subscribers"),
     BLOG_MANAGEMENT(BlogDataCrud.class, "Blogs"),
     CHECKOUT_CONDITIONS(CheckoutPageConditionsCrud.class, "Checkout Conditions"),
     NEW_SIMPLE_PRODUCT(NewSimpleProductView.class, "New Simple Product"),

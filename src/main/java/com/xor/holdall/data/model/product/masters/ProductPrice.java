@@ -17,6 +17,10 @@ public class ProductPrice implements Serializable {
     @Min(10)
     private Double price = 0d;
 
+    @NotNull(message = "Please enter price")
+    @Min(0)
+    private Double oldPrice = 0d;
+
     @NotNull(message = "Please select tax class")
     @Nonnull
     @ManyToOne(fetch = FetchType.EAGER)
@@ -29,6 +33,14 @@ public class ProductPrice implements Serializable {
 
     public void setPrice(Double price) {
         this.price = price;
+    }
+
+    public Double getOldPrice() {
+        return oldPrice;
+    }
+
+    public void setOldPrice(Double oldPrice) {
+        this.oldPrice = oldPrice;
     }
 
     public TaxClass getTaxClass() {

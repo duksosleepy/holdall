@@ -9,6 +9,8 @@ import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {View} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
+import {isLoggedIn} from "Frontend/login/auth";
+import "../landing/components/bread-crumb-component";
 
 @customElement('cart-view')
 export class CartView extends View implements BeforeEnterObserver {
@@ -21,9 +23,12 @@ export class CartView extends View implements BeforeEnterObserver {
     render() {
         if (!customerCart.userCart.size || customerCart.userCart.size <= 0) {
             return html`
-                <div class="container">
-                    <div class="m-xl">
-                        <h3>NO PRODUCTS IN THE CART.</h3>
+                <div class="mt-xl pt-xl">
+                    <div class="container">
+                        <div class="mt-xl"></div>
+                        <div class="m-xl p-xl border border-contrast-30 rounded-m">
+                            <h3>NO PRODUCTS IN THE CART.</h3>
+                        </div>
                     </div>
                 </div>`;
         }
@@ -39,6 +44,7 @@ export class CartView extends View implements BeforeEnterObserver {
         let invalidMessage = Array.from(this.invalidCartMessage.values());
 
         return html`
+            <bread-crumb-component .crumbText="${'Your Cart'}"></bread-crumb-component>
             <div class="container featured-products ${this.cartValid ? 'hidden' : ''}">
                 <div class="flex flex-col p-l bg-error-10 mt-xl text-error border border-error-50">
                     <h4 class="text-error m-0">
@@ -63,17 +69,6 @@ export class CartView extends View implements BeforeEnterObserver {
                                         cartItem.variation != undefined ? cartItem.variation?.price.price! : cartItem.product.price.price!;
                                 let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
 
-                                let variationNames = '';
-                                if (hasVariation) {
-                                    for (let index = 0; index < cartItem.variation!.attributeItems!.length; index++) {
-                                        const attrItem = cartItem.variation!.attributeItems![index];
-                                        variationNames += attrItem?.attribute?.name + ': ' + attrItem?.name;
-                                        if (index + 1 < cartItem.variation!.attributeItems!.length) {
-                                            variationNames += ', ';
-                                        }
-                                    }
-                                }
-
                                 return html`
                                     <li class="flex flex-row cart-item-container gap-l p-m border-b border-contrast-10">
                                         <a href=${'/product-view/' + cartItem.product.id} target="_blank"
@@ -91,7 +86,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                                 <a href=${'/product-view/' + cartItem.product.id} target="_blank"
                                                    rel="noopener noreferrer"
                                                 >${hasVariation
-                                                        ? cartItem.variation?.name + ' (' + variationNames + ')'
+                                                        ? cartItem.variation?.name
                                                         : cartItem.product.name}</a
                                                 >
                                             </h5>
@@ -167,7 +162,7 @@ export class CartView extends View implements BeforeEnterObserver {
                         </div>
                         <vaadin-button
                                 class="w-full mt-l rounded-l"
-                                theme="primary"
+                                theme="primary outlined"
                                 .disabled="${!this.cartValid}"
                                 @click=${() => (Router.go('/checkout'))}
                         >PROCEED TO CHECKOUT
@@ -233,7 +228,7 @@ export class CartView extends View implements BeforeEnterObserver {
                 return true;
             }
 
-            if (appStore.loggedIn) {
+            if (isLoggedIn()) {
                 for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
                     const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
                     if (appStore.currentUser.id === allowdUser?.id) {

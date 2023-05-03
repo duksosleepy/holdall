@@ -1,0 +1,168 @@
+import '@vaadin/button';
+import '@vaadin/dialog';
+import '@vaadin/icon';
+import '@vaadin/vaadin-lumo-styles/vaadin-iconset';
+import '@vaadin/text-field';
+import '@vaadin/email-field';
+import '@vaadin/number-field';
+import '@vaadin/text-area';
+import '@vaadin/form-layout';
+import {AnimationBase} from 'Frontend/view';
+import {html} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
+import {Binder, field} from '@hilla/form';
+import {AppNotification} from 'Frontend/utils/messages/show-notifications';
+import {ContactPageEndpoint, RecaptchaEndpoint} from 'Frontend/generated/endpoints';
+import {load, ReCaptchaInstance} from 'recaptcha-v3';
+import "../components/bread-crumb-component";
+import ContactFormDataModel from "Frontend/generated/com/xor/holdall/data/model/contact/ContactFormDataModel";
+import ContactFormData from "Frontend/generated/com/xor/holdall/data/model/contact/ContactFormData";
+
+@customElement('contact-page')
+export class ContactPage extends AnimationBase {
+    @state()
+    private name = '';
+
+    @state()
+    private phoneNo = '';
+
+    @state()
+    private email = '';
+
+    @state()
+    private description = '';
+
+    @state()
+    private subject = '';
+
+    @state()
+    private processingData = false;
+
+    private binder = new Binder<ContactFormData, ContactFormDataModel>(this, ContactFormDataModel);
+
+    recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
+
+    constructor() {
+        super();
+        this.setupBinder();
+    }
+
+    setupBinder() {
+        this.binder.for(this.binder.model.name).addValidator({
+            message: 'Please enter valid name',
+            validate: async (value: string) => {
+                return value ? value.length > 2 : false;
+            },
+            impliesRequired: true,
+        });
+
+        this.binder.for(this.binder.model.phone).addValidator({
+            message: 'Please enter valid contact no (max 10 digits)',
+            validate: async (value: string) => {
+                var regex = /^\d+$/;
+                const reg = new RegExp(regex);
+                return value ? reg.test(value) && value.length == 10 : false;
+            },
+            impliesRequired: true,
+        });
+
+        this.binder.for(this.binder.model.description).addValidator({
+            message: 'Please enter description (=,<,> not allowed)',
+            validate: async (value: string) => {
+                var regex = /[=<>;]/;
+                const reg = new RegExp(regex);
+                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
+            },
+            impliesRequired: true,
+        });
+
+        this.binder.for(this.binder.model.subject).addValidator({
+            message: 'Please enter subject (=,<,> not allowed)',
+            validate: async (value: string) => {
+                var regex = /[=<>;]/;
+                const reg = new RegExp(regex);
+                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
+            },
+            impliesRequired: true,
+        });
+
+        this.binder.for(this.binder.model.subject).addValidator({
+            message: 'subject line should be less than 100 characters',
+            validate: async (value: string) => {
+                return value ? value.length < 100 : true;
+            },
+            impliesRequired: true,
+        });
+    }
+
+    render() {
+        return html`
+            <bread-crumb-component .crumbText="${'Contact HoldAll'}"></bread-crumb-component>
+            <div class="container">
+                <div class="p-l m-l mb-6rem">
+                    <h3>Write to us</h3>
+                    <vaadin-form-layout>
+                        <vaadin-text-field label="Name" colSpan="2"
+                                           ${field(this.binder.model.name)}></vaadin-text-field>
+                        <vaadin-email-field label="Email" ${field(this.binder.model.email)}></vaadin-email-field>
+                        <vaadin-number-field label="Contact No" ${field(this.binder.model.phone)}></vaadin-number-field>
+                        <vaadin-text-field label="Subject" colSpan="2"
+                                           ${field(this.binder.model.subject)}></vaadin-text-field>
+                        <vaadin-text-area
+                                style=" min-height: 150px;"
+                                label="Description"
+                                colSpan="2"
+                                ${field(this.binder.model.description)}
+                        ></vaadin-text-area>
+                    </vaadin-form-layout>
+                    <vaadin-button class="mt-l" theme="primary large" @click=${() => this.sendContactRequest()}>
+                        Send Enquiry
+                    </vaadin-button>
+                </div>
+            </div>`;
+    }
+
+    async sendContactRequest() {
+        const valid = await this.binder.validate();
+        if (valid.length > 0) {
+            AppNotification.showError('Please correct errors', 4000);
+            return;
+        }
+
+        if (this.processingData) {
+            return;
+        }
+
+        this.processingData = true;
+        const token = await this.recaptcha.execute('submit');
+        var captchaValid = await RecaptchaEndpoint.validateToken(token);
+        if (!captchaValid.result) {
+            AppNotification.showError('Captcha validation failed, Please try again');
+            this.processingData = false;
+            return;
+        }
+
+        const contactData = this.binder.value;
+
+        const saved = await ContactPageEndpoint.sendContactMail(contactData);
+        if (saved) {
+            AppNotification.showSuccess('Thank you for registering with us. User your username and password to login');
+            this.processingData = false;
+            this.clearForm();
+        } else {
+            AppNotification.showError('Please correct errors!!');
+        }
+
+        this.processingData = false;
+    }
+
+    private clearForm() {
+        this.binder.clear();
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
+        this.recaptcha = await load(siteKey);
+    }
+}

@@ -6,16 +6,14 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.annotations.validation.GWNoDuplication;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
+import com.xor.holdall.data.model.media.AppMedia;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.user.customer.Customer;
 import org.springframework.data.domain.Sort;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
+import javax.persistence.*;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
@@ -29,6 +27,9 @@ import java.util.Set;
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"couponCode"}, defaultSortProperties = {
         "id"}, defaultSortDirection = Sort.Direction.ASC)
 public class PromotionalCoupon extends ApprovableEntity {
+
+    @NotNull
+    private String promotionName;
 
     @GWNoDuplication(message = "Coupon with this code already exists")
     @NotNull
@@ -71,6 +72,21 @@ public class PromotionalCoupon extends ApprovableEntity {
 
     @Nullable
     private LocalDate endDate;
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "promotion_img_id")
+    private AppMedia promotionImage;
+
+    public String getPromotionName() {
+        return promotionName;
+    }
+
+    public void setPromotionName(String promotionName) {
+        this.promotionName = promotionName;
+    }
+
+    private boolean showOverlayText = true;
 
     public String getCouponCode() {
         return couponCode;
@@ -164,5 +180,22 @@ public class PromotionalCoupon extends ApprovableEntity {
 
     public void setEndDate(@Nullable LocalDate endDate) {
         this.endDate = endDate;
+    }
+
+    @Nullable
+    public AppMedia getPromotionImage() {
+        return promotionImage;
+    }
+
+    public void setPromotionImage(@Nullable AppMedia promotionImage) {
+        this.promotionImage = promotionImage;
+    }
+
+    public boolean isShowOverlayText() {
+        return showOverlayText;
+    }
+
+    public void setShowOverlayText(boolean showOverlayText) {
+        this.showOverlayText = showOverlayText;
     }
 }

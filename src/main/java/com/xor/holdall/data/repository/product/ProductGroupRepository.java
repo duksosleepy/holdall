@@ -40,4 +40,6 @@ public interface ProductGroupRepository extends GWPagingSortingAndSearchRepo<Pro
     public Page<ProductGroup> findAllBySoldTillGreaterThanAndApprovalStatusInOrderBySoldTillDesc(Double soldStill,
                                                                                                  List<ApprovalStatus> status,
                                                                                                  Pageable page);
+
+
 }

@@ -132,9 +132,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
         this.binder.for(this.binder.model.mobileNo).addValidator({
             message: 'Please enter valid contact no (max 10 digits)',
             validate: async (value: string) => {
-                var regex = /^\d+$/;
-                const reg = new RegExp(regex);
-                return value ? reg.test(value) && value.length == 10 : false;
+                return value ? value.length <= 12 : false;
             },
             impliesRequired: true,
         });
@@ -167,18 +165,6 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                 return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
             },
             impliesRequired: false,
-        });
-
-        this.binder.addValidator({
-            message: 'Please enter valid mobile no',
-            validate: (value: Customer) => {
-                let pattern = /^[6789]\d{9}$/;
-                if (!value.mobileNo.match(pattern)) {
-                    return [{property: this.binder.model.mobileNo}];
-                }
-                return [];
-            },
-            impliesRequired: true,
         });
 
         this.binder.addValidator({
@@ -321,11 +307,9 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                         <vaadin-number-field
                                 colspan="2"
                                 label="Mobile"
-                                max="12"
                                 ${field(this.binder.model.mobileNo)}
                                 helper-text="Please type your 10 digit mobile no here."
                         >
-                            <div slot="prefix">+84</div>
                         </vaadin-number-field>
                         <vaadin-text-field
                                 colspan="2"
@@ -339,7 +323,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                         ></vaadin-text-field>
                         <vaadin-text-field
                                 colspan="2"
-                                label="Landmark"
+                                label="City"
                                 ${field(this.binder.model.billingAddress.landmark)}
                         ></vaadin-text-field>
                         <vaadin-combo-box

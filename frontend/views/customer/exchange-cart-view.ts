@@ -340,7 +340,7 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                 return true;
             }
 
-            if (appStore.loggedIn) {
+            if (isLoggedIn()) {
                 for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
                     const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
                     if (appStore.currentUser.id === allowdUser?.id) {

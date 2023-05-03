@@ -13,10 +13,8 @@ import {
 } from '@vaadin/router';
 import '@vaadin/tabs';
 import '@vaadin/text-area';
-import Product from 'Frontend/generated/com/xor/holdall/data/model/product/Product';
 import ProductGroup from 'Frontend/generated/com/xor/holdall/data/model/product/ProductGroup';
 import ProductVariation from 'Frontend/generated/com/xor/holdall/data/model/product/ProductVariation';
-import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
 import {ProductGroupEndpoint} from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
 import {customerCart} from 'Frontend/stores/customer-cart';
@@ -28,6 +26,16 @@ import {unsafeHTML} from 'lit-html/directives/unsafe-html.js';
 import {customElement, query, state} from 'lit/decorators.js';
 import './product-image';
 import './product-reviews';
+import ProductAttributeItemType
+    from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItemType";
+import ProductGroupAttributeInformation
+    from "Frontend/generated/com/xor/holdall/data/model/product/ProductGroupAttributeInformation";
+import ProductAttribute from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttribute";
+import ProductAttributeItem from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItem";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
+import '@vaadin/details';
+import ProductGroupMinimalData
+    from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
 
 @customElement('single-product-view')
 export class SingleProductPage extends AnimationBase implements BeforeEnterObserver, AfterEnterObserver {
@@ -47,7 +55,13 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
     showSizeGuide: boolean = false;
 
     @state()
-    selectedQuantity: number = 0;
+    selectedQuantity: number = 1;
+
+    @state()
+    oldPriceRange: string = '';
+
+    @state()
+    amountSaved: string = '';
 
     @state()
     priceRange: string = '';
@@ -55,8 +69,16 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
     @state()
     selectedVariation: ProductVariation | undefined = undefined;
 
+    @state()
+    selectedImageVariation: ProductVariation | undefined = undefined;
+
+    @state()
+    relatedGroups: ProductGroupMinimalData[] = [];
+
     @query('#variable-product-quantity')
     variableProductQuantityField: any;
+
+    selectedAttributeInfo: Map<ProductAttribute, ProductAttributeItem> = new Map<ProductAttribute, ProductAttributeItem>();
 
     stockAvailable: boolean = false;
     hasVariations: boolean = false;
@@ -64,76 +86,121 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
 
     render() {
         return html`
+            <section class=" pt-xl"></section>
             <div class="container">
-                <div class="product-data-container mt-xl mb-xl">
-                    <div class="image-container">
-                        <product-image .product=${this.product}></product-image>
+                <div class="flex gap-l mt-xl mb-xl">
+                    <div class="image-container flex-1">
+                        <product-image .product=${this.product}
+                                       .productVariation=${this.selectedImageVariation}></product-image>
                     </div>
-                    <div class="product-data leading-m">
+                    <div class="product-data leading-m  flex-1">
                         <div class="category-breadcrumb ">
                             <span class="text-secondary text-s">${this.product.categoryStr}</span>
                         </div>
-                        <h2 class="m-0 mb-l">${this.product.name}</h2>
-                        <div class="flex flex-row mb-m">
-                            <h3 class="ml-s text-primary">${this.priceRange}</h3>
-                        </div>
-                        <div class="mb-l">
-                            <span class="text-tertiary text-m">${unsafeHTML(this.product.description)}</span>
-                        </div>
+                        <h2 class="m-0 mb-s">${this.product.name}</h2>
+                        <div class="flex flex-col mb-xl">
+                            ${this.oldPriceRange != this.priceRange ? html`
+                                <span class="ml-s text-secondary text-line-through">MRP: ${this.oldPriceRange}</span>
+                                <h3 class="ml-s text-primary mb-xs">Selling Price: ${this.priceRange}</h3>
+                            ` : html`<h3 class="ml-s text-primary mb-xs">${this.priceRange}</h3>`}
+                            ${this.amountSaved && this.amountSaved.length > 0 ?
+                                    html`
+                                        <div class="ml-s"><span theme="badge primary success"
+                                                                class="">You save: ${this.amountSaved}</span></div>` :
+                                    ''}
 
+                        </div>
                         ${this.hasVariations
                                 ? html`
                                     <div class="flex flex-col">
-                                        <vaadin-radio-group
-                                                label="Select Size"
-                                                theme="horizontal"
-                                                class="relative mb-m"
-                                                @value-changed=${(evt: RadioGroupValueChangedEvent) => this.variableProductSelectionChanged(evt)}
-                                        >
-                                            ${this.product.variations?.map((variation) => {
-                                                if (variation!.attributeItems![0]!.doNotShowOnUi) {
-                                                    return;
-                                                }
+                                        ${this.product.selectedAttributes?.map(attrInfo => {
+                                            return html`
+                                                <vaadin-radio-group
+                                                        label="Select ${attrInfo?.attribute?.name}"
+                                                        theme="horizontal"
+                                                        class="relative p-0"
+                                                        @value-changed=${(evt: RadioGroupValueChangedEvent) => this.attributeItemChanged(evt, attrInfo)}
+                                                >
 
-                                                if (
-                                                        variation.approvalStatus !== ApprovalStatus.APPROVED &&
-                                                        variation.approvalStatus !== ApprovalStatus.ACTIVE
-                                                ) {
-                                                    return '';
-                                                }
-                                                var inStock: boolean =
-                                                        variation && variation.availableStock && variation.availableStock! > 0 ? true : false;
-                                                return html`
-                                                    ${variation?.attributeItems?.map(
-                                                            (attrItem) =>
-                                                                    html`
-                                                                        <vaadin-radio-button
-                                                                                theme="product-variation"
-                                                                                value="${variation.id!}"
-                                                                                .disabled=${!(inStock || ProductUtils.isAvailableForBackOrder(this.product))}
-                                                                        >
-                                                                            <slot name="label">
-                                                                                <div class="text-center variation-details">
-                                                                                    <div>${attrItem?.name}</div>
-                                                                                    <div>
-                                                                                            (${inStock ? variation?.availableStock + ' in Stock' : 'Out of stock'}
-                                                                                        )
-                                                                                    </div>
-                                                                                </div>
-                                                                            </slot>
-                                                                        </vaadin-radio-button> `
-                                                    )}
-                                                `;
-                                            })}
-                                        </vaadin-radio-group>
-                                        <vaadin-integer-field
-                                                value=${this.selectedQuantity}
-                                                id="variable-product-quantity"
-                                                has-controls
-                                                min="0"
-                                                max=${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}
-                                                @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
-                                        ></vaadin-integer-field>
+                                                    ${attrInfo?.selectedAttributeItems?.map(item => {
+                                                        if (item?.attributeItemType === ProductAttributeItemType.COLOR) {
+                                                            let variationImage = '';
+
+                                                            for (let i = this.product.variations.length - 1; i >= 0; i--) {
+                                                                let productVariation = this.product.variations[i];
+                                                                let variationAttrItems = productVariation.attributeItems!;
+                                                                for (let j = variationAttrItems.length - 1; j >= 0; j--) {
+                                                                    if (variationAttrItems[j]!.id! == item.id) {
+                                                                        if (productVariation.featuredImage) {
+                                                                            variationImage = 'app_uploads/media/' + productVariation.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '');
+                                                                            break;
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+
+                                                            if (variationImage && variationImage.length > 0) {
+                                                                return html`
+                                                                    <vaadin-radio-button
+                                                                            theme="product-variation-image"
+                                                                            value="${item?.id!}"
+                                                                    >
+                                                                        <slot name="label">
+                                                                            <div class="text-center variation-details">
+                                                                                <img class="variation-selection-image"
+                                                                                     src="${variationImage}"
+                                                                                     alt="${this.product.name}"
+                                                                                />
+                                                                            </div>
+                                                                        </slot>
+                                                                    </vaadin-radio-button>`;
+                                                            } else {
+                                                                return html`
+                                                                    <vaadin-radio-button
+                                                                            theme="product-variation-color"
+                                                                            value="${item?.id!}">
+                                                                        <slot name="label">
+                                                                            <div class="color-container rounded-50 h-s w-s"
+                                                                                 style="background: ${item.typeValue}">
+                                                                            </div>
+                                                                        </slot>
+                                                                    </vaadin-radio-button>`;
+                                                            }
+                                                        } else {
+                                                            return html`
+                                                                <vaadin-radio-button
+                                                                        theme="product-variation"
+                                                                        value="${item?.id!}"
+                                                                >
+                                                                    <slot name="label">
+                                                                        <div class="text-center variation-details">
+                                                                            <div>${item?.name}</div>
+                                                                        </div>
+                                                                    </slot>
+                                                                </vaadin-radio-button>`;
+                                                        }
+                                                    })}
+                                                </vaadin-radio-group>
+                                            `;
+                                        })}
+                                    </div>
+                                    <div class="flex flex-col">
+                                        ${this.selectedVariation ? html`
+                                            <vaadin-integer-field
+                                                    label="Select Quantity"
+                                                    value=${this.selectedQuantity}
+                                                    id="variable-product-quantity"
+                                                    has-controls
+                                                    min="0"
+                                                    max=${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}
+                                                    @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
+                                            ></vaadin-integer-field>` : html`
+                                            <vaadin-integer-field
+                                                    label="Select Quantity"
+                                                    id="variable-product-quantity"
+                                                    has-controls
+                                                    disabled></vaadin-integer-field>`}
+
                                         <div>
                                             <vaadin-button theme="primary" @click=${() => this.addToCart(this.product)}>
                                                 <vaadin-icon class="mb-xs" icon="vaadin:cart-o"></vaadin-icon>
@@ -187,14 +254,20 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                             >`
                                                         : html``}`}
                                     </div>`}
-
                         <hr/>
+                        <div class="my-l">
+                            <vaadin-details theme="filled">
+                                <h5 class="uppercase mb-0" slot="summary">
+                                    Product Details
+                                </h5>
+                                <span class="text-body text-m">${unsafeHTML(this.product.description)}</span>
+                            </vaadin-details>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="tabs-container">
+            <div class="px-xl">
                 <vaadin-tabs
-                        theme="centered "
                         class="text-xl"
                         @selected-changed=${(evt: CustomEvent) => {
                             this.showReviews =
@@ -212,7 +285,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                     <vaadin-tab>REVIEWS</vaadin-tab>
                 </vaadin-tabs>
             </div>
-            <div class="bg-contrast-5">
+            <div class="bg-contrast-5 mx-xl border-b border-contrast-30">
                 <div class="container">
                     <div class="${this.showSizeGuide ? '' : 'hidden'} size-guide-container p-l">
                         <div class="flex flex-col">
@@ -233,45 +306,43 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                     </div>
                 </div>
             </div>
-            <hr class="m-0"/>
             <div class="container featured-products">
-                <div class="flex flex-col mt-xl">
-                        <!-- <h4 class="border-b border-success-50 pb-m">You may be intrested in...</h4>
-          <product-item-list .type=${'FEATURED_TYPE'}></product-item-list> -->
+                <div class="flex flex-col my-xl">
+                    <h4 class="border-b border-contrast-50 pb-m uppercase">You may be interested in...</h4>
+                    ${this.relatedGroups && this.relatedGroups.length > 0 ? html`
+                        <product-item-list .items=${this.relatedGroups}></product-item-list>` : html`
+                        <product-item-list .type=${'FEATURED_TYPE'}></product-item-list>`}
+                    
                 </div>
             </div>
         `;
     }
 
-    variableProductSelectionChanged(evt: RadioGroupValueChangedEvent) {
-        var variationId: number = Number.parseInt(evt.detail.value);
-        var foundVariation = this.findVariationFromId(variationId);
-        this.selectedVariation = foundVariation;
+    variableProductSelectionChanged() {
+        if (!this.selectedVariation) {
+            return;
+        }
 
-        if (foundVariation && this.variableProductQuantityField) {
-            if (foundVariation.maxQuantitySingleOrder && foundVariation.maxQuantitySingleOrder > 0) {
+        if (this.selectedVariation && this.variableProductQuantityField) {
+            if (this.selectedVariation.maxQuantitySingleOrder && this.selectedVariation.maxQuantitySingleOrder > 0) {
                 (this.variableProductQuantityField as HTMLInputElement).setAttribute(
                     'max',
-                    foundVariation.maxQuantitySingleOrder.toString()
+                    this.selectedVariation.maxQuantitySingleOrder.toString()
                 );
             }
             (this.variableProductQuantityField as HTMLInputElement).value = 0 + '';
-            this.priceRange = this.calculateVariationPrice(foundVariation);
-        }
-    }
-
-    findVariationFromId(id: number) {
-        var result: ProductVariation | undefined = undefined;
-
-        for (let index = 0; index < this.product.variations!.length; index++) {
-            const element = this.product.variations![index];
-            if (element?.id === id) {
-                result = element;
-                break;
+            this.priceRange = CommonUIUtils.formatToCurrency(this.selectedVariation.price.price);
+            if (this.selectedVariation.price.oldPrice) {
+                this.oldPriceRange = CommonUIUtils.formatToCurrency(this.selectedVariation.price.oldPrice);
             }
-        }
 
-        return result;
+            if (this.selectedVariation.price.oldPrice) {
+                this.amountSaved = CommonUIUtils.formatToCurrency(this.selectedVariation.price.oldPrice - this.selectedVariation.price.price);
+            } else {
+                this.amountSaved = '';
+            }
+
+        }
     }
 
     addToCart(product: ProductGroup) {
@@ -284,33 +355,17 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         }
     }
 
-    calculateVariationPrice(product: Product): string {
-        return '₫' + product.price.price;
-    }
-
     async loadProduct() {
         this.product = await ProductGroupEndpoint.getProductFullInfo(this.productId, appStore.warehouseId);
         this.variations = this.product.variations;
-        // if (this.variations && this.variations.length > 0) {
-        //   this.variations.sort((a: ProductVariation, b: ProductVariation) => {
-        //     const orderA = a.attributeItems && a.attributeItems[0]?.uiOrder;
-        //     const orderB = b.attributeItems && b.attributeItems[0]?.uiOrder;
-
-        //     if (!orderA) {
-        //       return -1;
-        //     }
-
-        //     if (!orderB) {
-        //       return 1;
-        //     }
-
-        //     return orderA - orderB;
-        //   });
-        // }
-
         this.hasVariations = ProductUtils.hasVariations(this.product);
         this.stockAvailable = ProductUtils.hasStock(this.product);
+        this.oldPriceRange = ProductUtils.calculateOldPriceRange(this.product);
         this.priceRange = ProductUtils.calculatePriceRange(this.product);
+        if (this.product.variations.length <= 0 && this.product.price.oldPrice && (this.product.price.oldPrice != this.product.price.price)) {
+            this.amountSaved = CommonUIUtils.formatToCurrency(this.product.price.oldPrice - this.product.price.price);
+        }
+        this.relatedGroups = await ProductGroupEndpoint.getRelatedProductsById(this.productId, appStore.warehouseId);
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
@@ -326,7 +381,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         }
 
         this.updateComplete.then(() => {
-            var outlet = document.getElementById('outlet');
+            let outlet = document.getElementById('outlet');
             if (outlet) {
                 outlet.scrollTo({
                     top: 0,
@@ -335,5 +390,56 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                 });
             }
         });
+    }
+
+    private attributeItemChanged(evt: RadioGroupValueChangedEvent, attrInfo: ProductGroupAttributeInformation | undefined) {
+        let selectedId = evt.detail.value;
+        for (let item of attrInfo?.selectedAttributeItems!) {
+            if (item?.id == Number(selectedId)) {
+                this.selectedAttributeInfo.set(attrInfo?.attribute!, item!);
+            }
+        }
+
+        let foundVariation: ProductVariation | undefined = undefined;
+        let foundForImage: ProductVariation | undefined = undefined;
+        for (let variation of this.product.variations) {
+            let selectedAttributeItems = Array.from(this.selectedAttributeInfo.values());
+            let matchesAll = variation.attributeItems?.every(variationAttrItem => {
+                let includes = false;
+                selectedAttributeItems.forEach(selected => {
+                    if (selected.id == variationAttrItem!.id) {
+                        includes = true;
+                    }
+                });
+                return includes;
+            });
+            if (matchesAll) {
+                foundVariation = variation;
+            }
+
+            for (let pAttrItem of variation.attributeItems!) {
+                let includes = false;
+                for (let selectedAttrItem of selectedAttributeItems) {
+                    if (selectedAttrItem.id == pAttrItem!.id) {
+                        includes = true;
+                        break;
+                    }
+                }
+
+                if (includes && variation.featuredImage) {
+                    foundForImage = variation;
+                    break;
+                }
+            }
+        }
+
+        if (foundVariation) {
+            this.selectedVariation = foundVariation;
+            this.variableProductSelectionChanged();
+        }
+
+        if (foundForImage) {
+            this.selectedImageVariation = foundForImage;
+        }
     }
 }

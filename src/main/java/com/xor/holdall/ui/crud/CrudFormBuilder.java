@@ -17,6 +17,7 @@ import com.xor.holdall.data.model.homepage.HomepageProductsSlider;
 import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.product.attribute.ProductAttribute;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
+import com.xor.holdall.data.model.product.attribute.ProductAttributeItemType;
 import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.product.masters.ProductUnit;
@@ -35,9 +36,12 @@ import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.ui.utils.css.FontSize;
+import com.xor.vaadinstarter.ui.utils.css.TextColor;
+import org.vaadin.addons.tatu.ColorPicker;
 
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Set;
 
 public class CrudFormBuilder {
@@ -157,14 +161,14 @@ public class CrudFormBuilder {
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
 
-        AppMediaSingleSelectorField catImage = new AppMediaSingleSelectorField(mediaService);
+        AppMediaSingleSelectorField brandImage = new AppMediaSingleSelectorField(mediaService);
 
-        FormLayout form = new FormLayout(category, uiOrder, new Div(UIUtils.createH3Label("Brand Image"), catImage));
+        FormLayout form = new FormLayout(category, uiOrder, new Div(UIUtils.createH3Label("Brand Image"), brandImage));
         BeanValidationBinder<Brand> binder = new BeanValidationBinder<>(Brand.class);
 
         binder.bind(category, "brandName");
         binder.forField(uiOrder).bind("uiOrder");
-        binder.bind(catImage, "brandImage");
+        binder.bind(brandImage, "brandImage");
 
         form.getElement().getStyle().set("padding", "20px");
 
@@ -320,7 +324,7 @@ public class CrudFormBuilder {
         Button newItemButton = UIUtils.createPrimaryButton("Create New Item");
         newItemButton.addClickListener(evt -> {
             EntityEditor<ProductAttributeItem> productItemEditor = EntityEditor.createEntityEditor(
-                    buildProductAttributeItemCrudEditor(itemRepo), itemRepo,
+                    buildProductAttributeItemCrudEditor(null, false), itemRepo,
                     "Attribute Item", ProductAttributeItem.class);
             productItemEditor.createNewInDialog();
             productItemEditor.addSaveSuccessCallback(newValue -> {
@@ -348,49 +352,39 @@ public class CrudFormBuilder {
     }
 
     public static CrudEntityEditor<ProductAttributeItem> buildProductAttributeItemCrudEditor(
-            ProductAttributeRepository attrRepo) {
+            ProductAttributeRepository attrRepo, boolean addAttributeField) {
         TextField name = new TextField("Attribute Item Name");
         name.setPlaceholder("Enter Attribute Item Name");
         name.getElement().setAttribute(COL_SPAN, "2");
 
-        ComboBox<ProductAttribute> attribute = new ComboBox<>();
-        attribute.setLabel("Select Attribute");
-        attribute.getElement().setAttribute(COL_SPAN, "2");
-        attribute.setDataProvider(AbstractEntityBackendDataProvider.createInstanceStringFilter(attrRepo));
-        attribute.setItemLabelGenerator(ProductAttribute::getName);
+        ComboBox<ProductAttributeItemType> attributeItemType = new ComboBox<>("Select Type");
+        attributeItemType.setItems(ProductAttributeItemType.values());
 
-        FormLayout form = new FormLayout(name, attribute);
+        ColorPicker typeValue = new ColorPicker();
+        typeValue.setLabel("Pick Color");
+
+        attributeItemType.addValueChangeListener(evt -> {
+            typeValue.setVisible(Objects.equals(evt.getValue(), ProductAttributeItemType.COLOR));
+        });
+
         BeanValidationBinder<ProductAttributeItem> binder = new BeanValidationBinder<>(ProductAttributeItem.class);
+        FormLayout form = null;
+        if (addAttributeField) {
+            ComboBox<ProductAttribute> attribute = new ComboBox<>();
+            attribute.setLabel("Select Attribute");
+            attribute.getElement().setAttribute(COL_SPAN, "2");
+            attribute.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(attrRepo));
+            attribute.setItemLabelGenerator(ProductAttribute::getName);
+            form = new FormLayout(name, attribute, attributeItemType, typeValue);
+            binder.bind(attribute, "attribute");
+        } else {
+            form = new FormLayout(name, attributeItemType, typeValue);
+        }
+
 
         binder.bind(name, "name");
-        binder.bind(attribute, "attribute");
-
-        form.getElement().getStyle().set("padding", "20px");
-
-        return new BinderCrudEntityEditor<ProductAttributeItem>(binder, form) {
-            @Override
-            public boolean isValid() {
-                return binder.validate().isOk();
-            }
-        };
-    }
-
-    public static CrudEntityEditor<ProductAttributeItem> buildProductAttributeItemCrudEditor(
-            ProductAttributeItemRepository itemRepo) {
-        TextField name = new TextField("Item Name");
-        name.setPlaceholder("Enter Attribute Item Name");
-        name.getElement().setAttribute(COL_SPAN, "2");
-
-        IntegerField uiOrder = new IntegerField("UI Order");
-        uiOrder.setPlaceholder("Enter UI Order");
-        uiOrder.getElement().setAttribute(COL_SPAN, "2");
-        uiOrder.setValue((getMaxUIOrder(itemRepo) + 1));
-
-        FormLayout form = new FormLayout(name, uiOrder);
-        BeanValidationBinder<ProductAttributeItem> binder = new BeanValidationBinder<>(ProductAttributeItem.class);
-
-        binder.bind(name, "name");
-        binder.bind(uiOrder, "uiOrder");
+        binder.bind(attributeItemType, "attributeItemType");
+        binder.bind(typeValue, "typeValue");
 
         form.getElement().getStyle().set("padding", "20px");
 
@@ -450,7 +444,7 @@ public class CrudFormBuilder {
         MultiSelectComboBox<ProductCategory> categoriesToShow = new MultiSelectComboBox<>("Select Product Categories");
         categoriesToShow.setPlaceholder("Select Categories to add products from");
         categoriesToShow
-                .setDataProvider(AbstractEntityBackendDataProvider.createInstanceStringFilter(categoryRepository));
+                .setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(categoryRepository));
         // categoriesToShow.setItemLabelGenerator(ProductCategory::getCategory);
 
         FormLayout form = new FormLayout(sliderName, categoriesToShow);

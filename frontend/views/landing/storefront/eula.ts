@@ -1,18 +1,13 @@
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement} from 'lit/decorators.js';
+import "../components/bread-crumb-component";
 
 @customElement('eula-view')
 export class EulaView extends AnimationBase {
     render() {
         return html`
-            <div class="w-full bg-contrast-90 text-primary-contrast">
-                <div class="container">
-                    <div class="w-full p-l">
-                        <h1 class="m-0 text-primary-contrast">End-User License Agreement</h1>
-                    </div>
-                </div>
-            </div>
+            <bread-crumb-component .crumbText="${'End-User License Agreement'}"></bread-crumb-component>
             <div class="container">
                 <div class="pt-xl pb-xl">
                     <h1>End-User License Agreement</h1>

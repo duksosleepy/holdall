@@ -1,4 +1,20 @@
 @media (min-width: 851px) and (max-width: 1024px) {
+  main-layout {
+    --lumo-font-size-m: 0.9rem;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  #main-layout-main-page {
+    margin-top: 140px;
+  }
+
   main-menu {
     .main-menu-container .categories .categories-container {
       min-width: 200px;
@@ -30,6 +46,21 @@
       max-width: 152px;
     }
   }
+
+  shop-page {
+    product-item-small {
+      .image-container {
+        height: 170px;
+      }
+    }
+  }
+
+  product-item-small {
+    .image-container {
+      height: 235px;
+    }
+  }
+
 }
 
 @media (min-width: 501px) and (max-width: 850px) {
@@ -98,9 +129,6 @@
   }
 
   product-item-small {
-    box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 1px, rgba(9, 30, 66, 0.13) 0px 0px 1px 1px;
-    padding: 1rem;
-
     .view-product-button {
       visibility: visible;
       opacity: 1;
@@ -119,7 +147,7 @@
 }
 
 @media (min-width: 321px) and (max-width: 375px) {
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger {
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
     top: -85px !important;
     left: 210px !important;
   }
@@ -131,7 +159,7 @@
 }
 
 @media (max-width: 320px) {
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger {
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
     top: -85px !important;
     left: 170px !important;
   }
@@ -143,44 +171,21 @@
 }
 
 @media (max-width: 500px) {
+  .w-xs-70 {
+    width: 70%;
+  }
+
+  .flex-col-xs {
+    flex-direction: column;
+  }
+
+  #main-layout-main-page {
+    margin-top: 125px;
+  }
+
   main-menu {
-    .top-menu {
-      font-size: 0.65rem;
-
-      h4 {
-        font-size: 0.65rem;
-      }
-
-      .top-menu-inner {
-        &>div:first-child {
-          min-width: 160px;
-          width: 100px;
-          flex: 0;
-          text-align: left;
-        }
-
-        &>div:last-child {
-          flex: 1;
-        }
-      }
-
-      .container {
-        padding: 0.2rem 0rem;
-        text-align: right;
-
-        ul {
-          flex-direction: column;
-
-          li {
-            border-right: none;
-            padding: 0px;
-          }
-
-          li:first-child {
-            border-left: none;
-          }
-        }
-      }
+    #mobile-main-menu {
+      display: block;
     }
 
     .menu-wrapper .hamburger-container .hamburger {
@@ -199,7 +204,6 @@
       padding: 0 1rem;
 
       #logo {
-        max-width: 45px;
         margin-top: 1rem;
       }
     }
@@ -213,7 +217,7 @@
       left: 240px;
     }
 
-    .menu-wrapper .toggler:checked~.hamburger-container .hamburger {
+    .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
       top: -85px;
       left: 240px;
     }
@@ -235,6 +239,7 @@
   }
 
   landing-page {
+
     .featured-products {
       padding: 1rem;
     }
@@ -299,7 +304,7 @@
         margin: 0 !important;
       }
 
-      &>div.p-l {
+      & > div.p-l {
         padding: 0 !important;
       }
     }
@@ -311,16 +316,13 @@
       overflow: auto !important;
       height: 100% !important;
 
-      &>div {
+      & > div {
         padding-bottom: 0;
       }
     }
   }
 
   product-item-small {
-    box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 1px, rgba(9, 30, 66, 0.13) 0px 0px 1px 1px;
-    padding: 1rem;
-
     .view-product-button {
       visibility: visible;
       opacity: 1;
@@ -433,11 +435,11 @@
     /* Moves Line Down */
   }
 
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger {
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
     background: #f5c31a;
   }
 
-  .menu-wrapper .hamburger-container .hamburger>div {
+  .menu-wrapper .hamburger-container .hamburger > div {
     position: relative;
     flex: none;
     width: 100%;
@@ -449,8 +451,8 @@
     transition: all 0.4s ease;
   }
 
-  .menu-wrapper .hamburger-container .hamburger>div::before,
-  .menu-wrapper .hamburger-container .hamburger>div::after {
+  .menu-wrapper .hamburger-container .hamburger > div::before,
+  .menu-wrapper .hamburger-container .hamburger > div::after {
     content: '';
     position: absolute;
     z-index: 1;
@@ -460,7 +462,7 @@
     background: inherit;
   }
 
-  .menu-wrapper .hamburger-container .hamburger>div::after {
+  .menu-wrapper .hamburger-container .hamburger > div::after {
     top: 7px;
   }
 
@@ -538,23 +540,23 @@
     padding-bottom: 0.1rem;
   }
 
-  .menu-wrapper #mobile-menu ul>ul>li {
+  .menu-wrapper #mobile-menu ul > ul > li {
     list-style: none;
     color: #333;
     font-size: 1.5rem;
     padding: 1rem;
   }
 
-  .menu-wrapper #mobile-menu ul>ul>li>a {
+  .menu-wrapper #mobile-menu ul > ul > li > a {
     text-decoration: none;
     transition: color 0.4s ease;
   }
 
-  .menu-wrapper #mobile-menu ul>ul>li>a:hover {
+  .menu-wrapper #mobile-menu ul > ul > li > a:hover {
     color: var(--secondary-color);
   }
 
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger>div {
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div {
     transform: rotate(135deg);
   }
 
@@ -563,31 +565,31 @@
     left: 480px;
   }
 
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger {
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
     top: -85px;
     left: 480px;
   }
 
   /* Turns Lines Into X */
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger>div:before,
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger>div:after {
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div:before,
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div:after {
     top: 0;
     transform: rotate(90deg);
   }
 
   /* Rotate On Hover When Checked */
-  .menu-wrapper .toggler:checked~.hamburger-container .hamburger>div {
+  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div {
     transform: rotate(225deg);
     background: #231f20;
   }
 
   /* Show Menu */
-  .menu-wrapper .toggler:checked~#mobile-menu {
+  .menu-wrapper .toggler:checked ~ #mobile-menu {
     opacity: 1;
     visibility: visible;
   }
 
-  .menu-wrapper .toggler:checked~#mobile-menu li ul {
+  .menu-wrapper .toggler:checked ~ #mobile-menu li ul {
     visibility: visible;
     display: flex;
     flex-direction: column;
@@ -600,7 +602,6 @@
 
   main-menu {
     .desktop-menu {
-      display: none;
     }
 
     .logo-container {

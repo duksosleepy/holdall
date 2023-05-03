@@ -1,5 +1,5 @@
 import ProductGroupMinimalData
-  from 'Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData';
+    from 'Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData';
 import {ProductGroupEndpoint} from 'Frontend/generated/endpoints';
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
@@ -24,7 +24,7 @@ export class ProductItemList extends AnimationBase {
         }
 
         return html`
-            <ul>
+            <ul class="list-none">
                 ${this.items.map((item) => html`
                     <li>
                         <product-item-small .product=${item}></product-item-small>
@@ -40,8 +40,8 @@ export class ProductItemList extends AnimationBase {
         }
     }
 
-    connectedCallback(): void {
+    async connectedCallback() {
         super.connectedCallback();
-        this.refreshProductsData();
+        await this.refreshProductsData();
     }
 }

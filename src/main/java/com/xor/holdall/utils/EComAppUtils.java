@@ -286,13 +286,17 @@ public class EComAppUtils {
     }
 
     public static Page<ProductMinimalData> convertProductToMinData(Page<Product> page, InventoryTransactionRepository transactionRepository, long warehouseId) {
-        var products = page.getContent();
+        var result = convertProductToMinData(page.getContent(), transactionRepository, warehouseId);
+        return new PageImpl<>(result, PageRequest.of(page.getNumber(), page.getSize()), result.size());
+    }
+
+    public static List<ProductMinimalData> convertProductToMinData(List<Product> products, InventoryTransactionRepository transactionRepository, long warehouseId) {
         List<ProductMinimalData> result = new ArrayList<>();
         for (Product product : products) {
             result.add(new ProductMinimalData(product, warehouseId, transactionRepository));
         }
 
-        return new PageImpl<>(result, PageRequest.of(page.getNumber(), page.getSize()), result.size());
+        return result;
     }
 
 
@@ -359,6 +363,14 @@ public class EComAppUtils {
         }
         product.setAvailableStock(EComAppUtils.getAvailableForSaleInventoryForProduct(product.getId(), warehouseId, inventoryTransactionRepository));
         return product;
+    }
+
+    public static List<ProductGroup> addInventoryToProductGroupPage(List<ProductGroup> data, WarehouseRepository warehouseRepository, InventoryTransactionRepository transactionRepository) {
+        for (ProductGroup product : data) {
+            var warehouseId = getWarehouseIdByIdSafe(warehouseRepository, -1);
+            setAvailableInventoryToProductGroup(product, warehouseId, transactionRepository);
+        }
+        return data;
     }
 
     public static ProductGroup setAvailableInventoryToProductGroup(ProductGroup group, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {

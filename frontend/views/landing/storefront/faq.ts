@@ -5,6 +5,7 @@ import {html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import '@vaadin/details';
 import {unsafeHTML} from 'lit-html/directives/unsafe-html.js';
+import "../components/bread-crumb-component";
 
 @customElement('faq-page')
 export class FAQs extends AnimationBase {
@@ -12,14 +13,8 @@ export class FAQs extends AnimationBase {
   faqs: Question[] = [];
 
   render() {
-    return html`<div class="w-full bg-contrast-90 text-primary-contrast">
-        <div class="container">
-          <div class="w-full p-l">
-            <h1 class="m-0 text-primary-contrast">FAQs</h1>
-          </div>
-        </div>
-      </div>
-
+    return html`
+      <bread-crumb-component .crumbText="${'FAQs'}"></bread-crumb-component>
       ${this.faqs && this.faqs.length > 0
         ? html`<div class="container">
             <div class="flex flex-col pt-xl pb-xl">
@@ -37,6 +32,5 @@ export class FAQs extends AnimationBase {
   async connectedCallback() {
     super.connectedCallback();
     this.faqs = await FAQEndpoint.getFaqs();
-    console.log(this.faqs);
   }
 }

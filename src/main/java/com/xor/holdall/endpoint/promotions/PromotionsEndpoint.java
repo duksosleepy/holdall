@@ -1,6 +1,7 @@
 package com.xor.holdall.endpoint.promotions;
 
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.holdall.data.model.promotions.PromotionalCoupon;
@@ -9,8 +10,8 @@ import com.xor.holdall.data.repository.promotions.PromotionalCouponRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Endpoint;
+import dev.hilla.Nonnull;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +34,11 @@ public class PromotionsEndpoint {
     }
 
     @Nonnull
-    @AnonymousAllowed
+    public List<@Nonnull PromotionalCoupon> getAllCoupons() {
+        return CommonUtils.iterableToList(promotionalCouponRepository.findAll());
+    }
+
+    @Nonnull
     public List<PromotionalCoupon> getAllCouponsForProduct(long productId) {
         var coupons = promotionalCouponRepository.findAllByProducts_idAndApprovalStatusIn(productId, ApprovalStatus.getActiveCompatibleStatus());
         List<PromotionalCoupon> result = new ArrayList<>();

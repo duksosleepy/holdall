@@ -1,9 +1,9 @@
 import {RouterLocation} from '@vaadin/router';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
 import AppUser from 'Frontend/generated/com/xor/groundwork/domain/model/user/AppUser';
-import {UserInfoEndpoint} from 'Frontend/generated/endpoints';
+import {CustomerWishListEndpoint, UserInfoEndpoint} from 'Frontend/generated/endpoints';
 import {isLoggedIn, logout} from 'Frontend/login/auth';
-import {makeAutoObservable} from 'mobx';
+import {makeAutoObservable, runInAction} from 'mobx';
 import {customerCart} from './customer-cart';
 
 interface PopupDisplayed {
@@ -14,15 +14,11 @@ interface PopupDisplayed {
 const TEN_MIN_MS = 600000;
 
 export class AppStore {
-    warehouseId: number = -1;
-
     applicationName = 'Holdall | Online Shop';
     location = '';
     currentViewTitle = '';
-    expandedMenu = false;
     popupDisplayed: PopupDisplayed | undefined = undefined;
 
-    loggedIn = false;
     isSystemAdmin = false;
     isContributor = false;
     isEditor = false;
@@ -31,17 +27,22 @@ export class AppStore {
     isWarehouseEmployee = false;
     currentUser: AppUser = {} as AppUser;
     currentCustomer: Customer = {} as Customer;
+    wishlistItemCount = -1;
+    warehouseId: number = -1;
+
     private POP_UP_DISPLAYED_KEY = 'POP_UP_DISPLAYED';
 
     constructor() {
         makeAutoObservable(this);
-        this.updateCurrentUser();
+        runInAction(() => {
+            this.updateCurrentUser().then();
+        });
     }
 
     async updateCurrentUser() {
         try {
-            this.loggedIn = await UserInfoEndpoint.isUserLoggedIn();
-            if (this.loggedIn) {
+            let loggedInAtServer = await UserInfoEndpoint.isUserLoggedIn();
+            if (loggedInAtServer) {
                 this.currentUser = await UserInfoEndpoint.getCurrentUserInfo();
                 this.currentCustomer = await UserInfoEndpoint.getCurrentCustomerInfo();
                 this.isBackendUser = await UserInfoEndpoint.isCurrentUserHasAnyRole([
@@ -63,21 +64,20 @@ export class AppStore {
                 this.isContributor = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_CONTRIBUTOR']);
                 this.isEditor = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_EDITOR']);
                 this.isSystemAdmin = await UserInfoEndpoint.isCurrentUserHasAnyRole(['ROLE_ADMIN']);
+                await this.updateWishListCount();
             } else if (isLoggedIn()) {
-                logout();
+                await logout();
             }
         } catch (e) {
         }
     }
 
     async customerLoggedIn() {
-        this.loggedIn = true;
         await this.updateCurrentUser();
         await customerCart.synchronizeCart();
     }
 
     customerLoggedOut() {
-        this.loggedIn = false;
         this.currentUser = {} as AppUser;
         this.currentCustomer = {} as Customer;
         customerCart.resetCart();
@@ -121,6 +121,12 @@ export class AppStore {
         }
 
         return result;
+    }
+
+    async updateWishListCount() {
+        if (isLoggedIn()) {
+            this.wishlistItemCount = await CustomerWishListEndpoint.getWishListItemCount();
+        }
     }
 }
 

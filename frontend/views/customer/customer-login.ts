@@ -46,7 +46,7 @@ export class CustomerLoginView extends LitElement implements AfterEnterObserver 
     }
 
     private onSuccess = (_: LoginResult) => {
-        appStore.customerLoggedIn().then();
+        appStore.customerLoggedIn();
         Router.go(this.returnUrl);
     };
 }

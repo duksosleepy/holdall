@@ -2,15 +2,18 @@ package com.xor.holdall.data.model.product.minimaldata;
 
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.holdall.data.model.media.AppMedia;
+import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
+import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
+import com.xor.holdall.data.model.product.attribute.ProductAttributeItemType;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
 
-import java.util.Objects;
+import java.util.*;
 
 public class ProductGroupMinimalData {
     @Nonnull
@@ -32,10 +35,10 @@ public class ProductGroupMinimalData {
     private Double discount;
 
     @Nonnull
-    private Double minPrice;
+    private Double minOldPrice;
 
     @Nonnull
-    private Double maxPrice;
+    private Double maxOldPrice;
 
     @Nonnull
     private Double minSalePrice;
@@ -55,6 +58,9 @@ public class ProductGroupMinimalData {
     @Nonnull
     private String categoryStr = "";
 
+    @Nonnull
+    Map<@Nonnull String, @Nonnull String> variationColors = new HashMap<>();
+
     public ProductGroupMinimalData(ProductGroup fromGroup, long warehouseId, InventoryTransactionRepository transactionRepository) {
         fromGroup = EComAppUtils.setAvailableInventoryToProductGroup(fromGroup, warehouseId, transactionRepository);
         if (Objects.isNull(fromGroup)) {
@@ -66,15 +72,33 @@ public class ProductGroupMinimalData {
         this.name = fromGroup.getName();
         this.hasStock = this.calculateHasStock(fromGroup);
         this.hasVariations = CollectionUtils.isNotEmpty(fromGroup.getVariations());
-        this.discount = 0d;
-        this.minPrice = calculateMinPrice(fromGroup);
-        this.maxPrice = calculateMaxPrice(fromGroup);
-        this.minSalePrice = calculateMinSalePrice(fromGroup);
-        this.maxSalePrice = calculateMaxSalePrice(fromGroup);
+        this.discount = calculateMaxDiscount(fromGroup);
+        this.minOldPrice = calculateMinOldPrice(fromGroup);
+        this.maxOldPrice = calculateMaxOldPrice(fromGroup);
+        this.minSalePrice = calculateMinPrice(fromGroup);
+        this.maxSalePrice = calculateMaxPrice(fromGroup);
         this.allowBackOrders = isAvailableForBackOrder(fromGroup);
         this.featured = fromGroup.isFeatured();
         this.hotProduct = fromGroup.isHotProduct();
         this.categoryStr = fromGroup.getCategoryStr();
+
+        if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
+            this.variationColors = Collections.emptyMap();
+        }
+
+        for (var variation :
+                fromGroup.getVariations()) {
+            variation.getAttributeItems().forEach(item -> {
+                if (Objects.equals(item.getAttributeItemType(), ProductAttributeItemType.COLOR)) {
+                    String featuredPath = "";
+                    if (Objects.nonNull(variation.getFeaturedImage())) {
+                        featuredPath = variation.getFeaturedImage().getMediaPath();
+                    }
+
+                    this.variationColors.put(item.getTypeValue(), featuredPath);
+                }
+            });
+        }
     }
 
     private boolean isAvailableForBackOrder(ProductGroup product) {
@@ -136,6 +160,68 @@ public class ProductGroupMinimalData {
 
     }
 
+    private Double calculateMaxDiscount(ProductGroup fromGroup) {
+        if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
+            return getDiscount(fromGroup);
+        }
+
+        var maxDiscount = 0d;
+
+        for (ProductVariation variation : fromGroup.getVariations()) {
+            var discount = getDiscount(variation);
+            if (maxDiscount < discount) {
+                maxDiscount = discount;
+            }
+        }
+
+        return maxDiscount;
+    }
+
+    public Double getDiscount(Product product) {
+        var oldPrice = Objects.nonNull(product.getPrice().getOldPrice()) && product.getPrice().getOldPrice() > 0 ? product.getPrice().getOldPrice() : product.getPrice().getPrice();
+        var difference = oldPrice - product.getPrice().getPrice();
+        if (difference > 0) {
+            return (1 - (product.getPrice().getPrice() / oldPrice)) * 100;
+        }
+
+        return 0d;
+    }
+
+    private Double calculateMaxOldPrice(ProductGroup fromGroup) {
+
+        if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
+            return Objects.nonNull(fromGroup.getPrice().getOldPrice()) && fromGroup.getPrice().getOldPrice() > 0 ? fromGroup.getPrice().getOldPrice() : fromGroup.getPrice().getPrice();
+        }
+
+        var maxPrice = 0d;
+
+        for (ProductVariation variation : fromGroup.getVariations()) {
+            var oldPrice = (Objects.nonNull(variation.getPrice().getOldPrice()) && variation.getPrice().getOldPrice() > 0) ? variation.getPrice().getOldPrice() : variation.getPrice().getPrice();
+            if (maxPrice < oldPrice) {
+                maxPrice = oldPrice;
+            }
+        }
+
+        return maxPrice;
+    }
+
+    private Double calculateMinOldPrice(ProductGroup fromGroup) {
+        if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
+            return Objects.nonNull(fromGroup.getPrice().getOldPrice()) && fromGroup.getPrice().getOldPrice() > 0 ? fromGroup.getPrice().getOldPrice() : fromGroup.getPrice().getPrice();
+        }
+
+        var minPrice = 0d;
+
+        for (ProductVariation variation : fromGroup.getVariations()) {
+            var oldPrice = (Objects.nonNull(variation.getPrice().getOldPrice()) && variation.getPrice().getOldPrice() > 0) ? variation.getPrice().getOldPrice() : variation.getPrice().getPrice();
+            if (minPrice == 0 || minPrice > oldPrice) {
+                minPrice = oldPrice;
+            }
+        }
+
+        return minPrice;
+    }
+
     private Double calculateMaxPrice(ProductGroup fromGroup) {
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
@@ -154,39 +240,6 @@ public class ProductGroupMinimalData {
     }
 
     private Double calculateMinPrice(ProductGroup fromGroup) {
-        if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
-            return fromGroup.getPrice().getPrice();
-        }
-
-        var minPrice = 0d;
-
-        for (ProductVariation variation : fromGroup.getVariations()) {
-            if (minPrice == 0 || minPrice > variation.getPrice().getPrice()) {
-                minPrice = variation.getPrice().getPrice();
-            }
-        }
-
-        return minPrice;
-    }
-
-    private Double calculateMaxSalePrice(ProductGroup fromGroup) {
-
-        if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
-            return fromGroup.getPrice().getPrice();
-        }
-
-        var maxPrice = 0d;
-
-        for (ProductVariation variation : fromGroup.getVariations()) {
-            if (maxPrice < variation.getPrice().getPrice()) {
-                maxPrice = variation.getPrice().getPrice();
-            }
-        }
-
-        return maxPrice;
-    }
-
-    private Double calculateMinSalePrice(ProductGroup fromGroup) {
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
             return fromGroup.getPrice().getPrice();
         }
@@ -258,20 +311,20 @@ public class ProductGroupMinimalData {
         this.discount = discount;
     }
 
-    public Double getMinPrice() {
-        return this.minPrice;
+    public Double getMinOldPrice() {
+        return this.minOldPrice;
     }
 
-    public void setMinPrice(Double minPrice) {
-        this.minPrice = minPrice;
+    public void setMinOldPrice(Double minOldPrice) {
+        this.minOldPrice = minOldPrice;
     }
 
-    public Double getMaxPrice() {
-        return this.maxPrice;
+    public Double getMaxOldPrice() {
+        return this.maxOldPrice;
     }
 
-    public void setMaxPrice(Double maxPrice) {
-        this.maxPrice = maxPrice;
+    public void setMaxOldPrice(Double maxOldPrice) {
+        this.maxOldPrice = maxOldPrice;
     }
 
     public Double getMinSalePrice() {

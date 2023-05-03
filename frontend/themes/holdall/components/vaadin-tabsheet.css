@@ -1,0 +1,4 @@
+:host([theme~='no-border-bg']) [part='tabs-container'] {
+    box-shadow: none;
+    padding-bottom: 2rem;
+}

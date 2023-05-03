@@ -6,6 +6,7 @@ import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -20,13 +21,16 @@ import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.promotions.PromotionalCouponRepository;
+import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.data.service.product.ProductService;
+import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
+import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 
 import javax.annotation.security.RolesAllowed;
@@ -40,12 +44,15 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
     private static String COL_SPAN = "colspan";
 
     public PromotionsCrudView(PromotionalCouponRepository repository, CustomerRepository customerRepository,
-                              ProductService productService) {
-        super(PromotionalCoupon.class, new Grid<>(), buildPromotionsCrudEditor(customerRepository, productService),
+                              ProductService productService, AppMediaService mediaService) {
+        super(PromotionalCoupon.class, new Grid<>(), buildPromotionsCrudEditor(customerRepository, productService, mediaService),
                 FilterableCrudService.createService(repository));
     }
 
-    public static CrudEntityEditor<PromotionalCoupon> buildPromotionsCrudEditor(CustomerRepository customerRepository, ProductService productService) {
+    public static CrudEntityEditor<PromotionalCoupon> buildPromotionsCrudEditor(CustomerRepository customerRepository, ProductService productService, AppMediaService mediaService) {
+        TextField promotionName = new TextField("Promotion Name");
+        promotionName.setPlaceholder("Enter Promotion Name");
+
         TextField couponCode = new TextField("Coupon Code");
         couponCode.setPlaceholder("Enter Coupon Code");
 
@@ -63,6 +70,10 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
         Checkbox newCustomerOnly = new Checkbox("New Customers Only");
 
         Checkbox allCustomers = new Checkbox("All Customers");
+
+        AppMediaSingleSelectorField promotionImage = new AppMediaSingleSelectorField(mediaService);
+
+        Checkbox showOverlayText = new Checkbox("Show overlay");
 
         MultiSelectComboBox<Customer> customers = new MultiSelectComboBox<>("Select Customers");
         customers.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(customerRepository));
@@ -102,10 +113,11 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
             products.setVisible(Objects.isNull(evt.getValue()) || !evt.getValue());
         });
 
-        FormLayout form = new FormLayout(couponCode, discount, maxDiscountAmount, maxUsage, newCustomerOnly, allCustomers, customers, allProducts, products, startDate, endDate);
+        FormLayout form = new FormLayout(promotionName, couponCode, discount, maxDiscountAmount, maxUsage, newCustomerOnly, allCustomers, customers, allProducts, products, startDate, endDate, showOverlayText, new Div(UIUtils.createH3Label("Promotion Image"), promotionImage));
 
         BeanValidationBinder<PromotionalCoupon> binder = new BeanValidationBinder<>(PromotionalCoupon.class);
 
+        binder.bind(promotionName, "promotionName");
         binder.bind(couponCode, "couponCode");
         binder.bind(discount, "discount");
         binder.bind(maxDiscountAmount, "maxDiscountAmount");
@@ -117,6 +129,8 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
         binder.bind(products, "products");
         binder.bind(startDate, "startDate");
         binder.bind(endDate, "endDate");
+        binder.bind(promotionImage, "promotionImage");
+        binder.bind(showOverlayText, "showOverlayText");
 
         form.getElement().getStyle().set("padding", "20px");
 

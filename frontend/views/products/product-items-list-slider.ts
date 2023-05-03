@@ -17,6 +17,7 @@ export class ProductItemListSlider extends AnimationBase {
     public static NEW_ARRIVAL_TYPE = 'NEW_ARRIVALS';
     public static FEATURED_TYPE = 'FEATURED_TYPE';
     public static CATEGORIES_TYPE = 'CATEGORIES_TYPE';
+    public static NONE = 'NONE';
 
     @property()
     type: string = '';
@@ -49,7 +50,7 @@ export class ProductItemListSlider extends AnimationBase {
                                     (item) =>
                                             html`
                                                 <div class="swiper-slide">
-                                                    <product-item-small .product=${item}></product-item-small>
+                                                    <product-item-small class="pl-s pr-s" .product=${item}></product-item-small>
                                                 </div>`
                             )
                             : html``}
@@ -62,6 +63,10 @@ export class ProductItemListSlider extends AnimationBase {
     }
 
     async refreshProductsData() {
+        if (this.type == ProductItemListSlider.NONE) {
+            return;
+        }
+
         this.loadingData = true;
         if (this.type == ProductItemListSlider.NEW_ARRIVAL_TYPE) {
             this.items = await ProductGroupEndpoint.getNewArrivals(appStore.warehouseId);

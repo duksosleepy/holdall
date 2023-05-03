@@ -54,6 +54,7 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
     private TextField sku;
     private TextField barcode;
     private NumberField price;
+    private NumberField oldPrice;
     private NumberField maxQuantitySingleOrder;
     private AppMediaMultiSelectorField imgGallery;
 
@@ -69,6 +70,13 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
         price.addValueChangeListener(evt -> {
             if (evt.isFromClient()) {
                 getValue().getPrice().setPrice(evt.getValue());
+            }
+        });
+
+        oldPrice = new NumberField("Old Price");
+        oldPrice.addValueChangeListener(evt -> {
+            if (evt.isFromClient()) {
+                getValue().getPrice().setOldPrice(evt.getValue());
             }
         });
 
@@ -116,7 +124,7 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
 
         FormLayout salesInfoForm = new FormLayout();
         salesInfoForm.setResponsiveSteps(new ResponsiveStep("0", 1), new ResponsiveStep("500px", 2));
-        salesInfoForm.add(sku, barcode, price, maxQuantitySingleOrder);
+        salesInfoForm.add(sku, barcode, price, oldPrice, maxQuantitySingleOrder);
 
         var imageGalleryLabel = UIUtils.createH3Label("Image Gallery");
         imageGalleryLabel.addClassNames("mt-m", "mb-m");
@@ -167,6 +175,10 @@ public class ProductVariationEditor extends CustomField<ProductVariation> implem
     private void updateLayout(ProductVariation value) {
         if (Objects.nonNull(value.getPrice().getPrice())) {
             price.setValue(value.getPrice().getPrice());
+        }
+
+        if (Objects.nonNull(value.getPrice().getOldPrice())) {
+            oldPrice.setValue(value.getPrice().getOldPrice());
         }
 
         maxQuantitySingleOrder.setValue(Objects.nonNull(value.getMaxQuantitySingleOrder()) ? value.getMaxQuantitySingleOrder() : 0);

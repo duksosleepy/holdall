@@ -10,6 +10,7 @@ import {customElement, query, state} from 'lit/decorators.js';
 import '../../../components/rating-input';
 import {RatingInput} from '../../../components/rating-input';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
+import {isLoggedIn} from "Frontend/login/auth";
 
 @customElement('product-new-reivew-input')
 export class ProductNewReview extends AnimationBase {
@@ -38,7 +39,7 @@ export class ProductNewReview extends AnimationBase {
       return html``;
     }
 
-    return html` ${appStore.loggedIn && appStore.currentCustomer
+    return html` ${isLoggedIn() && appStore.currentCustomer
       ? html` <vaadin-details>
           <div slot="summary">Write a review</div>
           <div class="flex flex-col p-l bg-base shadow-xs rounded-l mb-m">

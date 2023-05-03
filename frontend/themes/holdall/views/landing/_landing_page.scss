@@ -2,6 +2,9 @@
 @import './login-register';
 
 landing-page {
+  --three-tile-max-width: 458px;
+  --three-tile-min-height: 300px;
+
   .featured-products {
     h4 {
       margin: 0.4rem 0px 0px;
@@ -17,7 +20,52 @@ landing-page {
 
   .slider-container {
     img {
-      max-height: 300px;
+      max-height: 100%;
+    }
+  }
+
+  .promotion {
+    position: relative;
+    min-height: var(--three-tile-min-height);
+    min-width: 100%;
+
+    h2, h5 {
+      z-index: 2;
+    }
+
+    img {
+      width: 98%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 10px;
+      z-index: -1;
+    }
+
+    &::after {
+      content: "";
+      min-width: 98%;
+      min-height: 100%;
+      background-color: rgba(0, 0, 0, 0.3);
+      position: absolute;
+      top: 0;
+      left: 10px;
+    }
+
+    &.no-overlay::after {
+      content: none;
+    }
+
+
+  }
+
+  .blog-container {
+    min-height: var(--three-tile-min-height);
+    min-width: var(--three-tile-max-width);
+
+    img {
+      max-width: 100%;
+      height: 100%;
     }
   }
 }

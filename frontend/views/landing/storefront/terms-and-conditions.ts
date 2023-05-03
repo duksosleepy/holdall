@@ -1,18 +1,13 @@
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement} from 'lit/decorators.js';
+import "../components/bread-crumb-component";
 
 @customElement('terms-and-conditions')
 export class TermsAndConditions extends AnimationBase {
     render() {
         return html`
-            <div class="w-full bg-contrast-90 text-primary-contrast">
-                <div class="container">
-                    <div class="w-full p-l">
-                        <h1 class="m-0 text-primary-contrast">Terms &amp; Conditions</h1>
-                    </div>
-                </div>
-            </div>
+            <bread-crumb-component .crumbText="${'Terms &amp; Conditions'}"></bread-crumb-component>
             <div class="container">
                 <div class="pt-xl pb-xl">
                     <h1>Terms & Conditions</h1>

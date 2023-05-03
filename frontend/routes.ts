@@ -6,6 +6,7 @@ import {AppNotification} from './utils/messages/show-notifications';
 import './views/customer/individual-registration';
 import './views/landing/landing-page';
 import './views/main-layout';
+import {appStore} from "Frontend/stores/app-store";
 
 const {serverSideRoutes} = new Flow({
     imports: () => import('../target/frontend/generated-flow-imports'),
@@ -25,6 +26,14 @@ export const views: ViewRoute[] = [
         path: '',
         component: 'landing-page',
         icon: '',
+    },
+    {
+        title: 'Contact',
+        path: '/contact',
+        component: 'contact-page',
+        action: async () => {
+            await import('./views/landing/storefront/contact-page');
+        },
     },
     {
         title: 'My Account',
@@ -72,6 +81,14 @@ export const views: ViewRoute[] = [
         component: 'cart-view',
         action: async () => {
             await import('./views/customer/cart-view');
+        },
+    },
+    {
+        title: 'Your Wishlist',
+        path: '/wishlist',
+        component: 'wishlist-view',
+        action: async () => {
+            await import('./views/customer/wishlist-view');
         },
     },
     {
@@ -160,6 +177,14 @@ export const views: ViewRoute[] = [
         component: 'about-us',
         action: async () => {
             await import('./views/landing/storefront/about-us');
+        },
+    },
+    {
+        title: 'Blog',
+        path: 'blog-view/:blogId',
+        component: 'blog-page',
+        action: async () => {
+            await import('./views/landing/storefront/blog-view');
         },
     },
     {

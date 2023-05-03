@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.product;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
@@ -9,10 +10,9 @@ import org.hibernate.annotations.SortNatural;
 import org.springframework.data.domain.Sort.Direction;
 
 import javax.annotation.Nullable;
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
+import javax.persistence.*;
+import javax.validation.constraints.NotNull;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -35,6 +35,22 @@ public class ProductGroup extends Product {
     @SortNatural
     private SortedSet<@Nonnull ProductVariation> variations = new TreeSet<>();
 
+    @Nonnull
+    @Column(columnDefinition = "text default ''")
+    private String fullTextIndex = "";
+
+    @Nonnull
+    @NotNull
+    private Double minPrice;
+
+    @Nonnull
+    @NotNull
+    private Double maxPrice;
+
+    @JsonIgnore
+    @ManyToMany
+    private Set<ProductGroup> relatedProducts;
+
     public SortedSet<ProductVariation> getVariations() {
         return this.variations;
     }
@@ -50,5 +66,37 @@ public class ProductGroup extends Product {
 
     public void setSelectedAttributes(@Nullable SortedSet<ProductGroupAttributeInformation> selectedAttributes) {
         this.selectedAttributes = selectedAttributes;
+    }
+
+    public String getFullTextIndex() {
+        return fullTextIndex;
+    }
+
+    public void setFullTextIndex(String fullTextIndex) {
+        this.fullTextIndex = fullTextIndex;
+    }
+
+    public Double getMinPrice() {
+        return minPrice;
+    }
+
+    public void setMinPrice(Double minPrice) {
+        this.minPrice = minPrice;
+    }
+
+    public Double getMaxPrice() {
+        return maxPrice;
+    }
+
+    public void setMaxPrice(Double maxPrice) {
+        this.maxPrice = maxPrice;
+    }
+
+    public Set<ProductGroup> getRelatedProducts() {
+        return relatedProducts;
+    }
+
+    public void setRelatedProducts(Set<ProductGroup> relatedProducts) {
+        this.relatedProducts = relatedProducts;
     }
 }

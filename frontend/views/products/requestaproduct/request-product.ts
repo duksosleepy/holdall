@@ -14,6 +14,7 @@ import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
+import {isLoggedIn} from "Frontend/login/auth";
 
 @customElement('request-product-view')
 export class RequestProductPage extends AnimationBase {
@@ -42,7 +43,7 @@ export class RequestProductPage extends AnimationBase {
     private communicating = false;
 
     render() {
-        if (!appStore.loggedIn) {
+        if (!isLoggedIn()) {
             return html` <div class="w-full bg-contrast-90 text-primary-contrast">
           <div class="container">
             <div class="w-full p-l">
