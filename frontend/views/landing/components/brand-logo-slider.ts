@@ -80,16 +80,16 @@ export class BrandLogoSlider extends AnimationBase {
                 },
                 breakpoints: {
                     1439: {
-                        slidesPerView: 6,
+                        slidesPerView: 8,
                     },
                     1019: {
-                        slidesPerView: 4,
+                        slidesPerView: 6,
                     },
-                    426: {
+                    425: {
                         slidesPerView: 3,
                     },
                     768: {
-                        slidesPerView: 3,
+                        slidesPerView: 4,
                     },
                 },
             });

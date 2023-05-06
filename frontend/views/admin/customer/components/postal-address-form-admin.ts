@@ -193,7 +193,7 @@ export class PostalAddressFormAdmin extends AppComponent {
                                 label="Address Line 2"
                                 ${field(this.binder.model.addressLine2)}
                         ></vaadin-text-field>
-                        <vaadin-text-field colspan="2" label="Landmark"
+                        <vaadin-text-field colspan="2" label="City"
                                            ${field(this.binder.model.landmark)}></vaadin-text-field>
                         <vaadin-combo-box
                                 id="ward-combo"

@@ -9,6 +9,7 @@ import com.xor.holdall.data.model.user.customer.Customer;
 import dev.hilla.Nonnull;
 import org.springframework.data.domain.Sort.Direction;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -23,6 +24,7 @@ public class ProductReview extends AuditableEntity {
 
     @Nonnull
     @NotBlank
+    @Column(columnDefinition = "text default ''")
     private String review = "";
 
     @Nonnull

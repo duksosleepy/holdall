@@ -2,6 +2,7 @@ package com.xor.holdall.navigation;
 
 import com.vaadin.flow.component.Component;
 import com.xor.holdall.ui.dashboard.SalesReportView;
+import com.xor.holdall.ui.views.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.blog.BlogDataCrud;
 import com.xor.holdall.ui.views.carrier.DispatchCarrierCrud;
 import com.xor.holdall.ui.views.contact.NewsletterSubscriberCrud;
@@ -11,6 +12,7 @@ import com.xor.holdall.ui.views.orders.ExchangeApprovalView;
 import com.xor.holdall.ui.views.orders.NewSalesOrderView;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
 import com.xor.holdall.ui.views.product.NewSimpleProductView;
+import com.xor.holdall.ui.views.product.ProductEditor;
 import com.xor.holdall.ui.views.product.ProductView;
 import com.xor.holdall.ui.views.product.masters.*;
 import com.xor.holdall.ui.views.product.variableproduct.NewVariableProductView;
@@ -31,6 +33,7 @@ public enum AppnavigationSubMenus {
     EXCHANGE_APPROVAL(ExchangeApprovalView.class, "Exchange Approval"),
     CUSTOMERS(CustomerView.class, "Customers"),
     ALL_PRODUCTS(ProductView.class, "All Products"),
+    APPLICATION_SETTINGS(ApplicationSettingsEditor.class, "Global Settings"),
     USER_MANAGEMENT(AppUserManagementView.class, "User Management"),
     HOME_PAGE_BANNER(HomepageBannerCrud.class, "Banner"),
     HOME_PAGE_POPUP(HomepagePopupCrud.class, "Popup"),
@@ -39,6 +42,7 @@ public enum AppnavigationSubMenus {
     NEWSLETTER_SUBSCRIBERS(NewsletterSubscriberCrud.class, "Newsletter Subscribers"),
     BLOG_MANAGEMENT(BlogDataCrud.class, "Blogs"),
     CHECKOUT_CONDITIONS(CheckoutPageConditionsCrud.class, "Checkout Conditions"),
+    PRODUCT_EDITOR(ProductEditor.class, "Product Editor"),
     NEW_SIMPLE_PRODUCT(NewSimpleProductView.class, "New Simple Product"),
     NEW_VARIABLE_PRODUCT(NewVariableProductView.class, "New Variable Product"),
     PRODUCT_REVIEWS(ProductReviewsView.class, "Product Reviews"),

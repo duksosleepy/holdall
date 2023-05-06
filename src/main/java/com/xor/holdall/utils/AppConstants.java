@@ -5,6 +5,10 @@ import java.util.Locale;
 public class AppConstants {
     public static final String PAYMENT_METHOD_INSTAMOJO = "Instamojo";
     public static final Locale APP_LOCALE = new Locale("en", "IN");
+
+    public static final String PAGE_APPLICATION_SETTINGS_EDITOR = "application-settings-editor";
+    public static final String TITLE_APPLICATION_SETTINGS_EDITOR = "Global Settings Editor";
+
     // ******************* Homepage ************************** //
     public static final String PAGE_HOME_PAGE_BANNER = "home-page-banner";
     public static final String TITLE_HOME_PAGE_BANNER = "Home Page Banner";
@@ -29,6 +33,8 @@ public class AppConstants {
     public static final String TITLE_BLOG_DATA_MASTERS = "Manage Blogs";
     public static final String PAGE_MEDIA_GALLERY = "media-gallery-management";
     public static final String TITLE_MEDIA_GALLERY = "Media Gallery";
+    public static final String PAGE_PRODUCT_EDITOR = "product-editor";
+    public static final String TITLE_PRODUCT_EDITOR = "Product Editor";
     public static final String PAGE_NEW_SIMPLE_PRODUCT = "new-simple-product";
     public static final String TITLE_NEW_SIMPLE_PRODUCT = "New Simple Product";
     public static final String PAGE_NEW_VARIABLE_PRODUCT = "new-variable-product";

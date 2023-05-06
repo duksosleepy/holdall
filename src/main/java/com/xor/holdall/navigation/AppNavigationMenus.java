@@ -6,6 +6,7 @@ import com.xor.holdall.ui.dashboard.Dashboard;
 import com.xor.holdall.ui.dashboard.StoreFront;
 import com.xor.holdall.ui.master.ProductMasterView;
 import com.xor.holdall.ui.media.MediaGalleryView;
+import com.xor.holdall.ui.views.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.homepage.HomepageBannerCrud;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
 import com.xor.holdall.ui.views.promotions.PromotionsCrudView;
@@ -25,7 +26,7 @@ public enum AppNavigationMenus {
     SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppnavigationSubMenus.ORDERS, AppnavigationSubMenus.NEW_ORDER,
             AppnavigationSubMenus.CUSTOMERS, AppnavigationSubMenus.TAX_CLASS_MASTERS, AppnavigationSubMenus.DISPATCH_CARRIERS),
     PRODUCT(ProductMasterView.class, "Products", VaadinIcon.FOLDER, AppnavigationSubMenus.ALL_PRODUCTS,
-            AppnavigationSubMenus.NEW_SIMPLE_PRODUCT, AppnavigationSubMenus.NEW_VARIABLE_PRODUCT,
+            AppnavigationSubMenus.PRODUCT_EDITOR, AppnavigationSubMenus.NEW_SIMPLE_PRODUCT, AppnavigationSubMenus.NEW_VARIABLE_PRODUCT,
             AppnavigationSubMenus.PRODUCT_CATEGORY_MASTERS, AppnavigationSubMenus.BRAND_MASTERS,
             AppnavigationSubMenus.PRODUCT_REVIEWS, AppnavigationSubMenus.PRODUCT_UNIT_MASTERS, AppnavigationSubMenus.PRODUCT_ATTRIBUTE_MASTERS,
             AppnavigationSubMenus.PRODUCT_ATTRIBUTE_ITEM_MASTERS),
@@ -38,7 +39,7 @@ public enum AppNavigationMenus {
             AppnavigationSubMenus.ORDERS_REPORT,
             AppnavigationSubMenus.PRODUCT_REPORT,
             AppnavigationSubMenus.STOCK_REPORT),
-    SETTINGS(HomepageBannerCrud.class, "Settings", VaadinIcon.COGS, AppnavigationSubMenus.USER_MANAGEMENT),
+    SETTINGS(ApplicationSettingsEditor.class, "Settings", VaadinIcon.COGS, AppnavigationSubMenus.APPLICATION_SETTINGS, AppnavigationSubMenus.USER_MANAGEMENT),
     CONTENT_MANAGEMENT(HomepageBannerCrud.class, "Content Management", VaadinIcon.PACKAGE,
             AppnavigationSubMenus.NEWSLETTER_SUBSCRIBERS,
             AppnavigationSubMenus.HOME_PAGE_BANNER,

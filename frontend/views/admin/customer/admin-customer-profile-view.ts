@@ -516,7 +516,7 @@ export class CustomerProfileView extends View {
 
     private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
         render(html`
-            <div style="display: flex;">${ward.wardName + " - " + ward.wardCode}</div>`, root);
+            <div style="display: flex;">${(ward.wardName ? ward.wardName + " - "  : '') + (ward.wardCode ? ward.wardCode : '')}</div>`, root);
     };
 
 }

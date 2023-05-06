@@ -53,6 +53,9 @@ public class Product extends CommentableEntity {
     @Column(name = "product_description", columnDefinition = "text")
     private String description = "";
 
+    @ElementCollection
+    private List<ProductDescription> descriptions;
+
     @Nonnull
     @NotNull
     @Embedded
@@ -178,6 +181,14 @@ public class Product extends CommentableEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<ProductDescription> getDescriptions() {
+        return descriptions;
+    }
+
+    public void setDescriptions(List<ProductDescription> descriptions) {
+        this.descriptions = descriptions;
     }
 
     public ProductPrice getPrice() {

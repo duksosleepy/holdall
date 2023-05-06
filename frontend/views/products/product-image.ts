@@ -147,7 +147,7 @@ export class ProductImage extends LitElement {
 
     @media (max-width: 500px) {
       .main-container {
-        margin-bottom: 4rem;
+        margin-bottom: 1rem;
       }
 
       .img_producto_container {
@@ -164,6 +164,10 @@ export class ProductImage extends LitElement {
 
       .image-gallery img {
         width: 90px;
+      }
+
+      #product-img {
+        width: 100%;
       }
     }
   `;

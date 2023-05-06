@@ -103,11 +103,17 @@ export class ProductItemListSlider extends AnimationBase {
                     el: '.swiper-scrollbar',
                 },
                 breakpoints: {
-                    426: {
-                        slidesPerView: 3,
+                    425: {
+                        slidesPerView: 2,
                     },
                     768: {
                         slidesPerView: 4,
+                    },
+                    1024: {
+                        slidesPerView: 5,
+                    },
+                    1440: {
+                        slidesPerView: 6,
                     },
                 },
             });

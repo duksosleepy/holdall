@@ -41,18 +41,8 @@ export class LandingPage extends AnimationBase {
     private slider: Swiper | undefined = undefined;
 
     render() {
-
-        let sliderHeightClass = "max-h-60vh";
-        if (window.screen.width > 1024 && window.screen.width < 1500) {
-            sliderHeightClass = "max-h-65vh";
-        } if (window.screen.width > 1500 && window.screen.width < 2000) {
-            sliderHeightClass = "max-h-72vh";
-        } else if (window.screen.width > 2000) {
-            sliderHeightClass = "max-h-100vh";
-        }
-
         return html`
-            <section class="slider-container ${sliderHeightClass}">
+            <section class="slider-container">
                 <div class="flex flex-row">
                     ${this.homePageBanners && this.homePageBanners.length > 0
                             ? this.homePageBanners.length > 1
@@ -80,7 +70,7 @@ export class LandingPage extends AnimationBase {
                 </div>
                 <section class="flex p-l border-t border-b border-contrast-30">
                     <div class="container flex flex-1 ">
-                        <div class="flex flex-1 gap-m justify-between">
+                        <div class="flex flex-1 gap-m justify-between flex-col-xs py-s-xs hidden-s">
                             <div class="flex gap-m items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                      width="32" height="32" fill="#00000040">
@@ -107,7 +97,7 @@ export class LandingPage extends AnimationBase {
 
                                 <span class="text-body text-m font-semibold mt-xs"> Free returns up to 30 days </span>
                             </div>
-                            <div class="flex gap-m items-center justify-end">
+                            <div class="flex gap-m items-center justify-end justify-center-xs">
                                 <svg viewBox="0 0 24 24" width="36" height="36"
                                      fill="#00000040">
                                     <path fill="none" d="M0 0h24v24H0z"></path>
@@ -133,13 +123,13 @@ export class LandingPage extends AnimationBase {
             </section>
 
             <section class="border-t border-contrast-30 flex flex-col gap-m mt-l mb-xl">
-                <h2 class="uppercase my-l mx-s text-center">Latest Posts</h2>
+                <h2 class="uppercase my-l mx-s text-center text-l">Latest Posts</h2>
                 <blog-item-list-slider>
                 </blog-item-list-slider>
             </section>
 
             <section class="border-t border-contrast-30 flex flex-col mt-l">
-                <h2 class="uppercase mt-l mb-0 mx-s text-center">Brands</h2>
+                <h2 class="uppercase mt-l mb-0 mx-s text-center text-l">Brands</h2>
                 <brand-logo-slider>
                 </brand-logo-slider>
             </section>

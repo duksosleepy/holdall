@@ -180,6 +180,11 @@ footer {
   width: 150px;
 }
 
+.image-s {
+  height: 100px;
+  width: 100px;
+}
+
 .cursor-pointer {
   cursor: pointer;
 }
@@ -617,6 +622,33 @@ dashboard-view {
   color: rgba(12, 108, 233);
 }
 
+.border-width-xs {
+  border-width: thin;
+}
+
+.border-width-s {
+  border-width: 1px;
+}
+
+.border-width-m {
+  border-width: 2px;
+}
+
+.border-width-l {
+  border-width: 3px;
+}
+
+.border-width-xl {
+  border-width: 4px;
+}
+
+.border-dashed {
+  border-style: dashed;
+}
+
+.border-dotted {
+  border-style: dotted;
+}
 // .slider-container {
 //   position: relative;
 // }

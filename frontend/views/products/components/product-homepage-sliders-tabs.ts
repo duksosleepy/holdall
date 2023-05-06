@@ -36,7 +36,7 @@ export class ProductHomepageSlidersTabs extends AnimationBase {
                         ${this.homePageSliders.map((slider) => {
                             return html`
                                 <vaadin-tab id="tab-${slider.id}">
-                                    <span class="cursor-pointer text-xl">${slider.sliderName}</span>
+                                    <span class="cursor-pointer text-m">${slider.sliderName}</span>
                                 </vaadin-tab>`;
                         })};
                     </vaadin-tabs>
@@ -55,13 +55,13 @@ export class ProductHomepageSlidersTabs extends AnimationBase {
                 <vaadin-tabsheet theme="minimal centered no-border-bg">
                     <vaadin-tabs slot="tabs">
                         <vaadin-tab id="tab-new-arrivals">
-                            <span class="cursor-pointer text-xl">New Arrivals</span>
+                            <span class="cursor-pointer text-l">New Arrivals</span>
                         </vaadin-tab>
                         <vaadin-tab id="tab-top-selling">
-                            <span class="cursor-pointer text-xl">Top Selling</span>
+                            <span class="cursor-pointer text-l">Top Selling</span>
                         </vaadin-tab>
                         <vaadin-tab id="tab-featured">
-                            <span class="cursor-pointer text-xl">Featured</span>
+                            <span class="cursor-pointer text-l">Featured</span>
                         </vaadin-tab>
                     </vaadin-tabs>
                     <div tab="tab-new-arrivals">

@@ -329,11 +329,12 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
     private void editProduct(Product data) {
         System.out.println("Edit");
         if (data instanceof ProductGroup) {
-            if (CollectionUtils.isEmpty(((ProductGroup) data).getVariations())) {
-                UI.getCurrent().navigate(NewSimpleProductView.class, data.getId());
-            } else {
-                UI.getCurrent().navigate(NewVariableProductView.class, data.getId());
-            }
+            UI.getCurrent().navigate(ProductEditor.class, data.getId());
+//            if (CollectionUtils.isEmpty(((ProductGroup) data).getVariations())) {
+//                UI.getCurrent().navigate(NewSimpleProductView.class, data.getId());
+//            } else {
+//                UI.getCurrent().navigate(NewVariableProductView.class, data.getId());
+//            }
         }
     }
 

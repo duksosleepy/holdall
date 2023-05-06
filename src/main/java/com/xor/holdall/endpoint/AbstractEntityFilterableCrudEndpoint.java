@@ -9,6 +9,7 @@ import com.xor.groundwork.springboot.data.service.FilterableCrudServiceFilter;
 import com.xor.groundwork.springboot.rest.JsonDataView;
 import dev.hilla.EndpointExposed;
 import dev.hilla.Nonnull;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.vaadin.artur.helpers.GridSorter;
 import org.vaadin.artur.helpers.PagingUtil;
@@ -30,6 +31,16 @@ public abstract class AbstractEntityFilterableCrudEndpoint<T extends AbstractEnt
         }
 
         return getService().findAnyMatching(Optional.of(filter), pageable).getContent();
+    }
+
+    @JsonView({JsonDataView.MinimalData.class})
+    public @Nonnull Page<@Nonnull T> getPage(@Nonnull FILTER filter, Pageable pageable) {
+        if (filter instanceof FilterableCrudServiceFilter) {
+            return getService()
+                    .findAnyMatching(((FilterableCrudServiceFilter) filter).getFilters(), pageable);
+        }
+
+        return getService().findAnyMatching(Optional.of(filter), pageable);
     }
 
     public @Nonnull long count(@Nonnull FILTER filter) {

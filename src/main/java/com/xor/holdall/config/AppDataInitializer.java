@@ -1,85 +1,103 @@
 package com.xor.holdall.config;
 
+import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.groundwork.config.AppTimeZoneConfig;
 import com.xor.groundwork.domain.model.organization.Organization;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.domain.model.user.role.AppUserRole;
 import com.xor.groundwork.domain.repositories.AppUserDataRepository;
 import com.xor.groundwork.domain.repositories.OrganizationRepo;
+import com.xor.holdall.data.model.ApplicationSettings;
+import com.xor.holdall.data.model.product.ProductDescription;
 import com.xor.holdall.data.model.user.roles.SystemAdministrator;
+import com.xor.holdall.data.repository.ApplicationSettingsRepository;
 import com.xor.holdall.data.service.product.ProductGroupService;
 import com.xor.holdall.data.service.product.ProductService;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
-public class AppDataInitializer {
+public class AppDataInitializer implements HasLogger {
+    private final AppUserDataRepository userRepo;
+    private final ProductGroupService groupService;
+    private final ProductService productService;
+    private final OrganizationRepo organizationRepo;
+    private final ApplicationSettingsRepository settingsRepository;
+    private boolean updateDescriptions = true;
 
-	@Autowired
-	AppUserDataRepository userRepo;
+    public AppDataInitializer(AppUserDataRepository userRepo, ProductGroupService groupService,
+                              ProductService productService, OrganizationRepo organizationRepo,
+                              ApplicationSettingsRepository settingsRepository) {
+        this.userRepo = userRepo;
+        this.groupService = groupService;
+        this.productService = productService;
+        this.organizationRepo = organizationRepo;
+        this.settingsRepository = settingsRepository;
+    }
 
-	@Autowired
-	ProductGroupService groupService;
+    @PostConstruct
+    public void postConstruct() {
+        if (userRepo.count() <= 0) {
+            createDefaultAdminUser();
+        }
 
-	@Autowired
-	ProductService productService;
+        if (updateDescriptions) {
+            groupService.findAll().forEach(group -> {
+                if (CollectionUtils.isEmpty(group.getDescriptions())) {
+                    List<ProductDescription> descriptions = new ArrayList<>();
+                    ProductDescription defaultDescription = new ProductDescription();
+                    defaultDescription.setTitle("Product Description");
+                    defaultDescription.setDescription(group.getDescription());
+                    descriptions.add(defaultDescription);
 
-	@Autowired
-	OrganizationRepo organizationRepo;
+                    group.setDescriptions(descriptions);
+                    groupService.save(group);
+                    logInfo("Updated description for " + group.getName());
+                }
+            });
+        }
 
-	private boolean updateCategories = false;
+        if (this.settingsRepository.count() <= 0) {
+            ApplicationSettings settings = new ApplicationSettings();
+            settings.setDefaultDescriptionTitle("Product Description");
+            settingsRepository.save(settings);
+        }
+    }
 
-	@PostConstruct
-	public void postConstruct() {
-		if (userRepo.count() <= 0) {
-			createDefaultAdminUser();
-		}
+    private void createDefaultAdminUser() {
+        AppUser admin = new AppUser();
+        admin.setCreationDate(LocalDateTime.now(AppTimeZoneConfig.DEFAULT_TIME_ZONE_ID));
+        admin.setFirstName("System");
+        admin.setLastName("Admin");
+        admin.setUsername("admin@holdall.com");
+        admin.setPassword("$2a$10$caFgHPIFGmOv8MY42dwy8ughQhiRorhLxutjb58hEIMAxH1p7tY2W");
+        admin.setRepeatPassword("$2a$10$caFgHPIFGmOv8MY42dwy8ughQhiRorhLxutjb58hEIMAxH1p7tY2W");
+        admin.setMobileNo("7768005773");
 
-		if (updateCategories) {
-			groupService.findAll().forEach(group -> {
-				if (CollectionUtils.isNotEmpty(group.getVariations())) {
-					group.getVariations().forEach(variation -> {
-						variation.setProductCategory(group.getProductCategory());
-						productService.save(variation);
-					});
-				}
-			});
-		}
-	}
+        Set<AppUserRole<?>> roles = new HashSet<>();
+        SystemAdministrator adminRole = new SystemAdministrator();
+        adminRole.setUser(admin);
+        roles.add(adminRole);
 
-	private void createDefaultAdminUser() {
-		AppUser admin = new AppUser();
-		admin.setCreationDate(LocalDateTime.now(AppTimeZoneConfig.DEFAULT_TIME_ZONE_ID));
-		admin.setFirstName("System");
-		admin.setLastName("Admin");
-		admin.setUsername("admin@holdall.com");
-		admin.setPassword("$2a$10$caFgHPIFGmOv8MY42dwy8ughQhiRorhLxutjb58hEIMAxH1p7tY2W");
-		admin.setRepeatPassword("$2a$10$caFgHPIFGmOv8MY42dwy8ughQhiRorhLxutjb58hEIMAxH1p7tY2W");
-		admin.setMobileNo("7768005773");
+        Organization org = new Organization();
+        org.setOrganizationName("Holdall");
+        org.setOrderPrefix("HA-");
+        Organization saved = organizationRepo.save(org);
 
-		Set<AppUserRole<?>> roles = new HashSet<>();
-		SystemAdministrator adminRole = new SystemAdministrator();
-		adminRole.setUser(admin);
-		roles.add(adminRole);
+        admin.setRole(roles);
+        admin.setOrganization(saved);
 
-		Organization org = new Organization();
-		org.setOrganizationName("Holdall");
-		org.setOrderPrefix("HA-");
-		Organization saved = organizationRepo.save(org);
+        Set<Organization> userOrganizations = new HashSet<>();
+        userOrganizations.add(saved);
+        admin.setUserOrganizations(userOrganizations);
 
-		admin.setRole(roles);
-		admin.setOrganization(saved);
-
-		Set<Organization> userOrganizations = new HashSet<>();
-		userOrganizations.add(saved);
-		admin.setUserOrganizations(userOrganizations);
-
-		userRepo.save(admin);
-	}
+        userRepo.save(admin);
+    }
 }

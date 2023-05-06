@@ -11,12 +11,10 @@ import '../../../components/rating-input';
 import {RatingInput} from '../../../components/rating-input';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
 import {isLoggedIn} from "Frontend/login/auth";
+import "@tinymce/tinymce-webcomponent";
 
 @customElement('product-new-reivew-input')
 export class ProductNewReview extends AnimationBase {
-  @state()
-  private review = '';
-
   @state()
   private product: Product | undefined = undefined;
 
@@ -50,15 +48,12 @@ export class ProductNewReview extends AnimationBase {
                 this.rating = evt.detail.value;
               }}
             ></rating-input>
-            <vaadin-text-area
-              id="review-field"
-              .maxlength="${this.charLimit}"
-              .value="${this.review}"
-              label="Review"
-              @value-changed="${(e: CustomEvent) => (this.review = e.detail.value)}"
-              value=""
-              .helperText="${`${this.review.length}/${this.charLimit}`}"
-            ></vaadin-text-area>
+            <label for="review-field" class="font-s text-body mt-m">Your Review</label>
+            <tinymce-editor id="review-field" colSpan="4"
+                            menubar="false"
+                            plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
+                            toolbar="undo redo | bold italic underline strikethrough | fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
+                            api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"></tinymce-editor>
             <div class="flex gap-l pt-l items-center">
               <vaadin-button theme="primary" @click="${() => this.submitReview()}">Submit your review</vaadin-button>
               <!-- <div class="flex items-center gap-s">
@@ -92,13 +87,22 @@ export class ProductNewReview extends AnimationBase {
       return;
     }
 
-    if (!this.review || this.review.length <= 0) {
+    if (!this.reviewField) {
+      AppNotification.showError('Unable to post your review now, please try again after sometime');
+      this.communicating = false;
+      return;
+    }
+
+    let tinyE = this.reviewField as HTMLInputElement;
+    let review = tinyE.value;
+
+    if (!review || review.length <= 0) {
       AppNotification.showError('Please enter your review');
       this.communicating = false;
       return;
     }
 
-    var result = await ProductReviewsEndpoint.submitReview(this.rating, this.review, this.product!.id!);
+    let result = await ProductReviewsEndpoint.submitReview(this.rating, review, this.product!.id!);
     if (result.result) {
       AppNotification.showSuccess('Thank you for reviewing ' + this.product?.name);
     } else {

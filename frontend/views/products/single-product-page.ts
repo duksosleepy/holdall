@@ -88,7 +88,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         return html`
             <section class=" pt-xl"></section>
             <div class="container">
-                <div class="flex gap-l mt-xl mb-xl">
+                <div class="flex gap-l mt-xl mb-xl flex-col-xs">
                     <div class="image-container flex-1">
                         <product-image .product=${this.product}
                                        .productVariation=${this.selectedImageVariation}></product-image>

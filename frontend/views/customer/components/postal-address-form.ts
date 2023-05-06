@@ -43,7 +43,6 @@ export class PostalAddressForm extends AppComponent {
     @state()
     selectedPostalWard: PostalWard | null | undefined = undefined;
 
-
     private binder = new Binder<PostalAddress, PostalAddressModel>(this, PostalAddressModel);
 
     constructor() {
@@ -191,7 +190,7 @@ export class PostalAddressForm extends AppComponent {
                                 label="Address Line 2"
                                 ${field(this.binder.model.addressLine2)}
                         ></vaadin-text-field>
-                        <vaadin-text-field colspan="2" label="Landmark"
+                        <vaadin-text-field colspan="2" label="City"
                                            ${field(this.binder.model.landmark)}></vaadin-text-field>
 
                         <vaadin-combo-box
@@ -331,6 +330,6 @@ export class PostalAddressForm extends AppComponent {
 
     private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
         render(html`
-            <div style="display: flex;">${ward.wardName + " - " + ward.wardCode}</div>`, root);
+            <div style="display: flex;">${(ward.wardName ? ward.wardName + " - "  : '') + (ward.wardCode ? ward.wardCode : '')}</div>`, root);
     };
 }

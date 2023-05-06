@@ -9,6 +9,7 @@ import '@vaadin/avatar';
 import {differenceInHours, differenceInMinutes} from 'date-fns';
 import {DateFormatter} from 'Frontend/utils/date-formatter';
 import '../../components/rating-display';
+import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
 
 @customElement('product-reviews')
 export class ProductReviews extends AnimationBase {
@@ -61,7 +62,7 @@ export class ProductReviews extends AnimationBase {
                   <span class="leading-s text-tertiary"> - ${reviewDate}</span>
                   <div class="flex-1 flex justify-end"><rating-display .rating=${review.rating}></rating-display></div>
                 </div>
-                <span class="text-secondary">${review.review}</span>
+                <span class="text-secondary">${unsafeHTML(review.review)}</span>
               </div>
             </div>
           </li>`;

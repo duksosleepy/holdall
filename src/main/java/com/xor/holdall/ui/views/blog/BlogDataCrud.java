@@ -30,6 +30,7 @@ import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
+import org.vaadin.tinymce.TinyMce;
 
 import javax.annotation.security.RolesAllowed;
 import java.util.Objects;
@@ -54,8 +55,10 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
         TextField authorName = new TextField("Author name");
         authorName.setPlaceholder("Enter author name");
 
-        TextArea content = new TextArea("Content");
-        content.setPlaceholder("Add content");
+        TinyMce content = new TinyMce();
+        content.configure("menubar", "view format");
+        content.configure("plugins", "print preview importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor insertdatetime advlist lists wordcount textpattern noneditable help charmap quickbars emoticons");
+        content.configure("toolbar", "undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | quickimage media link table");
         content.setMaxHeight("250px");
 
         TextField videoLink = new TextField("Video Link");

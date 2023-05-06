@@ -94,12 +94,12 @@ export class SingleSalesOrderViewComponent extends View {
                                 <div class="flex flex-1 p-l border-b border-contrast-30">
                                     <div class="flex-1 flex flex-col">
                                         <div>
-                    <span
-                            class="mt-xs mb-xs"
-                            theme="${CommonUIUtils.getThemeByStatus('badge', this.order.orderStatus)}"
-                    >
-                      ${this.order.orderStatus}
-                    </span>
+                                            <span
+                                                    class="mt-xs mb-xs"
+                                                    theme="${CommonUIUtils.getThemeByStatus('badge', this.order.orderStatus)}"
+                                            >
+                                              ${this.order.orderStatus}
+                                            </span>
                                             ${this.order.isExchangeOrder
                                                     ? html`<span class="mt-xs mb-xs ml-xs"
                                                                  theme="badge contrast primary"> EXCHANGE ORDER </span>`
@@ -107,10 +107,9 @@ export class SingleSalesOrderViewComponent extends View {
                                             ${this.order.refundStatus !== SalesOrderRefundStatus.NO_REFUND
                                                     ? html`<span
                                                             class="mt-xs mb-xs ml-xs"
-                                                            theme="${CommonUIUtils.getThemeByRefundStatus('badge', this.order.refundStatus)}"
-                                                    >
-                          ${this.order.refundStatus}
-                        </span>`
+                                                            theme="${CommonUIUtils.getThemeByRefundStatus('badge', this.order.refundStatus)}">
+                                                        ${this.order.refundStatus}
+                                                    </span>`
                                                     : ''}
                                             ${this.order.backorderStatus !== SalesOrderBackorderStatus.IN_STOCK_ORDER
                                                     ? html`<span class="mt-xs mb-xs"
@@ -126,11 +125,7 @@ export class SingleSalesOrderViewComponent extends View {
                                         <div>
                                             <div class="flex flex-col">
                                                 <span class="text-primary font-bold">Order Date:</span>
-                                                <span>
-                        ${DateFormatter.formatDateFromStr(this.order.creationDate!) +
-                        ' @ ' +
-                        DateFormatter.formatTimeFromStr(this.order.creationDate!)}
-                      </span>
+                                                <span>${DateFormatter.formatDateFromStr(this.order.creationDate!) + ' @ ' + DateFormatter.formatTimeFromStr(this.order.creationDate!)}</span>
                                             </div>
                                         </div>
                                         ${this.order.orderStatus === SalesOrderStatus.SHIPPED

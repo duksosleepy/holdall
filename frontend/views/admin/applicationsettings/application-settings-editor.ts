@@ -1,0 +1,82 @@
+import {customElement, state} from 'lit/decorators.js';
+import {View} from "Frontend/view";
+import {html} from "lit";
+import ProductUnit from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductUnit";
+import TaxClass from "Frontend/generated/com/xor/holdall/data/model/product/masters/TaxClass";
+import {Binder, field} from "@hilla/form";
+import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettings";
+import ApplicationSettingsModel from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettingsModel";
+import {
+    ApplicationSettingsEndpoint,
+    BrandEndpoint,
+    ProductCategoryEndpoint,
+    ProductUnitEndpoint,
+    TaxClassEndpoint
+} from "Frontend/generated/endpoints";
+import {FormLayoutResponsiveStep} from "@vaadin/form-layout";
+import "@vaadin/text-field";
+import "@vaadin/combo-box";
+import "@vaadin/button";
+import {AppNotification} from "Frontend/utils/messages/show-notifications";
+
+@customElement('application-settings-editor')
+export class ApplicationSettingsEditor extends View {
+    @state()
+    units: ProductUnit[] = [];
+
+    @state()
+    taxClasses: TaxClass[] = [];
+
+    private binder = new Binder<ApplicationSettings, ApplicationSettingsModel>(this, ApplicationSettingsModel);
+
+    private responsiveSteps: FormLayoutResponsiveStep[] = [
+        // Use one column by default
+        {minWidth: 0, columns: 1},
+        // Use two columns, if layout's width exceeds 500px
+        {minWidth: '500px', columns: 1},
+    ];
+
+    protected render(): unknown {
+        return html`
+            <div class="flex flex-1 flex-col bg-base p-m">
+                <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
+                    <vaadin-combo-box ${field(this.binder.model.defaultUnit)} item-label-path="unit"
+                                      .items="${this.units}" label="Default Unit"></vaadin-combo-box>
+                    <vaadin-combo-box ${field(this.binder.model.defaultTaxClass)} item-label-path="name"
+                                      .items="${this.taxClasses}" label="Default Tax Class"></vaadin-combo-box>
+                    <vaadin-text-field ${field(this.binder.model.defaultDescriptionTitle)}
+                                       label="Default Product Description Title"></vaadin-text-field>
+                    <div class="flex gap-m mt-m">
+                        <vaadin-button theme="primary" @click="${() => {
+                            this.updateAppSettings();
+                        }}">Update Settings</vaadin-button>
+                    </div>
+                </vaadin-form-layout>
+            </div>`;
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        this.classList.add("flex", "flex-1");
+        this.units = await ProductUnitEndpoint.list("");
+        this.taxClasses = await TaxClassEndpoint.list("");
+
+        let settings = await ApplicationSettingsEndpoint.getApplicationSettings();
+        if (settings) {
+            this.binder.read(settings);
+        }
+    }
+
+    async updateAppSettings() {
+        let valid = await this.binder.validate();
+        if (valid.length > 0) {
+            return;
+        }
+
+        let updatedSettings = this.binder.value;
+        let result = await ApplicationSettingsEndpoint.updateSettings(updatedSettings);
+        if (result.result) {
+            AppNotification.showSuccess("Settings successfully updated!");
+        }
+    }
+}

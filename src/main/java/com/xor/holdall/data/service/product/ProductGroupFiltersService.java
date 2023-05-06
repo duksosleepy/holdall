@@ -82,8 +82,8 @@ public class ProductGroupFiltersService extends AbstractEntityFilterableCrudServ
             Set<Brand> brands = Objects.nonNull(filters.getBrands()) ? filters.getBrands() : Collections.emptySet();
             Set<ProductAttributeItem> attributeItems = Objects.nonNull(filters.getAttributeItems()) ? filters.getAttributeItems() : Collections.emptySet();
 
-            GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.OR, "name", "sku", "barcode");
-            GWFilter brandsFilter = GWFilter.build(brands, GWSearchFilterType.IN, GWSearchBinding.OR, "brand");
+            GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.AND, "name", "sku", "barcode");
+            GWFilter brandsFilter = GWFilter.build(brands, GWSearchFilterType.IN, GWSearchBinding.AND, "brand");
             List<GWFilter> attrItemsFilters = new ArrayList<>();
             if (CollectionUtils.isNotEmpty(attributeItems)) {
                 var iterator = filters.getAttributeItems().iterator();
@@ -99,7 +99,7 @@ public class ProductGroupFiltersService extends AbstractEntityFilterableCrudServ
             List<GWFilter> categoriesFilter = new ArrayList<>();
             if (CollectionUtils.isNotEmpty(categories)) {
                 for (ProductCategory category : categories) {
-                    GWFilter filter = GWFilter.build(category, GWSearchFilterType.MEMBER_OF, GWSearchBinding.OR, "productCategory");
+                    GWFilter filter = GWFilter.build(category, GWSearchFilterType.MEMBER_OF, GWSearchBinding.AND, "productCategory");
                     categoriesFilter.add(filter);
                 }
             }

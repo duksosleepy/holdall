@@ -11116,7 +11116,7 @@ product-item-list ul {
   margin: 0;
   gap: 20px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 product-item-list ul li {
   position: relative;
@@ -11133,7 +11133,7 @@ product-item-small {
 product-item-small .image-container {
   position: relative;
   width: 100%;
-  height: 350px;
+  height: 235px;
 }
 product-item-small .image-container .product-labels {
   position: absolute;
@@ -11177,7 +11177,6 @@ product-item-small .image-container .labels-rounded .product-label {
 }
 product-item-small img {
   width: 100%;
-  height: 100%;
 }
 product-item-small h5 {
   font-size: var(--lumo-font-size-l);
@@ -11210,7 +11209,7 @@ product-item-small:hover .view-product-button {
 }
 
 shop-page product-item-small .image-container {
-  height: 290px;
+  height: 200px;
 }
 
 single-product-view .product-data-container {
@@ -11453,6 +11452,11 @@ footer {
 .image-m {
   height: 150px;
   width: 150px;
+}
+
+.image-s {
+  height: 100px;
+  width: 100px;
 }
 
 .cursor-pointer {
@@ -11843,6 +11847,34 @@ dashboard-view .card .amount {
   color: rgb(12, 108, 233);
 }
 
+.border-width-xs {
+  border-width: thin;
+}
+
+.border-width-s {
+  border-width: 1px;
+}
+
+.border-width-m {
+  border-width: 2px;
+}
+
+.border-width-l {
+  border-width: 3px;
+}
+
+.border-width-xl {
+  border-width: 4px;
+}
+
+.border-dashed {
+  border-style: dashed;
+}
+
+.border-dotted {
+  border-style: dotted;
+}
+
 @media (min-width: 851px) and (max-width: 1024px) {
   main-layout {
     --lumo-font-size-m: 0.9rem;
@@ -11878,7 +11910,10 @@ dashboard-view .card .amount {
     height: 170px;
   }
   product-item-small .image-container {
-    height: 235px;
+    height: 185px;
+  }
+  product-item-list ul {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 @media (min-width: 501px) and (max-width: 850px) {
@@ -11926,11 +11961,6 @@ dashboard-view .card .amount {
   product-item-small img {
     margin-bottom: 0px;
   }
-  product-item-small:hover {
-    box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 1px, rgba(9, 30, 66, 0.13) 0px 0px 1px 1px;
-    padding: 1rem;
-    transform: scale(1);
-  }
 }
 @media (min-width: 321px) and (max-width: 375px) {
   .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
@@ -11958,6 +11988,13 @@ dashboard-view .card .amount {
   }
   .flex-col-xs {
     flex-direction: column;
+  }
+  .py-s-xs {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .justify-center-xs {
+    justify-content: center;
   }
   #main-layout-main-page {
     margin-top: 125px;
@@ -11992,7 +12029,7 @@ dashboard-view .card .amount {
     left: 240px;
   }
   product-item-list ul {
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
   product-item-list ul li {
     justify-content: center;
@@ -12018,6 +12055,17 @@ dashboard-view .card .amount {
   single-product-view .product-data-container {
     grid-template-columns: repeat(1, 1fr);
     padding: 0 1rem;
+  }
+  single-product-view .product-data {
+    padding: 0 1rem;
+  }
+  single-product-view .px-xl {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  single-product-view .mx-xl {
+    margin-left: 1rem;
+    margin-right: 1rem;
   }
   .flex-row {
     flex-direction: column;
@@ -12061,11 +12109,6 @@ dashboard-view .card .amount {
   }
   product-item-small img {
     margin-bottom: 0px;
-  }
-  product-item-small:hover {
-    box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 1px, rgba(9, 30, 66, 0.13) 0px 0px 1px 1px;
-    padding: 1rem;
-    transform: scale(1);
   }
   .text-center-xs {
     text-align: center;
@@ -12113,6 +12156,17 @@ dashboard-view .card .amount {
   footer ul {
     margin-left: 1rem;
     padding: 0;
+  }
+  footer .container {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  footer .container .justify-start {
+    justify-content: center;
+    padding: 1rem;
+    width: 100%;
   }
 }
 @media (max-width: 850px) {

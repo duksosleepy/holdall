@@ -76,7 +76,7 @@ export class ProductItemSmall extends AnimationBase {
                     >
                 </div>
             </div>
-            <h6><a class="text-body" href=${'product-view/' + this.product.id}>${this.product.name}</a></h6>
+            <h6 class="text-center"><a class="text-body" href=${'product-view/' + this.product.id}>${this.product.name}</a></h6>
             <div class="price-container flex flex-col mt-xs">
                 ${this.discount && this.discount > 0
                         ? html`<span class="price">${ProductUtils.calculateOldRangeOfMinData(this.product)}</span>

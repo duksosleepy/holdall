@@ -11,10 +11,6 @@ import PostalCountry from "Frontend/generated/com/xor/holdall/data/model/postal/
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
 import SalesOrderPaymentStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPaymentStatus";
-import ProductGroup from "Frontend/generated/com/xor/holdall/data/model/product/ProductGroup";
-import {ProductGroupEndpoint} from "Frontend/generated/endpoints";
-import ProductGroupMinimalData
-    from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
 
 export class CommonUIUtils {
     public static PAYMENT_METHOD_INSTAMOJO = 'instamojo';
@@ -359,5 +355,9 @@ export class CommonUIUtils {
         return Object.keys(PaymentMethod).filter((item) => {
             return isNaN(Number(item));
         });
+    }
+
+    public static generateUniqueID(): string {
+        return Date.now().toString(36) + Math.random().toString(36).substring(2);
     }
 }

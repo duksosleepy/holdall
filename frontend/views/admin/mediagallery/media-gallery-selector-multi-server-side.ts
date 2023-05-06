@@ -12,192 +12,206 @@ import {customElement, property, state} from 'lit/decorators.js';
 
 @customElement('gallery-multiple-selection')
 export class GalleryView extends LitElement {
-  public static ON_SELECT_EVENT = 'on-select';
-  public static ON_CANCEL_EVENT = 'on-cancel';
+    public static ON_SELECT_EVENT = 'on-select';
+    public static ON_CANCEL_EVENT = 'on-cancel';
 
-  @state()
-  showUpload: boolean = false;
+    @state()
+    serverSide: boolean = true;
 
-  @state()
-  showGallery: boolean = true;
+    @state()
+    showUpload: boolean = false;
 
-  @state()
-  filter: string = '';
+    @state()
+    showGallery: boolean = true;
 
-  @state()
-  mediaData: AppMedia[] = [];
+    @state()
+    filter: string = '';
 
-  @state()
-  selectedMediaData: AppMedia[] | undefined = undefined;
+    @state()
+    mediaData: AppMedia[] = [];
 
-  @property({
-    reflect: true,
-    converter: {
-      fromAttribute: (value) => {
-        if (value) {
-          if (Array.isArray(value)) {
-            return value;
-          }
+    @state()
+    selectedMediaData: AppMedia[] | undefined = undefined;
 
-          return value?.split(',');
+    @property({
+        reflect: true,
+        converter: {
+            fromAttribute: (value) => {
+                if (value) {
+                    if (Array.isArray(value)) {
+                        return value;
+                    }
+
+                    return value?.split(',');
+                }
+
+                return value;
+            },
+            toAttribute: (value) => {
+                return value;
+            },
+        },
+    })
+    selectedIds: any = [];
+
+    $server: any;
+
+    private maxFileSizeInMB = 2;
+    private maxFileSizeInBytes = this.maxFileSizeInMB * 1024 * 1024;
+
+    private pageSize = 2000;
+
+    render() {
+        return html`
+            <vaadin-tabs @selected-changed="${this.selectedTabChanged}">
+                <vaadin-tab>Media Gallery</vaadin-tab>
+                <vaadin-tab>Upload</vaadin-tab>
+            </vaadin-tabs>
+
+            <div class="bg-base p-m m-m shadow-xs rounded-s ${this.showUpload ? '' : 'hidden'}">
+                <h4>Upload files</h4>
+                <p>Maximum file size: ${this.maxFileSizeInMB} MB</p>
+                <vaadin-upload
+                        .nodrop="${false}"
+                        target="/media/upload"
+                        .maxFileSize=${this.maxFileSizeInBytes}
+                        accept="image/*"
+                        @file-reject="${(event: UploadFileRejectEvent) => {
+                            AppNotification.showError(event.detail.error);
+                        }}"
+                ></vaadin-upload>
+            </div>
+
+            <div class="${this.showGallery ? '' : 'hidden'}">
+                <div class="top-bar p-l bg-base flex gap-l shadow-xs">
+                    <vaadin-text-field
+                            placeholder="Search"
+                            class="flex-1"
+                            @value-changed=${(evt: CustomEvent) => {
+                                this.filter = evt.detail.value;
+                                this.loadMediaData(0);
+                            }}
+                            clear-button-visible
+                    >
+                        <vaadin-icon slot="prefix" icon="vaadin:search"></vaadin-icon>
+                    </vaadin-text-field>
+                </div>
+                <div class="flex gallery-container ${this.showGallery ? '' : 'hidden'}">
+                    <div class="bg-base m-m shadow-xs rounded-s px-s flex-1"
+                         style="height: calc(100vh - 455px); overflow: auto">
+                        ${this.mediaData && this.mediaData.length > 0
+                                ? html`
+                                    <vaadin-checkbox-group
+                                            id="app-media-radio-group"
+                                            theme="app-media-items-group"
+                                            class="relative mb-m flex-1"
+                                            .value="${this.selectedIds}"
+                                            @value-changed=${(evt: CustomEvent) => this.selectedMediaChanged(evt.detail.value)}
+                                    >
+                                        ${this.mediaData.map((appMedia) => {
+                                            return html`
+                                                <vaadin-checkbox theme="app-media" value="${appMedia?.id!}">
+                                                    <div slot="label" class="app-media-container">
+                                                        <img
+                                                                class="app-media-image"
+                                                                src="${'app_uploads/media/' + appMedia.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                                                alt=""
+                                                        />
+                                                    </div>
+                                                </vaadin-checkbox>`;
+                                        })}
+                                    </vaadin-checkbox-group>`
+                                : html``}
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <vaadin-button
+                            id="select-button"
+                            theme="primary"
+                            @click=${(evt: CustomEvent) => {
+                                this.selectClicked();
+                            }}
+                    >Select
+                    </vaadin-button
+                    >
+                    <vaadin-button
+                            id="cancel-button"
+                            theme="error"
+                            @click=${(evt: CustomEvent) => {
+                                this.dispatchEvent(new Event(GalleryView.ON_CANCEL_EVENT, {
+                                    bubbles: true,
+                                    cancelable: false
+                                }));
+                            }}
+                    >Cancel
+                    </vaadin-button
+                    >
+                </div>
+            </div>
+        `;
+    }
+
+    selectClicked() {
+        this.dispatchEvent(
+            new CustomEvent<number>(GalleryView.ON_SELECT_EVENT, {
+                bubbles: true,
+                cancelable: false,
+                detail: this.selectedIds,
+                composed: true,
+            })
+        );
+
+        if (this.serverSide) {
+            this.$server.imagesSelected(this.selectedIds.toString());
         }
+    }
 
-        return value;
-      },
-      toAttribute: (value) => {
-        return value;
-      },
-    },
-  })
-  selectedIds: any = [];
+    async selectedMediaChanged(selectedId: string[]) {
+        this.selectedIds = selectedId;
+    }
 
-  $server: any;
+    async selectedTabChanged(e: CustomEvent) {
+        this.showUpload = e.detail.value == 1;
+        this.showGallery = e.detail.value == 0;
+        if (this.showGallery) {
+            await this.loadMediaData(0);
+        }
+    }
 
-  private maxFileSizeInMB = 2;
-  private maxFileSizeInBytes = this.maxFileSizeInMB * 1024 * 1024;
+    async loadMediaData(pageNo: number) {
+        let page: Pageable = {
+            pageNumber: pageNo,
+            pageSize: this.pageSize,
+            sort: {
+                orders: [],
+            },
+        };
 
-  private pageSize = 2000;
+        this.mediaData = await AppMediaEndpoint.listPageable(this.filter, page);
+        if (this.selectedIds > 0) {
+            let found = this.mediaData.filter((media) => {
+                return this.selectedIds === media.id;
+            });
 
-  render() {
-    return html`
-      <vaadin-tabs @selected-changed="${this.selectedTabChanged}">
-        <vaadin-tab>Media Gallery</vaadin-tab>
-        <vaadin-tab>Upload</vaadin-tab>
-      </vaadin-tabs>
+            found.push(...this.mediaData);
+            this.mediaData = found;
+        }
+    }
 
-      <div class="bg-base p-m m-m shadow-xs rounded-s ${this.showUpload ? '' : 'hidden'}">
-        <h4>Upload files</h4>
-        <p>Maximum file size: ${this.maxFileSizeInMB} MB</p>
-        <vaadin-upload
-          .nodrop="${false}"
-          target="/media/upload"
-          .maxFileSize=${this.maxFileSizeInBytes}
-          accept="image/*"
-          @file-reject="${(event: UploadFileRejectEvent) => {
-            AppNotification.showError(event.detail.error);
-          }}"
-        ></vaadin-upload>
-      </div>
+    async connectedCallback() {
+        super.connectedCallback();
+        this.classList.add('w-full', 'h-full');
+        await this.loadMediaData(0);
+    }
 
-      <div class="${this.showGallery ? '' : 'hidden'}">
-        <div class="top-bar p-l bg-base flex gap-l shadow-xs">
-          <vaadin-text-field
-            placeholder="Search"
-            class="flex-1"
-            @value-changed=${(evt: CustomEvent) => {
-              this.filter = evt.detail.value;
-              this.loadMediaData(0);
-            }}
-            clear-button-visible
-          >
-            <vaadin-icon slot="prefix" icon="vaadin:search"></vaadin-icon>
-          </vaadin-text-field>
-        </div>
-        <div class="flex gallery-container ${this.showGallery ? '' : 'hidden'}">
-          <div class="bg-base m-m shadow-xs rounded-s px-s flex-1" style="height: calc(100vh - 455px); overflow: auto">
-            ${this.mediaData && this.mediaData.length > 0
-              ? html`<vaadin-checkbox-group
-                  id="app-media-radio-group"
-                  theme="app-media-items-group"
-                  class="relative mb-m flex-1"
-                  .value="${this.selectedIds}"
-                  @value-changed=${(evt: CustomEvent) => this.selectedMediaChanged(evt.detail.value)}
-                >
-                  ${this.mediaData.map((appMedia) => {
-                    return html`<vaadin-checkbox theme="app-media" value="${appMedia?.id!}">
-                      <div slot="label" class="app-media-container">
-                        <img
-                          class="app-media-image"
-                          src="${'app_uploads/media/' + appMedia.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                          alt=""
-                        />
-                      </div>
-                    </vaadin-checkbox>`;
-                  })}
-                </vaadin-checkbox-group>`
-              : html``}
-          </div>
-        </div>
-        <div class="flex justify-end">
-          <vaadin-button
-            id="select-button"
-            theme="primary"
-            @click=${(evt: CustomEvent) => {
-              this.dispatchEvent(
-                new CustomEvent<number>(GalleryView.ON_SELECT_EVENT, {
-                  bubbles: true,
-                  cancelable: false,
-                  detail: this.selectedIds,
-                  composed: true,
-                })
-              );
-              this.selectClicked();
-            }}
-            >Select</vaadin-button
-          >
-          <vaadin-button
-            id="cancel-button"
-            theme="error"
-            @click=${(evt: CustomEvent) => {
-              this.dispatchEvent(new Event(GalleryView.ON_CANCEL_EVENT, { bubbles: true, cancelable: false }));
-            }}
-            >Cancel</vaadin-button
-          >
-        </div>
-      </div>
+    static styles = css`
+      .app-media-image {
+        max-width: 154px;
+        max-height: 190px;
+      }
+
+      .hidden {
+        display: none;
+      }
     `;
-  }
-
-  async selectClicked() {
-    this.$server.imagesSelected(this.selectedIds.toString());
-  }
-
-  async selectedMediaChanged(selectedId: string[]) {
-    this.selectedIds = selectedId;
-  }
-
-  selectedTabChanged(e: CustomEvent) {
-    this.showUpload = e.detail.value == 1;
-    this.showGallery = e.detail.value == 0;
-    if (this.showGallery) {
-      this.loadMediaData(0);
-    }
-  }
-
-  async loadMediaData(pageNo: number) {
-    var page: Pageable = {
-      pageNumber: pageNo,
-      pageSize: this.pageSize,
-      sort: {
-        orders: [],
-      },
-    };
-
-    this.mediaData = await AppMediaEndpoint.listPageable(this.filter, page);
-    if (this.selectedIds > 0) {
-      var found = this.mediaData.filter((media) => {
-        return this.selectedIds === media.id;
-      });
-
-      found.push(...this.mediaData);
-      this.mediaData = found;
-    }
-  }
-
-  async connectedCallback() {
-    super.connectedCallback();
-    this.classList.add('w-full', 'h-full');
-    this.loadMediaData(0);
-  }
-
-  static styles = css`
-    .app-media-image {
-      max-width: 154px;
-      max-height: 190px;
-    }
-
-    .hidden {
-      display: none;
-    }
-  `;
 }

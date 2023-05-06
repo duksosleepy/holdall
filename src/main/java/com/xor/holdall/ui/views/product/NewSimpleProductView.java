@@ -40,11 +40,13 @@ import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.ui.utils.css.FontSize;
+import com.xor.vaadinstarter.ui.utils.css.TextColor;
 import com.xor.vaadinstarter.ui.views.HasConfirmation;
 import com.xor.vaadinstarter.ui.views.HasNotifications;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.vaadin.tinymce.TinyMce;
 
 import javax.annotation.security.RolesAllowed;
 import java.util.HashSet;
@@ -72,7 +74,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 //    private MultiSelectComboBox<AppUser> backOrdersAllowedUsers;
     //    private TextField hsnCode;
 
-    private TextArea description;
+    private TinyMce description;
     private NumberField price;
 
     private NumberField oldPrice;
@@ -144,7 +146,11 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         });
         relatedProducts.setItems(AbstractEntityBackendDataProvider.createInstance(service));
 
-        description = new TextArea("Description");
+        description = new TinyMce();
+        description.configure("menubar", "false");
+        description.configure("plugins", "print preview importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor insertdatetime advlist lists wordcount textpattern noneditable help charmap quickbars emoticons");
+        description.configure("toolbar", "undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | quickimage media link table");
+
 
         price = new NumberField("Price");
         oldPrice = new NumberField("Old Price");
@@ -182,7 +188,11 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
         FormLayout productInfoForm = new FormLayout();
         productInfoForm.setResponsiveSteps(new ResponsiveStep("0", 1), new ResponsiveStep("500px", 2));
 
+        var descriptionLabel = UIUtils.createLabel(FontSize.S, TextColor.SECONDARY,"Description");
+        descriptionLabel.addClassNames("mt-s");
+
         productInfoForm.add(name, 2);
+        productInfoForm.add(descriptionLabel, 2);
         productInfoForm.add(description, 2);
         productInfoForm.add(productCategory, productUnit, brand, relatedProducts);
 

@@ -66,7 +66,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
     private selectedAttributeItems: string[] = [];
 
     @query("price-range-slider")
-    priceRangeSlider : any;
+    priceRangeSlider: any;
 
     render() {
         if (this.loadingPage) {
@@ -82,24 +82,30 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                     <div class="flex flex-col gap-m w-25">
                         ${this.allCategoryData && this.allCategoryData.length > 0 ? html`
                             <vaadin-details opened theme="filled reverse" class="p-s">
-                                <h3 class="uppercase mb-0" slot="summary">
+                                <h6 class="uppercase mb-0" slot="summary">
                                     Categories (${this.allCategoryData.length})
-                                </h3>
+                                </h6>
                                 <vaadin-checkbox-group
                                         @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
                                             this.selectedCategories = event.detail.value;
                                             this.applyFilters();
                                         }}"
                                         theme="vertical">
-                                    ${this.allCategoryData.map(category => html`
-                                        <vaadin-checkbox value="${category.id}"
-                                                         label="${category.category}"></vaadin-checkbox>`)}
+                                    ${this.allCategoryData.map(category => {
+                                        if (category.category.toLowerCase() === "uncategorized") {
+                                            return '';
+                                        }
+                                        
+                                        return html`
+                                            <vaadin-checkbox value="${category.id}"
+                                                             label="${category.category}"></vaadin-checkbox>`;
+                                    })}
                                 </vaadin-checkbox-group>
                             </vaadin-details>` : html``}
 
                         ${this.allBrandsData && this.allBrandsData.length > 0 ? html`
                             <vaadin-details opened theme="filled reverse" class="p-s">
-                                <h3 class="uppercase mb-0" slot="summary">Brands (${this.allBrandsData.length})</h3>
+                                <h6 class="uppercase mb-0" slot="summary">Brands (${this.allBrandsData.length})</h6>
                                 <vaadin-checkbox-group
                                         @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
                                             this.selectedBrands = event.detail.value;
@@ -116,8 +122,8 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                     if (attribute.items && attribute.items.length > 0) {
                                         return html`
                                             <vaadin-details opened theme="filled reverse" class="p-s">
-                                                <h3 class="uppercase mb-0" slot="summary">${attribute.name}
-                                                        (${attribute.items.length})</h3>
+                                                <h6 class="uppercase mb-0" slot="summary">${attribute.name}
+                                                        (${attribute.items.length})</h6>
                                                 <vaadin-checkbox-group
                                                         @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
                                                             this.selectedAttributeItems = event.detail.value;
@@ -128,18 +134,24 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                         if (!attrItem) {
                                                             return html``;
                                                         }
-                                                        
+
                                                         if (attrItem.attributeItemType === ProductAttributeItemType.COLOR) {
-                                                            return html`<vaadin-checkbox theme="color-check-box" value="${attrItem!.id}">
-                                                                <div slot="label" class="rounded-50 p-m color-display" style="background: ${attrItem.typeValue}">
-                                                                </div>
-                                                            </vaadin-checkbox>`
+                                                            return html`
+                                                                <vaadin-checkbox theme="color-check-box"
+                                                                                 value="${attrItem!.id}">
+                                                                    <div slot="label"
+                                                                         class="rounded-50 p-m color-display"
+                                                                         style="background: ${attrItem.typeValue}">
+                                                                    </div>
+                                                                </vaadin-checkbox>`
                                                         } else {
-                                                            return html`<vaadin-checkbox value="${attrItem!.id}" label="${attrItem!.name}"></vaadin-checkbox>`
+                                                            return html`
+                                                                <vaadin-checkbox value="${attrItem!.id}"
+                                                                                 label="${attrItem!.name}"></vaadin-checkbox>`
                                                         }
-                                                        
+
                                                     })}
-                                                
+
                                                 </vaadin-checkbox-group>
                                             </vaadin-details>`
                                     } else {
@@ -258,7 +270,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                 let id = Number(this.selectedAttributeItems[i]);
 
                 this.allAttributesData.map(attribute => {
-                   let attrItems = attribute.items;
+                    let attrItems = attribute.items;
                     attrItems?.map(attrItem => {
                         if (attrItem!.id === id) {
                             attributeItems.push(attrItem!);
