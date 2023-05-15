@@ -12,6 +12,7 @@ import org.springframework.data.domain.Sort.Direction;
 import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -50,6 +51,10 @@ public class ProductGroup extends Product {
     @JsonIgnore
     @ManyToMany
     private Set<ProductGroup> relatedProducts;
+
+    @Nullable
+    @ElementCollection
+    private List<ProductQuestion> productFAQ;
 
     public SortedSet<ProductVariation> getVariations() {
         return this.variations;
@@ -98,5 +103,13 @@ public class ProductGroup extends Product {
 
     public void setRelatedProducts(Set<ProductGroup> relatedProducts) {
         this.relatedProducts = relatedProducts;
+    }
+
+    public List<ProductQuestion> getProductFAQ() {
+        return productFAQ;
+    }
+
+    public void setProductFAQ(List<ProductQuestion> productFAQ) {
+        this.productFAQ = productFAQ;
     }
 }

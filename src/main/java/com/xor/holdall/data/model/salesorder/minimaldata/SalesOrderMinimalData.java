@@ -1,7 +1,11 @@
 package com.xor.holdall.data.model.salesorder.minimaldata;
 
-import com.xor.holdall.data.model.salesorder.*;
+import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salesorder.SalesOrderBackorderStatus;
+import com.xor.holdall.data.model.salesorder.SalesOrderRefundStatus;
+import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Nonnull;
 
 import java.time.LocalDateTime;
@@ -28,9 +32,6 @@ public class SalesOrderMinimalData {
     private String invoicePath;
 
     @Nonnull
-    private String packagingSlipPath;
-
-    @Nonnull
     private LocalDateTime creationDate;
 
     @Nonnull
@@ -52,9 +53,6 @@ public class SalesOrderMinimalData {
     private boolean isExchangeOrder;
 
     @Nonnull
-    private SOShippingDetails shippingDetails = new SOShippingDetails();
-
-    @Nonnull
     private SalesOrderPaymentStatus paymentStatus;
 
     public SalesOrderMinimalData(SalesOrder order) {
@@ -64,14 +62,12 @@ public class SalesOrderMinimalData {
         this.customerUsername = order.getCustomer().getEmail();
         this.customerMobileNo = order.getCustomer().getMobileNo();
         this.invoicePath = order.getInvoicePath();
-        this.packagingSlipPath = order.getPackagingSlipPath();
         this.creationDate = order.getCreationDate();
-        this.refundedAmount = order.getRefundedAmount();
+        this.refundedAmount = EComAppUtils.calculateTotalRefundAmount(order);
         this.totalAmount = order.getTotalAmount();
         this.orderStatus = order.getOrderStatus();
         this.backorderStatus = order.getBackorderStatus();
         this.refundStatus = order.getRefundStatus();
-        this.shippingDetails = order.getShippingDetails();
         this.isExchangeOrder = order.isExchangeOrder();
         this.warehouse = order.getWarehouse();
         this.paymentStatus = order.getPaymentStatus();
@@ -133,14 +129,6 @@ public class SalesOrderMinimalData {
         this.invoicePath = invoicePath;
     }
 
-    public String getPackagingSlipPath() {
-        return this.packagingSlipPath;
-    }
-
-    public void setPackagingSlipPath(String packagingSlipPath) {
-        this.packagingSlipPath = packagingSlipPath;
-    }
-
     public LocalDateTime getCreationDate() {
         return this.creationDate;
     }
@@ -187,14 +175,6 @@ public class SalesOrderMinimalData {
 
     public void setRefundStatus(SalesOrderRefundStatus refundStatus) {
         this.refundStatus = refundStatus;
-    }
-
-    public SOShippingDetails getShippingDetails() {
-        return this.shippingDetails;
-    }
-
-    public void setShippingDetails(SOShippingDetails shippingDetails) {
-        this.shippingDetails = shippingDetails;
     }
 
     public boolean isExchangeOrder() {

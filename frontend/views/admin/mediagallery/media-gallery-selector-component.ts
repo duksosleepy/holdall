@@ -38,17 +38,18 @@ export class MediaGallerySelectorComponent extends AnimationBase {
                     ${this.selectedMediaData.map(media => {
                         return html`
                             <div
-                                 class="relative justify-end image-s flex border border-width-m rounded-m border-contrast-30 overflow-hidden">
+                                    class="relative justify-end image-s flex border border-width-m rounded-m border-contrast-30 overflow-hidden">
                                 ${media && media.mediaPath!.length > 0
                                         ? html`<img class="w-full"
-                                                src="${'app_uploads/media/' + media.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                                alt="${media.name}"
+                                                    src="${'app_uploads/media/' + media.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                                    alt="${media.name}"
                                         />`
-                                        : html`<img class="w-full" src="/images/no-image.png" alt="${media.name}"/>`}
-                                
-                                <div class="h-m w-m absolute flex items-center justify-center bg-contrast-50 rounded-xs cursor-pointer" @click="${() => {
-                                    this.removeSelectedMedia(media);
-                                }}">
+                                        : html`<img class="w-full" src="/images/no-image.png" alt=""/>`}
+
+                                <div class="h-m w-m absolute flex items-center justify-center bg-contrast-50 rounded-xs cursor-pointer"
+                                     @click="${() => {
+                                         this.removeSelectedMedia(media);
+                                     }}">
                                     <vaadin-icon class="text-l" icon="lumo:cross"></vaadin-icon>
                                 </div>
                             </div>`;

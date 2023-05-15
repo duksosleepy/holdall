@@ -1,8 +1,8 @@
 package com.xor.holdall.data.service.pdf;
 
 import com.xor.groundwork.commons.utils.HasLogger;
-import com.xor.holdall.data.model.salesorder.SalesOrder;
-import com.xor.holdall.data.model.salesorder.SalesOrderItem;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackageItem;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.design.JasperDesign;
@@ -16,7 +16,7 @@ import java.util.*;
 public class PackagingSlipReportService implements HasLogger {
     private final String packagingslip = "/jasper/p_slip.jrxml";
 
-    public String generatePackagingSlipFor(SalesOrder order) throws IOException {
+    public String generatePackagingSlipFor(SalesOrderPackage orderPackage) throws IOException {
         String path = StarterConstants.UPLOAD_FILES_DIRECTORY + "packaging_slips/packaging_slip_"
                 + Calendar.getInstance().getTimeInMillis() + ".pdf";
 
@@ -25,7 +25,7 @@ public class PackagingSlipReportService implements HasLogger {
 
         try (FileOutputStream pos = new FileOutputStream(pdfFile)) {
             final JasperReport report = loadTemplate();
-            final Map<String, Object> parameters = parameters(order);
+            final Map<String, Object> parameters = parameters(orderPackage);
 
             JasperPrint jasperPrint = JasperFillManager.fillReport(report, parameters, new JREmptyDataSource());
             JasperExportManager.exportReportToPdfFile(jasperPrint, path);
@@ -46,18 +46,18 @@ public class PackagingSlipReportService implements HasLogger {
         return JasperCompileManager.compileReport(jasperDesign);
     }
 
-    private Map<String, Object> parameters(SalesOrder order) throws FileNotFoundException {
+    private Map<String, Object> parameters(SalesOrderPackage order) throws FileNotFoundException {
         final Map<String, Object> parameters = new HashMap<>();
-        String logoPath = StarterConstants.RESOURCES_DIRECTORY + "images/VMLogo_old.png";
+        String logoPath = StarterConstants.RESOURCES_DIRECTORY + "icons/logo.png";
 
         parameters.put("logo",
                 new FileInputStream(logoPath));
 
-        Set<SalesOrderItem> items = order.getItems();
-        Set<SalesOrderItem> finalItems = new HashSet<>();
+        Set<SalesOrderPackageItem> items = order.getItems();
+        Set<SalesOrderPackageItem> finalItems = new HashSet<>();
 
-        for (SalesOrderItem salesOrderItem : items) {
-            Double finalQuantity = salesOrderItem.getQuantity() - salesOrderItem.getRefundedQuantity();
+        for (SalesOrderPackageItem salesOrderItem : items) {
+            Double finalQuantity = salesOrderItem.getQuantity();
             if (finalQuantity > 0) {
                 salesOrderItem.setQuantity(finalQuantity);
                 finalItems.add(salesOrderItem);

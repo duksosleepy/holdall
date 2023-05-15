@@ -6,13 +6,7 @@ import TaxClass from "Frontend/generated/com/xor/holdall/data/model/product/mast
 import {Binder, field} from "@hilla/form";
 import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettings";
 import ApplicationSettingsModel from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettingsModel";
-import {
-    ApplicationSettingsEndpoint,
-    BrandEndpoint,
-    ProductCategoryEndpoint,
-    ProductUnitEndpoint,
-    TaxClassEndpoint
-} from "Frontend/generated/endpoints";
+import {ApplicationSettingsEndpoint, ProductUnitEndpoint, TaxClassEndpoint} from "Frontend/generated/endpoints";
 import {FormLayoutResponsiveStep} from "@vaadin/form-layout";
 import "@vaadin/text-field";
 import "@vaadin/combo-box";
@@ -35,25 +29,6 @@ export class ApplicationSettingsEditor extends View {
         // Use two columns, if layout's width exceeds 500px
         {minWidth: '500px', columns: 1},
     ];
-
-    protected render(): unknown {
-        return html`
-            <div class="flex flex-1 flex-col bg-base p-m">
-                <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
-                    <vaadin-combo-box ${field(this.binder.model.defaultUnit)} item-label-path="unit"
-                                      .items="${this.units}" label="Default Unit"></vaadin-combo-box>
-                    <vaadin-combo-box ${field(this.binder.model.defaultTaxClass)} item-label-path="name"
-                                      .items="${this.taxClasses}" label="Default Tax Class"></vaadin-combo-box>
-                    <vaadin-text-field ${field(this.binder.model.defaultDescriptionTitle)}
-                                       label="Default Product Description Title"></vaadin-text-field>
-                    <div class="flex gap-m mt-m">
-                        <vaadin-button theme="primary" @click="${() => {
-                            this.updateAppSettings();
-                        }}">Update Settings</vaadin-button>
-                    </div>
-                </vaadin-form-layout>
-            </div>`;
-    }
 
     async connectedCallback() {
         super.connectedCallback();
@@ -78,5 +53,34 @@ export class ApplicationSettingsEditor extends View {
         if (result.result) {
             AppNotification.showSuccess("Settings successfully updated!");
         }
+    }
+
+    protected render(): unknown {
+        return html`
+            <div class="flex flex-1 flex-col bg-base p-m">
+                <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
+                    <vaadin-combo-box ${field(this.binder.model.defaultUnit)} item-label-path="unit"
+                                      .items="${this.units}" label="Default Unit"></vaadin-combo-box>
+                    <vaadin-combo-box ${field(this.binder.model.defaultTaxClass)} item-label-path="name"
+                                      .items="${this.taxClasses}" label="Default Tax Class"></vaadin-combo-box>
+                    <vaadin-text-field ${field(this.binder.model.defaultDescriptionTitle)}
+                                       label="Default Product Description Title"></vaadin-text-field>
+                    <vaadin-checkbox class="mt-m"
+                                     ${field(this.binder.model.showSystemGeneratedNewArrivalsProductSlider)}
+                                     label="Display system generated 'New Arrivals' slider on landing page"></vaadin-checkbox>
+                    <vaadin-checkbox class="mt-xs"
+                                     ${field(this.binder.model.showSystemGeneratedTopSellingProductSlider)}
+                                     label="Display system generated 'Top Selling' slider on landing page"></vaadin-checkbox>
+                    <vaadin-checkbox class="mt-xs" ${field(this.binder.model.showFeaturedProductSlider)}
+                                     label="Display system generated 'Featured Products' slider on landing page"></vaadin-checkbox>
+
+                    <div class="flex gap-m mt-m">
+                        <vaadin-button theme="primary" @click="${() => {
+                            this.updateAppSettings();
+                        }}">Update Settings
+                        </vaadin-button>
+                    </div>
+                </vaadin-form-layout>
+            </div>`;
     }
 }

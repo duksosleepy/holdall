@@ -14,7 +14,9 @@ import com.xor.holdall.data.model.promotions.PromotionalCoupon;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderRefundStatus;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
+import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
+import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
 import com.xor.holdall.data.model.user.warehouse.WarehouseUser;
@@ -549,6 +551,30 @@ public class EComAppUtils {
         }
 
         return OperationResult.error("Sorry coupon is not applicable to your account!");
+    }
+
+    public static double calculateSalesOrderPaymentTotalRefundedAmount(SalesOrder order) {
+        double totalRefundAmount = 0d;
+        var refunds = order.getOrderPaymentRefunds();
+        for (CustomerPaymentRefund refund : refunds) {
+            totalRefundAmount += refund.getRefundAmount();
+        }
+
+        return totalRefundAmount;
+    }
+
+    public static double calculateSalesOrderCreditTotalRefundedAmount(SalesOrder order) {
+        double totalRefundAmount = 0d;
+        var refunds = order.getOrderCreditNotesRefunds();
+        for (CreditNoteRefund refund : refunds) {
+            totalRefundAmount += refund.getRefundAmount();
+        }
+
+        return totalRefundAmount;
+    }
+
+    public static double calculateTotalRefundAmount(SalesOrder order) {
+        return EComAppUtils.calculateSalesOrderPaymentTotalRefundedAmount(order) + EComAppUtils.calculateSalesOrderCreditTotalRefundedAmount(order);
     }
 
 }

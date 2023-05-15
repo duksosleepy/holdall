@@ -22,6 +22,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import {Router} from "@vaadin/router";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('landing-page')
 export class LandingPage extends AnimationBase {
@@ -50,10 +51,10 @@ export class LandingPage extends AnimationBase {
                                         <div id="swiper" class="swiper">
                                             <div class="swiper-wrapper">
                                                 ${this.homePageBanners.map(
-                                                        (slide) => html` <img @click="${() => Router.go("/shop")}"
-                                                                              class="swiper-slide"
-                                                                              src="${'app_uploads/media/' + slide.bannerImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                                                              alt="${slide.alternateText}"
+                                                        (slide) => html`<img @click="${() => Router.go("/shop")}"
+                                                                             class="swiper-slide cursor-pointer"
+                                                                             src="${'app_uploads/media/' + slide.bannerImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                                                             alt="${slide.alternateText}"
                                                         />`
                                                 )}
                                             </div>
@@ -117,7 +118,8 @@ export class LandingPage extends AnimationBase {
             <section>
                 <div class="container featured-products">
                     <div class="pb-xl mt-l">
-                        <product-homepage-sliders-tabs></product-homepage-sliders-tabs>
+                        ${warehouseStore.warehouseId && warehouseStore.warehouseId > 0 ? html`
+                            <product-homepage-sliders-tabs></product-homepage-sliders-tabs>` : html``}
                     </div>
                 </div>
             </section>

@@ -5,7 +5,7 @@ import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
-import com.xor.holdall.data.model.salesrefund.SalesRefund;
+import com.xor.holdall.data.model.salesrefund.SalesOrderRefund;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesrefund.SalesRefundRepository;
 import org.apache.commons.lang3.StringUtils;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
-public class SalesRefundService extends AbstractEntityFilterableCrudService<SalesRefund, String> {
+public class SalesRefundService extends AbstractEntityFilterableCrudService<SalesOrderRefund, String> {
 
     private final SalesRefundRepository repo;
 
@@ -31,30 +31,30 @@ public class SalesRefundService extends AbstractEntityFilterableCrudService<Sale
         addAfterSaveCallback(this::afterSave);
     }
 
-    private void beforeSaveNew(SalesRefund salesRefund) {
-        if (StringUtils.isEmpty(salesRefund.getSalesRefundNo())) {
+    private void beforeSaveNew(SalesOrderRefund salesOrderRefund) {
+        if (StringUtils.isEmpty(salesOrderRefund.getSalesRefundNo())) {
             var finYearData = CommonUtils.getCurrentFinancialYearData();
-            salesRefund.setSalesRefundNo("HARF-" + finYearData.getYearInStringFormat() + (getRepository().count() + 1));
+            salesOrderRefund.setSalesRefundNo("HARF-" + finYearData.getYearInStringFormat() + (getRepository().count() + 1));
         }
     }
 
-    private void afterSaveNew(SalesRefund salesRefund) {
-        salesRefund.getItems().forEach(salesRefundItem -> {
+    private void afterSaveNew(SalesOrderRefund salesOrderRefund) {
+        salesOrderRefund.getItems().forEach(salesRefundItem -> {
             InventoryTransaction transaction = new InventoryTransaction();
             transaction.setProduct(salesRefundItem.getProduct());
             transaction.setQuantity(salesRefundItem.getQuantity());
             transaction.setWarehouse(salesRefundItem.getSoItem().getOrder().getWarehouse());
             transaction.setTransactionType(InventoryTransactionType.INVENTORY_COMMITTED_REFUND);
-            transaction.setReferenceId(salesRefund.getId());
+            transaction.setReferenceId(salesOrderRefund.getId());
             transaction.setCreationDate(LocalDate.now());
 
             transactionRepository.save(transaction);
         });
     }
 
-    private void afterSave(SalesRefund salesRefund) {
-        if (Objects.equals(salesRefund.getApprovalStatus(), ApprovalStatus.DELETED)) {
-            salesRefund.getItems().forEach(salesRefundItem -> {
+    private void afterSave(SalesOrderRefund salesOrderRefund) {
+        if (Objects.equals(salesOrderRefund.getApprovalStatus(), ApprovalStatus.DELETED)) {
+            salesOrderRefund.getItems().forEach(salesRefundItem -> {
                 var transaction = transactionRepository.findByReferenceId(salesRefundItem.getId());
                 if (Objects.nonNull(transaction)) {
                     transactionRepository.delete(transaction);
@@ -64,7 +64,7 @@ public class SalesRefundService extends AbstractEntityFilterableCrudService<Sale
     }
 
 
-    public List<SalesRefund> findAllByForOrderId(long orderId) {
+    public List<SalesOrderRefund> findAllByForOrderId(long orderId) {
         return repo.findAllByForOrderId(orderId);
     }
 }

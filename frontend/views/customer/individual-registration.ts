@@ -8,7 +8,6 @@ import {comboBoxRenderer} from '@vaadin/combo-box/lit.js';
 import '@vaadin/date-picker';
 import '@vaadin/dialog';
 import '@vaadin/email-field';
-import {showErrorNotification} from '@vaadin/flow-frontend/a-notification';
 import '@vaadin/form-layout';
 import {FormLayoutResponsiveStep} from '@vaadin/form-layout';
 import '@vaadin/horizontal-layout';
@@ -419,10 +418,10 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                 this.clearForm();
                 Router.go('/customer-login');
             } else {
-                showErrorNotification('Please correct errors!!');
+                AppNotification.showError('Please correct errors!!');
             }
         } catch (e) {
-            showErrorNotification('Please correct errors!!');
+            AppNotification.showError('Please correct errors!!');
         }
     }
 
@@ -440,7 +439,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
             return;
         }
 
-        showErrorNotification('Please enter valid OTP');
+        AppNotification.showError('Please enter valid OTP');
     }
 
     async validatePrimaryInfo() {

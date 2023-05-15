@@ -1,11 +1,9 @@
-import {Binder, field} from '@hilla/form';
+import {Binder} from '@hilla/form';
 import '@vaadin/avatar';
 import '@vaadin/tabs';
 import '@vaadin/vaadin-tabs/vaadin-tab';
 import '@vaadin/grid';
 import type {GridItemModel} from '@vaadin/grid';
-import {format} from 'date-fns';
-import DispatchCarrier from 'Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier';
 import LogEntry from 'Frontend/generated/com/xor/holdall/data/model/LogEntry';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import SalesOrderBackorderStatus
@@ -27,7 +25,6 @@ import {guard} from 'lit/directives/guard.js';
 import {DialogOpenedChangedEvent} from '@vaadin/dialog';
 import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import {Router} from '@vaadin/router';
-import {OrderUtils} from "Frontend/utils/order-utils";
 import SalesExchangeReturn from "Frontend/generated/com/xor/holdall/data/model/saleexchange/SalesExchangeReturn";
 
 @customElement('sales-order-view-component')
@@ -55,26 +52,18 @@ export class SingleSalesOrderViewComponent extends View {
 
     @state()
     showReadyForDispatchConfirmation: boolean = false;
-    @state()
-    savingShippingDetails: boolean = false;
-    @state()
-    showRefund: boolean = false;
-    @state()
-    showCompleteRefund: boolean = false;
-    @state()
-    refundItems: SalesOrderItem[] = [];
-    @state()
-    refundAmount = 0;
-    @state()
-    dispatchCarriers: DispatchCarrier[] = [];
-    refundReason = '';
-    refundResonItems: string[] = ['Stock Damaged', 'Physical stock not available'];
+
     @state()
     processingRefund = false;
     @state()
     isRefundAccess: boolean = false;
+
     @state()
     showCancelProcessingConfirmDialog: boolean = false;
+
+    @state()
+    private savingShippingDetails: boolean = false;
+
     private shippingDetailsBinder = new Binder<SOShippingDetails, SOShippingDetailsModel>(this, SOShippingDetailsModel);
 
     render() {
@@ -128,90 +117,14 @@ export class SingleSalesOrderViewComponent extends View {
                                                 <span>${DateFormatter.formatDateFromStr(this.order.creationDate!) + ' @ ' + DateFormatter.formatTimeFromStr(this.order.creationDate!)}</span>
                                             </div>
                                         </div>
-                                        ${this.order.orderStatus === SalesOrderStatus.SHIPPED
-                                                ? html`
-                                                    <div>
-                                                        <div class="flex flex-col">
-                                                            <span class="text-primary font-bold">Shipping Details:</span>
-                                                            <div>
-                                                                <span>${this.order.shippingDetails.carrier?.name} - </span>
-                                                                <span>${this.order.shippingDetails.trackingNo}</span>
-                                                            </div>
-                                                            <span
-                                                            >${DateFormatter.formatDateFromStr(this.order.shippingDetails.shipmentDate!) +
-                                                            ' @ ' +
-                                                            DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
-                                                            >
-
-                                                            ${this.isRefundAccess
-                                                                    ? html`<span
-                                                                            class="text-s text-primary cursor-pointer"
-                                                                            @click=${() => this.editShippingDetails()}
-                                                                    >Edit Details</span
-                                                                    >`
-                                                                    : html``}
-                                                        </div>
-                                                    </div> `
-                                                : this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND &&
-                                                (this.order.orderStatus == SalesOrderStatus.PROCESSING ||
-                                                        this.order.orderStatus == SalesOrderStatus.READY_FOR_DISPATCH) &&
-                                                appStore.isBackendUser
-                                                        ? this.isRefundAccess
-                                                                ? this.order.orderStatus == SalesOrderStatus.READY_FOR_DISPATCH
-                                                                        ? html`
-                                                                            <vaadin-button theme="primary"
-                                                                                           @click=${() => this.initShippingDetails()}
-                                                                            >Add Shipping Details
-                                                                            </vaadin-button
-                                                                            >`
-                                                                        : html`
-                                                                            <vaadin-button
-                                                                                    @click=${() => this.initMarkAsreadyForDispatch()}
-                                                                                    theme="success"
-                                                                            >Ready for Dispatch
-                                                                            </vaadin-button
-                                                                            >`
-                                                                : html``
-                                                        : ''}
                                     </div>
                                 </div>`
                             : this.order.orderStatus === SalesOrderStatus.SHIPPED ||
                             this.order.orderStatus === SalesOrderStatus.DELIVERED
-                                    ? html`
-                                        <div class="flex flex-1 p-l border-b border-contrast-30">
-                                            <div class="flex flex-col">
-                                                <div>
-                                                    <div class="flex flex-col">
-                                                        <span class="text-primary font-bold">Shipping Details:</span>
-                                                        <div>
-                                                            <span>${this.order.shippingDetails.carrier?.name} - </span>
-                                                            <span>${this.order.shippingDetails.trackingNo}</span>
-                                                        </div>
-                                                        <span
-                                                        >${DateFormatter.formatDateFromStr(this.order.shippingDetails.shipmentDate!) +
-                                                        ' @ ' +
-                                                        DateFormatter.formatTimeFromStr(this.order.shippingDetails.shipmentDate!)}</span
-                                                        >
-
-                                                        ${this.isRefundAccess
-                                                                ? html`<span
-                                                                        class="text-s text-primary cursor-pointer"
-                                                                        @click=${() => this.editShippingDetails()}
-                                                                >Edit Details</span
-                                                                >`
-                                                                : html``}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>`
+                                    ? html``
                                     : this.showActionButtons && this.isRefundAccess
                                             ? this.order.orderStatus == SalesOrderStatus.READY_FOR_DISPATCH
-                                                    ? html`
-                                                        <vaadin-button theme="primary"
-                                                                       @click=${() => this.initShippingDetails()}
-                                                        >Add Shipping Details
-                                                        </vaadin-button
-                                                        >`
+                                                    ? html``
                                                     : this.order.orderStatus == SalesOrderStatus.PROCESSING
                                                             ? html`
                                                                 <vaadin-button
@@ -245,229 +158,59 @@ export class SingleSalesOrderViewComponent extends View {
                             </div>
                         </div>
                     </div>
+
                     <div>
-                        ${this.showRefund
-                                ? html`
-                                    <vaadin-grid .items="${this.order.items}" all-rows-visible>
-                                        <vaadin-grid-column
-                                                header="Product"
-                                                .renderer="${this.productRenderer}"
-                                                flex-grow="1"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Quantity"
-                                                .renderer="${this.refundQuantityRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Price"
-                                                .renderer="${this.priceRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Tax"
-                                                .renderer="${this.taxRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Total"
-                                                .renderer="${this.totalRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                    </vaadin-grid>`
-                                : html`
-                                    <vaadin-grid .items="${this.order.items}" all-rows-visible>
-                                        <vaadin-grid-column
-                                                header="Product"
-                                                .renderer="${this.productRenderer}"
-                                                flex-grow="1"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Quantity"
-                                                .renderer="${this.quantityRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Price"
-                                                .renderer="${this.priceRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Tax"
-                                                .renderer="${this.taxRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                        <vaadin-grid-column
-                                                header="Total"
-                                                .renderer="${this.totalRenderer}"
-                                                flex-grow="0"
-                                                auto-width
-                                        ></vaadin-grid-column>
-                                    </vaadin-grid>`}
+                        <vaadin-grid .items="${this.order.items}" all-rows-visible>
+                            <vaadin-grid-column
+                                    header="Product"
+                                    .renderer="${this.productRenderer}"
+                                    flex-grow="1"
+                                    auto-width
+                            ></vaadin-grid-column>
+                            <vaadin-grid-column
+                                    header="Quantity"
+                                    .renderer="${this.quantityRenderer}"
+                                    flex-grow="0"
+                                    auto-width
+                            ></vaadin-grid-column>
+                            <vaadin-grid-column
+                                    header="Price"
+                                    .renderer="${this.priceRenderer}"
+                                    flex-grow="0"
+                                    auto-width
+                            ></vaadin-grid-column>
+                            <vaadin-grid-column
+                                    header="Tax"
+                                    .renderer="${this.taxRenderer}"
+                                    flex-grow="0"
+                                    auto-width
+                            ></vaadin-grid-column>
+                            <vaadin-grid-column
+                                    header="Total"
+                                    .renderer="${this.totalRenderer}"
+                                    flex-grow="0"
+                                    auto-width
+                            ></vaadin-grid-column>
+                        </vaadin-grid>
+                    </div>
+                    <div class="flex flex justify-end p-l border-b border-contrast-30">
+                        <div class="flex flex-col text-right">
+                            <span>Order Subtotal:</span>
+                            <span>Shipping:</span>
+                            <span>Tax:</span>
+                            <span>Order Total:</span>
+                        </div>
+                        <div class="flex flex-col text-right ml-xl pl-xl font-bold">
+                            <span>${CommonUIUtils.formatToCurrency((this.order.orderSubTotal! - this.order.totalDiscount!), 2, "compact")}</span>
+                            <span>${CommonUIUtils.formatToCurrency(this.order.totalShipping!, 2, "compact")}</span>
+                            <span>${CommonUIUtils.formatToCurrency(this.order.totalTax!, 2, "compact")} </span>
+                            <span>${CommonUIUtils.formatToCurrency(this.order.totalAmount!, 2, "compact")}</span>
+                        </div>
                     </div>
 
-                    ${this.showCompleteRefund
-                            ? html`
-                                <div class="flex flex justify-end p-l border-b border-contrast-30">
-                                    <div class="flex flex-col text-right gap-s">
-                                        <span>Amount already refunded:</span>
-                                        <span>Total available to refund:</span>
-                                        <span>Refund amount:</span>
-                                        <span>Reason for refund:</span>
-                                    </div>
-                                    <div class="flex flex-col text-right ml-xl pl-xl font-bold gap-s">
-                                        <span>₫${this.order.refundedAmount}</span>
-                                        <span
-                                        >${CommonUIUtils.formatToCurrency(
-                                                (this.order.totalAmount ? this.order.totalAmount : 0) -
-                                                (this.order.refundedAmount ? this.order.refundedAmount : 0),
-                                                2
-                                        )}</span
-                                        >
-                                        <span>₫${this.order.totalAmount}</span>
-                                        <vaadin-combo-box
-                                                placeholder="Select reason"
-                                                .items="${this.refundResonItems}"
-                                                @value-changed=${(evt: CustomEvent) => (this.refundReason = evt.detail.value)}
-                                        ></vaadin-combo-box>
-                                    </div>
-                                </div>
-                                <div class="flex flex justify-end p-l border-b border-contrast-30">
-                                    <div class="flex-1">
-                                        <vaadin-button theme="primary error" @click=${() => this.cancelCompleteRefund()}
-                                        >Cancel
-                                        </vaadin-button
-                                        >
-                                    </div>
-                                    <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                        <vaadin-button theme="primary success"
-                                                       @click=${() => this.initiateCompleteRefund()}
-                                        >Initiate refund
-                                        </vaadin-button
-                                        >
-                                    </div>
-                                </div> `
-                            : this.showRefund
-                                    ? html`
-                                        <div class="flex flex justify-end p-l border-b border-contrast-30">
-                                            <div class="flex flex-col text-right gap-s">
-                                                <span>Amount already refunded:</span>
-                                                <span>Total available to refund:</span>
-                                                <span>Refund amount:</span>
-                                                <span>Reason for refund:</span>
-                                            </div>
-                                            <div class="flex flex-col text-right ml-xl pl-xl font-bold gap-s">
-                                                <span>₫${this.order.refundedAmount}</span>
-                                                <span>${CommonUIUtils.formatToCurrency(this.caculateTotalAvailableToRefund())}</span>
-                                                <span>₫${this.refundAmount}</span>
-                                                <vaadin-combo-box
-                                                        placeholder="Select reason"
-                                                        .items="${this.refundResonItems}"
-                                                        @value-changed=${(evt: CustomEvent) => (this.refundReason = evt.detail.value)}
-                                                ></vaadin-combo-box>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex justify-end p-l border-b border-contrast-30">
-                                            <div class="flex-1">
-                                                <vaadin-button theme="primary error"
-                                                               @click=${() => this.cancelRefund()}>Cancel
-                                                </vaadin-button>
-                                            </div>
-                                            <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                                <vaadin-button theme="primary success"
-                                                               @click=${() => this.initiateRefund()}
-                                                >Initiate refund
-                                                </vaadin-button
-                                                >
-                                            </div>
-                                        </div>`
-                                    : html`
-                                        <div class="flex flex justify-end p-l border-b border-contrast-30">
-                                            <div class="flex flex-col text-right">
-                                                <span>Order Subtotal:</span>
-                                                <span>Shipping:</span>
-                                                <span>Tax:</span>
-                                                <span>Order Total:</span>
-                                            </div>
-                                            <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                                <span>₫${CommonUIUtils.roundUpTwoDecimals(this.order.orderSubTotal! - this.order.totalDiscount!)}</span>
-                                                <span>₫${this.order.totalShipping}</span>
-                                                <span>₫${CommonUIUtils.roundUpTwoDecimals(this.order.totalTax!)} </span>
-                                                <span>₫${CommonUIUtils.roundUpTwoDecimals(this.order.totalAmount!)}</span>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex justify-end p-l border-b border-contrast-30">
-                                            <div class="flex flex-col text-right">
-                                                ${this.order.isExchangeOrder ? html`<span>Credits Applied:</span>` : ""}
-                                                <span>${this.order.orderStatus === SalesOrderStatus.PENDING_PAYMENT ? "Amount to pay:" : "Paid:"}</span>
-                                                <!--<span>Payment Id:</span>-->
-                                            </div>
-                                            <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                                ${this.order.isExchangeOrder ? html`<span
-                                                        class="text-error">₫${OrderUtils.calculateCreditsApplied(this.order, this.salesReturn!)}</span>` : ""}
-                                                <span>₫${this.order.isExchangeOrder ? OrderUtils.calculateAmountToPay(this.order, this.salesReturn!) : CommonUIUtils.roundUpTwoDecimals(this.order.totalAmount!)}</span>
-                                                    <!--<span>${this.order.paymentInfo ? this.order.paymentInfo.razorPayPaymentId : '-'}
-                                                    </span>-->
-                                            </div>
-                                        </div>
-
-                                        ${this.order.refundedAmount! > 0
-                                                ? html`
-                                                    <div class="flex flex justify-end p-l border-b border-contrast-30">
-                                                        <div class="flex flex-col text-right">
-                                                            <span class="text-error">Refunded Amount:</span>
-                                                            <span>Net Payment:</span>
-                                                        </div>
-                                                        <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                                            <span class="text-error">₫${CommonUIUtils.roundUpTwoDecimals(this.order.refundedAmount!)}</span>
-                                                            <span
-                                                            >₫${CommonUIUtils.roundUpTwoDecimals(
-                                                                    this.order.totalAmount! - this.order.refundedAmount!
-                                                            )}</span
-                                                            >
-                                                        </div>
-                                                    </div>`
-                                                : html``}
-                                        ${this.isRefundAccess
-                                                ? html`
-                                                    <div class="p-l">
-                                                        <div class="flex-1 flex gap-l">
-                                                            ${(this.order.orderStatus === SalesOrderStatus.PROCESSING ||
-                                                                    this.order.orderStatus === SalesOrderStatus.ON_HOLD) &&
-                                                            this.order.refundStatus !== SalesOrderRefundStatus.COMPLETE_REFUND
-                                                                    ? html`
-                                                                        <vaadin-button theme=""
-                                                                                       @click=${() => (this.showRefund = true)}
-                                                                        >Partial Refund
-                                                                        </vaadin-button
-                                                                        >
-                                                                        <vaadin-button theme="error"
-                                                                                       @click=${() => (this.showCompleteRefund = true)}
-                                                                        >Complete Refund
-                                                                        </vaadin-button
-                                                                        >`
-                                                                    : this.order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                                    this.order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                            ? html`<span theme="badge">Order is not editable anymore</span>`
-                                                                            : html``}
-                                                        </div>
-                                                    </div>`
-                                                : html``} `}
                 </div>
-
-                <div
-                        class="sidebar shadow-xs flex flex-col bg-base overflow-auto"
-                        style="height: calc(100vh - ${this.componentTopGap}); width: 30%"
-                >
+                <div class="sidebar shadow-xs flex flex-col bg-base overflow-auto"
+                     style="height: calc(100vh - ${this.componentTopGap}); width: 30%">
                     ${this.order.orderStatus === SalesOrderStatus.PENDING_PAYMENT
                             ? html`
                                 <div class="flex flex-col p-m pb-0">
@@ -498,12 +241,6 @@ export class SingleSalesOrderViewComponent extends View {
                             this.order.orderStatus == SalesOrderStatus.DELIVERED)
                             ? html`
                                 <div class="flex flex-col p-m pb-0">
-                                    <vaadin-button theme="secondary contrast"
-                                                   @click=${() => OrderUtils.printPackagingSlip(this.order)}
-                                    >Print Packaging Slip
-                                    </vaadin-button
-                                    >
-
                                     ${this.order.orderStatus == SalesOrderStatus.SHIPPED ||
                                     this.order.orderStatus == SalesOrderStatus.DELIVERED
                                             ? html`
@@ -537,67 +274,6 @@ export class SingleSalesOrderViewComponent extends View {
                                 </div>`}
                 </div>
             </div>
-
-            ${this.dispatchCarriers && this.dispatchCarriers.length > 0
-                    ? html`
-                        <vaadin-dialog
-                                aria-label="Shipping Details"
-                                .opened="${this.showShippingDetails}"
-                                @opened-changed="${(e: CustomEvent) => {
-                                    this.showShippingDetails = e.detail.value;
-                                    if (!this.showShippingDetails) {
-                                        this.shippingDetailsBinder.clear();
-                                    }
-                                }}"
-                                .renderer="${guard([], () => (root: HTMLElement) => {
-                                    render(
-                                            html`
-                                                <vaadin-vertical-layout
-                                                        style="align-items: stretch; width: 18rem; max-width: 100%;">
-                                                    <h2 style="margin-top: 0;">Dispatch Details</h2>
-                                                    <vaadin-combo-box
-                                                            label="Carrier Name"
-                                                            .items="${this.dispatchCarriers}"
-                                                            .itemIdPath=${'id'}
-                                                            .itemLabelPath=${'name'}
-                                                            ${field(this.shippingDetailsBinder.model.carrier)}
-                                                    ></vaadin-combo-box>
-                                                    <vaadin-text-field
-                                                            label="Tracking No."
-                                                            ${field(this.shippingDetailsBinder.model.trackingNo)}
-                                                    ></vaadin-text-field>
-                                                    <vaadin-date-time-picker
-                                                            label="Shipment date"
-                                                            ${field(this.shippingDetailsBinder.model.shipmentDate)}
-                                                            .value=${format(Date.now(), "yyyy-MM-dd'T'HH:mm")}
-                                                            .max=${format(Date.now(), "yyyy-MM-dd'T'HH:mm")}
-                                                            readonly
-                                                    >
-                                                    </vaadin-date-time-picker>
-                                                    <vaadin-text-field
-                                                            label="Notes"
-                                                            ${field(this.shippingDetailsBinder.model.notes)}
-                                                    ></vaadin-text-field>
-                                                    <vaadin-horizontal-layout
-                                                            theme="spacing"
-                                                            style="justify-content: flex-end; margin-top: var(--lumo-space-m);"
-                                                    >
-                                                        <vaadin-button
-                                                                @click="${() => (this.showShippingDetails = false)}">
-                                                            Cancel
-                                                        </vaadin-button>
-                                                        <vaadin-button theme="primary"
-                                                                       @click="${() => this.saveShippingDetails()}">
-                                                            Save
-                                                        </vaadin-button>
-                                                    </vaadin-horizontal-layout>
-                                                </vaadin-vertical-layout>
-                                            `,
-                                            root
-                                    );
-                                })}"
-                        ></vaadin-dialog>`
-                    : html``}
 
             <vaadin-dialog
                     aria-label="Mark as ready for dispatch"
@@ -707,144 +383,6 @@ export class SingleSalesOrderViewComponent extends View {
         }
     }
 
-    cancelCompleteRefund() {
-        this.showCompleteRefund = false;
-        this.clearRefundForm();
-    }
-
-    cancelRefund() {
-        this.showRefund = false;
-        this.clearRefundForm();
-    }
-
-    async initiateCompleteRefund() {
-        if (this.processingRefund) {
-            return;
-        }
-
-        this.processingRefund = true;
-        if (!this.refundReason || this.refundReason.length <= 0) {
-            AppNotification.show('Please select refund reason', 'top-center', 'error', 4000);
-
-            this.processingRefund = false;
-            return;
-        }
-
-        const result = await AdminSalesOrderEndpoint.initiateCompleteRefund(this.order.id!, this.refundReason);
-        if (result) {
-            this.showRefund = false;
-            this.clearRefundForm();
-            AppNotification.show('Refund request initiated', 'top-center', 'success', 4000);
-
-            this.processingRefund = false;
-            this.loadOrder();
-        }
-    }
-
-    async initiateRefund() {
-        if (this.processingRefund) {
-            return;
-        }
-
-        this.processingRefund = true;
-        var haveRefundQuantity = false;
-        this.refundItems.map((item) => {
-            if (item.refundedQuantity > 0) {
-                haveRefundQuantity = true;
-            }
-        });
-
-        if (!haveRefundQuantity) {
-            AppNotification.show('Please add refund quantity', 'top-center', 'error', 4000);
-
-            this.processingRefund = false;
-            return;
-        }
-
-        if (!this.refundReason || this.refundReason.length <= 0) {
-            AppNotification.show('Please select refund reason', 'top-center', 'error', 4000);
-            this.processingRefund = false;
-            return;
-        }
-
-        const result = await AdminSalesOrderEndpoint.initiateRefund(
-            this.order.id!,
-            this.refundItems,
-            this.refundAmount,
-            this.refundReason
-        );
-
-        if (result) {
-            this.showRefund = false;
-            this.clearRefundForm();
-            AppNotification.show('Refund request initiated', 'top-center', 'success', 4000);
-
-            this.loadOrder();
-        }
-
-        this.processingRefund = false;
-    }
-
-    clearRefundForm() {
-        this.refundAmount = 0;
-        this.refundReason = '';
-        this.refundItems = [];
-        this.showCompleteRefund = false;
-        this.showRefund = false;
-    }
-
-    caculateTotalAvailableToRefund(): number {
-        var totalAvailableRefundAmt = 0;
-        this.order.items!.map((item) => {
-            var aleradyRefunded = item!.refundedQuantity * (item!.price! - item!.price! * (item!.discount! / 100));
-            var refundTax = aleradyRefunded * (item!.tax! / 100);
-            var totalItemRefunded = aleradyRefunded + refundTax;
-
-            var lineTotal = item!.quantity * (item!.price! - item!.price! * (item!.discount! / 100));
-            var lineTax = lineTotal * (item!.tax! / 100);
-            var totalLineTotal = lineTotal + lineTax;
-
-            totalAvailableRefundAmt += totalLineTotal - totalItemRefunded;
-        });
-
-        return totalAvailableRefundAmt;
-    }
-
-    refundItemChanged(soItem: SalesOrderItem, value: number) {
-        var found = false;
-        this.refundItems.map((item) => {
-            if (item.id === soItem.id) {
-                found = true;
-                item.refundedQuantity = value;
-            }
-        });
-
-        if (!found) {
-            var refundedItem = {} as SalesOrderItem;
-            refundedItem.approvalStatus = soItem.approvalStatus;
-            refundedItem.discount = soItem.discount;
-            refundedItem.id = soItem.id;
-            refundedItem.price = soItem.price;
-            refundedItem.product = soItem.product;
-            refundedItem.quantity = soItem.quantity;
-            refundedItem.refundReason = soItem.refundReason;
-            refundedItem.refundedQuantity = value;
-            refundedItem.tax = soItem.tax;
-            refundedItem.variation = soItem.variation;
-
-            this.refundItems.push(refundedItem);
-        }
-
-        var totalRefundAmt = 0;
-        this.refundItems.map((item) => {
-            var refundQtyAmt = item.refundedQuantity * (item.price! - item.price! * (item.discount! / 100));
-            var refundTax = refundQtyAmt * (item.tax! / 100);
-            totalRefundAmt += refundQtyAmt + refundTax;
-        });
-
-        this.refundAmount = totalRefundAmt;
-    }
-
     async loadOrder() {
         this.order = await AdminSalesOrderEndpoint.get(this.order.id!);
     }
@@ -924,51 +462,9 @@ export class SingleSalesOrderViewComponent extends View {
         this.showCancelProcessingConfirmDialog = false;
     }
 
-    initShippingDetails() {
-        if (!this.dispatchCarriers || this.dispatchCarriers.length <= 0) {
-            AppNotification.showError('Please add dispatch carrieres!');
-            return;
-        }
-        this.showShippingDetails = true;
-    }
-
-    editShippingDetails() {
-        this.shippingDetailsBinder.read(this.order.shippingDetails);
-        this.showShippingDetails = true;
-    }
-
-    async saveShippingDetails() {
-        if (this.savingShippingDetails) {
-            return;
-        }
-
-        var validate = await this.shippingDetailsBinder.validate();
-        if (validate.length > 0) {
-            return;
-        }
-
-        this.savingShippingDetails = true;
-        const shippingDetails = this.shippingDetailsBinder.value;
-        const result = await AdminSalesOrderEndpoint.addShippingDetails(shippingDetails, this.order.id!);
-
-        if (result) {
-            AppNotification.show('Details successfully updated!', 'top-center', 'success', 4000);
-
-            this.loadOrder();
-            this.showShippingDetails = false;
-        }
-
-        this.savingShippingDetails = false;
-    }
-
-    clearShippingDetailsForm() {
-        this.shippingDetailsBinder.clear();
-    }
-
     async connectedCallback() {
         super.connectedCallback();
         this.classList.add('w-full');
-        this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
         this.isAdmin = appStore.isSystemAdmin;
         this.isRefundAccess = appStore.isSystemAdmin || appStore.isContributor || appStore.isEditor;
     }
@@ -1004,7 +500,8 @@ export class SingleSalesOrderViewComponent extends View {
         render(
             html`
                 <div class="flex flex-col">
-                    <div class="text-right pr-s"><span>₫${total}</span></div>
+                    <div class="text-right pr-s"><span>${CommonUIUtils.formatToCurrency(total, 2, "compact")}</span>
+                    </div>
                     ${refundTotal > 0
                             ? html`
                                 <div class="text-right pr-s">
@@ -1015,7 +512,7 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ₫${refundTotal}</span>
+                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(refundTotal, 2, "compact")}</span>
                                 </div>
                             `
                             : html``}
@@ -1037,8 +534,8 @@ export class SingleSalesOrderViewComponent extends View {
             html`
                 <div class="flex flex-col">
                     <div class="text-right pr-s">
-                        <span>₫${taxAmt}</span>
-                        <span> (${soItem.tax}%)</span>
+                        <span>${CommonUIUtils.formatToCurrency(taxAmt, 2, "compact")}</span>
+                        <span> (${CommonUIUtils.formatToCurrency(soItem.tax!, 2, "compact")}%)</span>
                     </div>
                     ${refundedTaxAmt > 0
                             ? html`
@@ -1050,8 +547,9 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ₫${refundedTaxAmt}</span>
-                                    <span class="text-error text-xs"> (${soItem.tax}%)</span>
+                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(refundedTaxAmt, 2, "compact")}</span>
+                                    <span class="text-error text-xs"> (${CommonUIUtils.formatToCurrency(soItem.tax!, 2, "compact")}
+                                        %)</span>
                                 </div>
                             `
                             : html``}
@@ -1067,7 +565,7 @@ export class SingleSalesOrderViewComponent extends View {
         render(
             html`
                 <div class="flex flex-col">
-                    <div class="text-right pr-s">₫${CommonUIUtils.roundUpTwoDecimals(itemPrice)}</div>
+                    <div class="text-right pr-s">${CommonUIUtils.formatToCurrency(itemPrice, 2, "compact")}</div>
                     ${soItem.refundedQuantity > 0
                             ? html`
                                 <div class="text-right pr-s" style="visibility: hidden">refunded</div> `
@@ -1130,18 +628,7 @@ export class SingleSalesOrderViewComponent extends View {
         const maxRefundQty = soItem.quantity - soItem.refundedQuantity;
         render(
             html`
-                <div>₫${soItem.quantity}</div>
-                ${this.showRefund
-                        ? html`
-                            <vaadin-number-field
-                                    max=${maxRefundQty}
-                                    min="0"
-                                    has-controls
-                                    value="0"
-                                    @value-changed=${(evt: CustomEvent) => this.refundItemChanged(soItem, evt.detail.value)}
-                            ></vaadin-number-field>`
-                        : html``}
-            `,
+                <div>₫${soItem.quantity}</div>`,
             root
         );
     };

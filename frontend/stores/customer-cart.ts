@@ -10,7 +10,7 @@ import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {ProductUtils} from 'Frontend/utils/product-utils';
 import {makeAutoObservable} from 'mobx';
 import PromotionalCoupon from "Frontend/generated/com/xor/holdall/data/model/promotions/PromotionalCoupon";
-import {appStore} from "Frontend/stores/app-store";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 export class CustomerCart {
     userCart: Set<CartItem> = new Set();
@@ -45,7 +45,7 @@ export class CustomerCart {
         this.userCart.forEach((cartItem) => {
             let hasVariation = cartItem.variation != undefined;
             let product = hasVariation ? cartItem.variation! : cartItem.product;
-            ProductEndpoint.getAvailableQuantity(product.id!, appStore.warehouseId).then(available => {
+            ProductEndpoint.getAvailableQuantity(product.id!, warehouseStore.warehouseId).then(available => {
                 product.availableStock = available;
             })
         });

@@ -27,8 +27,7 @@ public class BrandEndpoint extends AbstractEntityFilterableCrudEndpoint<Brand, S
     }
 
     @AnonymousAllowed
-    @Override
-    public @Nonnull List<@Nonnull Brand> list(String s) {
-        return super.list(s);
+    public @Nonnull List<@Nonnull Brand> getAllFeatured(String s) {
+        return repo.findAllByFeatured(true);
     }
 }

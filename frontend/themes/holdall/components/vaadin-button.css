@@ -36,10 +36,10 @@
 
 :host([theme~="round"]) {
     border-radius: 50%;
-    max-width: 45px;
-    min-width: 45px;
-    max-height: 40px;
-    min-height: 40px;
+    max-width: 30px;
+    min-width: 30px;
+    max-height: 30px;
+    min-height: 30px;
     padding: 0 2px 2px 2px;
 }
 

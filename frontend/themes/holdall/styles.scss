@@ -9,7 +9,6 @@
 @import './views/media/media_grid';
 @import './rating-input';
 
-
 html {
   --lumo-font-family: 'Nunito Sans', sans-serif;
 }
@@ -31,9 +30,8 @@ main-layout {
 }
 
 #main-layout-main-page {
-  margin-top: 140px;
+  margin-top: 172px;
 }
-
 
 h1,
 h2,
@@ -361,7 +359,6 @@ footer {
 }
 
 
-
 .animateSlideInRight {
   animation: slideInRight 0.6s;
   opacity: 1;
@@ -642,6 +639,10 @@ dashboard-view {
   border-width: 4px;
 }
 
+.border-color-white {
+  border-color: #ffffff;
+}
+
 .border-dashed {
   border-style: dashed;
 }
@@ -649,6 +650,7 @@ dashboard-view {
 .border-dotted {
   border-style: dotted;
 }
+
 // .slider-container {
 //   position: relative;
 // }

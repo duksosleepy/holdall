@@ -22,8 +22,6 @@ import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
-import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
-import com.xor.holdall.restdataoperations.exceptions.ShippingAddressNotFoundException;
 import com.xor.holdall.restdataoperations.instamojo.InstamojoRestDataOperations;
 import com.xor.holdall.restdataoperations.instamojo.model.InstamojoPaymentRequest;
 import com.xor.holdall.utils.EComAppUtils;
@@ -31,6 +29,7 @@ import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Nullable;
@@ -114,7 +113,12 @@ public class SalesOrderEndpoint {
     }
 
     @Nonnull
-    public OperationResult<SalesOrder> placeOrderForCurrentCart(@Nonnull Long shippingAddressId, long warehouseId, @Nonnull PaymentMethod paymentMethod, @Nonnull String couponApplied) {
+    public OperationResult<SalesOrder> placeOrderForCurrentCart(@Nonnull Long shippingAddressId,
+                                                                long warehouseId, @Nonnull PaymentMethod paymentMethod,
+                                                                @Nonnull String couponApplied,
+                                                                SalesOrderShippingMethod shippingMethod,
+                                                                String deliveryNotes,
+                                                                String redInvoiceDetails) {
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
         if (Objects.isNull(currentAppUser)) {
             return OperationResult.error("Not logged in");
@@ -137,7 +141,8 @@ public class SalesOrderEndpoint {
                 PostalAddress shippingAddress = postalAddressRepository.findById(shippingAddressId)
                         .orElse(null);
                 if (Objects.nonNull(shippingAddress)) {
-                    SalesOrder placedOrder = createSalesOrder(warehouse, items, shippingAddress, paymentMethod, couponApplied);
+                    SalesOrder placedOrder = createSalesOrder(warehouse, items, shippingAddress, paymentMethod,
+                            couponApplied, shippingMethod, deliveryNotes, redInvoiceDetails);
                     return OperationResult.ok(placedOrder);
                 }
 
@@ -150,7 +155,10 @@ public class SalesOrderEndpoint {
         }
     }
 
-    private SalesOrder createSalesOrder(Warehouse warehouse, Set<CartItem> items, PostalAddress shippingAddress, PaymentMethod paymentMethod, String couponApplied) {
+    private SalesOrder createSalesOrder(Warehouse warehouse, Set<CartItem> items,
+                                        PostalAddress shippingAddress, PaymentMethod paymentMethod,
+                                        String couponApplied, SalesOrderShippingMethod shippingMethod,
+                                        String deliveryNotes, String redInvoiceDetails) {
         Objects.requireNonNull(warehouse);
 
         SalesOrder order = new SalesOrder();
@@ -159,6 +167,7 @@ public class SalesOrderEndpoint {
         order.setWarehouse(warehouse);
         order.setOrderType(SalesOrderType.ONLINE_ORDER);
         order.setCouponApplied(couponApplied);
+        order.setShippingMethod(shippingMethod);
 
         Set<SalesOrderItem> soItems = new HashSet<>();
         items.forEach(item -> {
@@ -185,6 +194,15 @@ public class SalesOrderEndpoint {
 
             paymentInfo.setPaymentMethod(paymentMethod);
             order.setPaymentInfo(paymentInfo);
+        }
+
+        if (StringUtils.isNotBlank(deliveryNotes)) {
+            order.addLogEntry("Delivery Notes By Customer: " + deliveryNotes);
+        }
+
+        if (StringUtils.isNotBlank(redInvoiceDetails)) {
+            order.addLogEntry("Customer asked for red invoice.");
+            order.addLogEntry("Red Invoice Details: " + redInvoiceDetails);
         }
 
         SalesOrder save = service.save(order);
@@ -226,39 +244,6 @@ public class SalesOrderEndpoint {
         if (order != null) {
             service.performHardDelete(order);
         }
-    }
-
-    // @PermitAll
-    // public boolean paymentSuccessfull(SalesOrder order, String paymentId, String
-    // orderId, String signature) {
-    // order = service.findById(order.getId()).orElse(null);
-    // if (StringUtils.isNotBlank(signature)) {
-    // boolean processPaymentInfo = CustomRequestHandler.processPaymentInfo(service,
-    // paymentId, orderId,
-    // signature);
-    // if (processPaymentInfo) {
-    // operations.orderPaymentSuccessful(paymentId, signature,
-    // order.getPaymentInfo().getOrderId(),
-    // order.getTotalAmount());
-    // }
-    // } else {
-    // operations.orderPaymentSuccessful(paymentId, signature,
-    // order.getPaymentInfo().getOrderId(),
-    // order.getTotalAmount());
-    // }
-
-    // return true;
-    // }
-
-    @PermitAll
-    public OperationResult<Boolean> paymentSuccessfullRM(SalesOrder order) {
-        try {
-            operations.orderPaymentSuccessfulWithoutPayment(order);
-        } catch (ShippingAddressNotFoundException | CustomerNotSavedException e) {
-            e.printStackTrace();
-            return OperationResult.error("Failed to create customer at ZOHO.");
-        }
-        return OperationResult.ok(Boolean.TRUE);
     }
 
     @PermitAll

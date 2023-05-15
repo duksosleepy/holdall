@@ -45,6 +45,12 @@ import {dialogFooterRenderer, dialogRenderer} from "@vaadin/dialog/lit.js";
 import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
+import ProductVariation from "Frontend/generated/com/xor/holdall/data/model/product/ProductVariation";
+import {Router} from "@vaadin/router";
+import ProductQuestion from "Frontend/generated/com/xor/holdall/data/model/product/ProductQuestion";
+import '@vaadin/grid';
+import {columnBodyRenderer, GridColumnBodyLitRenderer} from "@vaadin/grid/lit.js";
+import ProductQuestionModel from "Frontend/generated/com/xor/holdall/data/model/product/ProductQuestionModel";
 
 @customElement('product-editor')
 export class ProductEditor extends View {
@@ -81,7 +87,6 @@ export class ProductEditor extends View {
     @state()
     hasVariations = false;
 
-    @state()
     selectedOpening: WarehouseOpeningStock[] = [];
 
     @state()
@@ -96,23 +101,29 @@ export class ProductEditor extends View {
     @state()
     productAttributes: ProductAttribute[] = [];
 
-    @state()
     selectedAttributes: ProductGroupAttributeInformation[] = [];
 
     @state()
+    selectedFAQ: ProductQuestion[] = [];
+
+    @state()
     showAddAttributeDialog = false;
+    @state()
+    loadingData = false;
+
+    selectedVariations: ProductVariation[] = [];
+
+    @state()
+    refreshUI = false;
 
     private attributeSelectedToAdd: ProductAttribute | null | undefined = undefined;
-
     private binder = new Binder<ProductGroup, ProductGroupModel>(this, ProductGroupModel);
-
     private responsiveSteps: FormLayoutResponsiveStep[] = [
         // Use one column by default
         {minWidth: 0, columns: 1},
         // Use two columns, if layout's width exceeds 500px
-        {minWidth: '500px', columns: 3},
+        {minWidth: '500px', columns: 4},
     ];
-
     private responsiveSteps2: FormLayoutResponsiveStep[] = [
         // Use one column by default
         {minWidth: 0, columns: 1},
@@ -121,284 +132,14 @@ export class ProductEditor extends View {
     ];
 
     @state()
-    loadingData = false;
+    private showQuestionPopUp: boolean = false;
 
-    protected render() {
-        if (this.loadingData) {
-            return html`
-                <div class="pt-xl"></div>
-                <div class="xorapp-page-loading-indicator"></div>`;
-        }
+    private questionBinder = new Binder<ProductQuestion, ProductQuestionModel>(this, ProductQuestionModel);
 
-        let tabHeight = window.screen.availHeight - 500;
-
-        return html`
-            <div class="flex flex-col flex-1">
-                <div class="shadow-xs bg-base p-m">
-                    <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
-                        <vaadin-text-field ${field(this.binder.model.name)} label="Product name"></vaadin-text-field>
-                        <vaadin-text-field ${field(this.binder.model.sku)} label="SKU"></vaadin-text-field>
-                        <vaadin-multi-select-combo-box ${field(this.binder.model.productCategory)}
-                                                       item-label-path="category"
-                                                       .items="${this.productCategories}"
-                                                       label="Category"></vaadin-multi-select-combo-box>
-                        <vaadin-combo-box ${field(this.binder.model.brand)} item-label-path="brandName"
-                                          .items="${this.brands}" label="Brand"></vaadin-combo-box>
-                        <vaadin-combo-box ${field(this.binder.model.price.taxClass)} item-label-path="name"
-                                          .items="${this.taxClasses}" label="Tax Class"></vaadin-combo-box>
-                        <vaadin-combo-box ${field(this.binder.model.productUnit)} item-label-path="unit"
-                                          .items="${this.units}" label="Unit"></vaadin-combo-box>
-                        <vaadin-checkbox ${field(this.binder.model.featured)} label="Featured" colSpan="3"
-                                         class="mt-m"></vaadin-checkbox>
-                        <vaadin-checkbox ${field(this.binder.model.nonExchangeable)} label="Is non-exchangeable?"
-                                         colSpan="3"></vaadin-checkbox>
-                        <vaadin-checkbox ${field(this.binder.model.hasVariations)}
-                                         label="Has variations (e.g color, size)?" colSpan="3"
-                                         @checked-changed="${(evt: CustomEvent) => {
-                                             this.hasVariations = evt.detail.value;
-                                         }}"></vaadin-checkbox>
-                    </vaadin-form-layout>
-                </div>
-                <div class="flex-1">
-                    <vaadin-tabsheet>
-                        <vaadin-button slot="suffix" theme="icon" aria-label="Add tab"
-                                       @click="${() => this.addNewDescription()}">
-                            <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                            Add Description
-                        </vaadin-button>
-                        <vaadin-tabs slot="tabs">
-                            ${!this.hasVariations ? html`
-                                <vaadin-tab id="sales-stock-tab">Sales &amp; Stock</vaadin-tab>` : html``}
-                            <vaadin-tab id="images-tab">Images</vaadin-tab>
-                            ${this.hasVariations ? html`
-                                <vaadin-tab id="attributes-tab">Attributes (e.g Color, Size)</vaadin-tab>` : html``}
-                            ${this.productDescriptions.map((description, index) => {
-                                return html`
-                                    <vaadin-tab id="desctab-${description.tempId}">${description.title}</vaadin-tab>`;
-                            })}
-                        </vaadin-tabs>
-
-                        <div tab="sales-stock-tab">
-                            <vaadin-form-layout .responsiveSteps="${this.responsiveSteps2}">
-                                <vaadin-text-field ${field(this.binder.model.barcode)}
-                                                   label="Barcode"></vaadin-text-field>
-                                <vaadin-text-field ${field(this.binder.model.maxQuantitySingleOrder)}
-                                                   label="Maximum quantity can be purchased in single order"></vaadin-text-field>
-                                <vaadin-number-field ${field(this.binder.model.price.price)}
-                                                     label="Price"></vaadin-number-field>
-                                <vaadin-number-field ${field(this.binder.model.price.oldPrice)}
-                                                     label="Old Price"></vaadin-number-field>
-
-                                <div class="flex flex-col bg-base p-s border border-contrast-30 shadow-xs my-m">
-                                    <label class="text-secondary">Opening Stock</label>
-                                    ${this.selectedOpening.map(opening => {
-                                        return html`
-                                            <div class="flex gap-m items-center mt-s">
-                                                <label class="text-secondary">${opening.warehouse?.name}: </label>
-                                                <vaadin-number-field class="flex-1" .value="${opening.stock}"
-                                                                     @value-changed="${(evt: CustomEvent) => {
-                                                                         opening.stock = evt.detail.value;
-                                                                     }}"></vaadin-number-field>
-                                            </div>`;
-                                    })}
-                                </div>
-                            </vaadin-form-layout>
-                        </div>
-                        <div tab="images-tab" class=" flex flex-col py-m gap-s">
-                            <media-gallery-selector-component .selectedMediaData="${this.selectedFeatured}"
-                                                              .labelText="${"Select featured image"}"
-                                                              @on-value-changed="${(evt: CustomEvent<AppMedia[]>) => {
-                                                                  this.selectedFeatured = evt.detail;
-                                                              }}">
-                            </media-gallery-selector-component>
-                            <media-gallery-selector-component
-                                    .selectedMediaData="${this.selectedImageGallery}"
-                                    .mode="${MediaGallerySelectorComponent.MODE_MULTI}"
-                                    .labelText="${"Image gallery"}"
-                                    @on-value-changed="${(evt: CustomEvent<AppMedia[]>) => {
-                                        this.selectedImageGallery = evt.detail;
-                                    }}">
-                            </media-gallery-selector-component>
-                        </div>
-                        <div tab="attributes-tab"
-                             class="bg-base border border-contrast-30 p-m flex flex-col gap-m overflow-auto"
-                             style="max-height: ${tabHeight}px">
-                            <div class="flex gap-m flex-wrap">
-                                ${this.selectedAttributes.map(groupInfo => {
-                                    return html`
-                                        <div class="flex gap-m items-center">
-                                            <label>${groupInfo.attribute?.name}: </label>
-                                            <vaadin-multi-select-combo-box item-label-path="name"
-                                                                           .placeholder="${`Select values for ${groupInfo.attribute?.name}`}"
-                                                                           .items="${groupInfo.attribute?.items}"
-                                                                           .selectedItems="${groupInfo.selectedAttributeItems}"
-                                                                           @selected-items-changed="${(evt: CustomEvent) => this.selectedProductAttributesItemsChanged(evt, groupInfo)}">
-                                                label="Category">
-                                            </vaadin-multi-select-combo-box>
-                                        </div>
-
-                                    `;
-                                })}
-                                <div>
-                                    <vaadin-button theme="primary" @click="${() => {
-                                        this.showAddAttributeDialog = true;
-                                    }}">
-                                        <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                                        Add Attribute
-                                    </vaadin-button>
-                                </div>
-                            </div>
-                        </div>
-
-                        ${this.productDescriptions.map((description, index) => {
-                            return html`
-                                <div tab="desctab-${description.tempId}"
-                                     class="bg-base border border-contrast-30 p-m flex flex-col gap-m overflow-auto"
-                                     style="max-height: ${tabHeight}px">
-                                    <vaadin-text-field label="Description Title" .value="${description.title}"
-                                                       @value-changed="${(evt: CustomEvent) => {
-                                                           description.title = evt.detail.value;
-                                                           this.reloadDescriptions();
-                                                       }}"></vaadin-text-field>
-                                    <div class="flex flex-col">
-                                        <label class="text-secondary">Description</label>
-                                        <tinymce-editor id="content-editor-${description.tempId}" colSpan="4"
-                                                        plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
-                                                        toolbar="bold italic underline strikethrough | blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
-                                                        api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"
-                                                        menubar="false">${description.description}
-                                        </tinymce-editor>
-                                    </div>
-                                </div>`;
-                        })}
-
-                    </vaadin-tabsheet>
-                </div>
-                <div class="flex justify-end gap-m shadow-xs bg-base p-m">
-                    <vaadin-button theme="primary">Save</vaadin-button>
-                    <vaadin-button theme="primary">Save &amp; Add New</vaadin-button>
-                    <vaadin-button theme="error">Cancel</vaadin-button>
-                </div>
-            </div>
-
-
-            <vaadin-dialog
-                    header-title="Select attribute to add"
-                    .opened="${this.showAddAttributeDialog}"
-                    @opened-changed="${(event: DialogOpenedChangedEvent) => {
-                        this.showAddAttributeDialog = event.detail.value;
-                    }}"
-                    ${dialogRenderer(this.renderDialog, [])}
-                    ${dialogFooterRenderer(this.renderFooter, [])}
-            ></vaadin-dialog>`;
+    constructor() {
+        super();
     }
 
-    private renderDialog = () => html`
-        <vaadin-vertical-layout style="align-items: stretch; width: 18rem; max-width: 100%;">
-            <vaadin-combo-box .items="${this.productAttributes}" item-label-path="name"
-                              @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<ProductAttribute>) => {
-                                  this.attributeSelectedToAdd = evt.detail.value;
-                              }}">
-        </vaadin-vertical-layout>
-    `;
-
-    private renderFooter = () => html`
-        <vaadin-button @click="${() => {
-            this.showAddAttributeDialog = false;
-            this.attributeSelectedToAdd = undefined;
-        }}">Cancel
-        </vaadin-button>
-        <vaadin-button theme="primary" @click="${() => {
-            this.addSelectedAttributeToGroup();
-        }}">Add
-        </vaadin-button>
-    `;
-
-    protected async firstUpdated(_changedProperties: PropertyValues) {
-        super.firstUpdated(_changedProperties);
-        this.appSettings = await ApplicationSettingsEndpoint.getApplicationSettings();
-        if (this.editProductId <= 0 && this.appSettings) {
-            let group = this.binder.value;
-            if (this.appSettings.defaultUnit) {
-                group.productUnit = this.appSettings.defaultUnit;
-            }
-            if (this.appSettings.defaultTaxClass) {
-                group.price.taxClass = this.appSettings.defaultTaxClass;
-            }
-
-            if (this.appSettings.defaultDescriptionTitle && this.appSettings.defaultDescriptionTitle.length > 0) {
-                this.productDescriptions.push({
-                    title: this.appSettings.defaultDescriptionTitle,
-                    description: '',
-                    tempId: CommonUIUtils.generateUniqueID()
-                })
-            }
-
-            this.binder.read(group);
-        }
-    }
-
-    private async loadProductForEdit() {
-        if (!this.editProductId || this.editProductId <= 0) {
-            return;
-        }
-
-        this.editProduct = await ProductGroupEndpoint.get(this.editProductId);
-        this.binder.read(this.editProduct);
-
-        if (this.editProduct.descriptions) {
-            let descriptionsFromProduct = this.editProduct.descriptions;
-            let finalDescriptionsToEdit: ProductDescription[] = [];
-            descriptionsFromProduct?.map(media => {
-                if (media) {
-                    finalDescriptionsToEdit.push(media);
-                }
-            })
-
-            this.productDescriptions = [...finalDescriptionsToEdit];
-        } else if (this.appSettings && this.appSettings.defaultDescriptionTitle && this.appSettings.defaultDescriptionTitle.length > 0) {
-            this.productDescriptions.push({
-                title: this.appSettings.defaultDescriptionTitle,
-                description: '',
-                tempId: CommonUIUtils.generateUniqueID()
-            })
-        }
-
-        if (!this.editProduct.hasVariations) {
-            let productOpeningStocks = this.editProduct.openingStock;
-            let finalOpeningStocksToEdit: WarehouseOpeningStock[] = [];
-            productOpeningStocks?.map(stock => {
-                if (stock) {
-                    finalOpeningStocksToEdit.push(stock);
-                }
-            })
-
-            this.selectedOpening = [...finalOpeningStocksToEdit];
-            if (this.editProduct.featuredImage) {
-                this.selectedFeatured = [this.editProduct.featuredImage];
-            }
-            if (this.editProduct.imgGallery && this.editProduct.imgGallery.length > 0) {
-                let imgGalleryFromProduct = this.editProduct.imgGallery;
-                let finalGalleryToEdit: AppMedia[] = [];
-                imgGalleryFromProduct?.map(media => {
-                    if (media) {
-                        finalGalleryToEdit.push(media);
-                    }
-                })
-
-                this.selectedImageGallery = [...finalGalleryToEdit];
-            }
-        } else {
-            let productSelectedGroupInfo = this.editProduct.selectedAttributes;
-            let finalGroupInfo: ProductGroupAttributeInformation[] = [];
-            productSelectedGroupInfo?.map(groupInfo => {
-                if (groupInfo) {
-                    finalGroupInfo.push(groupInfo);
-                }
-            })
-            this.selectedAttributes = [...finalGroupInfo];
-        }
-    }
 
     async connectedCallback() {
         super.connectedCallback();
@@ -424,8 +165,519 @@ export class ProductEditor extends View {
         this.loadingData = false;
     }
 
+    protected render() {
+        if (this.loadingData) {
+            return html`
+                <div class="pt-xl"></div>
+                <div class="xorapp-page-loading-indicator"></div>`;
+        }
+
+        return html`
+            <div class="flex flex-col flex-1">
+                <div class="shadow-xs bg-base p-m">
+                    <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
+                        <vaadin-text-field ${field(this.binder.model.name)} label="Product name"></vaadin-text-field>
+                        <vaadin-text-field ${field(this.binder.model.sku)} label="SKU"></vaadin-text-field>
+                        <vaadin-multi-select-combo-box ${field(this.binder.model.productCategory)}
+                                                       item-label-path="category"
+                                                       .items="${this.productCategories}"
+                                                       label="Category"></vaadin-multi-select-combo-box>
+                        <vaadin-combo-box ${field(this.binder.model.brand)} item-label-path="brandName"
+                                          .items="${this.brands}" label="Brand"></vaadin-combo-box>
+                        <vaadin-combo-box ${field(this.binder.model.price.taxClass)} item-label-path="name"
+                                          .items="${this.taxClasses}" label="Tax Class"></vaadin-combo-box>
+                        <vaadin-combo-box ${field(this.binder.model.productUnit)} item-label-path="unit"
+                                          .items="${this.units}" label="Unit"></vaadin-combo-box>
+                        <div class="mt-m flex gap-m" colSpan="2">
+                            <vaadin-checkbox ${field(this.binder.model.featured)} label="Featured"></vaadin-checkbox>
+                            <vaadin-checkbox ${field(this.binder.model.nonExchangeable)}
+                                             label="Non-exchangeable?"></vaadin-checkbox>
+                            <vaadin-checkbox ${field(this.binder.model.hasVariations)}
+                                             label="Has variations (e.g color, size)?"
+                                             @checked-changed="${(evt: CustomEvent) => {
+                                                 this.hasVariations = evt.detail.value;
+                                             }}"></vaadin-checkbox>
+                        </div>
+
+                    </vaadin-form-layout>
+                </div>
+                <div class="flex-1 overflow-auto">
+                    <vaadin-tabsheet>
+                        <vaadin-button slot="suffix" theme="icon" aria-label="Add tab"
+                                       @click="${() => this.addNewDescription()}">
+                            <vaadin-icon icon="vaadin:plus"></vaadin-icon>
+                            Add Description
+                        </vaadin-button>
+                        <vaadin-tabs slot="tabs">
+                            ${!this.hasVariations ? html`
+                                <vaadin-tab id="sales-stock-tab">Sales &amp; Stock</vaadin-tab>` : html``}
+                            <vaadin-tab id="images-tab">Images</vaadin-tab>
+                            <vaadin-tab id="faq-tab">FAQ</vaadin-tab>
+                            ${this.hasVariations ? html`
+                                <vaadin-tab id="attributes-tab">Attributes (e.g Color, Size)</vaadin-tab>` : html``}
+                            ${this.productDescriptions.map((description, index) => {
+                                return html`
+                                    <vaadin-tab id="desctab-${description.tempId}">${description.title}</vaadin-tab>`;
+                            })}
+                        </vaadin-tabs>
+
+                        <div tab="sales-stock-tab">
+                            <vaadin-form-layout .responsiveSteps="${this.responsiveSteps2}">
+                                <vaadin-text-field ${field(this.binder.model.barcode)}
+                                                   label="Barcode"></vaadin-text-field>
+                                <vaadin-number-field ${field(this.binder.model.maxQuantitySingleOrder)}
+                                                     label="Maximum quantity can be purchased in single order"></vaadin-number-field>
+                                <vaadin-number-field ${field(this.binder.model.price.price)}
+                                                     label="Price"></vaadin-number-field>
+                                <vaadin-number-field ${field(this.binder.model.price.oldPrice)}
+                                                     label="Old Price"></vaadin-number-field>
+
+                                <div class="flex flex-col bg-base p-s border border-contrast-30 shadow-xs my-m">
+                                    <label class="text-secondary">Opening Stock</label>
+                                    ${this.selectedOpening.map(opening => {
+                                        return html`
+                                            <div class="flex gap-m items-center mt-s">
+                                                <label class="text-secondary">${opening.warehouse?.name}: </label>
+                                                <vaadin-number-field class="flex-1" .value="${opening.stock}"
+                                                                     @value-changed="${(evt: CustomEvent) => {
+                                                                         opening.stock = evt.detail.value;
+                                                                     }}"></vaadin-number-field>
+                                            </div>`;
+                                    })}
+                                </div>
+                            </vaadin-form-layout>
+                        </div>
+                        <div tab="images-tab" class=" flex py-m gap-s">
+                            <media-gallery-selector-component .selectedMediaData="${this.selectedFeatured}"
+                                                              .labelText="${"Select featured image"}"
+                                                              @on-value-changed="${(evt: CustomEvent<AppMedia[]>) => {
+                                                                  this.selectedFeatured = evt.detail;
+                                                              }}">
+                            </media-gallery-selector-component>
+                            <media-gallery-selector-component
+                                    .selectedMediaData="${this.selectedImageGallery}"
+                                    .mode="${MediaGallerySelectorComponent.MODE_MULTI}"
+                                    .labelText="${"Image gallery"}"
+                                    @on-value-changed="${(evt: CustomEvent<AppMedia[]>) => {
+                                        this.selectedImageGallery = evt.detail;
+                                    }}">
+                            </media-gallery-selector-component>
+                        </div>
+                        <div tab="faq-tab" class=" flex gap-m">
+                            <div class="flex flex-col flex-1">
+                                <div class="flex justify-end">
+                                    <vaadin-button theme="primary" @click="${() => this.addNewQuestionClicked()}">
+                                        Add FAQ
+                                    </vaadin-button>
+                                </div>
+                                <vaadin-grid .items="${this.selectedFAQ}">
+                                    <vaadin-grid-column
+                                            header="Question"
+                                            flex-grow="0"
+                                            auto-width
+                                            ${columnBodyRenderer(this.questionRenderer, [])}
+                                    ></vaadin-grid-column>
+                                    <vaadin-grid-column
+                                            header="Status"
+                                            auto-width
+                                            ${columnBodyRenderer(this.answerRenderer, [])}
+                                    ></vaadin-grid-column>
+                                    <vaadin-grid-column
+                                            auto-width
+                                            header="Action"
+                                            ${columnBodyRenderer<ProductQuestion>(
+                                                    (question) => html`
+                                                        <vaadin-button
+                                                                theme="tertiary error"
+                                                                @click="${() => {
+                                                                    this.removeQuestion(question);
+                                                                }}"
+                                                        >
+                                                            Remove
+                                                        </vaadin-button>
+                                                    `,
+                                                    []
+                                            )}
+                                    ></vaadin-grid-column>
+                                </vaadin-grid>
+
+                            </div>
+                        </div>
+                        <div tab="attributes-tab"
+                             class="bg-base border border-contrast-30 p-m flex flex-col gap-m overflow-auto">
+                            <div class="flex gap-m flex-wrap">
+                                ${this.selectedAttributes.map(groupInfo => {
+                                    return html`
+                                        <div class="flex gap-m items-center">
+                                            <label>${groupInfo.attribute?.name}: </label>
+                                            <vaadin-multi-select-combo-box item-label-path="name"
+                                                                           .placeholder="${`Select values for ${groupInfo.attribute?.name}`}"
+                                                                           .items="${groupInfo.attribute?.items}"
+                                                                           .helperText="${(groupInfo.selectedAttributeItems && groupInfo.selectedAttributeItems.length > 0) ? ("Selected: " + groupInfo.selectedAttributeItems.map((item, index) => {
+                                                                               return item?.name + ((index + 1) == groupInfo.selectedAttributeItems?.length ? "" : ",");
+                                                                           })) : "None"}"
+                                                                           .selectedItems="${groupInfo.selectedAttributeItems ? groupInfo.selectedAttributeItems : []}"
+                                                                           @selected-items-changed="${(evt: CustomEvent) => this.selectedProductAttributesItemsChanged(evt, groupInfo)}">
+                                            </vaadin-multi-select-combo-box>
+                                        </div>
+
+                                    `;
+                                })}
+                                <div>
+                                    <vaadin-button theme="primary" @click="${() => {
+                                        this.showAttributeClicked();
+                                    }}">
+                                        <vaadin-icon icon="vaadin:plus"></vaadin-icon>
+                                        Add Attribute
+                                    </vaadin-button>
+                                    ${this.selectedAttributes.length > 0 ? html`
+                                        <vaadin-button theme="" @click="${() => {
+                                            this.updateVariations().then();
+                                        }}">
+                                            Update Product Variations
+                                        </vaadin-button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            ${this.selectedVariations.length > 0 ?
+                                    html`
+                                        <div>
+                                            <vaadin-tabsheet>
+                                                <vaadin-tabs slot="tabs">
+                                                    ${this.selectedVariations.map((variation, index) => {
+                                                        return html`
+                                                            <vaadin-tab
+                                                                    id="variation-tab-${variation.id ? variation.id : variation.tempId}">
+                                                                ${variation.sku}
+                                                            </vaadin-tab>`;
+                                                    })}
+                                                </vaadin-tabs>
+                                                ${this.selectedVariations.map((variation, index) => {
+                                                    return html`
+                                                        <div tab="variation-tab-${variation.id ? variation.id : variation.tempId}"
+                                                             class="p-m flex flex-col">
+                                                            <div class="flex justify-end">
+                                                                <vaadin-button theme="error" @click="${() => {
+                                                                    let updated = this.selectedVariations.filter(vari => {
+                                                                        if (!vari.id) {
+                                                                            return vari.tempId != variation.tempId;
+                                                                        } else {
+                                                                            return vari.id != variation.id;
+                                                                        }
+                                                                    });
+
+                                                                    console.warn(updated);
+                                                                    this.selectedVariations = [...updated];
+                                                                    this.forceRefreshUI();
+                                                                }}">Remove Variation
+                                                                </vaadin-button>
+                                                            </div>
+                                                            <vaadin-form-layout>
+                                                                <vaadin-text-field .value="${variation.sku}"
+                                                                                   @value-changed="${(evt: CustomEvent) => {
+                                                                                       variation.sku = evt.detail.value;
+                                                                                   }}" label="SKU"></vaadin-text-field>
+                                                                <vaadin-text-field .value="${variation.barcode}"
+                                                                                   @value-changed="${(evt: CustomEvent) => {
+                                                                                       variation.barcode = evt.detail.value;
+                                                                                   }}"
+                                                                                   label="Barcode"></vaadin-text-field>
+                                                                <vaadin-number-field .value="${variation.price.price}"
+                                                                                     @value-changed="${(evt: CustomEvent) => {
+                                                                                         variation.price.price = evt.detail.value;
+                                                                                     }}"
+                                                                                     label="Price"></vaadin-number-field>
+                                                                <vaadin-number-field
+                                                                        .value="${variation.price.oldPrice}"
+                                                                        @value-changed="${(evt: CustomEvent) => {
+                                                                            variation.price.oldPrice = evt.detail.value;
+                                                                        }}" label="Old price"></vaadin-number-field>
+                                                                <vaadin-number-field
+                                                                        .value="${variation.maxQuantitySingleOrder}"
+                                                                        @value-changed="${(evt: CustomEvent) => {
+                                                                            variation.maxQuantitySingleOrder = evt.detail.value;
+                                                                        }}"
+                                                                        label="Max quantity quantity customer can purchase in one order?"></vaadin-number-field>
+
+                                                                <div class="flex py-m gap-s" colSpan="2">
+                                                                    <media-gallery-selector-component
+                                                                            .selectedMediaData="${variation.featuredImage ? [variation.featuredImage] : []}"
+                                                                            .labelText="${"Select featured image"}"
+                                                                            @on-value-changed="${(evt: CustomEvent<AppMedia[]>) => {
+                                                                                if (evt.detail.length > 0) {
+                                                                                    variation.featuredImage = evt.detail[0];
+                                                                                }
+                                                                            }}">
+                                                                    </media-gallery-selector-component>
+                                                                    <media-gallery-selector-component
+                                                                            .selectedMediaData="${variation.imgGallery}"
+                                                                            .mode="${MediaGallerySelectorComponent.MODE_MULTI}"
+                                                                            .labelText="${"Image gallery"}"
+                                                                            @on-value-changed="${(evt: CustomEvent<AppMedia[]>) => {
+                                                                                variation.imgGallery = evt.detail;
+                                                                            }}">
+                                                                    </media-gallery-selector-component>
+                                                                </div>
+
+                                                                ${variation.openingStock ? html`
+                                                                    <label class="text-secondary mt-m">Opening
+                                                                        Stock</label>
+                                                                    <div class="flex py-xs gap-s" colSpan="2">
+                                                                        ${variation.openingStock.map(opening => {
+                                                                            return html`
+                                                                                <div class="flex gap-m items-center mt-s">
+                                                                                    <label class="text-secondary">${opening!.warehouse?.name}
+                                                                                        : </label>
+                                                                                    <vaadin-number-field class="flex-1"
+                                                                                                         .value="${opening!.stock}"
+                                                                                                         @value-changed="${(evt: CustomEvent) => {
+                                                                                                             opening!.stock = evt.detail.value;
+                                                                                                         }}"></vaadin-number-field>
+                                                                                </div>`;
+                                                                        })}
+                                                                    </div>
+                                                                ` : ''}
+
+
+                                                            </vaadin-form-layout>
+                                                        </div>`;
+                                                })}
+
+
+                                            </vaadin-tabsheet>
+
+                                        </div>` : ''}
+
+                        </div>
+                        ${this.productDescriptions.map((description, index) => {
+                            return html`
+                                <div tab="desctab-${description.tempId}"
+                                     class="bg-base border border-contrast-30 p-m flex flex-col gap-m overflow-auto">
+                                    <div>
+                                        <vaadin-text-field label="Description Title" .value="${description.title}"
+                                                           @value-changed="${(evt: CustomEvent) => {
+                                                               description.title = evt.detail.value;
+                                                               this.reloadDescriptions();
+                                                           }}"></vaadin-text-field>
+                                        <vaadin-button theme="error" @click="${() => {
+                                            this.productDescriptions = this.productDescriptions.filter(desc => {
+                                                return desc.tempId == description.tempId;
+                                            });
+                                            this.reloadDescriptions();
+                                        }}">
+                                            Remove Description
+                                        </vaadin-button>
+                                    </div>
+
+                                    <div class="flex flex-col">
+                                        <label class="text-secondary">Description</label>
+                                        <tinymce-editor id="content-editor-${description.tempId}" class="content-editor"
+                                                        colSpan="4"
+                                                        plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
+                                                        toolbar="bold italic underline strikethrough | blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
+                                                        api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"
+                                                        menubar="false">${description.description}
+                                        </tinymce-editor>
+                                    </div>
+                                </div>`;
+                        })}
+                    </vaadin-tabsheet>
+
+                </div>
+                <div class="flex justify-end gap-m shadow-xs bg-base p-m">
+                    <vaadin-button theme="primary" @click="${() => this.saveProduct(false)}">Save</vaadin-button>
+                    <vaadin-button theme="primary" @click="${() => this.saveProduct(false)}">Save &amp; Add New
+                    </vaadin-button>
+                    <vaadin-button theme="error" @click="${() => Router.go("/secured/product-management")}">Cancel
+                    </vaadin-button>
+                </div>
+            </div>
+
+
+            <vaadin-dialog
+                    header-title="Select attribute to add"
+                    .opened="${this.showAddAttributeDialog}"
+                    @opened-changed="${(event: DialogOpenedChangedEvent) => {
+                        this.showAddAttributeDialog = event.detail.value;
+                    }}"
+                    ${dialogRenderer(this.renderDialog, [])}
+                    ${dialogFooterRenderer(this.renderFooter, [])}
+            ></vaadin-dialog>
+
+            <vaadin-dialog
+                    header-title="New Question & Answer"
+                    .opened="${this.showQuestionPopUp}"
+                    @opened-changed="${(event: DialogOpenedChangedEvent) => {
+                        this.showQuestionPopUp = event.detail.value;
+                    }}"
+                    ${dialogRenderer(this.renderQuestionDialog, [this.questionBinder])}
+                    ${dialogFooterRenderer(this.renderQuestionFooter, [])}
+            ></vaadin-dialog>
+
+        `;
+    }
+
+    protected async firstUpdated(_changedProperties: PropertyValues) {
+        super.firstUpdated(_changedProperties);
+        this.appSettings = await ApplicationSettingsEndpoint.getApplicationSettings();
+        if (this.editProductId <= 0 && this.appSettings) {
+            let group = this.binder.value;
+            if (this.appSettings.defaultUnit) {
+                group.productUnit = this.appSettings.defaultUnit;
+            }
+            if (this.appSettings.defaultTaxClass) {
+                group.price.taxClass = this.appSettings.defaultTaxClass;
+            }
+
+            if (this.appSettings.defaultDescriptionTitle && this.appSettings.defaultDescriptionTitle.length > 0) {
+                this.productDescriptions.push({
+                    title: this.appSettings.defaultDescriptionTitle,
+                    description: '',
+                    tempId: CommonUIUtils.generateUniqueID()
+                })
+            }
+
+            group.productCategory = [];
+            group.approvalStatus = ApprovalStatus.APPROVED;
+
+            this.binder.read(group);
+        }
+    }
+
+    private renderQuestionDialog = () => html`
+        <vaadin-vertical-layout style="align-items: stretch; width: 18rem; max-width: 100%;">
+            <vaadin-text-field label="Question" ${field(this.questionBinder.model.question)}
+                               @value-changed="${(evt: CustomEvent) => {
+                                   // this.enteredQuestion = evt.detail.value;
+                               }}"></vaadin-text-field>
+            <vaadin-text-area label="Answer" ${field(this.questionBinder.model.answer)}
+                              @value-changed="${(evt: CustomEvent) => {
+                                  // this.enteredAnswer = evt.detail.value;
+                              }}"></vaadin-text-area>
+
+        </vaadin-vertical-layout>
+    `;
+
+    private renderQuestionFooter = () => html`
+        <vaadin-button @click="${() => {
+            this.questionBinder.clear();
+            this.showQuestionPopUp = false;
+        }}">Cancel
+        </vaadin-button>
+        <vaadin-button theme="primary" @click="${() => {
+            this.addEnteredQuestionToGroup();
+        }}">Add
+        </vaadin-button>
+    `;
+
+    private questionRenderer: GridColumnBodyLitRenderer<ProductQuestion> = ({question}) => html`
+        <span>${question}</span>
+    `;
+
+    private answerRenderer: GridColumnBodyLitRenderer<ProductQuestion> = ({answer}) => html`
+        <span>${answer}</span>
+    `;
+
+    private renderDialog = () => html`
+        <vaadin-vertical-layout style="align-items: stretch; width: 18rem; max-width: 100%;">
+            <vaadin-combo-box .items="${this.productAttributes}" item-label-path="name"
+                              @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<ProductAttribute>) => {
+                                  this.attributeSelectedToAdd = evt.detail.value;
+                              }}">
+        </vaadin-vertical-layout>
+    `;
+
+    private renderFooter = () => html`
+        <vaadin-button @click="${() => {
+            this.showAddAttributeDialog = false;
+            this.attributeSelectedToAdd = undefined;
+        }}">Cancel
+        </vaadin-button>
+        <vaadin-button theme="primary" @click="${() => {
+            this.addSelectedAttributeToGroup();
+        }}">Add
+        </vaadin-button>
+    `;
+
+    private async loadProductForEdit() {
+        if (!this.editProductId || this.editProductId <= 0) {
+            return;
+        }
+
+        this.editProduct = await ProductGroupEndpoint.get(this.editProductId);
+        if (this.editProduct.descriptions) {
+            let descriptionsFromProduct = this.editProduct.descriptions;
+            let finalDescriptionsToEdit: ProductDescription[] = [];
+            descriptionsFromProduct?.map(desc => {
+                if (desc) {
+                    desc.tempId = CommonUIUtils.generateUniqueID();
+                    finalDescriptionsToEdit.push(desc);
+                }
+            })
+
+            this.productDescriptions = [...finalDescriptionsToEdit];
+        } else if (this.appSettings && this.appSettings.defaultDescriptionTitle && this.appSettings.defaultDescriptionTitle.length > 0) {
+            this.productDescriptions.push({
+                title: this.appSettings.defaultDescriptionTitle,
+                description: '',
+                tempId: CommonUIUtils.generateUniqueID()
+            })
+        }
+
+        if (!this.editProduct.hasVariations) {
+            let productOpeningStocks = this.editProduct.openingStock;
+            let finalOpeningStocksToEdit: WarehouseOpeningStock[] = [];
+            productOpeningStocks?.map(stock => {
+                if (stock) {
+                    finalOpeningStocksToEdit.push(stock);
+                }
+            })
+
+            this.selectedOpening = [...finalOpeningStocksToEdit];
+        } else {
+            let productSelectedGroupInfo = this.editProduct.selectedAttributes;
+            let finalGroupInfo: ProductGroupAttributeInformation[] = [];
+            productSelectedGroupInfo?.map(groupInfo => {
+                if (groupInfo) {
+                    finalGroupInfo.push(groupInfo);
+                }
+            });
+            this.selectedAttributes = finalGroupInfo;
+            this.selectedVariations = this.editProduct.variations;
+        }
+
+        if (this.editProduct.featuredImage) {
+            this.selectedFeatured = [this.editProduct.featuredImage];
+        }
+        if (this.editProduct.imgGallery && this.editProduct.imgGallery.length > 0) {
+            let imgGalleryFromProduct = this.editProduct.imgGallery;
+            let finalGalleryToEdit: AppMedia[] = [];
+            imgGalleryFromProduct?.map(media => {
+                if (media) {
+                    finalGalleryToEdit.push(media);
+                }
+            })
+
+            this.selectedImageGallery = [...finalGalleryToEdit];
+        }
+
+        if (this.editProduct.productFAQ) {
+            let faqFromProduct = this.editProduct.productFAQ;
+            let finalFaqToEdit: ProductQuestion[] = [];
+            faqFromProduct.map(media => {
+                if (media) {
+                    finalFaqToEdit.push(media);
+                }
+            })
+
+            this.selectedFAQ = [...finalFaqToEdit];
+        }
+
+        this.binder.read(this.editProduct);
+        this.forceRefreshUI();
+    }
+
     private addNewDescription() {
-        console.warn("Here");
         this.productDescriptions = [...this.productDescriptions, {
             title: "New Description",
             description: '',
@@ -435,10 +687,6 @@ export class ProductEditor extends View {
 
     private reloadDescriptions() {
         this.productDescriptions = [...this.productDescriptions]
-    }
-
-    private selectedProductAttributesItemsChanged(evt: CustomEvent, groupInfo: ProductGroupAttributeInformation) {
-
     }
 
     private checkIfAttributeCanBeSelected(value: ProductAttribute | null | undefined) {
@@ -472,5 +720,171 @@ export class ProductEditor extends View {
         } else {
             AppNotification.showError("This attribute is already selected for variations, please select different attribute");
         }
+    }
+
+    private async showAttributeClicked() {
+        let valid = await this.binder.validate();
+        if (valid.length > 4) {
+            AppNotification.showError("Please provide values for product to add attributes.");
+            return;
+        }
+
+        this.showAddAttributeDialog = true;
+    }
+
+    private async selectedProductAttributesItemsChanged(evt: CustomEvent, groupInfo: ProductGroupAttributeInformation) {
+        for (let selectedAttribute of this.selectedAttributes) {
+            if (selectedAttribute.id === groupInfo.id) {
+                selectedAttribute.selectedAttributeItems = evt.detail.value;
+            }
+        }
+
+    }
+
+    private async updateVariations() {
+        if (!this.selectedAttributes || this.selectedAttributes.length <= 0) {
+            this.selectedVariations = [];
+            return;
+        }
+
+        let pGroup = this.binder.value;
+        let generatedVariations = await ProductGroupEndpoint.getVariationsForAttributeItems(pGroup, this.selectedAttributes);
+
+        if (this.selectedVariations.length <= 0) {
+            this.selectedVariations = generatedVariations;
+        } else {
+            let variationsToAdd: ProductVariation[] = [];
+            variationsToAdd = generatedVariations.filter(variation => {
+                let toCheck = variation.attributeItems;
+                let addVariation = true;
+                for (let checkWithVariation of this.selectedVariations) {
+                    let checkWith = checkWithVariation.attributeItems;
+                    let matchesAll = toCheck.every(variationAttrItem => {
+                        let includes = false;
+                        checkWith.forEach(selected => {
+                            if (selected.id == variationAttrItem!.id) {
+                                includes = true;
+                            }
+                        });
+                        return includes;
+                    });
+
+                    if (matchesAll) {
+                        addVariation = false;
+                    }
+                }
+
+                return addVariation;
+            });
+
+            console.warn(variationsToAdd);
+
+            if (variationsToAdd.length > 0) {
+                this.selectedVariations = [...this.selectedVariations, ...variationsToAdd]
+            }
+        }
+
+        this.forceRefreshUI();
+    }
+
+    private forceRefreshUI() {
+        this.refreshUI = !this.refreshUI;
+    }
+
+    private async saveProduct(addNew: boolean) {
+        if (this.loadingData) {
+            return;
+        }
+
+        for (let productDescription of this.productDescriptions) {
+            let toFindId = ("#content-editor-" + productDescription.tempId);
+            let foundInput: HTMLInputElement = this.renderRoot.querySelector(toFindId) as HTMLInputElement;
+            if (foundInput) {
+                productDescription.description = foundInput.value;
+            }
+        }
+
+        this.loadingData = true;
+        let valid = await this.binder.validate();
+        let toSaveGroup = this.binder.value;
+
+        if (toSaveGroup.hasVariations) {
+            if (valid.length > 3) {
+                // AppNotification.showError("Please correct all errors");
+                this.loadingData = true;
+            }
+        } else if (valid.length > 0) {
+            // AppNotification.showError("Please correct all errors");
+            this.loadingData = true;
+        }
+
+        if (!toSaveGroup.hasVariations) {
+            toSaveGroup.openingStock = this.selectedOpening;
+        } else {
+            toSaveGroup.selectedAttributes = this.selectedAttributes;
+            toSaveGroup.variations = this.selectedVariations;
+        }
+
+        toSaveGroup.featuredImage = (this.selectedFeatured && this.selectedFeatured.length > 0) ?
+            this.selectedFeatured[0] : undefined;
+        toSaveGroup.imgGallery = this.selectedImageGallery;
+        toSaveGroup.descriptions = this.productDescriptions;
+        toSaveGroup.productFAQ = this.selectedFAQ;
+        toSaveGroup.approvalStatus = ApprovalStatus.APPROVED;
+
+        let saved = await ProductGroupEndpoint.update(toSaveGroup);
+        if (saved.result) {
+            if (this.editProductId > 0) {
+                AppNotification.showSuccess("Product Updated!");
+            } else {
+                AppNotification.showSuccess("Product Created!");
+            }
+            if (addNew) {
+                window.location.reload();
+            } else {
+                Router.go("/secured/product-management");
+            }
+        } else {
+            AppNotification.showError(saved.message!);
+        }
+    }
+
+    private addNewQuestionClicked() {
+        this.questionBinder.clear();
+        this.showQuestionPopUp = true;
+    }
+
+
+    private editQuestionClicked(question: ProductQuestion) {
+        this.questionBinder.read(question);
+        this.showQuestionPopUp = true;
+    }
+
+
+    private addEnteredQuestionToGroup() {
+        let entered = this.questionBinder.value;
+
+        if (!entered.question || entered.question.length <= 0) {
+            AppNotification.showError("Please add question.");
+            return;
+        }
+
+        if (!entered.answer || entered.answer.length <= 0) {
+            AppNotification.showError("Please enter answer to the question.");
+            return;
+        }
+
+        this.selectedFAQ = [entered, ...this.selectedFAQ];
+        this.questionBinder.clear();
+        this.showQuestionPopUp = false;
+
+    }
+
+    private removeQuestion(question: ProductQuestion) {
+        let filtered = this.selectedFAQ.filter(toFilter => {
+            return toFilter.question != question.question;
+        });
+
+        this.selectedFAQ = [...filtered];
     }
 }

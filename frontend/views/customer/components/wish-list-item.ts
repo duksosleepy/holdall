@@ -22,8 +22,8 @@ import ProductAttributeItem from "Frontend/generated/com/xor/holdall/data/model/
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import '@vaadin/avatar';
 import {CustomerWishListEndpoint, ProductGroupEndpoint} from "Frontend/generated/endpoints";
-import {appStore} from "Frontend/stores/app-store";
 import Product from "Frontend/generated/com/xor/holdall/data/model/product/Product";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('wish-list-item')
 export class WishListItem extends AnimationBase {
@@ -244,7 +244,8 @@ export class WishListItem extends AnimationBase {
                                     </div>`}
                     </div>
                     <div>
-                        <vaadin-button theme="error" @click="${() => this.removeFromWishlist(true)}">Remove from wishlist
+                        <vaadin-button theme="error" @click="${() => this.removeFromWishlist(true)}">Remove from
+                            wishlist
                         </vaadin-button>
                     </div>
                 </div>
@@ -288,6 +289,36 @@ export class WishListItem extends AnimationBase {
         if (customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity)) {
             this.selectedQuantity = 0;
             this.removeFromWishlist(false).then();
+        }
+    }
+
+    async loadProduct() {
+        this.product = await ProductGroupEndpoint.getProductFullInfo(this.productId, warehouseStore.warehouseId);
+        this.variations = this.product.variations;
+        this.hasVariations = ProductUtils.hasVariations(this.product);
+        this.stockAvailable = ProductUtils.hasStock(this.product);
+        this.oldPriceRange = ProductUtils.calculateOldPriceRange(this.product);
+        this.priceRange = ProductUtils.calculatePriceRange(this.product);
+        if (this.product.variations.length <= 0 && this.product.price.oldPrice && (this.product.price.oldPrice != this.product.price.price)) {
+            this.amountSaved = CommonUIUtils.formatToCurrency(this.product.price.oldPrice - this.product.price.price);
+        }
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        await this.loadProduct();
+    }
+
+    async removeFromWishlist(showSuccessNotice: boolean) {
+        let result = await CustomerWishListEndpoint.removeItemFromWishList(this.product);
+        if (result.result) {
+            if (showSuccessNotice) {
+                AppNotification.showSuccess(this.product!.name + " removed from your wishlist");
+            }
+            let evt = new Event(WishListItem.ON_ITEM_REMOVED, {bubbles: true, cancelable: false});
+            this.dispatchEvent(evt);
+        } else if (result && result.message) {
+            AppNotification.showError(result.message);
         }
     }
 
@@ -339,36 +370,6 @@ export class WishListItem extends AnimationBase {
 
         if (foundForImage) {
             this.selectedImageVariation = foundForImage;
-        }
-    }
-
-    async loadProduct() {
-        this.product = await ProductGroupEndpoint.getProductFullInfo(this.productId, appStore.warehouseId);
-        this.variations = this.product.variations;
-        this.hasVariations = ProductUtils.hasVariations(this.product);
-        this.stockAvailable = ProductUtils.hasStock(this.product);
-        this.oldPriceRange = ProductUtils.calculateOldPriceRange(this.product);
-        this.priceRange = ProductUtils.calculatePriceRange(this.product);
-        if (this.product.variations.length <= 0 && this.product.price.oldPrice && (this.product.price.oldPrice != this.product.price.price)) {
-            this.amountSaved = CommonUIUtils.formatToCurrency(this.product.price.oldPrice - this.product.price.price);
-        }
-    }
-
-    async connectedCallback() {
-        super.connectedCallback();
-        await this.loadProduct();
-    }
-
-    async removeFromWishlist(showSuccessNotice: boolean) {
-        let result = await CustomerWishListEndpoint.removeItemFromWishList(this.product);
-        if (result.result) {
-            if (showSuccessNotice) {
-                AppNotification.showSuccess(this.product!.name + " removed from your wishlist");
-            }
-            let evt = new Event(WishListItem.ON_ITEM_REMOVED, {bubbles: true, cancelable: false});
-            this.dispatchEvent(evt);
-        } else if (result && result.message) {
-            AppNotification.showError(result.message);
         }
     }
 }

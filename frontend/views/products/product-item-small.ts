@@ -31,7 +31,7 @@ export class ProductItemSmall extends AnimationBase {
         this.discount = this.product.discount;
         this.discount = Math.round(this.discount);
         return html`
-            <div class="image-container mb-m">
+            <div class="image-container mb-m flex items-center">
                 ${!this.variationImagePath || this.variationImagePath.length <= 0 ?
                         html`
                             <a
@@ -55,7 +55,7 @@ export class ProductItemSmall extends AnimationBase {
                                 ? html`
                                     <div class="product-labels labels-rounded">
                   <span class="onsale product-label">
-                    ${this.hasVariations ? 'Upto ' + this.discount : '-' + this.discount}%
+                    ${this.hasVariations ? '-' + this.discount : '-' + this.discount}%
                   </span>
                                     </div>`
                                 : ''}`
@@ -76,24 +76,27 @@ export class ProductItemSmall extends AnimationBase {
                     >
                 </div>
             </div>
-            <h6 class="text-center"><a class="text-body" href=${'product-view/' + this.product.id}>${this.product.name}</a></h6>
-            <div class="price-container flex flex-col mt-xs">
+            <span class="text-center font-size-xs uppercase font-bold"><a class="text-body"
+                                                                          href=${'product-view/' + this.product.id}>${this.product.name}</a>
+            </span>
+            <div class="price-container flex mt-xs gap-s">
                 ${this.discount && this.discount > 0
-                        ? html`<span class="price">${ProductUtils.calculateOldRangeOfMinData(this.product)}</span>
-                        <span class="sale-price">${ProductUtils.calculateSalePriceRangeOfMinData(this.product)}</span>`
+                        ? html`<span
+                                class="sale-price">${ProductUtils.calculateSalePriceRangeOfMinData(this.product)}</span>`
                         : html`<span
                                 class="sale-price">${ProductUtils.calculateOldRangeOfMinData(this.product)}</span>`}
             </div>
             ${this.product.variationColors ?
                     html`
                         <div class="flex gap-s mt-s">
-                            ${Object.entries(this.product.variationColors).map(colorData => {
-                                if (colorData[0] && colorData[0].length > 0) {
+                            ${this.product.variationColors.map(colorData => {
+                                if (colorData.itemColor.length > 0) {
                                     return html`
-                                        <div class="rounded-50 p-m border border-contrast-40 cursor-pointer"
-                                             style="background: ${colorData[0]}; border-width: 3px" @click="${() => {
-                                            this.changeVariationImageIfValid(colorData[1]);
-                                        }}"></div>`;
+                                        <div class="rounded-50 p-s border border-contrast-40 cursor-pointer"
+                                             style="background: ${colorData.itemColor}; border-width: 3px"
+                                             @click="${() => {
+                                                 this.changeVariationImageIfValid(colorData.featuredImagePath);
+                                             }}"></div>`;
                                 }
 
                                 return '';

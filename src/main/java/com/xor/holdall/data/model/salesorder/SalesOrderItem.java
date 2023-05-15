@@ -38,6 +38,26 @@ public class SalesOrderItem extends AbstractEntity {
     @Column(nullable = false)
     private Double quantity = 0d;
 
+    @NotNull
+    @Nonnull
+    @Column(nullable = false)
+    private double quantityPackaged = 0d;
+
+    @NotNull
+    @Nonnull
+    @Column(nullable = false)
+    private double quantityShipped = 0d;
+
+    @NotNull
+    @Nonnull
+    @Column(nullable = false)
+    private double quantityRefunded = 0d;
+
+    @NotNull
+    @Nonnull
+    @Column(nullable = false)
+    private double quantityReturned = 0d;
+
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "order_id", insertable = false, updatable = false)
@@ -115,6 +135,38 @@ public class SalesOrderItem extends AbstractEntity {
 
     public void setQuantity(Double quantity) {
         this.quantity = quantity;
+    }
+
+    public double getQuantityPackaged() {
+        return quantityPackaged;
+    }
+
+    public void setQuantityPackaged(double quantityPackaged) {
+        this.quantityPackaged = quantityPackaged;
+    }
+
+    public double getQuantityShipped() {
+        return quantityShipped;
+    }
+
+    public void setQuantityShipped(double quantityShipped) {
+        this.quantityShipped = quantityShipped;
+    }
+
+    public double getQuantityRefunded() {
+        return quantityRefunded;
+    }
+
+    public void setQuantityRefunded(double quantityRefunded) {
+        this.quantityRefunded = quantityRefunded;
+    }
+
+    public double getQuantityReturned() {
+        return quantityReturned;
+    }
+
+    public void setQuantityReturned(double quantityReturned) {
+        this.quantityReturned = quantityReturned;
     }
 
     public SalesOrder getOrder() {

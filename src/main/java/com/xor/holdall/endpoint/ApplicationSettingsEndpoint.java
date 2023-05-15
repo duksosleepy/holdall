@@ -1,5 +1,6 @@
 package com.xor.holdall.endpoint;
 
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.holdall.data.model.ApplicationSettings;
@@ -10,7 +11,6 @@ import org.apache.commons.collections4.CollectionUtils;
 
 import javax.annotation.Nullable;
 import javax.annotation.security.PermitAll;
-import java.util.Objects;
 
 @Endpoint
 @PermitAll
@@ -23,6 +23,7 @@ public class ApplicationSettingsEndpoint {
     }
 
     @Nullable
+    @AnonymousAllowed
     public ApplicationSettings getApplicationSettings() {
         var foundData = CommonUtils.iterableToList(settingsRepository.findAll());
         if (CollectionUtils.isNotEmpty(foundData)) {

@@ -15,11 +15,9 @@ export class BrandLogoSlider extends AnimationBase {
 
     @query('#slider-container')
     sliderContainer: any;
-
-    private slider: any = undefined;
-
     @state()
     allBrandData: Brand[] = [];
+    private slider: any = undefined;
 
     render() {
         if (this.loadingData) {
@@ -38,12 +36,13 @@ export class BrandLogoSlider extends AnimationBase {
                         return html`${brandData.brandImage && brandData.brandImage.mediaPath!.length > 0
                                 ? html`
                                     <div class="swiper-slide">
-                                        <img class="image-m" src="${'app_uploads/media/' + brandData.brandImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                        <img class="image-m"
+                                             src="${'app_uploads/media/' + brandData.brandImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
                                              alt="${brandData.brandName}"
                                         /></div>`
                                 : html`
                                     <div class="swiper-slide">
-                                        <img  class="image-m" src="/images/no-image.png"
+                                        <img class="image-m" src="/images/no-image.png"
                                              alt="${brandData.brandName}"/>
                                     </div>`}`;
                     })}
@@ -85,7 +84,7 @@ export class BrandLogoSlider extends AnimationBase {
                     1019: {
                         slidesPerView: 6,
                     },
-                    425: {
+                    300: {
                         slidesPerView: 3,
                     },
                     768: {
@@ -98,6 +97,6 @@ export class BrandLogoSlider extends AnimationBase {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.allBrandData = await BrandEndpoint.list('');
+        this.allBrandData = await BrandEndpoint.getAllFeatured('');
     }
 }

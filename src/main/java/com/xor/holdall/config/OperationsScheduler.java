@@ -7,9 +7,12 @@ import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.trackingdetails.SalesOrderTrackingDetails;
 import com.xor.holdall.data.model.salesorder.trackingdetails.ShipmentStatus;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
+import com.xor.holdall.data.service.salespackage.SalesOrderPackageService;
 import com.xor.holdall.restdataoperations.DTDC.DTDCRestDataOperations;
 import com.xor.holdall.restdataoperations.DTDC.model.DTDCTrackingRequest;
 import com.xor.holdall.restdataoperations.DTDC.model.DTDCTrackingResponse;
@@ -33,14 +36,17 @@ import java.util.concurrent.TimeUnit;
 @EnableScheduling
 public class OperationsScheduler implements HasLogger {
     private final SalesOrderService soService;
+    private final SalesOrderPackageService packageService;
     private final SalesOrderOperations soOperations;
     private final DTDCRestDataOperations dtdcOperations;
 
     private final WarehouseRepository warehouseRepository;
 
-    public OperationsScheduler(SalesOrderService soService, SalesOrderOperations soOperations,
-                               DTDCRestDataOperations dtdcOperations, WarehouseRepository warehouseRepository) {
+    public OperationsScheduler(SalesOrderService soService, SalesOrderPackageService packageService,
+                               SalesOrderOperations soOperations, DTDCRestDataOperations dtdcOperations,
+                               WarehouseRepository warehouseRepository) {
         this.soService = soService;
+        this.packageService = packageService;
         this.soOperations = soOperations;
         this.dtdcOperations = dtdcOperations;
         this.warehouseRepository = warehouseRepository;
@@ -79,31 +85,31 @@ public class OperationsScheduler implements HasLogger {
             return;
         }
 
-        List<SalesOrder> pendingPaymentOrders = soService.findByOrderStatus(SalesOrderStatus.SHIPPED, CommonUtils.iterableToList(warehouseRepository.findAll()));
+        List<SalesOrderPackage> allByShippingDetailsIsNull = packageService.findAllShipped();
         int totalProcessed = 0;
-        for (SalesOrder salesOrder : pendingPaymentOrders) {
-            if (StringUtils.equals(salesOrder.getShippingDetails().getCarrier().getName(), "DTDC")) {
-                if (CollectionUtils.isEmpty(salesOrder.getTrackingDetails())
+        for (SalesOrderPackage salesOrderPackage : allByShippingDetailsIsNull) {
+            if (StringUtils.equals(salesOrderPackage.getShippingDetails().getCarrier().getName(), "DTDC")) {
+                if (CollectionUtils.isEmpty(salesOrderPackage.getTrackingDetails())
                         || !Objects.equals(ShipmentStatus.DELIVERED,
-                        salesOrder.getTrackingDetails().get(salesOrder.getTrackingDetails().size() - 1)
+                        salesOrderPackage.getTrackingDetails().get(salesOrderPackage.getTrackingDetails().size() - 1)
                                 .getShipmentStatus())) {
 
-                    if (CollectionUtils.isNotEmpty(salesOrder.getTrackingDetails())
+                    if (CollectionUtils.isNotEmpty(salesOrderPackage.getTrackingDetails())
                             && Objects.equals(ShipmentStatus.DELIVERED,
-                            salesOrder.getTrackingDetails().get(salesOrder.getTrackingDetails().size() - 1)
+                            salesOrderPackage.getTrackingDetails().get(salesOrderPackage.getTrackingDetails().size() - 1)
                                     .getShipmentStatus())) {
                         continue;
                     }
 
                     totalProcessed++;
-                    logInfo("Fetching tracking details for " + salesOrder.getShippingDetails().getTrackingNo());
+                    logInfo("Fetching tracking details for " + salesOrderPackage.getShippingDetails().getTrackingNo());
 
                     DTDCTrackingResponse trackingDetails = dtdcOperations
                             .getTrackingDetails(
-                                    new DTDCTrackingRequest(salesOrder.getShippingDetails().getTrackingNo()));
+                                    new DTDCTrackingRequest(salesOrderPackage.getShippingDetails().getTrackingNo()));
 
                     if (Objects.isNull(trackingDetails)) {
-                        logError("Fetching failed for " + salesOrder.getShippingDetails().getTrackingNo());
+                        logError("Fetching failed for " + salesOrderPackage.getShippingDetails().getTrackingNo());
                         continue;
                     }
 
@@ -123,7 +129,7 @@ public class OperationsScheduler implements HasLogger {
                                     trackDetail.getStrActionTime());
 
                             boolean update = false;
-                            List<SalesOrderTrackingDetails> savedDetails = salesOrder.getTrackingDetails();
+                            List<SalesOrderTrackingDetails> savedDetails = salesOrderPackage.getTrackingDetails();
                             for (SalesOrderTrackingDetails details : savedDetails) {
                                 if (Objects.equals(details.getShipmentStatus(), shipmentStatus)) {
                                     update = true;
@@ -150,17 +156,17 @@ public class OperationsScheduler implements HasLogger {
                                 tracking.setShipmentExtraInfo(trackDetail.getSTrRemarks());
 
                                 if (shipmentStatus == ShipmentStatus.DELIVERED) {
-                                    salesOrder.setOrderStatus(SalesOrderStatus.DELIVERED);
+                                    salesOrderPackage.setStatus(SalesOrderPackageStatus.DELIVERED);
                                 }
 
-                                salesOrder.getTrackingDetails().add(tracking);
+                                salesOrderPackage.getTrackingDetails().add(tracking);
                             }
 
                         }
 
-                        soService.save(salesOrder);
+                        packageService.save(salesOrderPackage);
                     } else {
-                        logError("Fetching failed for " + salesOrder.getShippingDetails().getTrackingNo());
+                        logError("Fetching failed for " + salesOrderPackage.getShippingDetails().getTrackingNo());
                     }
                 }
             }

@@ -3,6 +3,7 @@ package com.xor.holdall.data.model.salesorder.payments;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
 
 import javax.persistence.Entity;
 import javax.persistence.JoinColumn;
@@ -27,6 +28,10 @@ public class CustomerPaymentRefund extends AuditableEntity {
     private String description;
 
     private String paymentGatewayRefundId;
+
+    @ManyToOne
+    @JoinColumn(name = "return_reason_id")
+    private SalesReturnReason returnReason;
 
     @JsonIgnore
     @ManyToOne
@@ -87,5 +92,13 @@ public class CustomerPaymentRefund extends AuditableEntity {
 
     public void setPayment(CustomerPayment payment) {
         this.payment = payment;
+    }
+
+    public SalesReturnReason getReturnReason() {
+        return returnReason;
+    }
+
+    public void setReturnReason(SalesReturnReason returnReason) {
+        this.returnReason = returnReason;
     }
 }

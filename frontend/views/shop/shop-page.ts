@@ -12,7 +12,6 @@ import {AnimationBase} from 'Frontend/view';
 import {html, PropertyValues} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import '../products/product-items-list';
-import {appStore} from "Frontend/stores/app-store";
 import '@vaadin/checkbox';
 import '@vaadin/checkbox-group';
 import {CheckboxGroupValueChangedEvent} from "@vaadin/checkbox-group";
@@ -26,6 +25,7 @@ import '../landing/components/bread-crumb-component'
 import ProductAttributeItem from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItem";
 import ProductAttributeItemType
     from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItemType";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('shop-page')
 export class ShopPage extends AnimationBase implements BeforeEnterObserver {
@@ -34,6 +34,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
 
     @state()
     categoryId = -1;
+    dontShowFilters = false;
 
     @state()
     category: ProductCategory = {} as ProductCategory;
@@ -57,16 +58,14 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
 
     @state()
     allAttributesData: ProductAttribute[] = [];
-
+    @query("price-range-slider")
+    priceRangeSlider: any;
     @state()
     private selectedCategories: string[] = [];
     @state()
     private selectedBrands: string[] = [];
     @state()
     private selectedAttributeItems: string[] = [];
-
-    @query("price-range-slider")
-    priceRangeSlider: any;
 
     render() {
         if (this.loadingPage) {
@@ -95,7 +94,15 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                         if (category.category.toLowerCase() === "uncategorized") {
                                             return '';
                                         }
-                                        
+
+                                        if (this.categoryId && this.categoryId === category.id) {
+                                            return html`
+                                                <vaadin-checkbox value="${category.id}"
+                                                                 label="${category.category}"
+                                                                 checked
+                                                ></vaadin-checkbox>`;
+                                        }
+
                                         return html`
                                             <vaadin-checkbox value="${category.id}"
                                                              label="${category.category}"></vaadin-checkbox>`;
@@ -177,38 +184,13 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             </section>`;
     }
 
-    async loadProducts() {
-        if (this.loadingProductsData) {
-            return;
-        }
-
-        this.loadingProductsData = true;
-        if (this.searchTerm.length > 0) {
-            this.items = await ProductGroupEndpoint.findAllByName(this.searchTerm, appStore.warehouseId);
-        } else {
-            this.category = await ProductCategoryEndpoint.getById(this.categoryId);
-            this.parentCategory = await ProductCategoryEndpoint.getParentCategory(this.categoryId);
-            this.items = await ProductGroupEndpoint.getByCategoryId(this.categoryId, appStore.warehouseId);
-        }
-        this.loadingProductsData = false;
-    }
-
     async connectedCallback() {
         super.connectedCallback();
         this.loadingPage = true;
         this.allCategoryData = await ProductCategoryEndpoint.list("");
         this.allBrandsData = await BrandEndpoint.list("");
-        this.allAttributesData = await ProductAttributeEndpoint.list("");
-        await this.loadProducts();
+        this.allAttributesData = await ProductAttributeEndpoint.findAllUIProductAttributes();
         this.loadingPage = false;
-    }
-
-    protected firstUpdated(_changedProperties: PropertyValues) {
-        if (this.priceRangeSlider) {
-            console.warn("Init");
-            const rangeSliderElement = rangeSlider(this.priceRangeSlider);
-        }
-
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
@@ -223,9 +205,10 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                 this.categoryId = -1;
             } else {
                 this.categoryId = catId;
+                this.dontShowFilters = true;
             }
         }
-        this.loadProducts();
+        await this.applyFilters();
     }
 
     async applyFilters() {
@@ -235,12 +218,15 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
         this.loadingProductsData = true;
 
         if ((!this.selectedCategories || this.selectedCategories.length <= 0) && (!this.selectedBrands || this.selectedBrands.length <= 0) && (!this.selectedAttributeItems || this.selectedAttributeItems.length <= 0)) {
-            this.items = await ProductGroupEndpoint.findAllByName(this.searchTerm, appStore.warehouseId);
+            this.items = await ProductGroupEndpoint.findAllByName(this.searchTerm, warehouseStore.warehouseId);
         }
 
         let filters: ProductFilters = {} as ProductFilters;
 
         let categories: ProductCategory[] = [];
+        let brands: Brand[] = [];
+        let attributeItems: ProductAttributeItem[] = [];
+
         if (this.selectedCategories && this.selectedCategories.length > 0) {
             for (let i = this.selectedCategories.length - 1; i >= 0; i--) {
                 let id = Number(this.selectedCategories[i]);
@@ -252,7 +238,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             }
         }
 
-        let brands: Brand[] = [];
+
         if (this.selectedBrands && this.selectedBrands.length > 0) {
             for (let i = this.selectedBrands.length - 1; i >= 0; i--) {
                 let id = Number(this.selectedBrands[i]);
@@ -264,7 +250,6 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             }
         }
 
-        let attributeItems: ProductAttributeItem[] = [];
         if (this.selectedAttributeItems && this.selectedAttributeItems.length > 0) {
             for (let i = this.selectedAttributeItems.length - 1; i >= 0; i--) {
                 let id = Number(this.selectedAttributeItems[i]);
@@ -280,20 +265,26 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             }
         }
 
-
         filters.categories = categories;
         filters.brands = brands;
         filters.attributeItems = attributeItems;
         this.loadingProductsData = false;
-        this.items = await ProductGroupEndpoint.getProductGroupsByFilter(filters, appStore.warehouseId);
+        this.items = await ProductGroupEndpoint.getProductGroupsByFilter(filters, warehouseStore.warehouseId);
 
         this.loadingProductsData = false;
+    }
+
+    protected firstUpdated(_changedProperties: PropertyValues) {
+        if (this.priceRangeSlider) {
+            const rangeSliderElement = rangeSlider(this.priceRangeSlider);
+        }
+
     }
 
     private resetFilters() {
         this.selectedCategories = [];
         this.selectedBrands = [];
         this.selectedAttributeItems = [];
-        this.applyFilters();
+        this.applyFilters().then();
     }
 }

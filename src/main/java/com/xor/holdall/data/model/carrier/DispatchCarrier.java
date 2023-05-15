@@ -24,6 +24,8 @@ public class DispatchCarrier extends AuditableEntity {
     @NotBlank(message = "Please enter carrier name")
     private String name;
 
+    private boolean hasTracking;
+
     @Nullable
     private String trackingPageURL = "";
 
@@ -37,6 +39,14 @@ public class DispatchCarrier extends AuditableEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public boolean isHasTracking() {
+        return hasTracking;
+    }
+
+    public void setHasTracking(boolean hasTracking) {
+        this.hasTracking = hasTracking;
     }
 
     public String getTrackingPageURL() {

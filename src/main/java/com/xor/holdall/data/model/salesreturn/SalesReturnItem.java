@@ -28,7 +28,9 @@ public class SalesReturnItem extends AbstractEntity {
     @JoinColumn(name = "so_item_id")
     private SalesOrderItem soItem;
 
-    private String returnReason;
+    @ManyToOne
+    @JoinColumn(name = "return_reason_id")
+    private SalesReturnReason returnReason;
 
     public Product getProduct() {
         return product;
@@ -54,11 +56,11 @@ public class SalesReturnItem extends AbstractEntity {
         this.soItem = soItem;
     }
 
-    public String getReturnReason() {
+    public SalesReturnReason getReturnReason() {
         return returnReason;
     }
 
-    public void setReturnReason(String returnReason) {
+    public void setReturnReason(SalesReturnReason returnReason) {
         this.returnReason = returnReason;
     }
 }

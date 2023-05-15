@@ -4,7 +4,6 @@ import {format, parseISO} from 'date-fns';
 import SalesOrder from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder';
 import SalesOrderRefundStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderRefundStatus';
 import SalesOrderStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderStatus';
-import ShipmentStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/trackingdetails/ShipmentStatus';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
 import {AdminSalesOrderEndpoint, SalesOrderEndpoint} from 'Frontend/generated/endpoints';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
@@ -12,6 +11,9 @@ import {DateFormatter} from 'Frontend/utils/date-formatter';
 import {View} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
+import SalesOrderPackageStatus
+    from "Frontend/generated/com/xor/holdall/data/model/salespackage/SalesOrderPackageStatus";
+import ShipmentStatus from "Frontend/generated/com/xor/holdall/data/model/salesorder/trackingdetails/ShipmentStatus";
 
 @customElement('admin-customer-orders-view')
 export class AdminCustomerUserOrdersView extends View {
@@ -48,18 +50,6 @@ export class AdminCustomerUserOrdersView extends View {
                                 <div class="flex flex-col gap-l p-xs px-l pt-l overflow-auto"
                                      style="height: calc(100vh - 225px);">
                                     ${this.orders.map((order) => {
-                                        var expectedDate = '';
-                                        var isDelivered = false;
-                                        var isOutForDelivery = false;
-
-                                        if (order.trackingDetails.length > 0) {
-                                            order.trackingDetails.map((trackDetails) => {
-                                                expectedDate = expectedDate.length <= 0 ? trackDetails?.shipmentExpectedDate! : expectedDate;
-                                                isDelivered = trackDetails?.shipmentStatus === ShipmentStatus.DELIVERED;
-                                                isOutForDelivery = trackDetails?.shipmentStatus === ShipmentStatus.OUT_FOR_DELIVERY;
-                                            });
-                                        }
-
                                         return html`
                                             <div class="flex flex-col shadow-xs rounded-m">
                                                 <div class="header flex gap-l p-m border-b border-contrast-10  bg-contrast-5">
@@ -109,16 +99,16 @@ export class AdminCustomerUserOrdersView extends View {
                                                         return html`
                                                             <div
                                                                     class="flex gap-l ${index < order.items!.length - 1
-                                                                ? 'border-b border-contrast-10'
-                                                                : ''} pt-m pb-m"
+                                                                            ? 'border-b border-contrast-10'
+                                                                            : ''} pt-m pb-m"
                                                             >
                                                                 ${featuredImagePath && featuredImagePath.length > 0
-                                                                ? html`<img
+                                                                        ? html`<img
                                                                                 class="w-xl"
                                                                                 src="${'app_uploads/media/' + featuredImagePath.replace(/^.*[\\\/]/, '')}"
                                                                                 alt="${product.name}"
                                                                         />`
-                                                                : html`<img class="w-xl"
+                                                                        : html`<img class="w-xl"
                                                                                     src="/images/no-image.png"
                                                                                     alt="${product.name}"/>`}
                                                                 <div class="flex-1 flex flex-col">
@@ -127,7 +117,7 @@ export class AdminCustomerUserOrdersView extends View {
                                                                     <span>${product.sku}</span>
                                                                 </div>
                                                                 ${soItem!.refundedQuantity > 0
-                                                                ? html`
+                                                                        ? html`
                                                                             <div>
                                                                                 <div class="p-m bg-success-10 border border-success rounded-l">
                                                                                     <vaadin-icon
@@ -141,43 +131,56 @@ export class AdminCustomerUserOrdersView extends View {
                                                                                 </div>
                                                                             </div>
                                                                         `
-                                                                : html``}
+                                                                        : html``}
                                                             </div> `;
                                                     })}
                                                 </div>
-                                                ${order.orderStatus === SalesOrderStatus.SHIPPED || order.orderStatus === SalesOrderStatus.DELIVERED
-                                                        ? html`
+
+                                                ${order.packages && order.packages.length > 0 ?
+                                                        html`
                                                             <div class="p-m flex flex-col border-t border-contrast-10">
                                                                 <span class="uppercase mb-m">Dispatch Details</span>
-                                                                <div class="flex gap-l">
-                                                                    <div class="flex flex-col flex-1 uppercase">
-                                                                        <span>Dispatched On</span>
-                                                                        <span
-                                                                        ><strong
-                                                                        >${DateFormatter.formatDateFromStr(order.shippingDetails.shipmentDate!)}</strong
-                                                                        ></span
-                                                                        >
-                                                                    </div>
-                                                                    <div class="flex flex-col flex-1 uppercase">
-                                                                        <span>Carrier Name</span>
-                                                                        <span><strong>${order.shippingDetails.carrier?.name}</strong></span>
-                                                                    </div>
-                                                                    <div class="flex-1 flex flex-col uppercase text-right">
-                              <span
-                              ><a href="${order.shippingDetails.carrier?.trackingPageURL!}"
-                              >Tracking <strong># ${order.shippingDetails.trackingNo}</strong></a
-                              ></span
-                              >
+                                                                ${order.packages.map(orderPackage => {
+                                                                    if (!orderPackage || orderPackage.status === SalesOrderPackageStatus.PACKAGED) {
+                                                                        return '';
+                                                                    }
 
-                                                                        <div>
-                                                                            <vaadin-button theme="primary"
-                                                                                           @click=${() => this.printInvoice(order)}>
-                                                                                Print Invoice
-                                                                            </vaadin-button>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>`
+                                                                    return html`
+                                                                        <div class="flex gap-l">
+                                                                            <div class="flex flex-col flex-1 uppercase">
+                                                                                <span>Dispatched On</span>
+                                                                                <span
+                                                                                ><strong
+                                                                                >${DateFormatter.formatDateFromStr(orderPackage.shippingDetails.shipmentDate!)}</strong
+                                                                                ></span
+                                                                                >
+                                                                            </div>
+                                                                            <div class="flex flex-col flex-1 uppercase">
+                                                                                <span>Carrier Name</span>
+                                                                                <span><strong>${orderPackage.shippingDetails.carrier?.name}</strong></span>
+                                                                            </div>
+
+                                                                            <div class="flex-1 flex flex-col uppercase text-right">
+                                                                                ${orderPackage.shippingDetails.carrier?.hasTracking ? html`
+                                                                                    <span>
+                                                                                  <a href="${orderPackage.shippingDetails.carrier?.trackingPageURL!}">Tracking <strong># ${orderPackage.shippingDetails.trackingNo}</strong></a>
+                                                                              </span>` : html``}
+                                                                                <div>
+                                                                                    <vaadin-button theme="primary"
+                                                                                                   @click=${() => this.printInvoice(order)}>
+                                                                                        Print Invoice
+                                                                                    </vaadin-button>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>`;
+
+                                                                })}
+
+                                                            </div>` :
+                                                        html``}
+                                                ${order.orderStatus === SalesOrderStatus.SHIPPED || order.orderStatus === SalesOrderStatus.DELIVERED
+                                                        ? html`
+                                                        `
                                                         : html``}
 
                                                 <div class="tracking-details flex py-xl">
@@ -232,111 +235,132 @@ export class AdminCustomerUserOrdersView extends View {
                                                             ? html`
                                                                 <div
                                                                         class="order-tracking ${order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                            order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                    ? 'completed'
-                                                                    : ''} flex-1"
+                                                                        order.orderStatus === SalesOrderStatus.DELIVERED
+                                                                                ? 'completed'
+                                                                                : ''} flex-1"
                                                                 >
                                                                     <span class="is-complete"></span>
                                                                     <p>
                                                                         ${order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                            order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                    ? 'Shipped'
-                                                                    : 'Shipping Soon'}
+                                                                        order.orderStatus === SalesOrderStatus.DELIVERED
+                                                                                ? 'Shipped'
+                                                                                : 'Shipping Soon'}
                                                                         ${order.orderStatus === SalesOrderStatus.SHIPPED ||
-                                                            order.orderStatus === SalesOrderStatus.DELIVERED
-                                                                    ? html`<br/><span
-                                                                                >${format(
-                                                                            parseISO(order.shippingDetails.shipmentDate!),
-                                                                            'dd, MMM yyyy'
-                                                                    )}<br/>${format(parseISO(order.shippingDetails.shipmentDate!), 'p')}</span
-                                                                                >`
-                                                                    : ''}
+                                                                        order.orderStatus === SalesOrderStatus.DELIVERED
+                                                                                ? html`<br/>
+                                                                                ${order.packages && order.packages.length > 0 ?
+                                                                                        order.packages.map(orderPackage => {
+                                                                                            if (!orderPackage || orderPackage.status === SalesOrderPackageStatus.PACKAGED
+                                                                                            ) {
+                                                                                                return '';
+                                                                                            }
+
+                                                                                            return html`<span>${format(
+                                                                                                    parseISO(orderPackage.shippingDetails.shipmentDate!),
+                                                                                                    'dd, MMM yyyy'
+                                                                                            )}<br/>
+                                                                                    ${format(parseISO(orderPackage.shippingDetails.shipmentDate!), 'p')}</span>`;
+
+                                                                                        }) : html``}
+                                                                                `
+                                                                                : ''}
                                                                     </p>
                                                                 </div>`
                                                             : html``}
-                                                    ${order.trackingDetails.length > 0
-                                                            ? order.trackingDetails.map((trackDetails, index) => {
-                                                                if (!trackDetails) {
+
+                                                    ${order.packages && order.packages.length > 0 ?
+                                                            order.packages.map(orderPackage => {
+                                                                if (!orderPackage) {
                                                                     return '';
                                                                 }
 
-                                                                var lastItem = index == order.trackingDetails.length;
+                                                                if (orderPackage.trackingDetails.length > 0) {
+                                                                    return orderPackage.trackingDetails.map((trackDetails,
+                                                                                                             index) => {
 
-                                                                if (trackDetails.shipmentStatus === ShipmentStatus.BOOKED) {
-                                                                    return html``;
-                                                                }
+                                                                        if (!trackDetails) {
+                                                                            return '';
+                                                                        }
 
-                                                                if (trackDetails.shipmentStatus === ShipmentStatus.IN_TRANSIT) {
+                                                                        let lastItem = index == orderPackage.trackingDetails.length;
+                                                                        let expectedDate = '';
+                                                                        let isDelivered = false;
+                                                                        let isOutForDelivery = false;
+
+                                                                        expectedDate = expectedDate.length <= 0 ? trackDetails?.shipmentExpectedDate! : expectedDate;
+                                                                        isDelivered = trackDetails?.shipmentStatus === ShipmentStatus.DELIVERED;
+                                                                        isOutForDelivery = trackDetails?.shipmentStatus === ShipmentStatus.OUT_FOR_DELIVERY;
+
+
+                                                                        if (trackDetails.shipmentStatus === ShipmentStatus.BOOKED) {
+                                                                            return html``;
+                                                                        }
+
+                                                                        if (trackDetails.shipmentStatus === ShipmentStatus.IN_TRANSIT) {
+                                                                            return html`
+                                                                                <div
+                                                                                        class="order-tracking flex-1 ${!lastItem && !isOutForDelivery && !isDelivered
+                                                                                                ? 'processing current-status'
+                                                                                                : 'completed'}"
+                                                                                >
+                                                                                    <span class="is-complete"></span>
+                                                                                    <p>
+                                                                                        In Transit<br/><span
+                                                                                    >${format(
+                                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
+                                                                                            'dd, MMM yyyy'
+                                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
+                                                                                    >
+                                                                                    </p>
+                                                                                </div>`;
+                                                                        }
+
+                                                                        if (trackDetails.shipmentStatus === ShipmentStatus.OUT_FOR_DELIVERY) {
+                                                                            return html`
+                                                                                <div
+                                                                                        class="order-tracking flex-1 ${!lastItem && !isDelivered
+                                                                                                ? 'processing current-status'
+                                                                                                : 'completed'}"
+                                                                                >
+                                                                                    <span class="is-complete"></span>
+                                                                                    <p>
+                                                                                        Out For Delivery<br/><span
+                                                                                    >${format(
+                                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
+                                                                                            'dd, MMM yyyy'
+                                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
+                                                                                    >
+                                                                                    </p>
+                                                                                </div>`;
+                                                                        }
+
+                                                                        if (trackDetails.shipmentStatus === ShipmentStatus.DELIVERED) {
+                                                                            return html`
+                                                                                <div class="order-tracking completed flex-1">
+                                                                                    <span class="is-complete"></span>
+                                                                                    <p>
+                                                                                        Delivered<br/><span
+                                                                                    >${format(
+                                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
+                                                                                            'dd, MMM yyyy'
+                                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
+                                                                                    >
+                                                                                    </p>
+                                                                                </div>`;
+                                                                        }
+
+                                                                        return html``;
+                                                                    });
+                                                                } else {
                                                                     return html`
-                                                                        <div
-                                                                                class="order-tracking flex-1 ${!lastItem && !isOutForDelivery && !isDelivered
-                                                                            ? 'processing current-status'
-                                                                            : 'completed'}"
-                                                                        >
+                                                                        <div class="order-tracking flex-1">
                                                                             <span class="is-complete"></span>
                                                                             <p>
-                                                                                In Transit<br/><span
-                                                                            >${format(
-                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
-                                                                            'dd, MMM yyyy'
-                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
-                                                                            >
+                                                                                Shipped
                                                                             </p>
                                                                         </div>`;
                                                                 }
-
-                                                                if (trackDetails.shipmentStatus === ShipmentStatus.OUT_FOR_DELIVERY) {
-                                                                    return html`
-                                                                        <div
-                                                                                class="order-tracking flex-1 ${!lastItem && !isDelivered
-                                                                            ? 'processing current-status'
-                                                                            : 'completed'}"
-                                                                        >
-                                                                            <span class="is-complete"></span>
-                                                                            <p>
-                                                                                Out For Delivery<br/><span
-                                                                            >${format(
-                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
-                                                                            'dd, MMM yyyy'
-                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
-                                                                            >
-                                                                            </p>
-                                                                        </div>`;
-                                                                }
-
-                                                                if (trackDetails.shipmentStatus === ShipmentStatus.DELIVERED) {
-                                                                    return html`
-                                                                        <div class="order-tracking completed flex-1">
-                                                                            <span class="is-complete"></span>
-                                                                            <p>
-                                                                                Delivered<br/><span
-                                                                            >${format(
-                                                                            parseISO(trackDetails.shipmentLastUpdatedDate!),
-                                                                            'dd, MMM yyyy'
-                                                                    )}<br/>${format(parseISO(trackDetails.shipmentLastUpdatedDate!), 'p')}</span
-                                                                            >
-                                                                            </p>
-                                                                        </div>`;
-                                                                }
-
-                                                                return '';
-                                                            })
-                                                            : html``}
-                                                    ${!isDelivered &&
-                                                    order.orderStatus !== SalesOrderStatus.PAYMENT_FAILED &&
-                                                    order.trackingDetails.length > 0
-                                                            ? html`
-                                                                <div class="order-tracking flex-1">
-                                                                    <span class="is-complete"></span>
-                                                                    <p>
-                                                                        Estimated Delivery<br/><span
-                                                                    >${expectedDate.length > 0
-                                                                    ? format(parseISO(expectedDate), 'dd, MMM yyyy')
-                                                                    : 'NA'}</span
-                                                                    >
-                                                                    </p>
-                                                                </div>`
-                                                            : html``}
+                                                            }) : html``}
                                                 </div>
                                             </div>`;
                                     })}

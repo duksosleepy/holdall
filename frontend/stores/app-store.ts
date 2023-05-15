@@ -18,7 +18,6 @@ export class AppStore {
     location = '';
     currentViewTitle = '';
     popupDisplayed: PopupDisplayed | undefined = undefined;
-
     isSystemAdmin = false;
     isContributor = false;
     isEditor = false;
@@ -28,8 +27,6 @@ export class AppStore {
     currentUser: AppUser = {} as AppUser;
     currentCustomer: Customer = {} as Customer;
     wishlistItemCount = -1;
-    warehouseId: number = -1;
-
     private POP_UP_DISPLAYED_KEY = 'POP_UP_DISPLAYED';
 
     constructor() {

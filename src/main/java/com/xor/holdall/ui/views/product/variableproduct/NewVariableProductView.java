@@ -13,7 +13,6 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Label;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.BeanValidationBinder;
 import com.vaadin.flow.data.binder.Binder;
@@ -162,7 +161,7 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
         FormLayout productInfoForm = new FormLayout();
         productInfoForm.setResponsiveSteps(new ResponsiveStep("0", 1), new ResponsiveStep("500px", 2));
 
-        var descriptionLabel = UIUtils.createLabel(FontSize.S, TextColor.SECONDARY,"Description");
+        var descriptionLabel = UIUtils.createLabel(FontSize.S, TextColor.SECONDARY, "Description");
         descriptionLabel.addClassNames("mt-s");
 
         productInfoForm.add(name, 2);
@@ -263,7 +262,7 @@ public class NewVariableProductView extends Div implements HasNotifications, Has
 
                 }
 
-                result.add(new ProductVariation(editGroup, productVariationAttrItems, openingStocks));
+                result.add(new ProductVariation(editGroup, productVariationAttrItems, openingStocks, CommonUtils.generateUUID()));
             }
         }
 

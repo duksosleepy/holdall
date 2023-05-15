@@ -21,7 +21,7 @@ import java.util.Set;
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id", "salesRefundNo"}, defaultSortProperties = {
         "creationDate"}, defaultSortDirection = Sort.Direction.DESC)
 @JsonIgnoreProperties({"createdBy", "lastModifiedBy"})
-public class SalesRefund extends ApprovableEntity {
+public class SalesOrderRefund extends ApprovableEntity {
     private String salesRefundNo;
 
     @NotNull
@@ -32,7 +32,7 @@ public class SalesRefund extends ApprovableEntity {
     @NotEmpty(message = "Please add refund items")
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JoinColumn(name = "sales_refund_id")
-    private Set<SalesRefundItem> items;
+    private Set<SalesOrderRefundItem> items;
 
     @NotNull
     @Column(nullable = false)
@@ -57,11 +57,11 @@ public class SalesRefund extends ApprovableEntity {
         this.forOrder = forOrder;
     }
 
-    public Set<SalesRefundItem> getItems() {
+    public Set<SalesOrderRefundItem> getItems() {
         return items;
     }
 
-    public void setItems(Set<SalesRefundItem> items) {
+    public void setItems(Set<SalesOrderRefundItem> items) {
         this.items = items;
     }
 

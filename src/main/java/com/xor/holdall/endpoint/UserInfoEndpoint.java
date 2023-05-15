@@ -67,6 +67,10 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     @AnonymousAllowed
     public boolean isPasswordExpired(String username) {
         var user = repo.findByUsername(username);
+        if (Objects.isNull(user)) {
+            return false;
+        }
+
         var customer = customerRepo.findByUserAccountId(user.getId());
 
         if (customer != null) {

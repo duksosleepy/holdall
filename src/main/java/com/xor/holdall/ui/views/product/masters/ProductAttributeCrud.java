@@ -1,7 +1,9 @@
 package com.xor.holdall.ui.views.product.masters;
 
 import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
@@ -28,10 +30,13 @@ import java.util.Iterator;
         SystemUserDefaultRoles.STR_ROLE_VIEWER})
 public class ProductAttributeCrud extends AbstractEntityCrud<ProductAttribute> {
 
+    private final ProductAttributeRepository _repo;
+
     @Autowired
     public ProductAttributeCrud(ProductAttributeRepository repo, ProductAttributeItemRepository itemReo) {
         super(ProductAttribute.class, new Grid<>(), CrudFormBuilder.buildProductAttributeCrudEditor(itemReo),
                 FilterableCrudService.createService(repo));
+        this._repo = repo;
     }
 
     @Override
@@ -53,8 +58,25 @@ public class ProductAttributeCrud extends AbstractEntityCrud<ProductAttribute> {
             }
             return result.toString();
         }).setHeader("Items");
-
+        grid.addColumn(createFeaturedColumnRenderer()).setHeader("Show in filters");
     }
+
+    private ComponentRenderer<Checkbox, ProductAttribute> createFeaturedColumnRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       productAttribute) -> {
+            check.setValue(productAttribute.isShowOnUI());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    productAttribute.setShowOnUI(value);
+                    _repo.save(productAttribute);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
+    }
+
 
     @Override
     public boolean haveEditAccess() {

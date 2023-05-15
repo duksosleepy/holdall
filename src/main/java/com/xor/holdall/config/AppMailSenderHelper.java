@@ -5,6 +5,7 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.groundwork.utils.GWConstants;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.service.product.ProductGroupService;
@@ -114,7 +115,8 @@ public class AppMailSenderHelper implements HasLogger {
         }
     }
 
-    public void sendShipmentConfirmationEmail(SalesOrder order) {
+    public void sendShipmentConfirmationEmail(SalesOrderPackage orderPackage) {
+        var order = orderPackage.getForOrder();
         Customer customer = order.getCustomer();
         String mjmlContent = "";
         try {
@@ -123,8 +125,8 @@ public class AppMailSenderHelper implements HasLogger {
                     StandardCharsets.UTF_8);
             mjmlContent = mjmlContent.replace("{cutomer_name}", customer.getName());
             mjmlContent = mjmlContent.replace("{order_no}", order.getOrderNo());
-            mjmlContent = mjmlContent.replace("{shipment_carrier}", order.getShippingDetails().getCarrier().getName());
-            mjmlContent = mjmlContent.replace("{tracking_no}", order.getShippingDetails().getTrackingNo());
+            mjmlContent = mjmlContent.replace("{shipment_carrier}", orderPackage.getShippingDetails().getCarrier().getName());
+            mjmlContent = mjmlContent.replace("{tracking_no}", orderPackage.getShippingDetails().getTrackingNo());
             mjmlContent = mjmlContent.replace("{subtotal}",
                     CommonUtils.formatToINRCurreny(order.getOrderSubTotal(), true));
             mjmlContent = mjmlContent.replace("{order_total}",

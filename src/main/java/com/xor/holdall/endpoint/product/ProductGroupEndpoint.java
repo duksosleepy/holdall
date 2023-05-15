@@ -1,9 +1,13 @@
 package com.xor.holdall.endpoint.product;
 
+import com.google.common.collect.Lists;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.holdall.data.model.product.ProductGroup;
+import com.xor.holdall.data.model.product.ProductGroupAttributeInformation;
+import com.xor.holdall.data.model.product.ProductVariation;
+import com.xor.holdall.data.model.product.WarehouseOpeningStock;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItemType;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
@@ -21,6 +25,7 @@ import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.lang.NonNull;
 
+import javax.annotation.security.PermitAll;
 import javax.annotation.security.RolesAllowed;
 import java.util.*;
 
@@ -149,7 +154,7 @@ public class ProductGroupEndpoint extends AbstractEntityFilterableCrudEndpoint<P
             });
         }
 
-        return  result;
+        return result;
     }
 
     @AnonymousAllowed
@@ -162,5 +167,40 @@ public class ProductGroupEndpoint extends AbstractEntityFilterableCrudEndpoint<P
         }
 
         return EComAppUtils.convertGroupToMinData(foundGroup.getRelatedProducts(), inventoryTransactionRepository, safeWarehouseId);
+    }
+
+    @PermitAll
+    @Nonnull
+    public SortedSet<@Nonnull ProductVariation> getVariationsForAttributeItems(ProductGroup groupInfo, List<ProductGroupAttributeInformation> attributeInformation) {
+        SortedSet<ProductVariation> result = new TreeSet<>();
+
+        List<List<ProductAttributeItem>> allSelectedAttrItemsList = new ArrayList<>();
+        for (var selectedGI : attributeInformation) {
+            if (CollectionUtils.isNotEmpty(selectedGI.getSelectedAttributeItems())) {
+                allSelectedAttrItemsList.add(new ArrayList<>(selectedGI.getSelectedAttributeItems()));
+            }
+        }
+
+        if (CollectionUtils.isNotEmpty(allSelectedAttrItemsList)) {
+            List<List<ProductAttributeItem>> cartesianProduct = Lists.cartesianProduct(allSelectedAttrItemsList);
+            for (var productVariationAttrItems : cartesianProduct) {
+                var warehouses = CommonUtils.iterableToList(warehouseRepository.findAll());
+                Set<WarehouseOpeningStock> openingStocks = new HashSet<>();
+                if (CollectionUtils.isNotEmpty(warehouses)) {
+                    for (var warehouse :
+                            warehouses) {
+                        var warehouseOp = new WarehouseOpeningStock();
+                        warehouseOp.setWarehouse(warehouse);
+                        warehouseOp.setStock(0D);
+                        openingStocks.add(warehouseOp);
+                    }
+
+                }
+
+                result.add(new ProductVariation(groupInfo, productVariationAttrItems, openingStocks, CommonUtils.generateUUID()));
+            }
+        }
+
+        return result;
     }
 }

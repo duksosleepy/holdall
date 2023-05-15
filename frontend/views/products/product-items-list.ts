@@ -5,7 +5,7 @@ import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import './product-item-small';
-import {appStore} from "Frontend/stores/app-store";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('product-item-list')
 export class ProductItemList extends AnimationBase {
@@ -34,9 +34,9 @@ export class ProductItemList extends AnimationBase {
 
     async refreshProductsData() {
         if (this.type == this.NEW_ARRIVAL_TYPE) {
-            this.items = await ProductGroupEndpoint.getNewArrivals(appStore.warehouseId);
+            this.items = await ProductGroupEndpoint.getNewArrivals(warehouseStore.warehouseId);
         } else if (this.type == this.FEATURED_TYPE) {
-            this.items = await ProductGroupEndpoint.getFeaturedProducts(appStore.warehouseId);
+            this.items = await ProductGroupEndpoint.getFeaturedProducts(warehouseStore.warehouseId);
         }
     }
 

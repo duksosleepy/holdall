@@ -34,8 +34,10 @@ import ProductAttribute from "Frontend/generated/com/xor/holdall/data/model/prod
 import ProductAttributeItem from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItem";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import '@vaadin/details';
+import '@vaadin/accordion';
 import ProductGroupMinimalData
     from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('single-product-view')
 export class SingleProductPage extends AnimationBase implements BeforeEnterObserver, AfterEnterObserver {
@@ -47,12 +49,6 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
 
     @state()
     productId: number = -1;
-
-    @state()
-    showReviews: boolean = true;
-
-    @state()
-    showSizeGuide: boolean = false;
 
     @state()
     selectedQuantity: number = 1;
@@ -93,10 +89,11 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                         <product-image .product=${this.product}
                                        .productVariation=${this.selectedImageVariation}></product-image>
                     </div>
-                    <div class="product-data leading-m  flex-1">
-                        <div class="category-breadcrumb ">
-                            <span class="text-secondary text-s">${this.product.categoryStr}</span>
-                        </div>
+                    <div class="product-data leading-m flex-1">
+                        ${this.product.brand ? html`
+                            <div class="category-breadcrumb ">
+                                <span class="text-secondary text-m">${this.product.brand?.brandName}</span>
+                            </div>` : html``}
                         <h2 class="m-0 mb-s">${this.product.name}</h2>
                         <div class="flex flex-col mb-xl">
                             ${this.oldPriceRange != this.priceRange ? html`
@@ -256,63 +253,73 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                     </div>`}
                         <hr/>
                         <div class="my-l">
-                            <vaadin-details theme="filled">
-                                <h5 class="uppercase mb-0" slot="summary">
-                                    Product Details
-                                </h5>
-                                <span class="text-body text-m">${unsafeHTML(this.product.description)}</span>
-                            </vaadin-details>
+                            ${this.product.descriptions && this.product.descriptions.length > 0 ?
+                                    html`
+                                        <vaadin-accordion>
+                                            ${this.product.descriptions?.map(desc => {
+                                                return html`
+                                                    <vaadin-accordion-panel theme="filled">
+                                                        <h5 class="uppercase mb-0" slot="summary">
+                                                            ${desc?.title}
+                                                        </h5>
+                                                        <span class="text-body text-m">${unsafeHTML(desc?.description!)}</span>
+                                                    </vaadin-accordion-panel>`;
+                                            })}
+
+                                        </vaadin-accordion>` : ''}
                         </div>
                     </div>
                 </div>
             </div>
             <div class="px-xl">
-                <vaadin-tabs
-                        class="text-xl"
-                        @selected-changed=${(evt: CustomEvent) => {
-                            this.showReviews =
-                                    this.product.sizeGuide && this.product.sizeGuide!.length > 0
-                                            ? evt.detail.value === 1
-                                            : evt.detail.value === 0;
-                            this.showSizeGuide =
-                                    this.product.sizeGuide && this.product.sizeGuide!.length > 0 ? evt.detail.value === 0 : false;
-                        }}
-                >
-                    ${this.product.sizeGuide && this.product.sizeGuide!.length > 0
-                            ? html`
-                                <vaadin-tab>SIZE GUIDE</vaadin-tab>`
-                            : html``}
-                    <vaadin-tab>REVIEWS</vaadin-tab>
-                </vaadin-tabs>
-            </div>
-            <div class="bg-contrast-5 mx-xl border-b border-contrast-30">
-                <div class="container">
-                    <div class="${this.showSizeGuide ? '' : 'hidden'} size-guide-container p-l">
-                        <div class="flex flex-col">
-                            ${this.product.sizeGuide.map((media) => {
-                                if (!media) {
-                                    return html``;
-                                }
 
-                                return html`<img
-                                        src="${'app_uploads/media/' + media!.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                        alt="${this.product.name}"
-                                />`;
-                            })}
+                <vaadin-tabsheet>
+                    <vaadin-tabs slot="tabs"
+                                 class="text-xl">
+                        <vaadin-tab id="reviews-tab">Reviews</vaadin-tab>
+                        ${this.product.productFAQ && this.product.productFAQ.length > 0 ? html`
+                            <vaadin-tab id="faq-tab">FAQ's</vaadin-tab>` : html``}
+                    </vaadin-tabs>
+
+                    <div tab="reviews-tab" class="bg-contrast-5 border-b border-contrast-30">
+                        <div class="container">
+                            <div class="reviews-container p-l">
+                                <product-reviews .product=${this.product}></product-reviews>
+                            </div>
                         </div>
                     </div>
-                    <div class="${this.showReviews ? '' : 'hidden'} reviews-container p-l">
-                        <product-reviews .product=${this.product}></product-reviews>
-                    </div>
-                </div>
+
+                    ${this.product.productFAQ && this.product.productFAQ.length > 0 ?
+                            html`
+                                <div tab="faq-tab" class="">
+                                    <div class="container">
+                                        <vaadin-accordion>
+                                            ${this.product.productFAQ?.map(faq => {
+                                                return html`
+                                                    <vaadin-accordion-panel theme="filled">
+                                                        <h5 class="uppercase mb-0" slot="summary">
+                                                            ${faq?.question}
+                                                        </h5>
+                                                        <span class="text-body text-m">${unsafeHTML(faq?.answer!)}</span>
+                                                    </vaadin-accordion-panel>`;
+                                            })}
+
+                                        </vaadin-accordion>
+                                    </div>
+                                </div>
+                            ` : html``}
+                </vaadin-tabsheet>
+
+
             </div>
+
             <div class="container featured-products">
                 <div class="flex flex-col my-xl">
                     <h4 class="border-b border-contrast-50 pb-m uppercase">You may be interested in...</h4>
                     ${this.relatedGroups && this.relatedGroups.length > 0 ? html`
                         <product-item-list .items=${this.relatedGroups}></product-item-list>` : html`
                         <product-item-list .type=${'FEATURED_TYPE'}></product-item-list>`}
-                    
+
                 </div>
             </div>
         `;
@@ -351,12 +358,12 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
             return;
         }
         if (customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity)) {
-            this.selectedQuantity = 0;
+            this.selectedQuantity = 1;
         }
     }
 
     async loadProduct() {
-        this.product = await ProductGroupEndpoint.getProductFullInfo(this.productId, appStore.warehouseId);
+        this.product = await ProductGroupEndpoint.getProductFullInfo(this.productId, warehouseStore.warehouseId);
         this.variations = this.product.variations;
         this.hasVariations = ProductUtils.hasVariations(this.product);
         this.stockAvailable = ProductUtils.hasStock(this.product);
@@ -365,7 +372,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         if (this.product.variations.length <= 0 && this.product.price.oldPrice && (this.product.price.oldPrice != this.product.price.price)) {
             this.amountSaved = CommonUIUtils.formatToCurrency(this.product.price.oldPrice - this.product.price.price);
         }
-        this.relatedGroups = await ProductGroupEndpoint.getRelatedProductsById(this.productId, appStore.warehouseId);
+        this.relatedGroups = await ProductGroupEndpoint.getRelatedProductsById(this.productId, warehouseStore.warehouseId);
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {

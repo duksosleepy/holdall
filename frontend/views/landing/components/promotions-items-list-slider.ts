@@ -16,11 +16,9 @@ export class PromotionsItemListSlider extends AnimationBase {
 
     @query('#slider-container')
     sliderContainer: any;
-
-    private slider: any = undefined;
-
     @state()
     promotions: PromotionalCoupon[] = [];
+    private slider: any = undefined;
 
     render() {
         if (this.loadingData) {
@@ -91,7 +89,7 @@ export class PromotionsItemListSlider extends AnimationBase {
                     1024: {
                         slidesPerView: 2,
                     },
-                    425: {
+                    300: {
                         slidesPerView: 1,
                     },
                     768: {

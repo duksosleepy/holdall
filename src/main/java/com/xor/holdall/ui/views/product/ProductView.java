@@ -29,7 +29,6 @@ import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.service.product.ProductService;
-import com.xor.holdall.ui.views.product.variableproduct.NewVariableProductView;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
@@ -61,7 +60,6 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
     private TreeGrid<Product> grid;
     private Button toggleAllButton;
     private Button newSimpleProductButton;
-    private Button newVariableProductButton;
     private TextField searchField;
     private MultiSelectComboBox<ProductCategory> categoryFilter;
     private boolean outOfStock;
@@ -111,16 +109,14 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         categoryFilter.addValueChangeListener(event -> search());
 
         toggleAllButton = UIUtils.createPrimaryButton("Toggle All", VaadinIcon.TREE_TABLE);
-        newSimpleProductButton = UIUtils.createPrimaryButton("New Simple Product", VaadinIcon.PLUS);
-        newVariableProductButton = UIUtils.createPrimaryButton("New Variable Product", VaadinIcon.PLUS);
+        newSimpleProductButton = UIUtils.createPrimaryButton("New Product", VaadinIcon.PLUS);
 
         toggleAllButton.addClickListener(evt -> this.toggleAll());
-        newSimpleProductButton.addClickListener(evt -> UI.getCurrent().navigate(NewSimpleProductView.class));
-        newVariableProductButton.addClickListener(evt -> UI.getCurrent().navigate(NewVariableProductView.class));
+        newSimpleProductButton.addClickListener(evt -> UI.getCurrent().navigate(ProductEditor.class));
 
         topBar.setSpacing(Right.M);
         topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
-        topBar.add(searchField, categoryFilter, toggleAllButton, newSimpleProductButton, newVariableProductButton);
+        topBar.add(searchField, categoryFilter, toggleAllButton, newSimpleProductButton);
         topBar.setFlexGrow(1, searchField);
         topBar.setFlexGrow(1, categoryFilter);
 

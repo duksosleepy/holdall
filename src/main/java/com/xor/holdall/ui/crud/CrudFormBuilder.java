@@ -8,6 +8,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.*;
 import com.vaadin.flow.data.binder.BeanValidationBinder;
+import com.vaadin.flow.data.binder.ValidationResult;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.holdall.data.model.faq.Question;
 import com.xor.holdall.data.model.homepage.CheckoutPageConditions;
@@ -36,7 +37,6 @@ import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.ui.utils.css.FontSize;
-import com.xor.vaadinstarter.ui.utils.css.TextColor;
 import org.vaadin.addons.tatu.ColorPicker;
 
 import java.util.HashSet;
@@ -140,6 +140,13 @@ public class CrudFormBuilder {
         binder.bind(category, "category");
         binder.bind(uiOrder, "uiOrder");
         binder.bind(parentCategory, "parentCategory");
+        binder.forMemberField(parentCategory).withValidator((productCategory, context) -> {
+            var parentCat = parentCategory.getValue();
+            if (Objects.nonNull(parentCat) && Objects.nonNull(productCategory) && Objects.equals(parentCat.getId(), productCategory.getId())) {
+                return ValidationResult.error("Please select valid parent category");
+            }
+            return ValidationResult.ok();
+        }).bind("parentCategory");
         binder.bind(catImage, "catImage");
 
         form.getElement().getStyle().set("padding", "20px");
@@ -147,7 +154,16 @@ public class CrudFormBuilder {
         return new BinderCrudEntityEditor<ProductCategory>(binder, form) {
             @Override
             public boolean isValid() {
-                return binder.validate().isOk();
+                var valid = binder.validate().isOk();
+                var bean = binder.getBean();
+
+                if (Objects.nonNull(bean) && Objects.nonNull(bean.getParentCategory())) {
+                    if (Objects.equals(bean.getParentCategory().getId(), bean.getId())) {
+                        return false;
+                    }
+                }
+
+                return valid;
             }
         };
     }
@@ -194,7 +210,7 @@ public class CrudFormBuilder {
 
         TextField addressLine1 = new TextField("Address Line 1");
         TextField addressLine2 = new TextField("Address Line 2");
-        TextField landMark = new TextField("Landmark");
+        TextField landMark = new TextField("City");
 
         ComboBox<PostalWard> ward = new ComboBox<>("Select Ward");
         ward.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(wardRepository));

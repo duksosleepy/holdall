@@ -2,6 +2,7 @@ import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
 import {AdminSalesOrderEndpoint} from "Frontend/generated/endpoints";
 import SalesExchangeReturn from "Frontend/generated/com/xor/holdall/data/model/saleexchange/SalesExchangeReturn";
+import SalesOrderPackage from "Frontend/generated/com/xor/holdall/data/model/salespackage/SalesOrderPackage";
 
 
 export class OrderUtils {
@@ -33,12 +34,12 @@ export class OrderUtils {
         return cartDiscount;
     }
 
-    public static printPackagingSlip(order: SalesOrder) {
-        if (order.packagingSlipPath && order.packagingSlipPath.length > 0) {
-            let url = '/app_uploads/packaging_slips/' + order.packagingSlipPath.replace(/^.*[\\\/]/, '');
+    public static printPackagingSlip(salesOrderPackage: SalesOrderPackage) {
+        if (salesOrderPackage.packagingSlipPath && salesOrderPackage.packagingSlipPath.length > 0) {
+            let url = '/app_uploads/packaging_slips/' + salesOrderPackage.packagingSlipPath.replace(/^.*[\\\/]/, '');
             window.open(url, '_blank')!.focus();
         } else {
-            let path = AdminSalesOrderEndpoint.pullPackagingSlipForOrder(order.id);
+            let path = AdminSalesOrderEndpoint.pullPackagingSlipForPackageId(salesOrderPackage.id);
             path.then((value) => {
                 let url = '/app_uploads/packaging_slips/' + value.replace(/^.*[\\\/]/, '');
                 window.open(url, '_blank')!.focus();

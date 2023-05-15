@@ -6,9 +6,9 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
+import dev.hilla.Nonnull;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.annotation.Nonnull;
 import javax.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,9 +20,11 @@ import java.util.Set;
         "name"})
 public class ProductVariation extends Product implements Comparable<ProductVariation> {
 
+
+    @Nonnull
     @ManyToMany
     @JoinTable(name = "product_attribute_items")
-    private List<ProductAttributeItem> attributeItems = new ArrayList<>();
+    private List<@Nonnull ProductAttributeItem> attributeItems = new ArrayList<>();
 
     @JsonBackReference("variation_product")
     @ManyToOne
@@ -33,11 +35,14 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
     @Transient
     private String parentSKU = "";
 
+    @Transient
+    private String tempId = "";
+
     public ProductVariation() {
     }
 
     public ProductVariation(ProductGroup parent,
-                            List<ProductAttributeItem> attributeItems, Set<WarehouseOpeningStock> openingStocks) {
+                            List<ProductAttributeItem> attributeItems, Set<WarehouseOpeningStock> openingStocks, String tempId) {
         StringBuilder name = new StringBuilder(parent.getName());
         StringBuilder sku = new StringBuilder(parent.getSku());
         for (ProductAttributeItem productAttributeItem : attributeItems) {
@@ -45,6 +50,7 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
             sku.append("-").append(productAttributeItem.getName());
         }
 
+        this.tempId = tempId;
         this.setName(name.toString());
         this.attributeItems.addAll(attributeItems);
 
@@ -81,6 +87,14 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
 
     public void setParentSKU(String parentSKU) {
         this.parentSKU = parentSKU;
+    }
+
+    public String getTempId() {
+        return tempId;
+    }
+
+    public void setTempId(String tempId) {
+        this.tempId = tempId;
     }
 
     @Override

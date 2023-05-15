@@ -11,11 +11,13 @@ import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderItem;
 import com.xor.holdall.data.model.salesorder.SalesOrderRefundStatus;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.service.salesorder.SalesOrderFilters;
 import com.xor.holdall.data.service.user.customer.CustomerFilters;
 import com.xor.holdall.data.service.user.customer.CustomerService;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import com.xor.vaadinstarter.vsworker.VSWorker;
 import com.xor.vaadinstarter.vsworker.VSWorkerTask;
@@ -142,7 +144,10 @@ public class ReportExcelWriter extends VSWorker {
             for (SalesOrder salesOrder : result) {
                 Set<SalesOrderItem> soItems = salesOrder.getItems();
                 var refundTax = salesOrder.calculateTotalRefundTax();
-                var orderTotal = salesOrder.getTotalAmount() - salesOrder.getRefundedAmount();
+                var orderTotal = salesOrder.getTotalAmount() -
+                        EComAppUtils.calculateSalesOrderPaymentTotalRefundedAmount(salesOrder) -
+                        EComAppUtils.calculateSalesOrderCreditTotalRefundedAmount(salesOrder);
+
                 var totalTax = (salesOrder.getTotalTax() - refundTax);
 
                 boolean addedOrderTotal = false;
@@ -157,7 +162,7 @@ public class ReportExcelWriter extends VSWorker {
                     Double discountAmount = item.getPrice() * (item.getDiscount() / 100);
                     Double sellingRate = (item.getPrice() - discountAmount);
                     Double totalSellingAmount = sellingRate * finalQuantity;
-                    Double totalFinolexAmount = discountAmount * finalQuantity;
+                    Double totalDiscountAmount = discountAmount * finalQuantity;
 
                     Double tax = (item.getTax());
 
@@ -175,9 +180,14 @@ public class ReportExcelWriter extends VSWorker {
                     String shipmentTrackingNo = "NA";
                     if (salesOrder.getOrderStatus() == SalesOrderStatus.SHIPPED
                             || salesOrder.getOrderStatus() == SalesOrderStatus.DELIVERED) {
-                        shipmentCarrier = salesOrder.getShippingDetails().getCarrier().getName();
-                        shipmentDate = FormattingUtils.getFullDate(salesOrder.getShippingDetails().getShipmentDate());
-                        shipmentTrackingNo = salesOrder.getShippingDetails().getTrackingNo();
+
+                        for (SalesOrderPackage salesOrderPackage : salesOrder.getPackages()) {
+                            if (Objects.nonNull(salesOrderPackage.getShippingDetails())) {
+                                shipmentCarrier = salesOrderPackage.getShippingDetails().getCarrier().getName() + ", ";
+                                shipmentDate = FormattingUtils.getFullDate(salesOrderPackage.getShippingDetails().getShipmentDate()) + ", ";
+                                shipmentTrackingNo = salesOrderPackage.getShippingDetails().getTrackingNo() + ", ";
+                            }
+                        }
                     }
 
                     Double totalIGST = totalSellingAmount * (iGST / 100);
@@ -196,18 +206,18 @@ public class ReportExcelWriter extends VSWorker {
                             ? (salesOrder.getCustomer()).getParentBusiness().getTradeName()
                             : "NA";
 
-                    String status = (salesOrder.isCompleted()
-                            && CalendarConverter.localDateToLocalDateTime(filterEndDate.plusDays(1))
-                            .isBefore(salesOrder.getShippingDetails().getShipmentDate()))
+                    var firstPackage = salesOrder.getPackages().stream().findFirst().orElse(null);
+                    var firstPackageShipmentDate = Objects.nonNull(firstPackage) ? firstPackage.getShippingDetails().getShipmentDate() : null;
+
+                    String status = (salesOrder.isCompleted() && Objects.nonNull(firstPackageShipmentDate)
+                            && CalendarConverter.localDateToLocalDateTime(filterEndDate.plusDays(1)).isBefore(firstPackageShipmentDate))
                             ? (Objects.nonNull(salesOrder.getInvoiceDate())
                             && filterEndDate.plusDays(1).isBefore(salesOrder.getInvoiceDate()))
                             ? SalesOrderStatus.READY_FOR_DISPATCH.getDisplayName()
                             : SalesOrderStatus.PROCESSING.getDisplayName()
                             : salesOrder.getOrderStatus().getDisplayName();
 
-                    String salesOrderNo = StringUtils.isNotBlank(salesOrder.getExternalSalesOrderNumber())
-                            ? salesOrder.getExternalSalesOrderNumber()
-                            : "NA";
+                    String salesOrderNo = "NA";
 
                     String invoiceNo = StringUtils.isNotBlank(salesOrder.getInvoiceNumber())
                             ? salesOrder.getInvoiceNumber()
@@ -235,7 +245,7 @@ public class ReportExcelWriter extends VSWorker {
                     writeValueDouble(wb, totalSellingAmount, currentRow,
                             cellIndex++, cellStyle);
                     writeValueDouble(wb, discountAmount, currentRow, cellIndex++, cellStyle);
-                    writeValueDouble(wb, totalFinolexAmount, currentRow, cellIndex++, cellStyle);
+                    writeValueDouble(wb, totalDiscountAmount, currentRow, cellIndex++, cellStyle);
                     writeValueDouble(wb, tax, currentRow, cellIndex++, cellStyle);
                     writeValueDouble(wb, totalIGST, currentRow, cellIndex++, cellStyle);
 

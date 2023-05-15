@@ -73,6 +73,9 @@ public class AppConstants {
     public static final String PAGE_VENDOR_MASTER = "vendor-master";
     public static final String TITLE_VENDOR_MASTER = "Vendor Management";
 
+    public static final String PAGE_SALES_RETURN_REASON_MASTER = "sales-return-reason-master";
+    public static final String TITLE_SALES_RETURN_REASON_MASTER = "Sales Return Reason Management";
+
     /********* Masters **********/
 
     public static final String PAGE_COMPANY_ACCOUNT_BUSINESS_VIEW = "company-account-business-management";
@@ -126,8 +129,6 @@ public class AppConstants {
     public static final Double MIN_EXCHANGE_AMOUNT_PAYMNET_THRESHOLD = 0d;
     public static final Double SHIPPING_TAX = 0D;
     public static String GST_API_ENDPOINT = "https://appyflow.in/api/verifyGST?key_secret=PMmO7qyMKDdgaSQShxXSHJvqwcf2&gstNo=";
-
-    public static String RETURN_REASON_DAMAGED = "Damaged products";
 
     private AppConstants() {
     }

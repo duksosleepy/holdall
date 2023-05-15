@@ -28,6 +28,10 @@ public class ApplicationSettings extends AuditableEntity {
 
     private String defaultDescriptionTitle = "Product Description";
 
+    private boolean showSystemGeneratedNewArrivalsProductSlider = false;
+    private boolean showSystemGeneratedTopSellingProductSlider = false;
+    private boolean showFeaturedProductSlider = false;
+
     @Nullable
     public ProductUnit getDefaultUnit() {
         return defaultUnit;
@@ -52,5 +56,29 @@ public class ApplicationSettings extends AuditableEntity {
 
     public void setDefaultDescriptionTitle(String defaultDescriptionTitle) {
         this.defaultDescriptionTitle = defaultDescriptionTitle;
+    }
+
+    public boolean isShowSystemGeneratedNewArrivalsProductSlider() {
+        return showSystemGeneratedNewArrivalsProductSlider;
+    }
+
+    public void setShowSystemGeneratedNewArrivalsProductSlider(boolean showSystemGeneratedNewArrivalsProductSlider) {
+        this.showSystemGeneratedNewArrivalsProductSlider = showSystemGeneratedNewArrivalsProductSlider;
+    }
+
+    public boolean isShowSystemGeneratedTopSellingProductSlider() {
+        return showSystemGeneratedTopSellingProductSlider;
+    }
+
+    public void setShowSystemGeneratedTopSellingProductSlider(boolean showSystemGeneratedTopSellingProductSlider) {
+        this.showSystemGeneratedTopSellingProductSlider = showSystemGeneratedTopSellingProductSlider;
+    }
+
+    public boolean isShowFeaturedProductSlider() {
+        return showFeaturedProductSlider;
+    }
+
+    public void setShowFeaturedProductSlider(boolean showFeaturedProductSlider) {
+        this.showFeaturedProductSlider = showFeaturedProductSlider;
     }
 }

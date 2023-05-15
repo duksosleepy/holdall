@@ -1,13 +1,12 @@
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
-import Swiper, {Autoplay, Navigation} from 'swiper';
+import Swiper, {Autoplay} from 'swiper';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import BlogData from "Frontend/generated/com/xor/holdall/data/model/blog/BlogData";
 import {BlogEndpoint} from "Frontend/generated/endpoints";
-import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {DateFormatter} from "Frontend/utils/date-formatter";
 
 @customElement('blog-item-list-slider')
@@ -17,11 +16,9 @@ export class BlogItemListSlider extends AnimationBase {
 
     @query('#slider-container')
     sliderContainer: any;
-
-    private slider: any = undefined;
-
     @state()
     allBlogData: BlogData[] = [];
+    private slider: any = undefined;
 
     render() {
         if (this.loadingData) {
@@ -54,7 +51,7 @@ export class BlogItemListSlider extends AnimationBase {
                                         <span class="text-body">By: ${blogData.authorName}</span>
                                         ${blogData.creationDate ? html`<span
                                                 class="text-secondary">${DateFormatter.formatDateFromStr(blogData.creationDate!)}</span>` : ''}
-                                        
+
                                     </div>
                                 </div>
                             </div>`;
@@ -94,7 +91,7 @@ export class BlogItemListSlider extends AnimationBase {
                     768: {
                         slidesPerView: 2,
                     },
-                    425: {
+                    300: {
                         slidesPerView: 1,
                     }
                 },

@@ -122,11 +122,11 @@ public interface SalesOrderRepository extends GWPagingSortingAndSearchRepo<Sales
                                              LocalDate startDate, LocalDate endDate,
                                              List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query("select sum(so.orderSubTotal - so.totalDiscount - so.refundedAmount) from SalesOrder so where so.billingAddress.ward in (?1) and so.orderDate between ?2 and ?3 and so.orderStatus in (?4) and so.warehouse in (?5) order by so.creationDate DESC")
+    @Query("select sum(so.orderSubTotal - so.totalDiscount - ((select totalRefundAmount from SalesOrderRefund sorf where sorf.forOrder.id = so.id) + (select totalReturnAmount from SalesReturn sor where sor.forOrder.id = so.id))) from SalesOrder so where so.billingAddress.ward in (?1) and so.orderDate between ?2 and ?3 and so.orderStatus in (?4) and so.warehouse in (?5) order by so.creationDate DESC")
     public Double getTotalSubTotalByState(List<PostalWard> wards, LocalDate startDate, LocalDate endDate,
                                           List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query(value = "select so.customer as customer, sum(so.totalAmount- so.refundedAmount) as total from SalesOrder so where so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) group by so.customer order by sum(so.totalAmount) desc")
+    @Query(value = "select so.customer as customer, sum(so.totalAmount - ((select totalRefundAmount from SalesOrderRefund sorf where sorf.forOrder.id = so.id) + (select totalReturnAmount from SalesReturn sor where sor.forOrder.id = so.id))) as total from SalesOrder so where so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) group by so.customer order by sum(so.totalAmount) desc")
     public List<TopCustomerDataProjection> getTopCustomerIdsByDate(LocalDate startDate, LocalDate endDate,
                                                                    List<SalesOrderStatus> status, List<Warehouse> warehouses, Pageable pageable);
 

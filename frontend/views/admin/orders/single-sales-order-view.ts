@@ -21,7 +21,6 @@ import SOShippingDetailsModel from 'Frontend/generated/com/xor/holdall/data/mode
 import DispatchCarrier from 'Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
-import {format} from 'date-fns';
 import {DialogOpenedChangedEvent} from '@vaadin/dialog';
 import {OrderUtils} from "Frontend/utils/order-utils";
 import {appStore} from "Frontend/stores/app-store";
@@ -38,13 +37,9 @@ export class SingleSalesOrderView extends View {
 
     private static READY_FOR_DISPATCH: string = 'Ready for Dispatch ';
     private static ADD_ORDER_PAYMENT: string = 'Add payment ';
-    private static ADD_SHIPPING_DETAILS: string = 'Add Shipping Details';
-    private static EDIT_SHIPPING_DETAILS: string = 'Edit Shipping Details';
-    private static PRINT_PACKAGING_SLIP: string = 'Packaging Slip';
     private static INVOICE_PRINT_ITEM: string = 'Print';
     private static INVOICE_PULL_ITEM: string = 'Pull';
-    private static INVOICE_EMAIL_ITEM: string = 'Email to customer';
-    private static CREATE_EXCHAGE: string = 'Create Exchage';
+    private static CREATE_EXCHANGE: string = 'Create Exchange';
     private static PAYMENT_LINK_EMAIL: string = 'Email';
     private static PAYMENT_LINK_OPEN: string = 'Open';
     private static PAYMENT_LINK_COPY: string = 'Copy';
@@ -124,28 +119,20 @@ export class SingleSalesOrderView extends View {
             this.order.orderStatus == SalesOrderStatus.SHIPPED ||
             this.order.orderStatus == SalesOrderStatus.DELIVERED
         ) {
-            items.push({text: SingleSalesOrderView.PRINT_PACKAGING_SLIP});
             if (this.order.orderStatus)
                 items.push({
                     text: 'Invoice',
                     children: [
                         {text: SingleSalesOrderView.INVOICE_PRINT_ITEM},
-                        {text: SingleSalesOrderView.INVOICE_EMAIL_ITEM},
                         {text: SingleSalesOrderView.INVOICE_PULL_ITEM},
                     ],
                 });
 
-            if (this.order.orderStatus == SalesOrderStatus.READY_FOR_DISPATCH) {
-                items.push({text: SingleSalesOrderView.ADD_SHIPPING_DETAILS});
-            } else if (
+            if (
                 this.order.orderStatus == SalesOrderStatus.SHIPPED ||
                 this.order.orderStatus == SalesOrderStatus.DELIVERED
             ) {
-                if (this.order.orderStatus == SalesOrderStatus.SHIPPED) {
-                    items.push({text: SingleSalesOrderView.EDIT_SHIPPING_DETAILS});
-                }
-
-                items.push({text: SingleSalesOrderView.CREATE_EXCHAGE});
+                items.push({text: SingleSalesOrderView.CREATE_EXCHANGE});
             }
         }
 
@@ -222,66 +209,6 @@ export class SingleSalesOrderView extends View {
                                         .componentTopGap=${this.salesReturn ? '257px' : '213px'}
                                 ></sales-order-view-component>`
                             : html``}
-            ${this.dispatchCarriers && this.dispatchCarriers.length > 0
-                    ? html`
-                        <vaadin-dialog
-                                aria-label="Shipping Details"
-                                .opened="${this.showShippingDetails}"
-                                @opened-changed="${(e: CustomEvent) => {
-                                    this.showShippingDetails = e.detail.value;
-                                    if (!this.showShippingDetails) {
-                                        this.shippingDetailsBinder.clear();
-                                    }
-                                }}"
-                                ${dialogRenderer(
-                                        () => html`
-                                            <vaadin-vertical-layout
-                                                    style="align-items: stretch; width: 18rem; max-width: 100%;">
-                                                <h2 style="margin-top: 0;">Dispatch Details</h2>
-                                                <vaadin-combo-box
-                                                        label="Carrier Name"
-                                                        .items="${this.dispatchCarriers}"
-                                                        .itemIdPath=${'id'}
-                                                        .itemLabelPath=${'name'}
-                                                        ${field(this.shippingDetailsBinder.model.carrier)}
-                                                ></vaadin-combo-box>
-                                                <vaadin-text-field
-                                                        label="Tracking No."
-                                                        ${field(this.shippingDetailsBinder.model.trackingNo)}
-                                                ></vaadin-text-field>
-                                                <vaadin-date-time-picker
-                                                        label="Shipment date"
-                                                        ${field(this.shippingDetailsBinder.model.shipmentDate)}
-                                                        .value=${format(Date.now(), "yyyy-MM-dd'T'HH:mm")}
-                                                        .max=${format(Date.now(), "yyyy-MM-dd'T'HH:mm")}
-                                                        readonly
-                                                >
-                                                </vaadin-date-time-picker>
-                                                <vaadin-text-field label="Notes"
-                                                                   ${field(this.shippingDetailsBinder.model.notes)}></vaadin-text-field>
-                                            </vaadin-vertical-layout>
-                                        `,
-                                        []
-                                )}
-                                ${dialogFooterRenderer(
-                                        () => html`
-                                            <div class="flex justify-between w-full">
-                                                <vaadin-button theme="tertiary"
-                                                               @click="${() => (this.showShippingDetails = false)}"
-                                                >Cancel
-                                                </vaadin-button
-                                                >
-                                                <vaadin-button theme="primary"
-                                                               @click="${() => this.saveShippingDetails()}">
-                                                    Save
-                                                </vaadin-button>
-                                            </div>
-                                        `,
-                                        []
-                                )}
-                        ></vaadin-dialog>`
-                    : html``}
-
             <vaadin-dialog
                     header-title="${`Mark as ready for dispatch?`}"
                     .opened="${this.showReadyForDispatchConfirmation}"
@@ -395,18 +322,11 @@ export class SingleSalesOrderView extends View {
             case SingleSalesOrderView.READY_FOR_DISPATCH:
                 this.initMarkAsreadyForDispatch();
                 break;
-            case SingleSalesOrderView.CREATE_EXCHAGE:
-                this.exchageOrder();
-                break;
-            case SingleSalesOrderView.EDIT_SHIPPING_DETAILS:
-            case SingleSalesOrderView.ADD_SHIPPING_DETAILS:
-                this.editShippingDetails();
+            case SingleSalesOrderView.CREATE_EXCHANGE:
+                this.exchangeOrder();
                 break;
             case SingleSalesOrderView.INVOICE_PRINT_ITEM:
                 this.printInvoice();
-                break;
-            case SingleSalesOrderView.INVOICE_EMAIL_ITEM:
-                this.sendInvoiceMail();
                 break;
             case SingleSalesOrderView.INVOICE_PULL_ITEM:
                 this.pullInvoice();
@@ -419,9 +339,6 @@ export class SingleSalesOrderView extends View {
                 break;
             case SingleSalesOrderView.PAYMENT_LINK_OPEN:
                 this.openPaymentLink();
-                break;
-            case SingleSalesOrderView.PRINT_PACKAGING_SLIP:
-                OrderUtils.printPackagingSlip(this.order);
                 break;
         }
     }
@@ -480,43 +397,7 @@ export class SingleSalesOrderView extends View {
         });
     }
 
-    initShippingDetails() {
-        if (!this.dispatchCarriers || this.dispatchCarriers.length <= 0) {
-            AppNotification.showError('Please add dispatch carrieres!');
-            return;
-        }
-        this.showShippingDetails = true;
-    }
-
-    editShippingDetails() {
-        this.shippingDetailsBinder.read(this.order.shippingDetails);
-        this.showShippingDetails = true;
-    }
-
-    async saveShippingDetails() {
-        if (this.savingShippingDetails) {
-            return;
-        }
-
-        var validate = await this.shippingDetailsBinder.validate();
-        if (validate.length > 0) {
-            return;
-        }
-
-        this.savingShippingDetails = true;
-        const shippingDetails = this.shippingDetailsBinder.value;
-        const result = await AdminSalesOrderEndpoint.addShippingDetails(shippingDetails, this.order.id!);
-
-        if (result) {
-            AppNotification.showSuccess('Details sucessfully updated!');
-            this.loadOrder();
-            this.showShippingDetails = false;
-        }
-
-        this.savingShippingDetails = false;
-    }
-
-    exchageOrder() {
+    exchangeOrder() {
         Router.go('/secured/new-exchage-order-view/' + this.order.id);
     }
 

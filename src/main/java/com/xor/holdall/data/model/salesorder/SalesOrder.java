@@ -1,7 +1,6 @@
 package com.xor.holdall.data.model.salesorder;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
@@ -9,7 +8,6 @@ import com.xor.groundwork.commons.utils.FormattingUtils;
 import com.xor.groundwork.config.AppTimeZoneConfig;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
 import com.xor.groundwork.domain.model.user.AppUser;
-import com.xor.groundwork.springboot.rest.JsonDataView;
 import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.LogEntry;
 import com.xor.holdall.data.model.postal.PostalAddress;
@@ -18,7 +16,7 @@ import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderPaymentStatus;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
-import com.xor.holdall.data.model.salesorder.trackingdetails.SalesOrderTrackingDetails;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.utils.UIInfoMessages;
@@ -34,7 +32,9 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @SoftDeleteAndFetch
@@ -53,22 +53,17 @@ public class SalesOrder extends ApprovableEntity {
 
     @Nullable
     @ManyToOne(fetch = FetchType.EAGER)
-    @JsonView({JsonDataView.CompleteData.class})
     protected AppUser lastModifiedBy;
 
     @Nullable
     @LastModifiedDate
-    @JsonView({JsonDataView.CompleteData.class})
     protected LocalDateTime lastModifiedDate = LocalDateTime.now(AppTimeZoneConfig.DEFAULT_TIME_ZONE_ID);
 
     private String orderNo;
 
-    private String externalSalesOrderNumber = "";
-
     @NotNull
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "so_customer_id")
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Customer customer;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -82,7 +77,6 @@ public class SalesOrder extends ApprovableEntity {
 
     @NotNull
     @Column(nullable = false)
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private LocalDate orderDate = LocalDate.now();
 
     @OneToOne(cascade = CascadeType.ALL)
@@ -94,32 +88,27 @@ public class SalesOrder extends ApprovableEntity {
     @JoinColumn(name = "shipping_address_id")
     private PostalAddress shippingAddress;
 
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
+    private SalesOrderShippingMethod shippingMethod;
+
     private Double orderSubTotal;
 
-    @JsonView({JsonDataView.CompleteData.class})
     private Double totalShipping;
 
-    @JsonView({JsonDataView.CompleteData.class})
     private Double totalTax;
 
-    @JsonView({JsonDataView.CompleteData.class})
     private Double totalDiscount;
 
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Double totalAmount;
 
     @Nullable
     private String couponApplied = "";
 
-
     @Nullable
-    @LastModifiedDate
-    @JsonView({JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
     private String gstNo;
 
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
-    private Double refundedAmount = 0d;
+    @Nullable
+    @Column(columnDefinition = "text default ''")
+    private String redInvoiceDetails;
 
     private Double invoiceAmount = 0d;
 
@@ -128,37 +117,29 @@ public class SalesOrder extends ApprovableEntity {
 
     private String invoiceNumber = "";
 
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private String invoicePath = "";
-
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
-    private String packagingSlipPath = "";
 
     private boolean failMarkBySystem = false;
 
     @Nonnull
     @NotNull
     @Enumerated(EnumType.STRING)
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private SalesOrderStatus orderStatus = SalesOrderStatus.DRAFT;
 
     @Nonnull
     @NotNull
     @Enumerated(EnumType.STRING)
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private SalesOrderType orderType = SalesOrderType.ONLINE_ORDER;
-
-    @Nonnull
-    @NotNull
-    @Enumerated(EnumType.STRING)
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
-    private SalesOrderRefundStatus refundStatus = SalesOrderRefundStatus.NO_REFUND;
 
     @Nonnull
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private SalesOrderBackorderStatus backorderStatus = SalesOrderBackorderStatus.IN_STOCK_ORDER;
+
+    @Nonnull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
+    private SalesOrderRefundStatus refundStatus = SalesOrderRefundStatus.NO_REFUND;
 
     @Nonnull
     @Column(nullable = false, columnDefinition = "bit(1) default 0")
@@ -184,27 +165,14 @@ public class SalesOrder extends ApprovableEntity {
     @OneToMany(mappedBy = "onOrder")
     private Set<CreditNoteRefund> orderCreditNotesRefunds = new HashSet<>();
 
-    @Nonnull
     @NotNull
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
-    private SOShippingDetails shippingDetails = new SOShippingDetails();
-
-    @Nonnull
-    @NotNull
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
-    private String refundReason = "";
+    @OneToMany(mappedBy = "forOrder")
+    private Set<SalesOrderPackage> packages = new HashSet<>();
 
     @Nonnull
     @OrderBy("creationDate DESC")
     @ElementCollection
-    @JsonView({JsonDataView.MinimalData.class, JsonDataView.CompleteData.class})
     private Set<LogEntry> logEntries = new HashSet<>();
-
-    @Nonnull
-    @JsonView({JsonDataView.CompleteData.class})
-    @ElementCollection
-    @CollectionTable(name = "sales_order_tracking_details")
-    private List<SalesOrderTrackingDetails> trackingDetails = new ArrayList<>();
 
     @Transient
     @Nonnull
@@ -220,14 +188,6 @@ public class SalesOrder extends ApprovableEntity {
 
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
-    }
-
-    public String getExternalSalesOrderNumber() {
-        return this.externalSalesOrderNumber;
-    }
-
-    public void setExternalSalesOrderNumber(String externalSalesOrderNumber) {
-        this.externalSalesOrderNumber = externalSalesOrderNumber;
     }
 
     public Customer getCustomer() {
@@ -279,20 +239,23 @@ public class SalesOrder extends ApprovableEntity {
             return "-";
         }
 
-        StringBuilder addressBuilder = new StringBuilder();
-
-        addressBuilder.append(StringUtils.isNotBlank(this.shippingAddress.getAddressLine1())
+        return (StringUtils.isNotBlank(this.shippingAddress.getAddressLine1())
                 ? (this.shippingAddress.getAddressLine1() + ",")
-                : "");
-        addressBuilder.append(StringUtils.isNotBlank(this.shippingAddress.getAddressLine2())
-                ? (this.shippingAddress.getAddressLine2() + ",")
-                : "");
+                : "") +
+                (StringUtils.isNotBlank(this.shippingAddress.getAddressLine2())
+                        ? (this.shippingAddress.getAddressLine2() + ",")
+                        : "") +
+                (StringUtils.isNotBlank(this.shippingAddress.getLandmark())
+                        ? ("Landmark: " + this.shippingAddress.getLandmark())
+                        : "");
+    }
 
-        addressBuilder.append(StringUtils.isNotBlank(this.shippingAddress.getLandmark())
-                ? ("Landmark: " + this.shippingAddress.getLandmark())
-                : "");
+    public SalesOrderShippingMethod getShippingMethod() {
+        return shippingMethod;
+    }
 
-        return addressBuilder.toString();
+    public void setShippingMethod(SalesOrderShippingMethod shippingMethod) {
+        this.shippingMethod = shippingMethod;
     }
 
     public Double getOrderSubTotal() {
@@ -320,20 +283,15 @@ public class SalesOrder extends ApprovableEntity {
             return "-";
         }
 
-        StringBuilder addressBuilder = new StringBuilder();
-
-        addressBuilder.append(StringUtils.isNotBlank(this.billingAddress.getAddressLine1())
+        return (StringUtils.isNotBlank(this.billingAddress.getAddressLine1())
                 ? (this.billingAddress.getAddressLine1() + ",")
-                : "");
-        addressBuilder.append(StringUtils.isNotBlank(this.billingAddress.getAddressLine2())
-                ? (this.billingAddress.getAddressLine2() + ",")
-                : "");
-
-        addressBuilder.append(StringUtils.isNotBlank(this.billingAddress.getLandmark())
-                ? ("Landmark: " + this.billingAddress.getLandmark())
-                : "");
-
-        return addressBuilder.toString();
+                : "") +
+                (StringUtils.isNotBlank(this.billingAddress.getAddressLine2())
+                        ? (this.billingAddress.getAddressLine2() + ",")
+                        : "") +
+                (StringUtils.isNotBlank(this.billingAddress.getLandmark())
+                        ? ("Landmark: " + this.billingAddress.getLandmark())
+                        : "");
     }
 
     public Double getTotalShipping() {
@@ -377,12 +335,22 @@ public class SalesOrder extends ApprovableEntity {
         this.couponApplied = couponApplied;
     }
 
+    @Nullable
     public String getGstNo() {
         return this.gstNo;
     }
 
-    public void setGstNo(String gstNo) {
+    public void setGstNo(@Nullable String gstNo) {
         this.gstNo = gstNo;
+    }
+
+    @Nullable
+    public String getRedInvoiceDetails() {
+        return redInvoiceDetails;
+    }
+
+    public void setRedInvoiceDetails(@Nullable String redInvoiceDetails) {
+        this.redInvoiceDetails = redInvoiceDetails;
     }
 
     public SalesOrderStatus getOrderStatus() {
@@ -445,28 +413,12 @@ public class SalesOrder extends ApprovableEntity {
         this.orderCreditNotesRefunds = orderCreditNotesRefunds;
     }
 
-    public SOShippingDetails getShippingDetails() {
-        return this.shippingDetails;
+    public Set<SalesOrderPackage> getPackages() {
+        return packages;
     }
 
-    public void setShippingDetails(SOShippingDetails shippingDetails) {
-        this.shippingDetails = shippingDetails;
-    }
-
-    public Double getRefundedAmount() {
-        return this.refundedAmount;
-    }
-
-    public void setRefundedAmount(Double refundedAmount) {
-        this.refundedAmount = refundedAmount;
-    }
-
-    public SalesOrderRefundStatus getRefundStatus() {
-        return this.refundStatus;
-    }
-
-    public void setRefundStatus(SalesOrderRefundStatus refundStatus) {
-        this.refundStatus = refundStatus;
+    public void setPackages(Set<SalesOrderPackage> packages) {
+        this.packages = packages;
     }
 
     public SalesOrderBackorderStatus getBackorderStatus() {
@@ -475,6 +427,14 @@ public class SalesOrder extends ApprovableEntity {
 
     public void setBackorderStatus(SalesOrderBackorderStatus backorderStatus) {
         this.backorderStatus = backorderStatus;
+    }
+
+    public SalesOrderRefundStatus getRefundStatus() {
+        return refundStatus;
+    }
+
+    public void setRefundStatus(SalesOrderRefundStatus refundStatus) {
+        this.refundStatus = refundStatus;
     }
 
     public boolean isExchangeOrder() {
@@ -493,14 +453,6 @@ public class SalesOrder extends ApprovableEntity {
         this.isExchangeOrder = isExchangeOrder;
     }
 
-    public String getRefundReason() {
-        return refundReason;
-    }
-
-    public void setRefundReason(String refundReson) {
-        this.refundReason = refundReson;
-    }
-
     public Double getInvoiceAmount() {
         return this.invoiceAmount;
     }
@@ -509,11 +461,12 @@ public class SalesOrder extends ApprovableEntity {
         this.invoiceAmount = invoiceAmount;
     }
 
+    @Nullable
     public LocalDate getInvoiceDate() {
         return this.invoiceDate;
     }
 
-    public void setInvoiceDate(LocalDate invoiceDate) {
+    public void setInvoiceDate(@Nullable LocalDate invoiceDate) {
         this.invoiceDate = invoiceDate;
     }
 
@@ -545,14 +498,6 @@ public class SalesOrder extends ApprovableEntity {
         this.failMarkBySystem = failMarkBySystem;
     }
 
-    public String getPackagingSlipPath() {
-        return this.packagingSlipPath;
-    }
-
-    public void setPackagingSlipPath(String packagingSlipPath) {
-        this.packagingSlipPath = packagingSlipPath;
-    }
-
     public Set<LogEntry> getLogEntries() {
         return this.logEntries;
     }
@@ -561,67 +506,59 @@ public class SalesOrder extends ApprovableEntity {
         this.logEntries = logEntries;
     }
 
+    @Nullable
     public AppUser getCreatedBy() {
         return this.createdBy;
     }
 
-    public void setCreatedBy(AppUser createdBy) {
+    public void setCreatedBy(@Nullable AppUser createdBy) {
         this.createdBy = createdBy;
     }
 
+    @Nullable
     public LocalDateTime getCreationDate() {
         return this.creationDate;
     }
 
-    public void setCreationDate(LocalDateTime creationDate) {
+    public void setCreationDate(@Nullable LocalDateTime creationDate) {
         this.creationDate = creationDate;
     }
 
+    @Nullable
     public AppUser getLastModifiedBy() {
         return this.lastModifiedBy;
     }
 
-    public void setLastModifiedBy(AppUser lastModifiedBy) {
+    public void setLastModifiedBy(@Nullable AppUser lastModifiedBy) {
         this.lastModifiedBy = lastModifiedBy;
     }
 
+    @Nullable
     public LocalDateTime getLastModifiedDate() {
         return this.lastModifiedDate;
     }
 
-    public void setLastModifiedDate(LocalDateTime lastModifiedDate) {
+    public void setLastModifiedDate(@Nullable LocalDateTime lastModifiedDate) {
         this.lastModifiedDate = lastModifiedDate;
     }
 
-    public List<SalesOrderTrackingDetails> getTrackingDetails() {
-        return this.trackingDetails;
-    }
-
-    public void setTrackingDetails(List<SalesOrderTrackingDetails> trackingDetails) {
-        this.trackingDetails = trackingDetails;
-    }
-
     public Double calculateTotalRefundTax() {
-        if (this.getRefundedAmount() > 0) {
-            var totalRefundedTax = 0d;
-            for (SalesOrderItem item : this.getItems()) {
-                if (item.getRefundedQuantity() > 0) {
-                    Double discountAmount = item.getPrice() * (item.getDiscount() / 100);
-                    Double sellingRate = (item.getPrice() - discountAmount);
-                    double totalSellingAmount = sellingRate * item.getRefundedQuantity();
+        var totalRefundedTax = 0d;
+        for (SalesOrderItem item : this.getItems()) {
+            if (item.getRefundedQuantity() > 0) {
+                Double discountAmount = item.getPrice() * (item.getDiscount() / 100);
+                Double sellingRate = (item.getPrice() - discountAmount);
+                double totalSellingAmount = sellingRate * item.getRefundedQuantity();
 
-                    Double iGST = item.getTax();
+                Double iGST = item.getTax();
 
-                    double totalIGSTRefunded = totalSellingAmount * (iGST / 100);
+                double totalIGSTRefunded = totalSellingAmount * (iGST / 100);
 
-                    totalRefundedTax += totalIGSTRefunded;
-                }
+                totalRefundedTax += totalIGSTRefunded;
             }
-
-            return totalRefundedTax;
         }
 
-        return 0d;
+        return totalRefundedTax;
     }
 
     public boolean isCompleted() {
@@ -631,7 +568,7 @@ public class SalesOrder extends ApprovableEntity {
 
     public void addLogEntry(String entryDescription) {
         AppUser currentAppUser = GWSecurityUtils.getCurrentAppUser();
-        this.addLogEntry(entryDescription, Objects.nonNull(currentAppUser) ? currentAppUser.getId() : -1l,
+        this.addLogEntry(entryDescription, Objects.nonNull(currentAppUser) ? currentAppUser.getId() : -1L,
                 Objects.nonNull(currentAppUser) ? currentAppUser.getUsername()
                         : UIInfoMessages.ORDER_LOG_AUTO_USER_NAME,
                 Objects.nonNull(currentAppUser) ? currentAppUser.getName()

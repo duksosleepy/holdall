@@ -430,7 +430,7 @@ export class AdminNewSalesOrderOrderView extends View {
             </div>
 
             <div class="flex flex-col w-20 gap-m">
-                <div class="dispatch-information flex flex-col rounded-m bg-base p-l shadow-s overflow-scroll">
+                <div class="dispatch-information flex flex-col rounded-m bg-base p-l py-s shadow-s overflow-scroll">
                     <vaadin-combo-box
                             class="w-full"
                             placeholder="Select Dispatch Carrier"
@@ -464,14 +464,14 @@ export class AdminNewSalesOrderOrderView extends View {
                                        ${field(this.shippingDetailsBinder.model.notes)}></vaadin-text-field>
 
                 </div>
-                <div class="payment-information flex flex-col rounded-m bg-base p-l shadow-s overflow-scroll">
+                <div class="payment-information flex flex-col rounded-m bg-base p-l py-s shadow-s overflow-scroll">
                     <div class="order-summary flex flex-col">
-                        <h3>Order Summary</h3>
-                        <h4>Sub Total: ${CommonUIUtils.formatToCurrency(subTotal)}</h4>
-                        <h4>Total Tax: ${CommonUIUtils.formatToCurrency(totalTax)}</h4>
-                        <h4>Total Discount: ${CommonUIUtils.formatToCurrency(discount)}</h4>
-                        <h4>Shipping: ${CommonUIUtils.formatToCurrency(shipping)}</h4>
-                        <h4>Total: ${CommonUIUtils.formatToCurrency(total)}</h4>
+                        <h4>Order Summary</h4>
+                        <h5>Sub Total: ${CommonUIUtils.formatToCurrency(subTotal)}</h5>
+                        <h5>Total Tax: ${CommonUIUtils.formatToCurrency(totalTax)}</h5>
+                        <h5>Total Discount: ${CommonUIUtils.formatToCurrency(discount)}</h5>
+                        <h5>Shipping: ${CommonUIUtils.formatToCurrency(shipping)}</h5>
+                        <h5>Total: ${CommonUIUtils.formatToCurrency(total)}</h5>
                     </div>
                     <vaadin-combo-box
                             class="w-full"

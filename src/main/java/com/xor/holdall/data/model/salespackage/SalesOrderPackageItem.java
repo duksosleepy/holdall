@@ -1,4 +1,4 @@
-package com.xor.holdall.data.model.salesrefund;
+package com.xor.holdall.data.model.salespackage;
 
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.holdall.data.model.product.Product;
@@ -9,7 +9,7 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @Entity
-public class SalesRefundItem extends AbstractEntity {
+public class SalesOrderPackageItem extends AbstractEntity {
 
     @Nonnull
     @NotNull
@@ -27,8 +27,6 @@ public class SalesRefundItem extends AbstractEntity {
     @OneToOne
     @JoinColumn(name = "so_item_id")
     private SalesOrderItem soItem;
-
-    private String refundReason;
 
     public Product getProduct() {
         return product;
@@ -52,13 +50,5 @@ public class SalesRefundItem extends AbstractEntity {
 
     public void setSoItem(SalesOrderItem soItem) {
         this.soItem = soItem;
-    }
-
-    public String getRefundReason() {
-        return refundReason;
-    }
-
-    public void setRefundReason(String refundReason) {
-        this.refundReason = refundReason;
     }
 }

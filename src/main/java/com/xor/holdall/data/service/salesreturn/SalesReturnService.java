@@ -8,7 +8,6 @@ import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.salesreturn.SalesReturn;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesreturn.SalesReturnRepository;
-import com.xor.holdall.utils.AppConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -46,7 +45,7 @@ public class SalesReturnService extends AbstractEntityFilterableCrudService<Sale
             transaction.setProduct(salesReturnItem.getProduct());
             transaction.setQuantity(salesReturnItem.getQuantity());
             transaction.setWarehouse(salesReturnItem.getSoItem().getOrder().getWarehouse());
-            if (StringUtils.equals(AppConstants.RETURN_REASON_DAMAGED, salesReturnItem.getReturnReason())) {
+            if (salesReturnItem.getReturnReason().isDamagedInventoryReason()) {
                 transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN_DAMAGED);
             } else {
                 transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN);

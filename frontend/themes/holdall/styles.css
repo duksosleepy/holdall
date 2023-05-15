@@ -11159,8 +11159,11 @@ product-item-small .image-container .product-label.onsale {
   max-width: 40px;
 }
 product-item-small .image-container .product-label.out-of-stock {
+  font-size: 10px !important;
   background-color: var(--lumo-error-color-50pct);
   color: var(--lumo-success-contrast-color);
+  padding: 3px 7px !important;
+  border-radius: 26px !important;
 }
 product-item-small .image-container .labels-rounded {
   top: 7px;
@@ -11170,9 +11173,9 @@ product-item-small .image-container .labels-rounded .product-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 7px;
-  min-height: 50px;
-  border-radius: 35px;
+  padding: 5px 0px;
+  min-height: 25px;
+  border-radius: 50%;
   font-size: 14px;
 }
 product-item-small img {
@@ -11311,7 +11314,7 @@ main-layout h6 {
 }
 
 #main-layout-main-page {
-  margin-top: 140px;
+  margin-top: 172px;
 }
 
 h1,
@@ -11867,6 +11870,10 @@ dashboard-view .card .amount {
   border-width: 4px;
 }
 
+.border-color-white {
+  border-color: #ffffff;
+}
+
 .border-dashed {
   border-style: dashed;
 }
@@ -11886,7 +11893,7 @@ dashboard-view .card .amount {
     font-size: 2rem;
   }
   #main-layout-main-page {
-    margin-top: 140px;
+    margin-top: 194px;
   }
   main-menu .main-menu-container .categories .categories-container {
     min-width: 200px;
@@ -11997,7 +12004,7 @@ dashboard-view .card .amount {
     justify-content: center;
   }
   #main-layout-main-page {
-    margin-top: 125px;
+    margin-top: 156px;
   }
   main-menu #mobile-main-menu {
     display: block;

@@ -27,7 +27,7 @@ export class ChatComponent extends AnimationBase {
     @state()
     private items: MessageListItem[] = [];
 
-    private botName = "FAQ Bot";
+    private botName = "Holdall Bot";
     private botAbbr = "FB";
     private botColorIndex = 5;
 
@@ -99,7 +99,10 @@ export class ChatComponent extends AnimationBase {
         ];
 
 
+    }
 
+    connectedCallback(): void {
+        super.connectedCallback();
     }
 
     private showOrHideChat(show: boolean) {
@@ -120,9 +123,5 @@ export class ChatComponent extends AnimationBase {
             userAbbr: this.botAbbr,
             userColorIndex: this.botColorIndex,
         };
-    }
-
-    connectedCallback(): void {
-        super.connectedCallback();
     }
 }

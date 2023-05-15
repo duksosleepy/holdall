@@ -22,6 +22,7 @@ import com.xor.holdall.ui.views.purchase.VendorCrud;
 import com.xor.holdall.ui.views.reports.CustomerReport;
 import com.xor.holdall.ui.views.reports.OrdersReportView;
 import com.xor.holdall.ui.views.reports.ProductReportView;
+import com.xor.holdall.ui.views.salesreturn.SalesReturnReasonCrud;
 import com.xor.holdall.ui.views.user.AppUserManagementView;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
 import com.xor.holdall.ui.views.warehouse.WarehouseUserManagementView;
@@ -42,7 +43,7 @@ public enum AppnavigationSubMenus {
     NEWSLETTER_SUBSCRIBERS(NewsletterSubscriberCrud.class, "Newsletter Subscribers"),
     BLOG_MANAGEMENT(BlogDataCrud.class, "Blogs"),
     CHECKOUT_CONDITIONS(CheckoutPageConditionsCrud.class, "Checkout Conditions"),
-    PRODUCT_EDITOR(ProductEditor.class, "Product Editor"),
+    PRODUCT_EDITOR(ProductEditor.class, "New Product"),
     NEW_SIMPLE_PRODUCT(NewSimpleProductView.class, "New Simple Product"),
     NEW_VARIABLE_PRODUCT(NewVariableProductView.class, "New Variable Product"),
     PRODUCT_REVIEWS(ProductReviewsView.class, "Product Reviews"),
@@ -53,10 +54,11 @@ public enum AppnavigationSubMenus {
     WAREHOUSE_USERS(WarehouseUserManagementView.class, "Store Users"),
     PRODUCT_CATEGORY_MASTERS(ProductCategoryCrud.class, "Categories"),
     PRODUCT_ATTRIBUTE_MASTERS(ProductAttributeCrud.class, "Attributes"),
-    PRODUCT_ATTRIBUTE_ITEM_MASTERS(ProductAttributeItemCrud.class, "Attribute Items"),
+    PRODUCT_ATTRIBUTE_ITEM_MASTERS(ProductAttributeItemCrud.class, "Attribute Values"),
     PRODUCT_UNIT_MASTERS(ProductUnitCrud.class, "Units"),
     TAX_CLASS_MASTERS(TaxClassCrud.class, "Tax Classes"),
     DISPATCH_CARRIERS(DispatchCarrierCrud.class, "Carriers"),
+    SALES_RETURN_REASON_CRUD(SalesReturnReasonCrud.class, "Return Reasons"),
     SALES_REPORT(SalesReportView.class, "Sales Report"),
     ORDERS_REPORT(OrdersReportView.class, "Order Report"),
     CUSTOMER_REPORT(CustomerReport.class, "Customer Report"),

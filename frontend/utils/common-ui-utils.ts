@@ -11,6 +11,7 @@ import PostalCountry from "Frontend/generated/com/xor/holdall/data/model/postal/
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
 import SalesOrderPaymentStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPaymentStatus";
+import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
 
 export class CommonUIUtils {
     public static PAYMENT_METHOD_INSTAMOJO = 'instamojo';
@@ -58,7 +59,7 @@ export class CommonUIUtils {
         return Math.round((value + Number.EPSILON) * 100) / 100;
     }
 
-    public static formatToCurrency(value: number, fraction: number = 0): string {
+    public static formatToCurrency(value: number, fraction: number = 0, notation: "standard" | "scientific" | "engineering" | "compact" | undefined = "compact"): string {
         if (isNaN(value)) {
             value = 0;
         }
@@ -66,6 +67,7 @@ export class CommonUIUtils {
             maximumFractionDigits: fraction,
             style: 'currency',
             currency: 'VND',
+            notation: notation,
         });
     }
 
@@ -359,5 +361,27 @@ export class CommonUIUtils {
 
     public static generateUniqueID(): string {
         return Date.now().toString(36) + Math.random().toString(36).substring(2);
+    }
+
+    static calculateSalesOrderPaymentTotalRefundedAmount(order: SalesOrder) {
+        let totalRefundAmount = 0;
+        order.orderPaymentRefunds?.map(refund => {
+            totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
+        });
+
+        return totalRefundAmount;
+    }
+
+    static calculateSalesOrderCreditTotalRefundedAmount(order: SalesOrder) {
+        let totalRefundAmount = 0;
+        order.orderCreditNotesRefunds?.map(refund => {
+            totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
+        });
+
+        return totalRefundAmount;
+    }
+
+    static calculateTotalRefundAmount(order: SalesOrder) {
+        return CommonUIUtils.calculateSalesOrderPaymentTotalRefundedAmount(order) + CommonUIUtils.calculateSalesOrderCreditTotalRefundedAmount(order);
     }
 }

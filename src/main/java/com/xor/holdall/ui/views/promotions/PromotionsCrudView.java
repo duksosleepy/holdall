@@ -34,6 +34,7 @@ import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 
 import javax.annotation.security.RolesAllowed;
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Tag("promotions-crud-view")
@@ -90,7 +91,11 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
         });
 
         DatePicker startDate = new DatePicker("Start date");
+        startDate.setMin(LocalDate.now());
+
         DatePicker endDate = new DatePicker("End date");
+        endDate.setMin(LocalDate.now().plusDays(1));
+
         startDate
                 .addValueChangeListener(e -> endDate.setMin(e.getValue()));
         endDate.addValueChangeListener(

@@ -23,4 +23,10 @@ public class WarehouseEndpoint {
     public List<@Nonnull Warehouse> getAllWarehouses() {
         return EComAppUtils.getCurrentUserWarehouses(warehouseRepository);
     }
+
+    @Nonnull
+    public Warehouse getById(Long id) {
+        return warehouseRepository.findById(id).orElse(null);
+    }
+
 }

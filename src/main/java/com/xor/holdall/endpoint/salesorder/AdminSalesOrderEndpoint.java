@@ -19,6 +19,8 @@ import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
+import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
@@ -35,6 +37,7 @@ import com.xor.holdall.data.service.salesorder.SalesOrderFilters;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentService;
+import com.xor.holdall.data.service.salespackage.SalesOrderPackageService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
 import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
 import com.xor.holdall.restdataoperations.exceptions.ShippingAddressNotFoundException;
@@ -63,6 +66,7 @@ import java.util.*;
         SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoint<SalesOrder, SalesOrderFilters> {
     private final SalesOrderService service;
+    private final SalesOrderPackageService packageService;
     private final SalesOrderOperations soOperations;
     private final PostalAddressRepository postalAddressRepository;
     private final SalesExchangeReturnService soReturnService;
@@ -85,7 +89,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     private final ProductVariationRepository productVariationRepository;
 
     @Autowired
-    public AdminSalesOrderEndpoint(SalesOrderService service, SalesOrderOperations soOperations,
+    public AdminSalesOrderEndpoint(SalesOrderService service, SalesOrderPackageService packageService,
+                                   SalesOrderOperations soOperations,
                                    PostalAddressRepository postalAddressRepository, SalesExchangeReturnService soReturnService,
                                    DispatchCarrierRepository carrierRepository,
                                    PackagingSlipReportService packagingSlipReportService,
@@ -98,6 +103,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
                                    ProductGroupRepository productGroupRepository,
                                    ProductVariationRepository productVariationRepository) {
         this.service = service;
+        this.packageService = packageService;
         this.soOperations = soOperations;
         this.postalAddressRepository = postalAddressRepository;
         this.soReturnService = soReturnService;
@@ -150,12 +156,12 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
             SystemUserDefaultRoles.STR_ROLE_VIEWER})
-    public String pullPackagingSlipForOrder(Long id) throws IOException {
-        SalesOrder salesOrder = this.service.findById(id).orElse(null);
-        if (Objects.nonNull(salesOrder)) {
-            String packagingSlipPath = packagingSlipReportService.generatePackagingSlipFor(salesOrder);
-            salesOrder.setPackagingSlipPath(packagingSlipPath);
-            SalesOrder save = this.service.save(salesOrder);
+    public String pullPackagingSlipForPackageId(Long id) throws IOException {
+        SalesOrderPackage salesOrderPackage = this.packageService.findById(id).orElse(null);
+        if (Objects.nonNull(salesOrderPackage)) {
+            String packagingSlipPath = packagingSlipReportService.generatePackagingSlipFor(salesOrderPackage);
+            salesOrderPackage.setPackagingSlipPath(packagingSlipPath);
+            SalesOrderPackage save = this.packageService.save(salesOrderPackage);
             return save.getPackagingSlipPath();
         }
         return "";
@@ -178,18 +184,15 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
             SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
-    public OperationResult<SalesOrder> addShippingDetails(SOShippingDetails details, Long id) {
-        SalesOrder salesOrder = this.service.findById(id).orElse(null);
-        if (Objects.nonNull(salesOrder)) {
-            if (Objects.equals(salesOrder.getOrderStatus(), SalesOrderStatus.READY_FOR_DISPATCH)) {
-                return soOperations.markOrderShipped(salesOrder.getId(), details);
-            } else if (Objects.equals(salesOrder.getOrderStatus(), SalesOrderStatus.SHIPPED)) {
-                salesOrder.setShippingDetails(details);
-                var savedOrder = service.save(salesOrder);
-                return OperationResult.ok(savedOrder);
+    public OperationResult<SalesOrderPackage> addShippingDetailsToPackage(SOShippingDetails details, Long id) {
+        SalesOrderPackage salesOrderPackage = packageService.findById(id).orElse(null);
+        if (Objects.nonNull(salesOrderPackage)) {
+            if (Objects.isNull(salesOrderPackage.getShippingDetails())) {
+                return soOperations.markOrderShipped(salesOrderPackage.getId(), details);
             } else {
-                OperationResult
-                        .error("Order is not ready for dispatch yet, please mark it as ready for dispatch first");
+                salesOrderPackage.setShippingDetails(details);
+                var savedOrder = packageService.save(salesOrderPackage);
+                return OperationResult.ok(savedOrder);
             }
         }
 
@@ -213,8 +216,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
             SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
-    public boolean initiateCompleteRefund(@Nonnull Long orderId, @Nonnull String refundReason) {
-        return soOperations.initiateCompleteRefund(orderId, refundReason);
+    public boolean initiateCompleteRefund(@Nonnull Long orderId, @Nonnull SalesReturnReason returnReason) {
+        return soOperations.initiateCompleteRefund(orderId, returnReason, returnReason.getReason());
     }
 
     @Nonnull
@@ -223,8 +226,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
     public boolean initiateRefund(@Nonnull Long orderId, @Nonnull List<@Nonnull SalesOrderItem> refundItems,
                                   @Nonnull Double totalRefundAmount,
-                                  @Nonnull String refundReason) {
-        return soOperations.initiateRefund(orderId, refundItems, totalRefundAmount, refundReason);
+                                  @Nonnull SalesReturnReason returnReason) {
+        return soOperations.initiateRefund(orderId, refundItems, totalRefundAmount, returnReason);
     }
 
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
@@ -555,7 +558,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
                 if (Objects.nonNull(shippingDetails)) {
                     this.markAsReadyForDispatch(placedOrder.getId());
-                    this.addShippingDetails(shippingDetails, placedOrder.getId());
+                    this.addShippingDetailsToPackage(shippingDetails, placedOrder.getId());
                 }
 
                 return OperationResult.ok(placedOrder);

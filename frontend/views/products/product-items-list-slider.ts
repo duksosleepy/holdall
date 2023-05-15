@@ -1,6 +1,6 @@
 import ProductCategory from 'Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory';
 import ProductGroupMinimalData
-  from 'Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData';
+    from 'Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData';
 import {ProductGroupEndpoint} from 'Frontend/generated/endpoints';
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
@@ -10,7 +10,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import './product-item-small';
-import {appStore} from "Frontend/stores/app-store";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('product-item-list-slider')
 export class ProductItemListSlider extends AnimationBase {
@@ -50,7 +50,8 @@ export class ProductItemListSlider extends AnimationBase {
                                     (item) =>
                                             html`
                                                 <div class="swiper-slide">
-                                                    <product-item-small class="pl-s pr-s" .product=${item}></product-item-small>
+                                                    <product-item-small class="pl-s pr-s"
+                                                                        .product=${item}></product-item-small>
                                                 </div>`
                             )
                             : html``}
@@ -69,11 +70,11 @@ export class ProductItemListSlider extends AnimationBase {
 
         this.loadingData = true;
         if (this.type == ProductItemListSlider.NEW_ARRIVAL_TYPE) {
-            this.items = await ProductGroupEndpoint.getNewArrivals(appStore.warehouseId);
+            this.items = await ProductGroupEndpoint.getNewArrivals(warehouseStore.warehouseId);
         } else if (this.type == ProductItemListSlider.FEATURED_TYPE) {
-            this.items = await ProductGroupEndpoint.getFeaturedProducts(appStore.warehouseId);
+            this.items = await ProductGroupEndpoint.getFeaturedProducts(warehouseStore.warehouseId);
         } else if (this.type == ProductItemListSlider.CATEGORIES_TYPE) {
-            this.items = await ProductGroupEndpoint.getByCategories(this.categories, appStore.warehouseId);
+            this.items = await ProductGroupEndpoint.getByCategories(this.categories, warehouseStore.warehouseId);
         }
         this.loadingData = false;
         this.initSlider();
@@ -103,7 +104,7 @@ export class ProductItemListSlider extends AnimationBase {
                     el: '.swiper-scrollbar',
                 },
                 breakpoints: {
-                    425: {
+                    300: {
                         slidesPerView: 2,
                     },
                     768: {

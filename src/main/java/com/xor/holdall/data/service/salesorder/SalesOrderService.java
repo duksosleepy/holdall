@@ -222,26 +222,6 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
                 }).start();
             } catch (Exception e) {
             }
-
-        } else if (order.getOrderStatus().equals(SalesOrderStatus.READY_FOR_DISPATCH)
-                && Objects.nonNull(order.getShippingDetails().getCarrier())) {
-            order.setOrderStatus(SalesOrderStatus.SHIPPED);
-            order.getLogEntries()
-                    .add(new LogEntry("Order Shipped", currentAppUser.getId(), currentAppUser.getUsername(),
-                            currentAppUser.getName()));
-        }
-    }
-
-    public void sendOrderDispatchMail(SalesOrder order) {
-        try {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    mailSenderHelper.sendShipmentConfirmationEmail(order);
-                    // smsSender.sendShipmentConfirmationSMS(order);
-                }
-            }).start();
-        } catch (Exception e) {
         }
     }
 

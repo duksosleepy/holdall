@@ -5,61 +5,55 @@ import com.xor.holdall.data.model.media.AppMedia;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
-import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItemType;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 public class ProductGroupMinimalData {
     @Nonnull
+    List<@Nonnull ColorImagePathEntry> variationColors = new ArrayList<>();
+    @Nonnull
     private Long id;
-
     @Nonnull
     private AppMedia featuredImage;
-
     @Nonnull
     private String name;
-
     @Nonnull
     private boolean hasStock;
-
     @Nonnull
     private boolean hasVariations;
-
     @Nonnull
     private Double discount;
-
     @Nonnull
     private Double minOldPrice;
-
     @Nonnull
     private Double maxOldPrice;
-
     @Nonnull
     private Double minSalePrice;
-
     @Nonnull
     private Double maxSalePrice;
-
     @Nonnull
     private boolean allowBackOrders = false;
-
     @Nonnull
     private boolean featured = false;
-
     @Nonnull
     private boolean hotProduct = false;
-
     @Nonnull
     private String categoryStr = "";
 
-    @Nonnull
-    Map<@Nonnull String, @Nonnull String> variationColors = new HashMap<>();
+    private Double averageRating = 0d;
+
+    private Double totalReviews = 0d;
+
 
     public ProductGroupMinimalData(ProductGroup fromGroup, long warehouseId, InventoryTransactionRepository transactionRepository) {
         fromGroup = EComAppUtils.setAvailableInventoryToProductGroup(fromGroup, warehouseId, transactionRepository);
@@ -83,7 +77,7 @@ public class ProductGroupMinimalData {
         this.categoryStr = fromGroup.getCategoryStr();
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
-            this.variationColors = Collections.emptyMap();
+            this.variationColors = Collections.emptyList();
         }
 
         for (var variation :
@@ -95,7 +89,19 @@ public class ProductGroupMinimalData {
                         featuredPath = variation.getFeaturedImage().getMediaPath();
                     }
 
-                    this.variationColors.put(item.getTypeValue(), featuredPath);
+                    var entry = new ColorImagePathEntry(item.getTypeValue(), featuredPath);
+
+                    boolean alreadyContains = false;
+                    for (ColorImagePathEntry variationColor : this.variationColors) {
+                        if (StringUtils.equals(variationColor.getItemColor(), item.getTypeValue())) {
+                            alreadyContains = true;
+                            break;
+                        }
+                    }
+
+                    if (!alreadyContains) {
+                        this.variationColors.add(entry);
+                    }
                 }
             });
         }
@@ -255,6 +261,14 @@ public class ProductGroupMinimalData {
         return minPrice;
     }
 
+    public List<ColorImagePathEntry> getVariationColors() {
+        return variationColors;
+    }
+
+    public void setVariationColors(List<ColorImagePathEntry> variationColors) {
+        this.variationColors = variationColors;
+    }
+
     public Long getId() {
         return this.id;
     }
@@ -387,4 +401,19 @@ public class ProductGroupMinimalData {
         this.categoryStr = categoryStr;
     }
 
+    public Double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(Double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public Double getTotalReviews() {
+        return totalReviews;
+    }
+
+    public void setTotalReviews(Double totalReviews) {
+        this.totalReviews = totalReviews;
+    }
 }

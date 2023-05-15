@@ -1,6 +1,9 @@
 package com.xor.holdall.config;
 
 import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
+import com.xor.holdall.data.model.salesrefund.SalesOrderRefund;
+import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -28,14 +31,15 @@ public class AppSMSSenderHelper {
 
         String mobileNo = order.getCustomer().getMobileNo();
         // String mobileNo = "7768005773";
-        Double totalAmount = order.getTotalAmount() - order.getRefundedAmount();
+        Double totalAmount = order.getTotalAmount() - EComAppUtils.calculateTotalRefundAmount(order);
         String message = "Dear {val}, a refund of Rs. {val} has been initiated on your order {val}. For more information, click My Account on holdall.com";
         String commaSeperatedValue = order.getCustomer().getFirstName().trim() + "," + order.getOrderNo() + ","
                 + totalAmount;
         sendSMS(mobileNo, message, commaSeperatedValue, ORDER_CONFIRMATION_TEMPLATE_ID);
     }
 
-    public void sendShipmentConfirmationSMS(SalesOrder order) {
+    public void sendShipmentConfirmationSMS(SalesOrderPackage orderPackage) {
+        var order = orderPackage.getForOrder();
         if (Objects.isNull(order.getCustomer()) || StringUtils.isBlank(order.getCustomer().getMobileNo())) {
             return;
         }
@@ -43,16 +47,17 @@ public class AppSMSSenderHelper {
         String mobileNo = order.getCustomer().getMobileNo();
         // String mobileNo = "7666717931";
         String commaSeperatedValue = order.getCustomer().getFirstName() + "," + order.getOrderNo() + ","
-                + order.getShippingDetails().getCarrier().getName()
-                + (StringUtils.equalsIgnoreCase("NA", order.getShippingDetails().getTrackingNo()) ? ""
-                : ("-" + order.getShippingDetails().getTrackingNo()));
+                + orderPackage.getShippingDetails().getCarrier().getName()
+                + (StringUtils.equalsIgnoreCase("NA", orderPackage.getShippingDetails().getTrackingNo()) ? ""
+                : ("-" + orderPackage.getShippingDetails().getTrackingNo()));
 
         String message = "Dear {val}, order ID {val} has been dispatched via {val}. Continue shopping at holdall.com";
 
         sendSMS(mobileNo, message, commaSeperatedValue, SHIPMENT_CONFIRMATION_TEMPLATE_ID);
     }
 
-    public void sendPartialRefundSMS(SalesOrder order) {
+    public void sendPartialRefundSMS(SalesOrderRefund redundDetails) {
+        var order = redundDetails.getForOrder();
         if (Objects.isNull(order.getCustomer()) || StringUtils.isBlank(order.getCustomer().getMobileNo())) {
             return;
         }
@@ -61,7 +66,7 @@ public class AppSMSSenderHelper {
         // String mobileNo = "7666717931";
 
         String message = "Dear {val}, a refund of Rs. {val} has been initiated your order {val}. For more information, click My Account on holdall.com";
-        String commaSeperatedValue = order.getCustomer().getFirstName() + "," + order.getRefundedAmount() + ","
+        String commaSeperatedValue = order.getCustomer().getFirstName() + "," + redundDetails.getTotalRefundAmount() + ","
                 + order.getOrderNo();
 
         sendSMS(mobileNo, message, commaSeperatedValue, PARTIAL_REFUND_CONFIRMATION_TEMPLATE_ID);

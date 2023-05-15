@@ -85,7 +85,12 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
         save.setFullTextIndex(createFullTextIndex(save));
     }
 
-    private void afterSave(ProductGroup save) {
+    private void afterSave(ProductGroup afterSave) {
+        var save = this._repo.findById(afterSave.getId()).orElse(null);
+        if (Objects.isNull(save)) {
+            return;
+        }
+
         if (CollectionUtils.isEmpty(save.getVariations())) {
             if (CollectionUtils.isNotEmpty(save.getOpeningStock())) {
                 save.getOpeningStock().forEach(opening -> {

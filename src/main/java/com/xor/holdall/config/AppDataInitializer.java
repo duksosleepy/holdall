@@ -1,5 +1,6 @@
 package com.xor.holdall.config;
 
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.groundwork.config.AppTimeZoneConfig;
 import com.xor.groundwork.domain.model.organization.Organization;
@@ -7,12 +8,16 @@ import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.domain.model.user.role.AppUserRole;
 import com.xor.groundwork.domain.repositories.AppUserDataRepository;
 import com.xor.groundwork.domain.repositories.OrganizationRepo;
+import com.xor.groundwork.springboot.data.repository.GWFilter;
+import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.holdall.data.model.ApplicationSettings;
+import com.xor.holdall.data.model.carrier.DispatchCarrier;
 import com.xor.holdall.data.model.product.ProductDescription;
+import com.xor.holdall.data.model.salesorder.SalesOrderShippingMethod;
 import com.xor.holdall.data.model.user.roles.SystemAdministrator;
 import com.xor.holdall.data.repository.ApplicationSettingsRepository;
+import com.xor.holdall.data.repository.carrier.DispatchCarrierRepository;
 import com.xor.holdall.data.service.product.ProductGroupService;
-import com.xor.holdall.data.service.product.ProductService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
@@ -27,19 +32,19 @@ import java.util.Set;
 public class AppDataInitializer implements HasLogger {
     private final AppUserDataRepository userRepo;
     private final ProductGroupService groupService;
-    private final ProductService productService;
     private final OrganizationRepo organizationRepo;
     private final ApplicationSettingsRepository settingsRepository;
+    private final DispatchCarrierRepository carrierRepository;
     private boolean updateDescriptions = true;
 
     public AppDataInitializer(AppUserDataRepository userRepo, ProductGroupService groupService,
-                              ProductService productService, OrganizationRepo organizationRepo,
-                              ApplicationSettingsRepository settingsRepository) {
+                              OrganizationRepo organizationRepo, ApplicationSettingsRepository settingsRepository,
+                              DispatchCarrierRepository carrierRepository) {
         this.userRepo = userRepo;
         this.groupService = groupService;
-        this.productService = productService;
         this.organizationRepo = organizationRepo;
         this.settingsRepository = settingsRepository;
+        this.carrierRepository = carrierRepository;
     }
 
     @PostConstruct
@@ -68,6 +73,22 @@ public class AppDataInitializer implements HasLogger {
             ApplicationSettings settings = new ApplicationSettings();
             settings.setDefaultDescriptionTitle("Product Description");
             settingsRepository.save(settings);
+        }
+
+        List<DispatchCarrier> dispatchCarriers = new ArrayList<>();
+        try {
+            dispatchCarriers = carrierRepository.gwFindByFilter(GWFilter.equals("Self Pickup", "name"));
+        } catch (UnsupportedFilterTypeException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (CollectionUtils.isEmpty((dispatchCarriers))) {
+            DispatchCarrier selfPickup = new DispatchCarrier();
+            selfPickup.setHasTracking(false);
+            selfPickup.setDefaultShippingAmount(0d);
+            selfPickup.setName(CommonUtils.upperCaseUnderscoreToHumanFriendly(SalesOrderShippingMethod.SELF_PICKUP.name()));
+            selfPickup.setTrackingPageURL("");
+            carrierRepository.save(selfPickup);
         }
     }
 

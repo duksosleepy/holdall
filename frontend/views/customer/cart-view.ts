@@ -11,6 +11,7 @@ import {html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {isLoggedIn} from "Frontend/login/auth";
 import "../landing/components/bread-crumb-component";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('cart-view')
 export class CartView extends View implements BeforeEnterObserver {
@@ -115,9 +116,9 @@ export class CartView extends View implements BeforeEnterObserver {
                                         <div class="text-right">
                                             <span class="text-l text-primary mr-xs">${cartItem.quantity}</span><span
                                                 class="text-xs">x</span
-                                        ><span class="text-l ml-xs">₫${salePrice}</span>
+                                        ><span class="text-l ml-xs">${CommonUIUtils.formatToCurrency(salePrice)}</span>
                                             =
-                                            <span class="text-l ml-xs">₫${salePrice * cartItem.quantity}</span>
+                                            <span class="text-l ml-xs">${CommonUIUtils.formatToCurrency((salePrice * cartItem.quantity))}</span>
                                             <br/>
                                                 <!-- <span class="text-s ml-xs text-secondary"
                       >Including GST at ${tax.tax}% =
@@ -132,7 +133,7 @@ export class CartView extends View implements BeforeEnterObserver {
                         <h3>CART TOTALS</h3>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Subtotal</h5>
-                            <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal)}</span>
+                            <span class="text-m text-secondary">${CommonUIUtils.formatToCurrency(subTotal)}</span>
                         </div>
                             <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
               <h5 class="flex-1">Discount</h5>
@@ -156,9 +157,8 @@ export class CartView extends View implements BeforeEnterObserver {
                         </div>-->
                         <div class="flex flex-row mt-l pb-s">
                             <h3 class="flex-1">Total</h3>
-                                <!-- <span class="text-m text-primary">${'₫' + CommonUIUtils.createTrimmedDisplayAmount(total)}
-                                </span> -->
-                            <span class="text-m text-primary">${'₫' + total}</span>
+                            <span class="text-m text-primary">${CommonUIUtils.formatToCurrency(total)}
+                                </span>
                         </div>
                         <vaadin-button
                                 class="w-full mt-l rounded-l"
@@ -218,7 +218,7 @@ export class CartView extends View implements BeforeEnterObserver {
     }
 
     async fetchProductStock(id: number) {
-        let current = await ProductEndpoint.getAvailableQuantity(id, appStore.warehouseId);
+        let current = await ProductEndpoint.getAvailableQuantity(id, warehouseStore.warehouseId);
         return current ? current : 0;
     }
 

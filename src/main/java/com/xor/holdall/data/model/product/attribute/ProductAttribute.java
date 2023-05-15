@@ -29,6 +29,8 @@ public class ProductAttribute extends AuditableEntity {
     @JoinColumn(name = "attribute_id")
     private Set<ProductAttributeItem> items = new HashSet<>();
 
+    private boolean showOnUI = false;
+
     public String getName() {
         return this.name;
     }
@@ -43,5 +45,13 @@ public class ProductAttribute extends AuditableEntity {
 
     public void setItems(Set<ProductAttributeItem> items) {
         this.items = items;
+    }
+
+    public boolean isShowOnUI() {
+        return showOnUI;
+    }
+
+    public void setShowOnUI(boolean showOnUI) {
+        this.showOnUI = showOnUI;
     }
 }

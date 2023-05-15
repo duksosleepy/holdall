@@ -6,7 +6,7 @@ import '@vaadin/login';
 import '@vaadin/text-field';
 import {Router} from '@vaadin/router';
 import ProductCategory from 'Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory';
-import {ProductCategoryEndpoint} from 'Frontend/generated/endpoints';
+import {ProductCategoryEndpoint, WarehouseEndpoint} from 'Frontend/generated/endpoints';
 import {isLoggedIn, logout} from 'Frontend/login/auth';
 import {appStore} from 'Frontend/stores/app-store';
 import {customerCart} from 'Frontend/stores/customer-cart';
@@ -16,6 +16,11 @@ import {customElement, query, state} from 'lit/decorators.js';
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import "./search-wrapper";
 import {SearchWrapper} from "Frontend/views/landing/search-wrapper";
+import {DialogOpenedChangedEvent} from "@vaadin/dialog";
+import {dialogRenderer} from "@vaadin/dialog/lit.js";
+import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
 
 @customElement('main-menu')
 export class MainMenu extends AppComponent {
@@ -24,18 +29,18 @@ export class MainMenu extends AppComponent {
 
     @state()
     menuCategories: ProductCategory[] = [];
-
-    @state()
-    private showSearch = false;
-
-    @state()
-    private showAllCategories = false;
-
-    @state()
-    private firstLoad = true;
-
     @query("#search-wrapper")
     searchWrapper: any;
+    @state()
+    showStoreSelectionPopUp = false;
+    @state()
+    warehouses: Warehouse[] = [];
+    @state()
+    private showSearch = false;
+    @state()
+    private showAllCategories = false;
+    @state()
+    private firstLoad = true;
 
     render() {
         let cartQuantity = 0;
@@ -52,6 +57,49 @@ export class MainMenu extends AppComponent {
 
         return html`
             <div class="border-b border-contrast-30 flex flex-col desktop-menu">
+                <div class="flex h-s bg-blue justify-between items-center">
+                    <ul class="list-none flex m-0 p-0 pl-xl hidden-s gap-s">
+                        <li class="text-primary-contrast border-r border-white px-m">
+                            <a class="text-primary-contrast" href="mailto:dnhutnhut@gmail.com">dnhutnhut@gmail.com</a>
+                        </li>
+                        ${warehouseStore.warehouseId ? html`
+                            <li class="text-primary-contrast border-r border-white px-m cursor-pointer"
+                                @click="${() => {
+                                    this.showStoreSelectionPopUp = true;
+                                }}">
+                                Change Store
+                            </li>` : html`
+                            <li class="text-primary-contrast border-r border-white px-m  cursor-pointer"
+                                @click="${() => {
+                                    this.showStoreSelectionPopUp = true;
+                                }}">
+                                Select Store
+                            </li>`}
+                    </ul>
+
+                    <ul class="list-none flex m-0 p-0 pr-xl">
+                        ${isLoggedIn() ?
+                                html`
+                                    <li class="text-primary-contrast border-r border-white px-m">
+                                        Welcome ${appStore.currentUser.firstName}
+                                    </li>
+                                    <li class="text-primary-contrast border-r border-white px-m">
+                                        <a class="text-primary-contrast" href="/my-account">Your Account</a>
+                                    </li>
+                                    <li class="text-primary-contrast px-m">
+                                        <a class="text-primary-contrast" href="/logout">Logout</a>
+                                    </li>` :
+                                html`
+                                    <li class="border-r border-white text-primary-contrast px-m">
+                                        <a class="text-primary-contrast" href="/login-register">Login</a>
+                                    </li>
+                                    <li class="text-primary-contrast px-m">
+                                        <a class="text-primary-contrast" href="/account-registration">Register</a>
+                                    </li>
+                                `}
+                    </ul>
+
+                </div>
                 <div class="flex items-center pb-0 pt-xs">
                     <div class="hidden-s flex-1 flex flex-col items-start pl-xl">
                         <ul class="list-none">
@@ -221,6 +269,18 @@ export class MainMenu extends AppComponent {
                     </div>` : ''}
             </div>
             <search-wrapper id="search-wrapper"></search-wrapper>
+
+            <vaadin-dialog
+                    theme="no-padding"
+                    .noCloseOnEsc="${true}"
+                    .noCloseOnOutsideClick="${true}"
+                    header-title="Select nearest store to you!"
+                    .opened="${this.showStoreSelectionPopUp}"
+                    @opened-changed="${(event: DialogOpenedChangedEvent) => {
+                        this.showStoreSelectionPopUp = event.detail.value;
+                    }}"
+                    ${dialogRenderer(this.renderDialog, [this.warehouses])}
+            ></vaadin-dialog>
         `;
     }
 
@@ -235,7 +295,35 @@ export class MainMenu extends AppComponent {
         super.connectedCallback();
         this.featuredCategories = await ProductCategoryEndpoint.getFeaturedCategories();
         this.menuCategories = await ProductCategoryEndpoint.getInMenuCategories();
+        this.warehouses = await WarehouseEndpoint.getAllWarehouses();
+
+        if ((!warehouseStore.warehouseId || warehouseStore.warehouseId <= 0) && !appStore.isBackendUser) {
+            this.showStoreSelectionPopUp = true;
+        }
     }
+
+    private renderDialog = () => html`
+        <div class="flex flex-col">
+            ${this.warehouses.map(warehouse => {
+                return html`
+                    <div class="${warehouseStore.warehouseId == warehouse.id ? 'bg-blue text-primary-contrast' : ''} p-m border border-contrast-10 cursor-pointer"
+                         @click="${() => {
+                             warehouseStore.setWarehouse(warehouse.id!);
+                             this.showStoreSelectionPopUp = false;
+                         }}">
+                        <h4 class="${warehouseStore.warehouseId == warehouse.id ? 'text-primary-contrast' : ''}">
+                            ${warehouse.name}</h4>
+                        <div class="flex gap-s text-m">
+                            ${CommonUIUtils.parsePostalAddressInStringHTML(warehouse.address)}
+                        </div>
+                    </div>
+                `;
+            })}
+
+
+        </div>
+
+    `;
 
     private hideAllCategories() {
         this.firstLoad = false;
