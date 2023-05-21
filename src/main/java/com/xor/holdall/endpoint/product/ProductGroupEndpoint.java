@@ -3,6 +3,7 @@ package com.xor.holdall.endpoint.product;
 import com.google.common.collect.Lists;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductGroupAttributeInformation;
@@ -23,6 +24,8 @@ import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.lang.NonNull;
 
 import javax.annotation.security.PermitAll;
@@ -50,6 +53,29 @@ public class ProductGroupEndpoint extends AbstractEntityFilterableCrudEndpoint<P
     @Override
     protected FilterableCrudService<ProductGroup, String> getService() {
         return service;
+    }
+
+    @Nonnull
+    public OperationResult<@Nonnull ProductGroup> updateGroup(@Nonnull ProductGroup group, List<@Nonnull ProductGroupMinimalData> relatedProducts) {
+        Set<ProductGroup> finalRelatedProducts = new HashSet<>();
+        if (CollectionUtils.isNotEmpty(relatedProducts)) {
+            for (ProductGroupMinimalData relatedProduct : relatedProducts) {
+                get(relatedProduct.getId()).ifPresent(productGroup -> {
+                    if (!Objects.equals(group.getId(), productGroup.getId())) {
+                        finalRelatedProducts.add(productGroup);
+                    }
+                });
+            }
+        }
+
+        group.setRelatedProducts(finalRelatedProducts);
+        return this.update(group);
+    }
+
+    @Nonnull
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+    public Page<@Nonnull ProductGroupMinimalData> getAllMinProductGroupsPaged(@Nonnull String filter, Pageable page) {
+        return EComAppUtils.convertGroupToMinDataPaged(service.findAnyMatching(Optional.of(filter), page));
     }
 
     @AnonymousAllowed

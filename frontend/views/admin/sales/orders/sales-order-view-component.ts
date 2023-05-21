@@ -1,7 +1,5 @@
 import {Binder} from '@hilla/form';
 import '@vaadin/avatar';
-import '@vaadin/tabs';
-import '@vaadin/vaadin-tabs/vaadin-tab';
 import '@vaadin/grid';
 import type {GridItemModel} from '@vaadin/grid';
 import LogEntry from 'Frontend/generated/com/xor/holdall/data/model/LogEntry';
@@ -36,13 +34,13 @@ export class SingleSalesOrderViewComponent extends View {
     showActionButtons: boolean = true;
 
     @state()
-    componentTopGap: string = '253px';
+    componentTopGap: string = '234px';
 
     @state()
     order: SalesOrder = {} as SalesOrder;
 
     @state()
-    salesReturn: SalesExchangeReturn | undefined = undefined;
+    salesExchangeReturn: SalesExchangeReturn | undefined = undefined;
 
     @state()
     isAdmin: boolean = false;
@@ -71,9 +69,7 @@ export class SingleSalesOrderViewComponent extends View {
             return;
         }
 
-        console.log(this.order);
-        console.log(this.salesReturn);
-
+        let totalRefundAmount = CommonUIUtils.calculateTotalRefundAmount(this.order);
         return html`
             <div class="flex gap-xs flex-1">
                 <div class="shadow-xs bg-base overflow-auto flex-1"
@@ -165,7 +161,6 @@ export class SingleSalesOrderViewComponent extends View {
                                     header="Product"
                                     .renderer="${this.productRenderer}"
                                     flex-grow="1"
-                                    auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     header="Quantity"
@@ -193,18 +188,46 @@ export class SingleSalesOrderViewComponent extends View {
                             ></vaadin-grid-column>
                         </vaadin-grid>
                     </div>
-                    <div class="flex flex justify-end p-l border-b border-contrast-30">
-                        <div class="flex flex-col text-right">
-                            <span>Order Subtotal:</span>
-                            <span>Shipping:</span>
-                            <span>Tax:</span>
-                            <span>Order Total:</span>
-                        </div>
-                        <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                            <span>${CommonUIUtils.formatToCurrency((this.order.orderSubTotal! - this.order.totalDiscount!), 2, "compact")}</span>
-                            <span>${CommonUIUtils.formatToCurrency(this.order.totalShipping!, 2, "compact")}</span>
-                            <span>${CommonUIUtils.formatToCurrency(this.order.totalTax!, 2, "compact")} </span>
-                            <span>${CommonUIUtils.formatToCurrency(this.order.totalAmount!, 2, "compact")}</span>
+                    <div class="flex gap-m p-m justify-between border-b border-contrast-30">
+                        ${this.order.orderPayments && this.order.orderPayments.length > 0 ?
+                                html`
+                                    <div class="bg-contrast-10 rounded-s border border-contrast-30">
+                                        ${this.order.orderPayments.map((paymentApply, index) => {
+                                            if (!paymentApply) {
+                                                return '';
+                                            }
+
+                                            let lastItem = (index + 1) >= this.order.orderPayments?.length!;
+                                            return html`
+                                                <div class="${lastItem ? '' : 'border-b'} border-primary-50 p-m">
+                                                    Received
+                                                    ${CommonUIUtils.formatToCurrencyStandard(paymentApply.amountApplied!)}
+                                                    on ${DateFormatter.formatDateFromStr(paymentApply.creationDate!)}
+                                                </div>`;
+                                        })}
+                                    </div>` :
+                                ''}
+                        <div class="flex flex justify-end p-l">
+                            <div class="flex flex-col text-right">
+                                <span>Order Subtotal:</span>
+                                <span>Shipping:</span>
+                                <span>Tax:</span>
+                                <span>Order Total:</span>
+                                ${totalRefundAmount > 0 ? html`
+                                    <span class="text-error">Total Refunded</span>
+                                    <span class="text-success text-l">Grand Total</span>
+                                `: ''}
+                            </div>
+                            <div class="flex flex-col text-right ml-xl pl-xl font-bold">
+                                <span>${CommonUIUtils.formatToCurrencyStandard((this.order.orderSubTotal! - this.order.totalDiscount!))}</span>
+                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalShipping!)}</span>
+                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalTax!)} </span>
+                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount!)}</span>
+                                ${totalRefundAmount > 0 ? html`
+                                    <span class="text-error">${CommonUIUtils.formatToCurrencyStandard(totalRefundAmount!)}</span>
+                                    <span class="text-success text-l">${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount! - totalRefundAmount!)}</span>
+                                `: ''}
+                            </div>
                         </div>
                     </div>
 
@@ -494,15 +517,16 @@ export class SingleSalesOrderViewComponent extends View {
         const taxAmt = itemPrice * (soItem.tax! / 100) * soItem.quantity;
         const total = CommonUIUtils.roundUpTwoDecimals(itemPrice * soItem.quantity + taxAmt);
 
-        const refundedTaxAmt = itemPrice * (soItem.tax! / 100) * soItem.refundedQuantity;
-        const refundTotal = CommonUIUtils.roundUpTwoDecimals(itemPrice * soItem.refundedQuantity + refundedTaxAmt);
+        const refundTotal = soItem.quantityRefunded * soItem.price!;
+        const returnTotal = soItem.quantityReturned * soItem.price!;
+        let totalRefundAmount = refundTotal + returnTotal;
 
         render(
             html`
                 <div class="flex flex-col">
                     <div class="text-right pr-s"><span>${CommonUIUtils.formatToCurrency(total, 2, "compact")}</span>
                     </div>
-                    ${refundTotal > 0
+                    ${totalRefundAmount > 0
                             ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
@@ -512,7 +536,7 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(refundTotal, 2, "compact")}</span>
+                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(totalRefundAmount, 2, "compact")}</span>
                                 </div>
                             `
                             : html``}
@@ -524,11 +548,12 @@ export class SingleSalesOrderViewComponent extends View {
     private taxRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesOrderItem>) => {
         const soItem = model.item;
         const itemPrice = soItem.price! - soItem.price! * (soItem.discount! / 100);
-        var taxAmt = itemPrice * (soItem.tax! / 100) * soItem.quantity;
+        let taxAmt = itemPrice * (soItem.tax! / 100) * soItem.quantity;
         taxAmt = CommonUIUtils.roundUpTwoDecimals(taxAmt);
 
-        var refundedTaxAmt = itemPrice * (soItem.tax! / 100) * soItem.refundedQuantity;
-        refundedTaxAmt = CommonUIUtils.roundUpTwoDecimals(refundedTaxAmt);
+        const refundedTaxAmt = itemPrice * (soItem.tax! / 100) * soItem.quantityRefunded;
+        const returnedTaxAmt = itemPrice * (soItem.tax! / 100) * soItem.quantityReturned;
+        let totalRefundedTaxAmt = CommonUIUtils.roundUpTwoDecimals(refundedTaxAmt + returnedTaxAmt);
 
         render(
             html`
@@ -537,9 +562,9 @@ export class SingleSalesOrderViewComponent extends View {
                         <span>${CommonUIUtils.formatToCurrency(taxAmt, 2, "compact")}</span>
                         <span> (${CommonUIUtils.formatToCurrency(soItem.tax!, 2, "compact")}%)</span>
                     </div>
-                    ${refundedTaxAmt > 0
+                    ${soItem.quantityRefunded > 0 || soItem.quantityReturned > 0
                             ? html`
-                                <div class="text-right pr-s">
+                                <div class="text-right pr-s" style="visibility: ${totalRefundedTaxAmt > 0 ? 'visible' : 'hidden' }">
                                     <vaadin-icon
                                             aria-label="Refunded"
                                             icon="lumo:redo"
@@ -547,7 +572,7 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(refundedTaxAmt, 2, "compact")}</span>
+                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(totalRefundedTaxAmt, 2, "compact")}</span>
                                     <span class="text-error text-xs"> (${CommonUIUtils.formatToCurrency(soItem.tax!, 2, "compact")}
                                         %)</span>
                                 </div>
@@ -566,7 +591,11 @@ export class SingleSalesOrderViewComponent extends View {
             html`
                 <div class="flex flex-col">
                     <div class="text-right pr-s">${CommonUIUtils.formatToCurrency(itemPrice, 2, "compact")}</div>
-                    ${soItem.refundedQuantity > 0
+                    ${soItem.quantityRefunded > 0
+                            ? html`
+                                <div class="text-right pr-s" style="visibility: hidden">refunded</div> `
+                            : html``}
+                    ${soItem.quantityReturned > 0
                             ? html`
                                 <div class="text-right pr-s" style="visibility: hidden">refunded</div> `
                             : html``}
@@ -578,9 +607,9 @@ export class SingleSalesOrderViewComponent extends View {
 
     private quantityRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesOrderItem>) => {
         const soItem = model.item;
-        var exchangedQuantity = 0;
-        if (this.salesReturn) {
-            this.salesReturn.items?.forEach((returnItem) => {
+        let exchangedQuantity = 0;
+        if (this.salesExchangeReturn) {
+            this.salesExchangeReturn.items?.forEach((returnItem) => {
                 if (returnItem?.soItem.id === soItem.id) {
                     exchangedQuantity = returnItem?.quantity!;
                 }
@@ -591,7 +620,7 @@ export class SingleSalesOrderViewComponent extends View {
             html`
                 <div class="flex flex-col">
                     <div class="text-right pr-s">${soItem.quantity}</div>
-                    ${soItem.refundedQuantity > 0
+                    ${soItem.quantityRefunded > 0
                             ? html`
                                 <div class="text-right pr-s">
                                     <vaadin-icon
@@ -601,10 +630,25 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Refunded"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ${soItem.refundedQuantity}</span>
+                                    <span class="text-error text-xs"> ${soItem.quantityRefunded} refunded</span>
                                 </div>
                             `
                             : html``}
+                    ${soItem.quantityReturned > 0
+                            ? html`
+                                <div class="text-right pr-s">
+                                    <vaadin-icon
+                                            aria-label="Returned"
+                                            icon="lumo:redo"
+                                            style="padding: var(--lumo-space-xs)"
+                                            title="Returned"
+                                            class="text-error text-xs"
+                                    ></vaadin-icon>
+                                    <span class="text-error text-xs"> ${soItem.quantityReturned} returned</span>
+                                </div>
+                            `
+                            : html``}
+                    
                     ${exchangedQuantity > 0
                             ? html`
                                 <div class="text-right pr-s">
@@ -625,7 +669,7 @@ export class SingleSalesOrderViewComponent extends View {
 
     private refundQuantityRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesOrderItem>) => {
         const soItem = model.item;
-        const maxRefundQty = soItem.quantity - soItem.refundedQuantity;
+        const maxRefundQty = soItem.quantity - soItem.quantityRefunded;
         render(
             html`
                 <div>₫${soItem.quantity}</div>`,
@@ -645,14 +689,14 @@ export class SingleSalesOrderViewComponent extends View {
 
         render(
             html`
-                <vaadin-horizontal-layout style="align-items: center;" theme="spacing">
+                <div class="whitespace-normal flex gap-m items-center">
                     <vaadin-avatar img="${featuredImage}" name="${soItem.product.name}"
                                    alt="Product Image"></vaadin-avatar>
                     <vaadin-vertical-layout style="line-height: var(--lumo-line-height-m);">
                         <span> ${productName}</span>
                         <span> ${productSku} </span>
                     </vaadin-vertical-layout>
-                </vaadin-horizontal-layout>
+                </div>
             `,
             root
         );

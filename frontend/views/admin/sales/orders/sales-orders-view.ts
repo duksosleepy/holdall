@@ -37,7 +37,7 @@ import {View} from 'Frontend/view';
 import {html, render} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
-import '../../../components/confirm-dailog';
+import '../../../../components/confirm-dailog';
 import './single-sales-order-view';
 import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
 import SalesOrderPaymentStatus
@@ -112,6 +112,7 @@ export class SalesOrdersView extends View {
     @state()
     private statusFilters = [
         SalesOrderStatus.PROCESSING,
+        SalesOrderStatus.SHIPPED,
         SalesOrderStatus.ON_HOLD,
         SalesOrderStatus.PENDING_PAYMENT,
         SalesOrderStatus.CANCELLED,
@@ -177,31 +178,37 @@ export class SalesOrdersView extends View {
                         >
                     </vaadin-tab>
                     <vaadin-tab
+                    >Fulfilled &nbsp;
+                        <span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.SHIPPED)}"
+                        >${this.orderCount[1]}</span
+                        >
+                    </vaadin-tab>
+                    <vaadin-tab
                     >On Hold&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.ON_HOLD)}"
-                    >${this.orderCount[1]}</span
+                    >${this.orderCount[2]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
                     >Pending Payment&nbsp;<span
                             theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PENDING_PAYMENT)}"
-                    >${this.orderCount[2]}</span
+                    >${this.orderCount[3]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
                     >Cancelled Orders&nbsp;<span
                             theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.CANCELLED)}"
-                    >${this.orderCount[3]}</span
+                    >${this.orderCount[4]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
                     >Payment Failed&nbsp;<span
                             theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PAYMENT_FAILED)}"
-                    >${this.orderCount[4]}</span
+                    >${this.orderCount[5]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
                     >All&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PROCESSING)}"
-                    >${this.orderCount[5]}</span
+                    >${this.orderCount[6]}</span
                     ></vaadin-tab
                     >
                 </vaadin-tabs>
@@ -240,7 +247,6 @@ export class SalesOrdersView extends View {
                     </div>
                     <div style="height: calc(100vh - 225px);">
                         <vaadin-grid .dataProvider=${this.dataProvider} class="h-full" id="orders-grid" .pageSize=${5}>
-                            <vaadin-grid-selection-column></vaadin-grid-selection-column>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.orderNoRenderer)}
                                     header="Order No"
@@ -264,11 +270,16 @@ export class SalesOrdersView extends View {
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Actions"
-                                    width="100px"
-                                    flex-grow="0"
-                                    ${columnBodyRenderer(this.menuBarRenderer)}
+                                    header="Packaged"
+                                    ${columnBodyRenderer(this.packagingStatusRenderer)}
+                                    auto-width
                             ></vaadin-grid-column>
+                            <vaadin-grid-column
+                                    header="Shipped"
+                                    ${columnBodyRenderer(this.shippingStatusRenderer)}
+                                    auto-width
+                            ></vaadin-grid-column>
+
 
                         </vaadin-grid>
                     </div>
@@ -281,6 +292,10 @@ export class SalesOrdersView extends View {
                                 orderId="${this.currentProcessingOrder!.id}"
                                 .redirectOnClose="${false}"
                                 @on-close="${() => this.closeCurrentOrder()}"
+                                @on-order-load="${() => {
+                                    this.refreshGridData().then();
+                                    this.filterGrid();
+                                }}"
                         ></single-sales-order-view>`
                     : html``}
             <vaadin-dialog
@@ -873,8 +888,6 @@ export class SalesOrdersView extends View {
         this.currentProcessingOrder = salesOrder;
         this.viewSalesOrder = true;
         history.pushState('', appStore.currentViewTitle, '/secured/single-order-view/' + this.currentProcessingOrder.id);
-
-        // Router.go('/secured/single-order-view/' + salesOrder.id);
     }
 
     exchageOrder(salesOrder: SalesOrderMinimalData) {
@@ -1007,7 +1020,9 @@ export class SalesOrdersView extends View {
         // soFilters.showExchangeOrders = true;
         // orderCount.push(await AdminSalesOrderEndpoint.count(soFilters));
 
-        soFilters.showExchangeOrders = undefined;
+        soFilters.orderStatus = [SalesOrderStatus.SHIPPED, SalesOrderStatus.DELIVERED];
+        orderCount.push(await AdminSalesOrderEndpoint.count(soFilters));
+
         soFilters.orderStatus = [SalesOrderStatus.ON_HOLD];
         orderCount.push(await AdminSalesOrderEndpoint.count(soFilters));
 
@@ -1190,6 +1205,27 @@ export class SalesOrdersView extends View {
                         : html``}
                 ${salesOrder.isExchangeOrder ? html`<span
                         theme="badge contrast primary mt-xs">EXCHANGE ORDER</span>` : html``}
+            </div>
+        </div>
+    `;
+
+    private packagingStatusRenderer: GridColumnBodyLitRenderer<SalesOrderMinimalData> = (salesOrder) => html`
+        <div class="flex flex-col">
+            <div>
+                <span class="mt-s"
+                      theme=${CommonUIUtils.getThemeByPackagingStatus('badge', salesOrder.packagingStatus)}>
+                    ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(salesOrder.packagingStatus)}
+                </span>
+            </div>
+        </div>
+    `;
+
+    private shippingStatusRenderer: GridColumnBodyLitRenderer<SalesOrderMinimalData> = (salesOrder) => html`
+        <div class="flex flex-col">
+            <div>
+                <span class="mt-s" theme=${CommonUIUtils.getThemeByShippingStatus('badge', salesOrder.shippingStatus)}>
+                    ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(salesOrder.shippingStatus)}
+                </span>
             </div>
         </div>
     `;

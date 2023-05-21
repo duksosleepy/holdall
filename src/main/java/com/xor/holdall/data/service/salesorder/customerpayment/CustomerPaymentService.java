@@ -38,8 +38,8 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
             customerPayment.setCustomerPaymentNo(("HACP-" + finYearData.getYearInStringFormat() + "-" + (_repo.count() + 1)));
         }
 
-        if (Objects.nonNull(customerPayment.getPaymentReceviedAt())) {
-            customerPayment.setPaymentReceviedAt(LocalDateTime.now());
+        if (Objects.nonNull(customerPayment.getPaymentReceivedAt())) {
+            customerPayment.setPaymentReceivedAt(LocalDateTime.now());
         }
     }
 

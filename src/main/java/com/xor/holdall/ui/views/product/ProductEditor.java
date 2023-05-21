@@ -22,7 +22,6 @@ public class ProductEditor extends LitTemplate implements HasUrlParameter<Long> 
 
     @Override
     public void setParameter(BeforeEvent event, @OptionalParameter Long parameter) {
-        System.out.println("Edit Id >> " + parameter);
         if (Objects.nonNull(parameter)) {
             getElement().setAttribute("editProductId", parameter.toString());
         }

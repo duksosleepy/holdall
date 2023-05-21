@@ -13,8 +13,8 @@ export class LoginView extends LitElement implements AfterEnterObserver {
 
     // the url to redirect to after a successful login
     private returnUrl = '/secured/dashboard';
-    private returnUrlWarehouseEmployee = '/secured/new-sales-order-view';
-    private returnUrlWarehouseManager = '/secured/new-sales-order-view';
+    private returnUrlWarehouseEmployee = '/secured/delivery-sales-invoice';
+    private returnUrlWarehouseManager = '/secured/delivery-sales-invoice';
 
     render() {
         return html`

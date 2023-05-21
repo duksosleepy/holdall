@@ -8,6 +8,7 @@ import com.xor.holdall.ui.master.ProductMasterView;
 import com.xor.holdall.ui.media.MediaGalleryView;
 import com.xor.holdall.ui.views.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.homepage.HomepageBannerCrud;
+import com.xor.holdall.ui.views.invoice.InvoicesView;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
 import com.xor.holdall.ui.views.promotions.PromotionsCrudView;
 import com.xor.holdall.ui.views.reports.OrdersReportView;
@@ -23,36 +24,39 @@ public enum AppNavigationMenus {
     DASHBOARD(Dashboard.class, "Dashboard", VaadinIcon.DASHBOARD),
     //    SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppnavigationSubMenus.ORDERS,
 //            AppnavigationSubMenus.EXCHANGE_APPROVAL, AppnavigationSubMenus.CUSTOMERS),
-    SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppnavigationSubMenus.ORDERS, AppnavigationSubMenus.NEW_ORDER,
-            AppnavigationSubMenus.CUSTOMERS, AppnavigationSubMenus.TAX_CLASS_MASTERS, AppnavigationSubMenus.DISPATCH_CARRIERS, AppnavigationSubMenus.SALES_RETURN_REASON_CRUD),
-    PRODUCT(ProductMasterView.class, "Products", VaadinIcon.FOLDER, AppnavigationSubMenus.ALL_PRODUCTS,
-            AppnavigationSubMenus.PRODUCT_EDITOR, AppnavigationSubMenus.PRODUCT_CATEGORY_MASTERS, AppnavigationSubMenus.BRAND_MASTERS,
-            AppnavigationSubMenus.PRODUCT_REVIEWS, AppnavigationSubMenus.PRODUCT_UNIT_MASTERS, AppnavigationSubMenus.PRODUCT_ATTRIBUTE_MASTERS,
-            AppnavigationSubMenus.PRODUCT_ATTRIBUTE_ITEM_MASTERS),
+    SALES(InvoicesView.class, "Sales", VaadinIcon.CART_O, AppNavigationSubMenus.SALES_INVOICES,
+            AppNavigationSubMenus.DELIVERY_SALES_INVOICE),
+    SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppNavigationSubMenus.ORDERS,
+            AppNavigationSubMenus.CUSTOMERS, AppNavigationSubMenus.TAX_CLASS_MASTERS,
+            AppNavigationSubMenus.DISPATCH_CARRIERS, AppNavigationSubMenus.SALES_RETURN_REASON_CRUD, AppNavigationSubMenus.SALES_REFUND_REASON_CRUD),
+    PRODUCT(ProductMasterView.class, "Products", VaadinIcon.FOLDER, AppNavigationSubMenus.ALL_PRODUCTS,
+            AppNavigationSubMenus.PRODUCT_EDITOR, AppNavigationSubMenus.PRODUCT_CATEGORY_MASTERS, AppNavigationSubMenus.BRAND_MASTERS,
+            AppNavigationSubMenus.PRODUCT_REVIEWS, AppNavigationSubMenus.PRODUCT_UNIT_MASTERS, AppNavigationSubMenus.PRODUCT_ATTRIBUTE_MASTERS,
+            AppNavigationSubMenus.PRODUCT_ATTRIBUTE_ITEM_MASTERS),
     MEDIA_MANAGEMENT(MediaGalleryView.class, "Media Gallery", VaadinIcon.ARCHIVE),
     PROMOTIONS(PromotionsCrudView.class, "Promotions", VaadinIcon.DOLLAR),
-    STORE_MANAGEMENT(WarehouseCrud.class, "Store Management", VaadinIcon.STORAGE, AppnavigationSubMenus.INVENTORY_INWARD,
-            AppnavigationSubMenus.WAREHOUSE_MASTERS, AppnavigationSubMenus.VENDOR_MASTERS, AppnavigationSubMenus.WAREHOUSE_USERS),
+    STORE_MANAGEMENT(WarehouseCrud.class, "Store Management", VaadinIcon.STORAGE, AppNavigationSubMenus.INVENTORY_INWARD,
+            AppNavigationSubMenus.WAREHOUSE_MASTERS, AppNavigationSubMenus.VENDOR_MASTERS, AppNavigationSubMenus.WAREHOUSE_USERS),
 
-    REPORTS(OrdersReportView.class, "Reports", VaadinIcon.BOOKMARK, AppnavigationSubMenus.SALES_REPORT,
-            AppnavigationSubMenus.ORDERS_REPORT,
-            AppnavigationSubMenus.PRODUCT_REPORT,
-            AppnavigationSubMenus.STOCK_REPORT),
-    SETTINGS(ApplicationSettingsEditor.class, "Settings", VaadinIcon.COGS, AppnavigationSubMenus.APPLICATION_SETTINGS, AppnavigationSubMenus.USER_MANAGEMENT),
+    REPORTS(OrdersReportView.class, "Reports", VaadinIcon.BOOKMARK, AppNavigationSubMenus.SALES_REPORT,
+            AppNavigationSubMenus.ORDERS_REPORT,
+            AppNavigationSubMenus.PRODUCT_REPORT,
+            AppNavigationSubMenus.CURRENT_STOCK_REPORT),
+    SETTINGS(ApplicationSettingsEditor.class, "Settings", VaadinIcon.COGS, AppNavigationSubMenus.APPLICATION_SETTINGS, AppNavigationSubMenus.USER_MANAGEMENT),
     CONTENT_MANAGEMENT(HomepageBannerCrud.class, "Content Management", VaadinIcon.PACKAGE,
-            AppnavigationSubMenus.NEWSLETTER_SUBSCRIBERS,
-            AppnavigationSubMenus.HOME_PAGE_BANNER,
-            AppnavigationSubMenus.HOME_PAGE_POPUP, AppnavigationSubMenus.FAQ,
-            AppnavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER, AppnavigationSubMenus.CHECKOUT_CONDITIONS, AppnavigationSubMenus.BLOG_MANAGEMENT);
+            AppNavigationSubMenus.NEWSLETTER_SUBSCRIBERS,
+            AppNavigationSubMenus.HOME_PAGE_BANNER,
+            AppNavigationSubMenus.HOME_PAGE_POPUP, AppNavigationSubMenus.FAQ,
+            AppNavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER, AppNavigationSubMenus.CHECKOUT_CONDITIONS, AppNavigationSubMenus.BLOG_MANAGEMENT);
 
     private final Class<? extends Component> viewClass;
     private final String title;
     private final VaadinIcon icon;
-    private final AppnavigationSubMenus[] subMenus;
+    private final AppNavigationSubMenus[] subMenus;
     private NavigationMenu menu;
 
     private AppNavigationMenus(Class<? extends Component> viewClass, String title, VaadinIcon icon,
-                               AppnavigationSubMenus... subMenus) {
+                               AppNavigationSubMenus... subMenus) {
         this.viewClass = viewClass;
         this.title = title;
         this.icon = icon;
@@ -71,13 +75,13 @@ public enum AppNavigationMenus {
         return subMenus != null && (subMenus.length > 0);
     }
 
-    public AppnavigationSubMenus[] subMenus() {
+    public AppNavigationSubMenus[] subMenus() {
         return subMenus;
     }
 
     public NavigationSubMenu[] getSubMenus() {
         List<NavigationSubMenu> subMenus = new LinkedList<>();
-        for (AppnavigationSubMenus navigationSubMenu : this.subMenus) {
+        for (AppNavigationSubMenus navigationSubMenu : this.subMenus) {
             subMenus.add(navigationSubMenu.subMenu());
         }
 

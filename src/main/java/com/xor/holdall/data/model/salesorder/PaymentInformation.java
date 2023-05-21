@@ -13,7 +13,7 @@ public class PaymentInformation {
 
     @Nonnull
     @Enumerated(EnumType.STRING)
-    private PaymentMethod paymentMethod = PaymentMethod.INSTAMOJO;
+    private PaymentMethod paymentMethod = PaymentMethod.ONLINE;
 
     @Nonnull
     @NotNull

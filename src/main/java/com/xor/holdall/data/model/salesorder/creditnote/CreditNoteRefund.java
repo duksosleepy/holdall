@@ -2,6 +2,7 @@ package com.xor.holdall.data.model.salesorder.creditnote;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 
@@ -16,10 +17,16 @@ import java.time.LocalDate;
 public class CreditNoteRefund extends AbstractEntity {
 
     @JsonIgnore
-    @NotNull
+    @Nullable
     @ManyToOne
     @JoinColumn(name = "refun_on_order_id", nullable = true)
     private SalesOrder onOrder;
+
+    @JsonIgnore
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "refun_on_invoice_id", nullable = true)
+    private SalesInvoice onInvoice;
 
     @JsonIgnore
     @ManyToOne
@@ -47,6 +54,14 @@ public class CreditNoteRefund extends AbstractEntity {
 
     public void setOnOrder(SalesOrder onOrder) {
         this.onOrder = onOrder;
+    }
+
+    public SalesInvoice getOnInvoice() {
+        return onInvoice;
+    }
+
+    public void setOnInvoice(SalesInvoice onInvoice) {
+        this.onInvoice = onInvoice;
     }
 
     public CreditNote getCreditNote() {

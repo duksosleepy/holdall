@@ -8,6 +8,9 @@ import com.xor.holdall.ui.views.carrier.DispatchCarrierCrud;
 import com.xor.holdall.ui.views.contact.NewsletterSubscriberCrud;
 import com.xor.holdall.ui.views.customer.CustomerView;
 import com.xor.holdall.ui.views.homepage.*;
+import com.xor.holdall.ui.views.invoice.InvoicesView;
+import com.xor.holdall.ui.views.invoice.NewCounterSalesInvoiceView;
+import com.xor.holdall.ui.views.invoice.DeliverySalesInvoiceEditor;
 import com.xor.holdall.ui.views.orders.ExchangeApprovalView;
 import com.xor.holdall.ui.views.orders.NewSalesOrderView;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
@@ -21,15 +24,16 @@ import com.xor.holdall.ui.views.purchase.NewInventoryInwardView;
 import com.xor.holdall.ui.views.purchase.VendorCrud;
 import com.xor.holdall.ui.views.reports.CustomerReport;
 import com.xor.holdall.ui.views.reports.OrdersReportView;
-import com.xor.holdall.ui.views.reports.ProductReportView;
+import com.xor.holdall.ui.views.reports.CurrentStockReportView;
+import com.xor.holdall.ui.views.salesrefund.SalesRefundReasonCrud;
 import com.xor.holdall.ui.views.salesreturn.SalesReturnReasonCrud;
 import com.xor.holdall.ui.views.user.AppUserManagementView;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
 import com.xor.holdall.ui.views.warehouse.WarehouseUserManagementView;
 import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationSubMenu;
 
-public enum AppnavigationSubMenus {
-    ORDERS(SalesOrdersView.class, "Orders"),
+public enum AppNavigationSubMenus {
+    ORDERS(SalesOrdersView.class, "Online Orders"),
     NEW_ORDER(NewSalesOrderView.class, "New Order"),
     EXCHANGE_APPROVAL(ExchangeApprovalView.class, "Exchange Approval"),
     CUSTOMERS(CustomerView.class, "Customers"),
@@ -58,17 +62,21 @@ public enum AppnavigationSubMenus {
     PRODUCT_UNIT_MASTERS(ProductUnitCrud.class, "Units"),
     TAX_CLASS_MASTERS(TaxClassCrud.class, "Tax Classes"),
     DISPATCH_CARRIERS(DispatchCarrierCrud.class, "Carriers"),
+    SALES_REFUND_REASON_CRUD(SalesRefundReasonCrud.class, "Refund Reasons"),
     SALES_RETURN_REASON_CRUD(SalesReturnReasonCrud.class, "Return Reasons"),
+    COUNTER_SALES_INVOICE(NewCounterSalesInvoiceView.class, "Counter Sales Invoice"),
+    SALES_INVOICES(InvoicesView.class, "Invoices"),
+    DELIVERY_SALES_INVOICE(DeliverySalesInvoiceEditor.class, "Sales Invoice"),
     SALES_REPORT(SalesReportView.class, "Sales Report"),
     ORDERS_REPORT(OrdersReportView.class, "Order Report"),
     CUSTOMER_REPORT(CustomerReport.class, "Customer Report"),
-    PRODUCT_REPORT(ProductReportView.class, "Product Report"),
-    STOCK_REPORT(ProductReportView.class, "Stock Report");
+    PRODUCT_REPORT(CurrentStockReportView.class, "Product Report"),
+    CURRENT_STOCK_REPORT(CurrentStockReportView.class, "Current Stock Report");
 
     private final String title;
     private final Class<? extends Component> viewClass;
 
-    private AppnavigationSubMenus(Class<? extends Component> viewClass, String title) {
+    private AppNavigationSubMenus(Class<? extends Component> viewClass, String title) {
         this.title = title;
         this.viewClass = viewClass;
     }

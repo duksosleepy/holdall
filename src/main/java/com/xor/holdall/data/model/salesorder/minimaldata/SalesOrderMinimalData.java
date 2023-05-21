@@ -55,6 +55,12 @@ public class SalesOrderMinimalData {
     @Nonnull
     private SalesOrderPaymentStatus paymentStatus;
 
+    @Nonnull
+    private SalesOrderPackagingStatus packagingStatus;
+
+    @Nonnull
+    private SalesOrderShippingStatus shippingStatus;
+
     public SalesOrderMinimalData(SalesOrder order) {
         this.id = order.getId();
         this.orderNo = order.getOrderNo();
@@ -71,6 +77,8 @@ public class SalesOrderMinimalData {
         this.isExchangeOrder = order.isExchangeOrder();
         this.warehouse = order.getWarehouse();
         this.paymentStatus = order.getPaymentStatus();
+        this.packagingStatus = EComAppUtils.getPackagingStatusFromOrder(order);
+        this.shippingStatus = EComAppUtils.getShippingStatusFromOrder(order);
     }
 
     public Long getId() {
@@ -191,5 +199,21 @@ public class SalesOrderMinimalData {
 
     public void setPaymentStatus(SalesOrderPaymentStatus paymentStatus) {
         this.paymentStatus = paymentStatus;
+    }
+
+    public SalesOrderPackagingStatus getPackagingStatus() {
+        return packagingStatus;
+    }
+
+    public void setPackagingStatus(SalesOrderPackagingStatus packagingStatus) {
+        this.packagingStatus = packagingStatus;
+    }
+
+    public SalesOrderShippingStatus getShippingStatus() {
+        return shippingStatus;
+    }
+
+    public void setShippingStatus(SalesOrderShippingStatus shippingStatus) {
+        this.shippingStatus = shippingStatus;
     }
 }

@@ -18,7 +18,7 @@ import javax.annotation.security.RolesAllowed;
 @PageTitle(AppConstants.TITLE_NEW_EXCHANGE_ORDER_VIEW)
 @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR })
-@JsModule("./views/admin/orders/admin-new-exchange-order-view.ts")
+@JsModule("./views/admin/sales/orders/admin-new-exchange-order-view.ts")
 public class AdminNewExchangeOrderView extends LitTemplate implements HasUrlParameter<Long> {
 
     @Override

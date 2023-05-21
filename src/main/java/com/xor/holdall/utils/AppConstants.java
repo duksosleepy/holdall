@@ -3,6 +3,7 @@ package com.xor.holdall.utils;
 import java.util.Locale;
 
 public class AppConstants {
+    public static final String PAYMENT_METHOD_GATEWAY = "Payment gateway";
     public static final String PAYMENT_METHOD_INSTAMOJO = "Instamojo";
     public static final Locale APP_LOCALE = new Locale("en", "IN");
 

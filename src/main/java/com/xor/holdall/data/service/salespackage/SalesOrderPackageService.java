@@ -8,6 +8,7 @@ import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackageItem;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
 import com.xor.holdall.data.repository.salesorder.SalesOrderItemRepository;
+import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.repository.salespackage.SalesOrderPackageRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -21,13 +22,17 @@ public class SalesOrderPackageService extends AbstractEntityFilterableCrudServic
     private final SalesOrderPackageRepository _repo;
     private final SalesOrderItemRepository itemRepository;
 
+    private final SalesOrderRepository orderRepository;
+
     protected SalesOrderPackageService(SalesOrderPackageRepository repo,
                                        AppMailSenderHelper mailSenderHelper,
-                                       SalesOrderItemRepository itemRepository) {
+                                       SalesOrderItemRepository itemRepository,
+                                       SalesOrderRepository orderRepository) {
         super(repo);
         this._repo = repo;
         this.mailSenderHelper = mailSenderHelper;
         this.itemRepository = itemRepository;
+        this.orderRepository = orderRepository;
         addBeforeSaveNewCallback(this::beforeSaveNew);
         addAfterSaveNewCallback(this::afterSaveNew);
     }
@@ -35,12 +40,15 @@ public class SalesOrderPackageService extends AbstractEntityFilterableCrudServic
     private void beforeSaveNew(SalesOrderPackage salesOrderPackage) {
         if (StringUtils.isBlank(salesOrderPackage.getPackageNo())) {
             CurrentFinancialYearData currentFinancialYearData = CommonUtils.getCurrentFinancialYearData();
-            String packageNo = currentFinancialYearData.getYearInStringFormat() + "-" + (getRepository().count() + 1);
+            String packageNo = "SOPKG-" + currentFinancialYearData.getYearInStringFormat() + "-" + (_repo.countAllByWarehouseId(salesOrderPackage.getWarehouse().getId()) + 1);
             salesOrderPackage.setPackageNo(packageNo);
         }
     }
 
     private void afterSaveNew(SalesOrderPackage salesOrderPackage) {
+        salesOrderPackage.getForOrder().addLogEntry("Package " + salesOrderPackage.getPackageNo() + " created.");
+        orderRepository.save(salesOrderPackage.getForOrder());
+
         if (CollectionUtils.isNotEmpty(salesOrderPackage.getItems())) {
             for (SalesOrderPackageItem item : salesOrderPackage.getItems()) {
                 var soItem = item.getSoItem();
@@ -68,9 +76,11 @@ public class SalesOrderPackageService extends AbstractEntityFilterableCrudServic
         return _repo.findAllByStatusIn(List.of(SalesOrderPackageStatus.SHIPPED));
     }
 
-    public List<SalesOrderPackage> findAllByStatus(SalesOrderPackageStatus... status) {
-        return _repo.findAllByStatusIn(List.of(status));
+    public List<SalesOrderPackage> findAllByStatus(List<SalesOrderPackageStatus> status) {
+        return _repo.findAllByStatusIn(status);
     }
 
-
+    public List<SalesOrderPackage> findAllByForOrderId(long salesOrderId) {
+        return _repo.findAllByForOrderId(salesOrderId);
+    }
 }

@@ -27,14 +27,13 @@ import java.util.Set;
 public class CustomerPayment extends AuditableEntity {
 
     @JsonIgnore
-    @NotNull
     @ManyToOne
-    @JoinColumn(name = "customer_id")
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
     private String customerPaymentNo;
 
-    private LocalDateTime paymentReceviedAt = LocalDateTime.now();
+    private LocalDateTime paymentReceivedAt = LocalDateTime.now();
 
     private String paymentId = "";
 
@@ -46,9 +45,15 @@ public class CustomerPayment extends AuditableEntity {
 
     private String currency = "VND";
 
-    @NotNull
+    @NotNull(message = "Please enter amount")
     @Min(value = 0)
     private Double amount;
+
+    @Min(value = 0)
+    private double cashPaidByCustomer;
+
+    @Min(value = 0)
+    private double cashReturned;
 
     @NotNull
     @Min(value = 0)
@@ -96,12 +101,12 @@ public class CustomerPayment extends AuditableEntity {
         this.customerPaymentNo = customerPaymentNo;
     }
 
-    public LocalDateTime getPaymentReceviedAt() {
-        return this.paymentReceviedAt;
+    public LocalDateTime getPaymentReceivedAt() {
+        return this.paymentReceivedAt;
     }
 
-    public void setPaymentReceviedAt(LocalDateTime paymentReceviedAt) {
-        this.paymentReceviedAt = paymentReceviedAt;
+    public void setPaymentReceivedAt(LocalDateTime paymentReceviedAt) {
+        this.paymentReceivedAt = paymentReceviedAt;
     }
 
     public String getPaymentId() {
@@ -166,6 +171,22 @@ public class CustomerPayment extends AuditableEntity {
 
     public void setAmount(Double amount) {
         this.amount = amount;
+    }
+
+    public double getCashPaidByCustomer() {
+        return cashPaidByCustomer;
+    }
+
+    public void setCashPaidByCustomer(double cashPaidByCustomer) {
+        this.cashPaidByCustomer = cashPaidByCustomer;
+    }
+
+    public double getCashReturned() {
+        return cashReturned;
+    }
+
+    public void setCashReturned(double cashReturned) {
+        this.cashReturned = cashReturned;
     }
 
     public Double getFees() {

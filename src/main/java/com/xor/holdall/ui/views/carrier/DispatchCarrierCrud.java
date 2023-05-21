@@ -1,6 +1,7 @@
 package com.xor.holdall.ui.views.carrier;
 
 import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.textfield.NumberField;
@@ -20,6 +21,7 @@ import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 
 import javax.annotation.security.RolesAllowed;
+import java.util.Objects;
 
 @Tag("dispatch-carrier-view")
 @Route(value = AppConstants.PAGE_DISPATCH_CARRIER, layout = MainLayout.class)
@@ -38,18 +40,26 @@ public class DispatchCarrierCrud extends AbstractEntityCrud<DispatchCarrier> {
         carrierName.setPlaceholder("Enter Carrier Name");
         carrierName.getElement().setAttribute("colspan", "2");
 
+        Checkbox hasTracking = new Checkbox();
+        hasTracking.setLabel("Has tracking?");
+
         TextField trackingPageURL = new TextField("Tracking Page URL");
         trackingPageURL.setPlaceholder("Tracking Page URL");
         trackingPageURL.getElement().setAttribute("colspan", "2");
+
+        hasTracking.addValueChangeListener(evt -> {
+           trackingPageURL.setVisible(Objects.nonNull(evt) && evt.getValue());
+        });
 
         NumberField defaultShippingAmount = new NumberField("Flat shipping charges");
         defaultShippingAmount.setPlaceholder("Flat shipping charges");
         defaultShippingAmount.getElement().setAttribute("colspan", "2");
 
-        FormLayout form = new FormLayout(carrierName, trackingPageURL, defaultShippingAmount);
+        FormLayout form = new FormLayout(carrierName, hasTracking, trackingPageURL, defaultShippingAmount);
         BeanValidationBinder<DispatchCarrier> binder = new BeanValidationBinder<>(DispatchCarrier.class);
 
         binder.bind(carrierName, "name");
+        binder.bind(hasTracking, "hasTracking");
         binder.bind(trackingPageURL, "trackingPageURL");
         binder.bind(defaultShippingAmount, "defaultShippingAmount");
         form.getElement().getStyle().set("padding", "20px");

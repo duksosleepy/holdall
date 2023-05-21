@@ -33,7 +33,7 @@ import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/e
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress";
 import {dialogRenderer} from "@vaadin/dialog/lit.js";
-import '../customer/components/postal-address-form-admin';
+import '../../customer/components/postal-address-form-admin';
 import SOShippingDetails from "Frontend/generated/com/xor/holdall/data/model/salesorder/SOShippingDetails";
 import SOShippingDetailsModel from "Frontend/generated/com/xor/holdall/data/model/salesorder/SOShippingDetailsModel";
 import {format} from "date-fns";
@@ -745,7 +745,6 @@ export class AdminNewSalesOrderOrderView extends View {
             this.selectedCustomer!.id!, this.addressId, this.paymentMethod, "", soShippingDetails, this.shippingCharges);
         if (result.result) {
             AppNotification.show("Order successfully created!", "top-stretch", "success", 4000);
-
             this.orderCart = [];
             this.selectedCustomer = undefined;
             this.addressId = -1;

@@ -148,17 +148,17 @@ export class UserOrdersView extends View {
                                                                                 <span>Dispatched On</span>
                                                                                 <span
                                                                                 ><strong
-                                                                                >${DateFormatter.formatDateFromStr(orderPackage.shippingDetails.shipmentDate!)}</strong
+                                                                                >${orderPackage.shippingDetails ? DateFormatter.formatDateFromStr(orderPackage.shippingDetails.shipmentDate!) : 'NA'}</strong
                                                                                 ></span
                                                                                 >
                                                                             </div>
                                                                             <div class="flex flex-col flex-1 uppercase">
                                                                                 <span>Carrier Name</span>
-                                                                                <span><strong>${orderPackage.shippingDetails.carrier?.name}</strong></span>
+                                                                                <span><strong>${orderPackage.shippingDetails ? orderPackage.shippingDetails.carrier?.name : 'NA'}</strong></span>
                                                                             </div>
 
                                                                             <div class="flex-1 flex flex-col uppercase text-right">
-                                                                                ${orderPackage.shippingDetails.carrier?.hasTracking ? html`
+                                                                                ${orderPackage.shippingDetails && orderPackage.shippingDetails.carrier?.hasTracking ? html`
                                                                                     <span>
                                                                                   <a href="${orderPackage.shippingDetails.carrier?.trackingPageURL!}">Tracking <strong># ${orderPackage.shippingDetails.trackingNo}</strong></a>
                                                                               </span>` : html``}
@@ -252,11 +252,12 @@ export class UserOrdersView extends View {
                                                                                                 return '';
                                                                                             }
 
-                                                                                            return html`<span>${format(
-                                                                                                    parseISO(orderPackage.shippingDetails.shipmentDate!),
-                                                                                                    'dd, MMM yyyy'
-                                                                                            )}<br/>
-                                                                                    ${format(parseISO(orderPackage.shippingDetails.shipmentDate!), 'p')}</span>`;
+                                                                                            return html`
+                                                                                                <span>${orderPackage.shippingDetails ? format(
+                                                                                                        parseISO(orderPackage.shippingDetails.shipmentDate!),
+                                                                                                        'dd, MMM yyyy'
+                                                                                                ) : 'NA'}<br/>
+                                                                                    ${orderPackage.shippingDetails ? format(parseISO(orderPackage.shippingDetails.shipmentDate!), 'p') : 'NA'}</span>`;
 
                                                                                         }) : html``}
                                                                                 `

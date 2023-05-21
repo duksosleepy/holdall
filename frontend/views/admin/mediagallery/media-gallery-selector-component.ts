@@ -1,7 +1,6 @@
-import {customElement} from "lit/decorators";
+import {customElement, state} from "lit/decorators.js";
 import {html} from "lit";
 import {AnimationBase} from "Frontend/view";
-import {state} from "lit/decorators.js";
 import AppMedia from "Frontend/generated/com/xor/holdall/data/model/media/AppMedia";
 import '@vaadin/tooltip';
 import '@vaadin/icon';

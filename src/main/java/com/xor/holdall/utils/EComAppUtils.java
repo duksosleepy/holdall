@@ -11,12 +11,20 @@ import com.xor.holdall.data.model.product.ProductVariation;
 import com.xor.holdall.data.model.product.minimaldata.ProductGroupMinimalData;
 import com.xor.holdall.data.model.product.minimaldata.ProductMinimalData;
 import com.xor.holdall.data.model.promotions.PromotionalCoupon;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoiceMinimalData;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salesorder.SalesOrderItem;
 import com.xor.holdall.data.model.salesorder.SalesOrderRefundStatus;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
+import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderPackagingStatus;
+import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderShippingStatus;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackageItem;
+import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
 import com.xor.holdall.data.model.user.warehouse.WarehouseUser;
@@ -277,6 +285,16 @@ public class EComAppUtils {
         return LocalDate.parse(finalDate, formatter);
     }
 
+    public static Page<ProductGroupMinimalData> convertGroupToMinDataPaged(Page<ProductGroup> page) {
+        List<ProductGroupMinimalData> result = new ArrayList<>();
+
+        for (ProductGroup productGroup : page) {
+            result.add(new ProductGroupMinimalData(productGroup));
+        }
+
+        return new PageImpl<>(result, PageRequest.of(page.getNumber(), page.getSize()), result.size());
+    }
+
     public static List<ProductGroupMinimalData> convertGroupToMinData(Collection<ProductGroup> toConvert, InventoryTransactionRepository transactionRepository, long warehouseId) {
         List<ProductGroupMinimalData> result = new ArrayList<>();
 
@@ -315,6 +333,17 @@ public class EComAppUtils {
     public static SalesOrderMinimalData convertSalesOrderToMinData(SalesOrder toConvert) {
         return new SalesOrderMinimalData(toConvert);
     }
+
+    public static List<SalesInvoiceMinimalData> convertSalesInvoiceToMinData(Collection<SalesInvoice> toConvert) {
+        List<SalesInvoiceMinimalData> result = new ArrayList<>();
+
+        toConvert.forEach(invoice -> {
+            result.add(new SalesInvoiceMinimalData(invoice));
+        });
+
+        return result;
+    }
+
 
     public static AppUser setupAppUserFromCustomer(Customer customer) {
         AppUser appUser = customer.getUserAccount();
@@ -398,6 +427,8 @@ public class EComAppUtils {
             double totalCommitted = 0d;
             double totalSold = 0d;
             double totalStockInHand = 0d;
+            double totalStockDamaged = 0d;
+            double totalStockMissing = 0d;
 
             var warehouses = getCurrentUserWarehouses(warehouseRepository);
             for (Warehouse warehouse : warehouses) {
@@ -405,19 +436,36 @@ public class EComAppUtils {
                     continue;
                 }
 
-                totalAvailableForSale += getAvailableForSaleInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
-                totalCommitted += getTotalCommittedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
-                totalSold += getTotalOutwardInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
-                totalStockInHand += totalAvailableForSale + totalCommitted;
+                var availableForSale = getAvailableForSaleInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                var damaged = getTotalDamagedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                var missing = getTotalMissingInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                var committed = getTotalCommittedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                var sold = getTotalOutwardInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                totalAvailableForSale += availableForSale;
+                totalStockDamaged += damaged;
+                totalStockMissing += missing;
+                totalCommitted += committed;
+                totalSold += sold;
+                totalStockInHand += availableForSale + committed;
             }
 
             product.setAvailableStock(totalAvailableForSale);
             product.setCommittedStock(totalCommitted);
             product.setTotalSold(totalSold);
             product.setStockInHand(totalStockInHand);
+            product.setStockDamaged(totalStockDamaged);
+            product.setStockMissing(totalStockMissing);
         }
 
         return data;
+    }
+
+    public static double getStockOnHandInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        double totalInward = getTotalInwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+        double totalOutward = getTotalOutwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+        double totalCommitted = getTotalCommittedInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+
+        return totalInward - totalOutward + totalCommitted;
     }
 
     public static double getAvailableForSaleInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
@@ -445,10 +493,26 @@ public class EComAppUtils {
     public static double getTotalCommittedInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
         Double totalCommitted = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
                 InventoryTransactionType.getAllCommittedTypes(), ApprovalStatus.getActiveCompatibleStatus());
+        Double totalCommittedReturned = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
+                InventoryTransactionType.getAllCommittedReturnTypes(), ApprovalStatus.getActiveCompatibleStatus());
         totalCommitted = Objects.isNull(totalCommitted) ? 0 : totalCommitted;
-        return totalCommitted;
+        totalCommittedReturned = Objects.isNull(totalCommittedReturned) ? 0 : totalCommittedReturned;
+        return totalCommitted - totalCommittedReturned;
     }
 
+    public static double getTotalDamagedInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        Double totalInward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
+                InventoryTransactionType.getAllDamagedTypes(), ApprovalStatus.getActiveCompatibleStatus());
+        totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
+        return totalInward;
+    }
+
+    public static double getTotalMissingInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
+        Double totalInward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
+                InventoryTransactionType.getAllMissingTypes(), ApprovalStatus.getActiveCompatibleStatus());
+        totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
+        return totalInward;
+    }
 
     public static long getWarehouseIdByIdSafe(WarehouseRepository warehouseRepository, long warehouseId) {
         Warehouse warehouse = null;
@@ -575,6 +639,75 @@ public class EComAppUtils {
 
     public static double calculateTotalRefundAmount(SalesOrder order) {
         return EComAppUtils.calculateSalesOrderPaymentTotalRefundedAmount(order) + EComAppUtils.calculateSalesOrderCreditTotalRefundedAmount(order);
+    }
+
+    public static double calculateSalesInvoicePaymentTotalRefundedAmount(SalesInvoice invoice) {
+        double totalRefundAmount = 0d;
+        var refunds = invoice.getOrderPaymentRefunds();
+        for (CustomerPaymentRefund refund : refunds) {
+            totalRefundAmount += refund.getRefundAmount();
+        }
+
+        return totalRefundAmount;
+    }
+
+    public static double calculateSalesInvoiceCreditTotalRefundedAmount(SalesInvoice invoice) {
+        double totalRefundAmount = 0d;
+        var refunds = invoice.getOrderCreditNotesRefunds();
+        for (CreditNoteRefund refund : refunds) {
+            totalRefundAmount += refund.getRefundAmount();
+        }
+
+        return totalRefundAmount;
+    }
+
+    public static double calculateSalesInvoiceTotalRefundAmount(SalesInvoice invoice) {
+        return EComAppUtils.calculateSalesInvoicePaymentTotalRefundedAmount(invoice) + EComAppUtils.calculateSalesInvoiceCreditTotalRefundedAmount(invoice);
+    }
+
+    public static SalesOrderPackagingStatus getPackagingStatusFromOrder(SalesOrder order) {
+        boolean allItemsPackaged = true;
+
+        if (CollectionUtils.isEmpty(order.getPackages())) {
+            return SalesOrderPackagingStatus.NOT_PACKAGED;
+        }
+
+        for (SalesOrderItem salesOrderItem : order.getItems()) {
+            double quantityPackaged = 0d;
+            for (SalesOrderPackage salesOrderPackage : order.getPackages()) {
+                for (SalesOrderPackageItem salesOrderPackageItem : salesOrderPackage.getItems()) {
+                    if (Objects.equals(salesOrderPackageItem.getSoItem().getId(), salesOrderItem.getId())) {
+                        quantityPackaged += salesOrderPackageItem.getQuantity();
+                    }
+                }
+            }
+
+            if (quantityPackaged < (salesOrderItem.getQuantity() - salesOrderItem.getQuantityRefunded())) {
+                allItemsPackaged = false;
+                break;
+            }
+        }
+
+        return allItemsPackaged ? SalesOrderPackagingStatus.PACKAGED : SalesOrderPackagingStatus.PARTIALLY_PACKAGED;
+    }
+
+    public static SalesOrderShippingStatus getShippingStatusFromOrder(SalesOrder order) {
+        boolean allPackagesShipped = true;
+        boolean partiallyShipped = false;
+
+        if (CollectionUtils.isEmpty(order.getPackages())) {
+            return SalesOrderShippingStatus.NOT_SHIPPED;
+        }
+
+        for (SalesOrderPackage salesOrderPackage : order.getPackages()) {
+            if (Objects.equals(salesOrderPackage.getStatus(), SalesOrderPackageStatus.PACKAGED)) {
+                allPackagesShipped = false;
+            } else {
+                partiallyShipped = true;
+            }
+        }
+
+        return allPackagesShipped ? SalesOrderShippingStatus.SHIPPED : partiallyShipped ? SalesOrderShippingStatus.PARTIALLY_SHIPPED : SalesOrderShippingStatus.NOT_SHIPPED;
     }
 
 }

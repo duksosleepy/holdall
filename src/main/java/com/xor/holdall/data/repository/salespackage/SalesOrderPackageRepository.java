@@ -10,4 +10,8 @@ public interface SalesOrderPackageRepository extends GWPagingSortingAndSearchRep
     public List<SalesOrderPackage> findAllByShippingDetailsIsNull();
 
     public List<SalesOrderPackage> findAllByStatusIn(List<SalesOrderPackageStatus> status);
+
+    public List<SalesOrderPackage> findAllByForOrderId(long salesOrderId);
+
+    public long countAllByWarehouseId(long id);
 }

@@ -55,6 +55,57 @@ public class ProductGroupMinimalData {
     private Double totalReviews = 0d;
 
 
+    public ProductGroupMinimalData(ProductGroup fromGroup) {
+        if (Objects.isNull(fromGroup)) {
+            return;
+        }
+
+        this.id = fromGroup.getId();
+        this.featuredImage = fromGroup.getFeaturedImage();
+        this.name = fromGroup.getName();
+        this.hasStock = this.calculateHasStock(fromGroup);
+        this.hasVariations = CollectionUtils.isNotEmpty(fromGroup.getVariations());
+        this.discount = calculateMaxDiscount(fromGroup);
+        this.minOldPrice = calculateMinOldPrice(fromGroup);
+        this.maxOldPrice = calculateMaxOldPrice(fromGroup);
+        this.minSalePrice = calculateMinPrice(fromGroup);
+        this.maxSalePrice = calculateMaxPrice(fromGroup);
+        this.allowBackOrders = isAvailableForBackOrder(fromGroup);
+        this.featured = fromGroup.isFeatured();
+        this.hotProduct = fromGroup.isHotProduct();
+        this.categoryStr = fromGroup.getCategoryStr();
+
+        if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
+            this.variationColors = Collections.emptyList();
+        }
+
+        for (var variation :
+                fromGroup.getVariations()) {
+            variation.getAttributeItems().forEach(item -> {
+                if (Objects.equals(item.getAttributeItemType(), ProductAttributeItemType.COLOR)) {
+                    String featuredPath = "";
+                    if (Objects.nonNull(variation.getFeaturedImage())) {
+                        featuredPath = variation.getFeaturedImage().getMediaPath();
+                    }
+
+                    var entry = new ColorImagePathEntry(item.getTypeValue(), featuredPath);
+
+                    boolean alreadyContains = false;
+                    for (ColorImagePathEntry variationColor : this.variationColors) {
+                        if (StringUtils.equals(variationColor.getItemColor(), item.getTypeValue())) {
+                            alreadyContains = true;
+                            break;
+                        }
+                    }
+
+                    if (!alreadyContains) {
+                        this.variationColors.add(entry);
+                    }
+                }
+            });
+        }
+    }
+
     public ProductGroupMinimalData(ProductGroup fromGroup, long warehouseId, InventoryTransactionRepository transactionRepository) {
         fromGroup = EComAppUtils.setAvailableInventoryToProductGroup(fromGroup, warehouseId, transactionRepository);
         if (Objects.isNull(fromGroup)) {

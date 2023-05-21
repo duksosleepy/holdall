@@ -195,7 +195,7 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
 
         for (CustomerPayment customerPayment : payments) {
             CustomerLedgerEntry entry = new CustomerLedgerEntry();
-            entry.setDate(Objects.nonNull(customerPayment.getPaymentReceviedAt()) ? customerPayment.getPaymentReceviedAt() : customerPayment.getCreationDate());
+            entry.setDate(Objects.nonNull(customerPayment.getPaymentReceivedAt()) ? customerPayment.getPaymentReceivedAt() : customerPayment.getCreationDate());
             entry.setPayment(CommonUtils.mathRound(customerPayment.getAmount()));
             entry.setAmount(0d);
             entry.setTransactionType(CLETransactionType.PAYMENT_RECEIVED);

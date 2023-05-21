@@ -1,6 +1,7 @@
 package com.xor.holdall.data.model.salesorder;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
@@ -165,6 +166,7 @@ public class SalesOrder extends ApprovableEntity {
     @OneToMany(mappedBy = "onOrder")
     private Set<CreditNoteRefund> orderCreditNotesRefunds = new HashSet<>();
 
+    @JsonManagedReference("package_order")
     @NotNull
     @OneToMany(mappedBy = "forOrder")
     private Set<SalesOrderPackage> packages = new HashSet<>();

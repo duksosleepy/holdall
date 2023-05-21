@@ -384,8 +384,6 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                     if (hasVariation) {
                                         for (let index = 0; index < cartItem.variation!.attributeItems!.length; index++) {
                                             const attrItem = cartItem.variation!.attributeItems![index];
-                                            console.warn(attrItem?.id);
-                                            console.warn(attrItem?.attribute);
                                         }
                                     }
 
@@ -442,11 +440,17 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                             this.paymentMethod = evt.detail.value;
                                         }}"
                                 >
-                                    ${CommonUIUtils.getAvailablePaymentMethods().map(method => html`
+                                    ${CommonUIUtils.getAvailablePaymentMethods().map(method => {
+                                        if (method.toLowerCase() === 'cash') {
+                                            return '';
+                                        }
+                                        
+                                        return html`
                                         <vaadin-radio-button
                                                 value="${method}"
                                                 label="${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(method)}"
-                                        ></vaadin-radio-button>`)}
+                                        ></vaadin-radio-button>`;
+                                    })}
 
                                 </vaadin-radio-group>
                             </div>

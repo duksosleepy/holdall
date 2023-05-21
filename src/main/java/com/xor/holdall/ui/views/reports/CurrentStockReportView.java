@@ -36,7 +36,7 @@ import java.util.Objects;
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
-public class ProductReportView extends Div {
+public class CurrentStockReportView extends Div {
 
     private final ProductService service;
     private final transient ReportExcelWriter excelWriter;
@@ -48,7 +48,7 @@ public class ProductReportView extends Div {
     private ConfigurableFilterDataProvider<Product, Void, ProductFilters> filterDataProvider;
 
     @Autowired
-    public ProductReportView(ProductService service, ReportExcelWriter excelWriter, ProductFilterBasedDataProvider dataProvider) {
+    public CurrentStockReportView(ProductService service, ReportExcelWriter excelWriter, ProductFilterBasedDataProvider dataProvider) {
         this.service = service;
         this.excelWriter = excelWriter;
         this.dataProvider = dataProvider;
@@ -88,13 +88,10 @@ public class ProductReportView extends Div {
         grid.setItems(filterDataProvider);
         grid.addColumn(Product::getName).setHeader("Name");
         grid.addColumn(Product::getSku).setHeader("SKU");
-        grid.addColumn(product -> product.getPrice().getPrice()).setHeader("Price");
-        grid.addColumn(Product::getProductCategoriesStr).setHeader("Category");
-        grid.addColumn(product -> {
-            return Objects.nonNull(product.getBrand()) ? product.getBrand().getBrandName() : "-";
-        }).setHeader("Brand");
         grid.addColumn(Product::getAvailableStock).setHeader("Stock available for sale");
         grid.addColumn(Product::getCommittedStock).setHeader("Committed Stock");
+        grid.addColumn(Product::getStockDamaged).setHeader("Damaged Stock");
+        grid.addColumn(Product::getStockMissing).setHeader("Missing Stock");
         grid.addColumn(Product::getStockInHand).setHeader("Stock in hand");
         grid.addColumn(Product::getTotalSold).setHeader("Total Sold");
 

@@ -20,7 +20,7 @@ import javax.annotation.security.RolesAllowed;
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
         SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
-@JsModule("./views/admin/orders/sales-orders-view.ts")
+@JsModule("./views/admin/sales/orders/sales-orders-view.ts")
 public class SalesOrdersView extends LitTemplate implements BeforeEnterObserver {
     @Override
     public void beforeEnter(BeforeEnterEvent event) {

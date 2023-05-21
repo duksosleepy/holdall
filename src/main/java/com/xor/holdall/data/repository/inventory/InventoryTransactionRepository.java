@@ -11,11 +11,11 @@ import java.util.List;
 
 public interface InventoryTransactionRepository extends GWPagingSortingAndSearchRepo<InventoryTransaction, Long> {
 
-    public InventoryTransaction findByProductIdAndTransactionTypeAndReferenceId(Long productId, InventoryTransactionType type, Long referenceId);
+    public InventoryTransaction findByProductIdAndTransactionTypeAndReferenceIdAndWarehouseId(long productId, InventoryTransactionType type, long referenceId, long warehouseId);
 
-    public InventoryTransaction findByProductIdAndReferenceIdAndTransactionTypeIn(Long productId, Long referenceId, List<InventoryTransactionType> transactionTypes);
+    public InventoryTransaction findByProductIdAndReferenceIdAndTransactionTypeInAndWarehouseId(Long productId, Long referenceId, List<InventoryTransactionType> transactionTypes, long warehouseId);
 
-    public InventoryTransaction findByReferenceId(long referenceId);
+    public InventoryTransaction findByReferenceIdAndWarehouseId(long referenceId, long warehouseId);
 
 
     @Query("select sum(it.quantity) from InventoryTransaction it where it.product.id = (?1) and it.warehouse.id = (?2) and it.transactionType in (?3) and it.approvalStatus in (?4)")

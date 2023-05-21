@@ -12,8 +12,20 @@ import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesor
 import SalesOrderPaymentStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPaymentStatus";
 import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
+import SalesInvoice from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoice";
+import SalesOrderPackagingStatus
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPackagingStatus";
+import SalesOrderShippingStatus
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderShippingStatus";
+import SalesOrderPackageStatus
+    from "Frontend/generated/com/xor/holdall/data/model/salespackage/SalesOrderPackageStatus";
 
 export class CommonUIUtils {
+    public static ON_CLOSE_EVENT = 'on-close';
+    public static ON_SAVED_EVENT = 'on-saved';
+    public static ON_DELETED_EVENT = 'on-deleted';
+    public static ON_RELOADED_EVENT = 'on-reloaded';
+
     public static PAYMENT_METHOD_INSTAMOJO = 'instamojo';
 
     public static parseUserRoles(user: AppUser): string {
@@ -57,6 +69,10 @@ export class CommonUIUtils {
 
     public static roundUpTwoDecimals(value: number): number {
         return Math.round((value + Number.EPSILON) * 100) / 100;
+    }
+
+    public static formatToCurrencyStandard(value: number): string {
+        return CommonUIUtils.formatToCurrency(value, 2, "standard");
     }
 
     public static formatToCurrency(value: number, fraction: number = 0, notation: "standard" | "scientific" | "engineering" | "compact" | undefined = "compact"): string {
@@ -147,7 +163,7 @@ export class CommonUIUtils {
     }
 
     public static getThemeByPaymentStatus(prependTheme: string, status: SalesOrderPaymentStatus): string {
-        var result = prependTheme + ' ';
+        let result = prependTheme + ' ';
 
         switch (status) {
             case SalesOrderPaymentStatus.UNPAID:
@@ -157,6 +173,65 @@ export class CommonUIUtils {
                 result += 'success';
                 break;
             case SalesOrderPaymentStatus.PARTIALLY_PAID:
+                result += 'contrast';
+                break;
+            default:
+                break;
+        }
+
+        return result;
+    }
+
+    public static getThemeBySalesOrderPackagingStatus(prependTheme: string, status: SalesOrderPackageStatus): string {
+        let result = prependTheme + ' ';
+
+        switch (status) {
+            case SalesOrderPackageStatus.PACKAGED:
+                result += '';
+                break;
+            case SalesOrderPackageStatus.SHIPPED:
+                result += 'success';
+                break;
+            case SalesOrderPackageStatus.DELIVERED:
+                result += 'primary success';
+                break;
+            default:
+                break;
+        }
+
+        return result;
+    }
+    public static getThemeByPackagingStatus(prependTheme: string, status: SalesOrderPackagingStatus): string {
+        let result = prependTheme + ' ';
+
+        switch (status) {
+            case SalesOrderPackagingStatus.NOT_PACKAGED:
+                result += 'error';
+                break;
+            case SalesOrderPackagingStatus.PACKAGED:
+                result += 'success';
+                break;
+            case SalesOrderPackagingStatus.PARTIALLY_PACKAGED:
+                result += 'contrast';
+                break;
+            default:
+                break;
+        }
+
+        return result;
+    }
+
+    public static getThemeByShippingStatus(prependTheme: string, status: SalesOrderShippingStatus): string {
+        var result = prependTheme + ' ';
+
+        switch (status) {
+            case SalesOrderShippingStatus.NOT_SHIPPED:
+                result += 'error';
+                break;
+            case SalesOrderShippingStatus.SHIPPED:
+                result += 'success';
+                break;
+            case SalesOrderShippingStatus.PARTIALLY_SHIPPED:
                 result += 'contrast';
                 break;
             default:
@@ -363,6 +438,15 @@ export class CommonUIUtils {
         return Date.now().toString(36) + Math.random().toString(36).substring(2);
     }
 
+    static calculateSalesOrderTotalPaidAmount(order: SalesOrder) {
+        let totalRefundAmount = 0;
+        order.orderPayments?.map(payment => {
+            totalRefundAmount += payment?.amountApplied ? payment?.amountApplied : 0;
+        });
+
+        return totalRefundAmount;
+    }
+
     static calculateSalesOrderPaymentTotalRefundedAmount(order: SalesOrder) {
         let totalRefundAmount = 0;
         order.orderPaymentRefunds?.map(refund => {
@@ -383,5 +467,99 @@ export class CommonUIUtils {
 
     static calculateTotalRefundAmount(order: SalesOrder) {
         return CommonUIUtils.calculateSalesOrderPaymentTotalRefundedAmount(order) + CommonUIUtils.calculateSalesOrderCreditTotalRefundedAmount(order);
+    }
+
+    static calculateSalesInvoicePaymentTotalRefundedAmount(order: SalesInvoice) {
+        let totalRefundAmount = 0;
+        order.orderPaymentRefunds?.map(refund => {
+            totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
+        });
+
+        return totalRefundAmount;
+    }
+
+    static calculateSalesInvoiceCreditTotalRefundedAmount(order: SalesInvoice) {
+        let totalRefundAmount = 0;
+        order.orderCreditNotesRefunds?.map(refund => {
+            totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
+        });
+
+        return totalRefundAmount;
+    }
+
+    static calculateSalesInvoiceTotalRefundAmount(order: SalesInvoice) {
+        return CommonUIUtils.calculateSalesInvoicePaymentTotalRefundedAmount(order) + CommonUIUtils.calculateSalesInvoiceCreditTotalRefundedAmount(order);
+    }
+
+    public static getPackagingStatusFromOrder(order: SalesOrder): SalesOrderPackagingStatus {
+        let allItemsPackaged = true;
+
+        if (!order.packages || order.packages.length <= 0 || !order.items) {
+            return SalesOrderPackagingStatus.NOT_PACKAGED;
+        }
+
+        for (let salesOrderItem of order.items) {
+            if (!salesOrderItem) {
+                continue;
+            }
+
+            let quantityPackaged = 0;
+            for (let salesOrderPackage of order.packages) {
+                if (!salesOrderPackage) {
+                    continue;
+                }
+                for (let salesOrderPackageItem of salesOrderPackage.items!) {
+                    if (!salesOrderPackageItem) {
+                        continue;
+                    }
+                    if (salesOrderPackageItem.soItem.id === salesOrderItem.id) {
+                        quantityPackaged += salesOrderPackageItem.quantity;
+                    }
+                }
+            }
+
+            if (quantityPackaged < salesOrderItem.quantity) {
+                allItemsPackaged = false;
+                break;
+            }
+        }
+
+
+        return allItemsPackaged ? SalesOrderPackagingStatus.PACKAGED : SalesOrderPackagingStatus.PARTIALLY_PACKAGED;
+    }
+
+    public static getShippingStatusFromOrder(order: SalesOrder): SalesOrderShippingStatus {
+        let allPackagesShipped = true;
+        let partiallyShipped = false;
+
+        if (!order.packages || order.packages.length <= 0 || !order.items) {
+            return SalesOrderShippingStatus.NOT_SHIPPED;
+        }
+
+        for (let salesOrderPackage of order.packages) {
+            if (!salesOrderPackage) {
+                continue;
+            }
+
+            if (salesOrderPackage.status === SalesOrderPackageStatus.PACKAGED) {
+                allPackagesShipped = false;
+            } else {
+                partiallyShipped = true;
+            }
+        }
+
+        return allPackagesShipped ? SalesOrderShippingStatus.SHIPPED : partiallyShipped ? SalesOrderShippingStatus.PARTIALLY_SHIPPED : SalesOrderShippingStatus.NOT_SHIPPED;
+    }
+
+    public static getStringSafeNA(original: string): string {
+        return CommonUIUtils.getStringSafe(original, "NA");
+    }
+
+    public static getStringSafe(original: string, alternate: string): string {
+        return CommonUIUtils.isBlank(original) ? alternate : original;
+    }
+
+    public static isBlank(original: string): boolean {
+        return !!(original && original.length > 0);
     }
 }
