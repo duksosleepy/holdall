@@ -51,7 +51,7 @@ export class ProductNewReview extends AnimationBase {
             <label for="review-field" class="font-s text-body mt-m">Your Review</label>
             <tinymce-editor id="review-field" colSpan="4"
                             menubar="false"
-                            plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
+                            plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
                             toolbar="undo redo | bold italic underline strikethrough | fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
                             api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"></tinymce-editor>
             <div class="flex gap-l pt-l items-center">

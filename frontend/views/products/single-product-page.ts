@@ -182,21 +182,38 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                         })}
                                     </div>
                                     <div class="flex flex-col">
-                                        ${this.selectedVariation ? html`
-                                            <vaadin-integer-field
-                                                    label="Select Quantity"
-                                                    value=${this.selectedQuantity}
-                                                    id="variable-product-quantity"
-                                                    has-controls
-                                                    min="0"
-                                                    max=${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}
-                                                    @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
-                                            ></vaadin-integer-field>` : html`
-                                            <vaadin-integer-field
-                                                    label="Select Quantity"
-                                                    id="variable-product-quantity"
-                                                    has-controls
-                                                    disabled></vaadin-integer-field>`}
+                                        ${this.selectedVariation ?
+                                                html`
+                                                    <div class="mt-l">
+                                                        <h3 class="text-l ${this.stockAvailable ? '' : 'text-error'}">
+                                                            ${this.selectedVariation ? this.selectedVariation.availableStock + ' in stock' : 'Out of stock'}
+                                                        </h3>
+                                                    </div>
+                                                    ${this.stockAvailable ? 
+                                                            html`
+                                                                <vaadin-integer-field
+                                                                        class="pt-0"
+                                                                        label="Select Quantity"
+                                                                        value=${this.selectedQuantity}
+                                                                        id="variable-product-quantity"
+                                                                        has-controls
+                                                                        min="0"
+                                                                        max=${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}
+                                                                        @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
+                                                                ></vaadin-integer-field>` :
+                                                            html`<vaadin-integer-field
+                                                                    class="pt-0"
+                                                                    label="Select Quantity"
+                                                                    id="variable-product-quantity"
+                                                                    has-controls
+                                                                    disabled></vaadin-integer-field>`}`
+                                                : html`
+                                                    <vaadin-integer-field
+                                                            label="Select Quantity"
+                                                            id="variable-product-quantity"
+                                                            has-controls
+                                                            disabled></vaadin-integer-field>`
+                                        }
 
                                         <div>
                                             <vaadin-button theme="primary" @click=${() => this.addToCart(this.product)}>
@@ -258,7 +275,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                         <vaadin-accordion>
                                             ${this.product.descriptions?.map(desc => {
                                                 return html`
-                                                    <vaadin-accordion-panel theme="filled">
+                                                    <vaadin-accordion-panel class="border border-contrast-30 px-m">
                                                         <h5 class="uppercase mb-0" slot="summary">
                                                             ${desc?.title}
                                                         </h5>
@@ -325,7 +342,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         `;
     }
 
-    variableProductSelectionChanged() {
+    private variableProductSelectionChanged() {
         if (!this.selectedVariation) {
             return;
         }
@@ -337,7 +354,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                     this.selectedVariation.maxQuantitySingleOrder.toString()
                 );
             }
-            (this.variableProductQuantityField as HTMLInputElement).value = 0 + '';
+            (this.variableProductQuantityField as HTMLInputElement).value = 1 + '';
             this.priceRange = CommonUIUtils.formatToCurrency(this.selectedVariation.price.price);
             if (this.selectedVariation.price.oldPrice) {
                 this.oldPriceRange = CommonUIUtils.formatToCurrency(this.selectedVariation.price.oldPrice);
@@ -349,6 +366,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                 this.amountSaved = '';
             }
 
+            this.stockAvailable = this.selectedVariation.availableStock! > 0;
         }
     }
 
@@ -442,10 +460,9 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
 
         if (foundVariation) {
             this.selectedVariation = foundVariation;
+            this.selectedImageVariation = foundVariation;
             this.variableProductSelectionChanged();
-        }
-
-        if (foundForImage) {
+        } else if (foundForImage) {
             this.selectedImageVariation = foundForImage;
         }
     }

@@ -2,8 +2,10 @@ package com.xor.holdall.data.model.salesorder.creditnote;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 
+import javax.annotation.Nullable;
 import javax.persistence.Entity;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -12,11 +14,17 @@ import javax.validation.constraints.NotNull;
 @Entity
 public class CreditNoteCreditApply extends AuditableEntity {
 
+    @Nullable
     @JsonIgnore
-    @NotNull
     @ManyToOne
     @JoinColumn(name = "applied_on_order_id", nullable = true)
     private SalesOrder appliedOnOrder;
+
+    @Nullable
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "applied_on_invoice_id", nullable = true)
+    private SalesInvoice appliedOnInvoice;
 
     @JsonIgnore
     @ManyToOne
@@ -27,12 +35,22 @@ public class CreditNoteCreditApply extends AuditableEntity {
 
     private Double amountApplied;
 
+    @Nullable
     public SalesOrder getAppliedOnOrder() {
         return this.appliedOnOrder;
     }
 
-    public void setAppliedOnOrder(SalesOrder forOrder) {
+    public void setAppliedOnOrder(@Nullable SalesOrder forOrder) {
         this.appliedOnOrder = forOrder;
+    }
+
+    @Nullable
+    public SalesInvoice getAppliedOnInvoice() {
+        return appliedOnInvoice;
+    }
+
+    public void setAppliedOnInvoice(@Nullable SalesInvoice appliedOnInvoice) {
+        this.appliedOnInvoice = appliedOnInvoice;
     }
 
     public CreditNote getCreditNote() {

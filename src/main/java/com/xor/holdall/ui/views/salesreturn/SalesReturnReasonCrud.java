@@ -43,9 +43,11 @@ public class SalesReturnReasonCrud extends AbstractEntityCrud<SalesReturnReason>
     public static CrudEntityEditor<SalesReturnReason> buildCrudEditor() {
         TextField reason = new TextField("Reason");
         reason.setPlaceholder("Enter reason to create");
+        reason.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         Checkbox damagedInventoryReason = new Checkbox();
         damagedInventoryReason.setLabel("Move inventory to damaged stock if this reason is selected for return?");
+        damagedInventoryReason.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         FormLayout form = new FormLayout(reason, damagedInventoryReason);
         BeanValidationBinder<SalesReturnReason> binder = new BeanValidationBinder<>(SalesReturnReason.class);

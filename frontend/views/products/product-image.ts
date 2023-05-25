@@ -25,7 +25,6 @@ export class ProductImage extends LitElement {
       currentProduct = this.productVariation;
     }
 
-
     return html`
       <div class="main-container">
         <div
@@ -42,12 +41,12 @@ export class ProductImage extends LitElement {
               />`
             : html`<img src="/images/no-image.png" alt="${this.product.name}" />`}
         </div>
-        ${this.product.imgGallery.length > 0
+        ${currentProduct.imgGallery.length > 0
           ? html`<div class="image-gallery">
               <img
                 src="${'app_uploads/media/' + currentProduct.featuredImage?.mediaPath!.replace(/^.*[\\\/]/, '')}"
                 alt=""
-                @click=${(evt: CustomEvent) => this.changeFeaturedImg(this.product.featuredImage?.mediaPath!)}
+                @click=${(evt: CustomEvent) => this.changeFeaturedImg(currentProduct.featuredImage?.mediaPath!)}
                 class="selected"
               />
               ${currentProduct.imgGallery.map((img) => {

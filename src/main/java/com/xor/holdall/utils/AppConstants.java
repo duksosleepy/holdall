@@ -3,8 +3,11 @@ package com.xor.holdall.utils;
 import java.util.Locale;
 
 public class AppConstants {
+    public static final String PAYMENT_METHOD_GATEWAY = "Payment gateway";
     public static final String PAYMENT_METHOD_INSTAMOJO = "Instamojo";
     public static final Locale APP_LOCALE = new Locale("en", "IN");
+
+    public static String COL_SPAN = "colspan";
 
     public static final String PAGE_APPLICATION_SETTINGS_EDITOR = "application-settings-editor";
     public static final String TITLE_APPLICATION_SETTINGS_EDITOR = "Global Settings Editor";

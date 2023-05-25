@@ -12,6 +12,7 @@ import com.xor.holdall.data.model.user.customer.Customer;
 import org.springframework.data.domain.Sort.Direction;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -52,13 +53,11 @@ public class CreditNote extends ApprovableEntity {
     @Column(nullable = false)
     private Double totalAmount;
 
-    @Nonnull
-    @NotNull
+    @Nullable
     @OneToMany(mappedBy = "creditNote")
     private Set<CreditNoteCreditApply> appliedOn = new HashSet<>();
 
-    @Nonnull
-    @NotNull
+    @Nullable
     @OneToMany(mappedBy = "creditNote")
     private Set<CreditNoteRefund> refunds = new HashSet<>();
 

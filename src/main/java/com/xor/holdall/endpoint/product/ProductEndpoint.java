@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import javax.annotation.Nullable;
+import javax.annotation.security.PermitAll;
 import javax.annotation.security.RolesAllowed;
 import java.util.Objects;
 import java.util.Optional;
@@ -51,8 +52,32 @@ public class ProductEndpoint {
         return 0d;
     }
 
-    @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+    public Double getStockOnHandForProductCurrentWarehouse(Long productId) {
+        Warehouse warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
+        assert warehouse != null;
+
+        Product product = service.findById(productId).orElse(null);
+        if (product != null) {
+            return EComAppUtils.getStockOnHandInventoryForProduct(productId, warehouse.getId(), inventoryTransactionRepository);
+        }
+
+        return 0d;
+    }
+
+    @PermitAll
+    public Double getStockOnHandForProductAndWarehouseId(Long productId, long warehouseId) {
+        warehouseId = EComAppUtils.getWarehouseIdByIdSafe(warehouseRepository, warehouseId);
+        Product product = service.findById(productId).orElse(null);
+        if (product != null) {
+            return EComAppUtils.getStockOnHandInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+        }
+
+        return 0d;
+    }
+
+    @Nonnull
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public Page<@Nonnull ProductMinimalData> getMinProductsPaged(@Nonnull String filter, Pageable page) {
         Warehouse warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
         assert warehouse != null;

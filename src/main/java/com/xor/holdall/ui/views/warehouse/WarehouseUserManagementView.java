@@ -41,7 +41,6 @@ import javax.annotation.security.RolesAllowed;
 @PageTitle(AppConstants.TITLE_WAREHOUSE_USER_MANAGEMENT)
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
 public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUser> {
-    private static String COL_SPAN = "colspan";
     private final UserPasswordChangeView passwordChangeView;
     private WarehouseBaseUserService _service;
 
@@ -54,35 +53,27 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
     public static CrudEntityEditor<WarehouseUser> buildWarehouseManagerCrudEditor(WarehouseRepository warehouseRepository) {
         TextField firstName = new TextField("First Name");
         firstName.setPlaceholder("Enter First Name");
-        firstName.getElement().setAttribute(COL_SPAN, "2");
 
         TextField lastName = new TextField("Last Name");
         lastName.setPlaceholder("Enter Last Name");
-        lastName.getElement().setAttribute(COL_SPAN, "2");
 
         ComboBox<Warehouse> warehouse = new ComboBox<>("Select store");
         warehouse.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(warehouseRepository));
         warehouse.setItemLabelGenerator(Warehouse::getName);
-        warehouse.getElement().setAttribute(COL_SPAN, "2");
 
         ComboBox<AppUserRole<?>> role = new ComboBox<>("Select Role");
         role.setItemLabelGenerator(AppUserRole::getRole);
         role.setItems(SystemUserDefaultRoles.userWarehouseRoles());
-        role.getElement().setAttribute(COL_SPAN, "2");
 
         PasswordField password = new PasswordField("Password");
-        password.getElement().setAttribute(COL_SPAN, "2");
 
         PasswordField repeatPasswrd = new PasswordField("Repeat Password");
-        repeatPasswrd.getElement().setAttribute(COL_SPAN, "2");
 
         EmailField username = new EmailField("Email ID");
         username.setPlaceholder("Enter Email ID");
-        username.getElement().setAttribute(COL_SPAN, "2");
 
         TextField mobileNo = new TextField("Mobile No");
         mobileNo.setPlaceholder("Enter Mobile No");
-        mobileNo.getElement().setAttribute(COL_SPAN, "2");
 
         FormLayout form = new FormLayout(firstName, lastName, warehouse, role, username, mobileNo, password,
                 repeatPasswrd);
@@ -186,6 +177,16 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
 
     @Override
     public boolean createEditColumn() {
+        return false;
+    }
+
+    @Override
+    public boolean createDeleteColumn() {
+        return false;
+    }
+
+    @Override
+    public boolean createStatusColumn() {
         return false;
     }
 

@@ -132,6 +132,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         if (order.getCustomer().getParentBusiness() != null) {
             order.setGstNo(order.getCustomer().getParentBusiness().getGstNo());
         }
+
         order.setBillingAddress(billingAddress);
         order.setOrderSubTotal(subTotal);
         order.setTotalShipping(shipping);
@@ -418,7 +419,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
     }
 
     private Double calculateTax(SalesOrder order) {
-        return caculateIGST(order);
+        return calculateIGST(order);
 //        } else {
 //            Map<Double, Double> totalsMap = getTotals(order);
 //            Double finalTax = 0d;
@@ -465,11 +466,9 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         return totalsMap;
     }
 
-    private Double caculateIGST(SalesOrder order) {
-        Double totalTax = 0d;
-        Iterator<SalesOrderItem> iterator = order.getItems().iterator();
-        while (iterator.hasNext()) {
-            SalesOrderItem item = iterator.next();
+    private Double calculateIGST(SalesOrder order) {
+        double totalTax = 0d;
+        for (SalesOrderItem item : order.getItems()) {
             totalTax += this.calculateTax(item);
         }
 
@@ -479,28 +478,24 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
     }
 
     private Double calculateSubTotal(SalesOrder order) {
-        Double subTotal = 0d;
-        Iterator<SalesOrderItem> iterator = order.getItems().iterator();
-        while (iterator.hasNext()) {
-            SalesOrderItem item = iterator.next();
-            subTotal += this.caculateSubTotal(item);
+        double subTotal = 0d;
+        for (SalesOrderItem item : order.getItems()) {
+            subTotal += this.calculateSubTotal(item);
         }
 
         return subTotal;
     }
 
     private Double calculateDiscount(SalesOrder order) {
-        Double subTotal = 0d;
-        Iterator<SalesOrderItem> iterator = order.getItems().iterator();
-        while (iterator.hasNext()) {
-            SalesOrderItem item = iterator.next();
+        double subTotal = 0d;
+        for (SalesOrderItem item : order.getItems()) {
             subTotal += this.calculateDiscount(item);
         }
 
         return subTotal;
     }
 
-    private Double caculateSubTotal(SalesOrderItem orderItem) {
+    private Double calculateSubTotal(SalesOrderItem orderItem) {
         return orderItem.getPrice() * orderItem.getQuantity();
     }
 

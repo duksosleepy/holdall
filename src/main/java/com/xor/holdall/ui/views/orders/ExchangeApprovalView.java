@@ -16,7 +16,7 @@ import javax.annotation.security.RolesAllowed;
 @PageTitle(AppConstants.TITLE_PAGE_EXCHANGE_APPROVAL_VIEW)
 @RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER })
-@JsModule("./views/admin/orders/exchange-orders-approval-view.ts")
+@JsModule("./views/admin/sales/orders/exchange-orders-approval-view.ts")
 public class ExchangeApprovalView extends LitTemplate {
 
 }

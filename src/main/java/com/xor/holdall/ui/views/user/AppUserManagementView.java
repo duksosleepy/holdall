@@ -44,7 +44,6 @@ import javax.annotation.security.RolesAllowed;
 @PageTitle(AppConstants.TITLE_USER_MANAGEMENT)
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
 public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
-    private static String COL_SPAN = "colspan";
     private final UserPasswordChangeView passwordChangeView;
     private VMAppUserService _service;
 
@@ -57,11 +56,9 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
     public static CrudEntityEditor<AppUser> buildAppUserCrudEditor() {
         TextField firstName = new TextField("First Name");
         firstName.setPlaceholder("Enter First Name");
-        firstName.getElement().setAttribute(COL_SPAN, "2");
 
         TextField lastName = new TextField("Last Name");
         lastName.setPlaceholder("Enter Last Name");
-        lastName.getElement().setAttribute(COL_SPAN, "2");
 
         Dialog dialog = new Dialog();
         VerticalLayout dialogLayout = createRolesDialogLayout(dialog);
@@ -70,28 +67,22 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
         MultiSelectComboBox<AppUserRole<?>> roles = new MultiSelectComboBox<>("Select Role");
         roles.setItemLabelGenerator(AppUserRole::getRole);
         roles.setItems(SystemUserDefaultRoles.userBackendRoles());
-        roles.getElement().setAttribute(COL_SPAN, "2");
 
         Label createLabel = UIUtils.createLabel(FontSize.S, TextColor.PRIMARY, "more info");
         createLabel.getElement().addEventListener("click", evt -> {
             dialog.open();
         });
         createLabel.getElement().getClassList().add("cursor-pointer");
-        createLabel.getElement().setAttribute(COL_SPAN, "2");
 
         PasswordField password = new PasswordField("Password");
-        password.getElement().setAttribute(COL_SPAN, "2");
 
         PasswordField repeatPasswrd = new PasswordField("Repeat Password");
-        repeatPasswrd.getElement().setAttribute(COL_SPAN, "2");
 
         EmailField username = new EmailField("Email ID");
         username.setPlaceholder("Enter Email ID");
-        username.getElement().setAttribute(COL_SPAN, "2");
 
         TextField mobileNo = new TextField("Mobile No");
         mobileNo.setPlaceholder("Enter Mobile No");
-        mobileNo.getElement().setAttribute(COL_SPAN, "2");
 
         FormLayout form = new FormLayout(firstName, lastName, roles, createLabel, username, mobileNo, password,
                 repeatPasswrd,
@@ -246,4 +237,15 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
     public boolean createEditColumn() {
         return false;
     }
+
+    @Override
+    public boolean createDeleteColumn() {
+        return false;
+    }
+
+    @Override
+    public boolean createStatusColumn() {
+        return false;
+    }
+
 }

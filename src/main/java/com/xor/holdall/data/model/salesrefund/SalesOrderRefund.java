@@ -8,12 +8,14 @@ import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
 import com.xor.groundwork.springboot.rest.JsonDataView;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import org.springframework.data.domain.Sort;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -40,6 +42,19 @@ public class SalesOrderRefund extends ApprovableEntity {
     private LocalDate orderDate = LocalDate.now();
 
     private double totalRefundAmount;
+
+    @NotNull
+    @OneToOne
+    @JoinColumn(name = "return_reason_id")
+    private SalesRefundReason refundReason;
+
+    private String refundDetails = "";
+
+    private String refundNotes = "";
+
+    @OneToMany
+    @JoinColumn(name = "sales_refund_id", nullable = true)
+    private List<CustomerPaymentRefund> associatedRefunds;
 
     public String getSalesRefundNo() {
         return salesRefundNo;
@@ -79,5 +94,37 @@ public class SalesOrderRefund extends ApprovableEntity {
 
     public void setTotalRefundAmount(double totalRefundAmount) {
         this.totalRefundAmount = totalRefundAmount;
+    }
+
+    public SalesRefundReason getRefundReason() {
+        return refundReason;
+    }
+
+    public void setRefundReason(SalesRefundReason refundReason) {
+        this.refundReason = refundReason;
+    }
+
+    public String getRefundDetails() {
+        return refundDetails;
+    }
+
+    public void setRefundDetails(String refundDetails) {
+        this.refundDetails = refundDetails;
+    }
+
+    public String getRefundNotes() {
+        return refundNotes;
+    }
+
+    public void setRefundNotes(String refundNotes) {
+        this.refundNotes = refundNotes;
+    }
+
+    public List<CustomerPaymentRefund> getAssociatedRefunds() {
+        return associatedRefunds;
+    }
+
+    public void setAssociatedRefunds(List<CustomerPaymentRefund> associatedRefunds) {
+        this.associatedRefunds = associatedRefunds;
     }
 }

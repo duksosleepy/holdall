@@ -481,11 +481,10 @@ vaadin-grid .list-item * {
 .navi-item {
   align-items: center;
   display: flex;
-  font-size: var(--lumo-font-size-s);
+  font-size: var(--lumo-font-size-xs);
   font-weight: bold;
   height: var(--lumo-size-l);
   transition: background-color var(--transition-duration-s);
-  font-size: 16px;
 }
 
 /* Sub items */
@@ -559,6 +558,14 @@ vaadin-grid .list-item * {
   width: var(--lumo-icon-size-s);
 }
 
+.navi-item__link vaadin-icon {
+  height: var(--lumo-icon-size-s);
+  flex-shrink: 0;
+  margin: 0;
+  transition: margin var(--transition-duration-s);
+  width: var(--lumo-icon-size-s);
+}
+
 .navi-item__link > div:first-child {
   display: flex;
 }
@@ -579,7 +586,7 @@ vaadin-grid .list-item * {
   margin-left: auto;
   margin-right: var(--lumo-space-s);
   color: #fff;
-  font-size: 16px;
+  font-size: var(--lumo-font-size-s);
 }
 
 .navi-menu {
@@ -627,7 +634,7 @@ vaadin-grid .list-item * {
 
   vaadin-tab[closable][selected] {
     color: var(--lumo-header-text-color);
-    font-size: var(--lumo-font-size-l);
+    font-size: var(--lumo-font-size);
     font-weight: 600;
   }
 }
@@ -1562,7 +1569,7 @@ vaadin-dialog-overlay .view-frame {
   border-right: 5px solid;
   border-color: #fced20;
   color: #fff;
-  font-size: 16px;
+  font-size: var(--lumo-font-size-s);
   font-weight: bold;
   flex-grow: 1;
   background-color: rgba(200, 200, 200, 0.1);
@@ -1613,7 +1620,7 @@ vaadin-dialog-overlay .view-frame {
   padding: 10px 10px 10px 30px;
   border-right: 5px solid;
   border-color: #fced20;
-  font-size: 16px;
+  font-size: var(--lumo-font-size-s);
   font-weight: bold;
   background-color: rgba(200, 200, 200, 0.2);
   border-radius: none;
@@ -1634,7 +1641,7 @@ vaadin-dialog-overlay .view-frame {
   padding: 10px 10px 10px 20px;
   border-right: none;
   border-color: transparent;
-  font-size: 16px;
+  font-size: var(--lumo-font-size-s);
   font-weight: bold;
   margin-bottom: 10px;
 }

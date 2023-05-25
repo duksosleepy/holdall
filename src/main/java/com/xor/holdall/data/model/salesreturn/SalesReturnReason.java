@@ -11,7 +11,7 @@ import javax.persistence.Entity;
 @Entity
 @SoftDeleteAndFetch
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"reason"}, defaultSortProperties = {
-        "name"}, defaultSortDirection = Sort.Direction.DESC)
+        "reason"}, defaultSortDirection = Sort.Direction.DESC)
 public class SalesReturnReason extends AbstractEntity {
 
     private String reason;

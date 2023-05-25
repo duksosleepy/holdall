@@ -140,6 +140,12 @@ public class Product extends CommentableEntity {
     private Double stockInHand = 0d;
 
     @Transient
+    private Double stockDamaged = 0d;
+
+    @Transient
+    private Double stockMissing = 0d;
+
+    @Transient
     private Double totalSold = 0d;
 
     public String getName() {
@@ -405,6 +411,22 @@ public class Product extends CommentableEntity {
 
     public void setStockInHand(Double stockInHand) {
         this.stockInHand = stockInHand;
+    }
+
+    public Double getStockDamaged() {
+        return stockDamaged;
+    }
+
+    public void setStockDamaged(Double stockDamaged) {
+        this.stockDamaged = stockDamaged;
+    }
+
+    public Double getStockMissing() {
+        return stockMissing;
+    }
+
+    public void setStockMissing(Double stockMissing) {
+        this.stockMissing = stockMissing;
     }
 
     public Double getTotalSold() {

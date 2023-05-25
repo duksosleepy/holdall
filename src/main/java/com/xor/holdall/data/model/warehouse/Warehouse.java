@@ -18,7 +18,7 @@ import javax.validation.constraints.Size;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "warehouseId"}, defaultSortProperties = {
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "warehouseId", "code"}, defaultSortProperties = {
         "name"}, defaultSortDirection = Direction.DESC)
 public class Warehouse extends AbstractEntity {
 

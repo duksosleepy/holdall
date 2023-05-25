@@ -1,11 +1,16 @@
 package com.xor.holdall.ui.views.warehouse;
 
 import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.BeanValidationBinder;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
+import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.postal.PostalWardRepository;
@@ -13,7 +18,10 @@ import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
+import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
+import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -29,7 +37,44 @@ import javax.annotation.security.RolesAllowed;
         SystemUserDefaultRoles.STR_ROLE_VIEWER})
 public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
     public WarehouseCrud(WarehouseRepository warehouseRepository, PostalWardRepository wardRepository) {
-        super(Warehouse.class, new Grid<>(), CrudFormBuilder.buildWarehouseCrudEditor(wardRepository), FilterableCrudService.createService(warehouseRepository));
+        super(Warehouse.class, new Grid<>(), buildWarehouseCrudEditor(wardRepository), FilterableCrudService.createService(warehouseRepository));
+    }
+
+    public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalWardRepository wardRepository) {
+        TextField warehouseName = new TextField("Store Name");
+        warehouseName.setPlaceholder("Enter Store Name");
+        TextField warehouseCode = new TextField("Warehouse Code");
+
+        TextField phoneNumber = new TextField("Contact no");
+        phoneNumber.setAllowedCharPattern("[0-9()+-]");
+        phoneNumber.setPlaceholder("Enter Contact No");
+
+        TextField addressLine1 = new TextField("Address Line 1");
+        TextField addressLine2 = new TextField("Address Line 2");
+        TextField landMark = new TextField("City");
+
+        ComboBox<PostalWard> ward = new ComboBox<>("Select Ward");
+        ward.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(wardRepository));
+
+        FormLayout form = new FormLayout(warehouseName, warehouseCode, phoneNumber, addressLine1, addressLine2, landMark, ward);
+        BeanValidationBinder<Warehouse> binder = new BeanValidationBinder<>(Warehouse.class);
+
+        binder.bind(warehouseName, "name");
+        binder.bind(warehouseCode, "code");
+        binder.bind(phoneNumber, "address.addressPhoneNo");
+        binder.bind(addressLine1, "address.addressLine1");
+        binder.bind(addressLine2, "address.addressLine2");
+        binder.bind(landMark, "address.landmark");
+        binder.bind(ward, "address.ward");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<Warehouse>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
     }
 
     @Override

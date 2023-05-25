@@ -33,7 +33,7 @@ public class ProductGroupAttributeInformation extends AbstractEntity implements 
 
 
     @Transient
-    private transient String tempId;
+    private String tempId;
 
     public ProductAttribute getAttribute() {
         return attribute;

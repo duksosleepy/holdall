@@ -14,6 +14,9 @@ import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.saleexchange.ExchangeCartItem;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoiceItem;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoiceType;
 import com.xor.holdall.data.model.salesorder.*;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
@@ -33,11 +36,13 @@ import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPayme
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.pdf.PackagingSlipReportService;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
+import com.xor.holdall.data.service.salesinvoice.SalesInvoiceService;
 import com.xor.holdall.data.service.salesorder.SalesOrderFilters;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentService;
 import com.xor.holdall.data.service.salespackage.SalesOrderPackageService;
+import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
 import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
 import com.xor.holdall.restdataoperations.exceptions.ShippingAddressNotFoundException;
@@ -66,6 +71,7 @@ import java.util.*;
         SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoint<SalesOrder, SalesOrderFilters> {
     private final SalesOrderService service;
+
     private final SalesOrderPackageService packageService;
     private final SalesOrderOperations soOperations;
     private final PostalAddressRepository postalAddressRepository;
@@ -80,6 +86,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     private final WarehouseRepository warehouseRepository;
     private final CustomerPaymentService customerPaymentService;
 
+    private final WarehouseTransactionService transactionService;
+
     private final CustomerPaymentApplyRepository customerPaymentApplyRepository;
 
     private final InstamojoRestDataOperations instamojoClient;
@@ -89,7 +97,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     private final ProductVariationRepository productVariationRepository;
 
     @Autowired
-    public AdminSalesOrderEndpoint(SalesOrderService service, SalesOrderPackageService packageService,
+    public AdminSalesOrderEndpoint(SalesOrderService service,
+                                   SalesOrderPackageService packageService,
                                    SalesOrderOperations soOperations,
                                    PostalAddressRepository postalAddressRepository, SalesExchangeReturnService soReturnService,
                                    DispatchCarrierRepository carrierRepository,
@@ -98,6 +107,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
                                    InstamojoRestDataOperations instamojoClient,
                                    CustomerRepository customerRepository,
                                    CustomerPaymentService customerPaymentService,
+                                   WarehouseTransactionService transactionService,
                                    CustomerPaymentApplyRepository customerPaymentApplyRepository,
                                    WarehouseRepository warehouseRepository,
                                    ProductGroupRepository productGroupRepository,
@@ -113,6 +123,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         this.smsSenderHelper = smsSenderHelper;
         this.instamojoClient = instamojoClient;
         this.customerPaymentService = customerPaymentService;
+        this.transactionService = transactionService;
         this.customerPaymentApplyRepository = customerPaymentApplyRepository;
         this.customerRepository = customerRepository;
         this.warehouseRepository = warehouseRepository;
@@ -187,7 +198,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     public OperationResult<SalesOrderPackage> addShippingDetailsToPackage(SOShippingDetails details, Long id) {
         SalesOrderPackage salesOrderPackage = packageService.findById(id).orElse(null);
         if (Objects.nonNull(salesOrderPackage)) {
-            if (Objects.isNull(salesOrderPackage.getShippingDetails())) {
+            if (Objects.isNull(salesOrderPackage.getShippingDetails()) || Objects.isNull(salesOrderPackage.getShippingDetails().getCarrier())) {
                 return soOperations.markOrderShipped(salesOrderPackage.getId(), details);
             } else {
                 salesOrderPackage.setShippingDetails(details);
@@ -417,7 +428,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         try {
             if (!salesOrder.isExchangeOrder()) {
                 var paymentRequest = instamojoClient.createPaymentRequest(new InstamojoPaymentRequest(salesOrder));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.INSTAMOJO);
+                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -426,7 +437,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             } else {
                 var paymentRequest = instamojoClient
                         .createPaymentRequest(new InstamojoPaymentRequest(salesOrder, totalAmount));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.INSTAMOJO);
+                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -515,14 +526,20 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         payment.setCustomer(salesOrder.getCustomer());
         var saved = customerPaymentService.save(payment);
 
-        CustomerPaymentApply paymentApply = new CustomerPaymentApply();
-        paymentApply.setPayment(saved);
-        paymentApply.setOnOrder(salesOrder);
-        paymentApply.setAmountApplied(payment.getAmount());
+        if (Objects.equals(salesOrder.getOrderStatus(), SalesOrderStatus.PENDING_PAYMENT)) {
+            soOperations.orderPaymentSuccessful(salesOrder, payment);
+        } else {
+            CustomerPaymentApply paymentApply = new CustomerPaymentApply();
+            paymentApply.setPayment(saved);
+            paymentApply.setOnOrder(salesOrder);
+            paymentApply.setAmountApplied(payment.getAmount());
+            var appliedPayment = customerPaymentApplyRepository.save(paymentApply);
+            transactionService.saveTransactionFor(appliedPayment);
 
-        customerPaymentApplyRepository.save(paymentApply);
+            salesOrder.addLogEntry("Order Payment of Rs." + CommonUtils.formatToINRCurreny(payment.getAmount(), true) + " received");
+        }
 
-        salesOrder = this.service.findById(orderId).orElse(null);
+        this.service.save(salesOrder);
         return OperationResult.ok(salesOrder);
     }
 
@@ -616,4 +633,5 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         soOperations.orderPlaced(save.getId(), false, 0d);
         return save;
     }
+
 }

@@ -53,48 +53,62 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
     public static CrudEntityEditor<PromotionalCoupon> buildPromotionsCrudEditor(CustomerRepository customerRepository, ProductService productService, AppMediaService mediaService) {
         TextField promotionName = new TextField("Promotion Name");
         promotionName.setPlaceholder("Enter Promotion Name");
+        promotionName.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         TextField couponCode = new TextField("Coupon Code");
         couponCode.setPlaceholder("Enter Coupon Code");
+        couponCode.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         NumberField discount = new NumberField("Discount (in %)");
         discount.setPlaceholder("Enter Discount (min 1, max 100)");
+        discount.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         NumberField maxDiscountAmount = new NumberField("Maximum Discount Amount");
+        maxDiscountAmount.getElement().setAttribute(AppConstants.COL_SPAN, "2");
         maxDiscountAmount.setPlaceholder("Enter Max Discount Amount");
         maxDiscountAmount.setHelperText("enter value less than zero to allow no limit discount");
 
         IntegerField maxUsage = new IntegerField("Maximum max coupon usage");
+        maxUsage.getElement().setAttribute(AppConstants.COL_SPAN, "2");
         maxUsage.setPlaceholder("e.g 10 then coupon will be valid for first 10 users only");
         maxUsage.setHelperText("enter value less than zero to unlimited on usage");
 
         Checkbox newCustomerOnly = new Checkbox("New Customers Only");
+        newCustomerOnly.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         Checkbox allCustomers = new Checkbox("All Customers");
+        allCustomers.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         AppMediaSingleSelectorField promotionImage = new AppMediaSingleSelectorField(mediaService);
+        promotionImage.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         Checkbox showOverlayText = new Checkbox("Show overlay");
+        showOverlayText.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         MultiSelectComboBox<Customer> customers = new MultiSelectComboBox<>("Select Customers");
         customers.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(customerRepository));
         customers.setItemLabelGenerator(customer -> {
             return customer.getName() + " (" + customer.getEmail() + ")";
         });
+        customers.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         Checkbox allProducts = new Checkbox("Applicable on all products?");
+        allProducts.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         MultiSelectComboBox<Product> products = new MultiSelectComboBox<>("Select Products");
         products.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(productService));
         products.setItemLabelGenerator(product -> {
             return product.getName() + " (" + product.getSku() + ")";
         });
+        products.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         DatePicker startDate = new DatePicker("Start date");
         startDate.setMin(LocalDate.now());
+        startDate.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         DatePicker endDate = new DatePicker("End date");
         endDate.setMin(LocalDate.now().plusDays(1));
+        endDate.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         startDate
                 .addValueChangeListener(e -> endDate.setMin(e.getValue()));
@@ -118,7 +132,11 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
             products.setVisible(Objects.isNull(evt.getValue()) || !evt.getValue());
         });
 
-        FormLayout form = new FormLayout(promotionName, couponCode, discount, maxDiscountAmount, maxUsage, newCustomerOnly, allCustomers, customers, allProducts, products, startDate, endDate, showOverlayText, new Div(UIUtils.createH3Label("Promotion Image"), promotionImage));
+        var promotionImageLabel = new Div(UIUtils.createH3Label("Promotion Image"));
+        promotionImageLabel.addClassNames("mt-l", "mb-m");
+        promotionImageLabel.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
+        FormLayout form = new FormLayout(promotionName, couponCode, discount, maxDiscountAmount, maxUsage, newCustomerOnly, allCustomers, customers, allProducts, products, startDate, endDate, showOverlayText, promotionImageLabel, promotionImage);
 
         BeanValidationBinder<PromotionalCoupon> binder = new BeanValidationBinder<>(PromotionalCoupon.class);
 

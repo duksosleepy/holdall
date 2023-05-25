@@ -148,7 +148,8 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
 
     private void createOpeningTransactionFor(Product product, WarehouseOpeningStock openingStock) {
         if (Objects.nonNull(openingStock.getStock()) && openingStock.getStock() > 0) {
-            InventoryTransaction transaction = inventoryTransactionRepository.findByProductIdAndTransactionTypeAndReferenceId(product.getId(), InventoryTransactionType.INVENTORY_INWARD_OPENING, product.getId());
+            InventoryTransaction transaction = inventoryTransactionRepository.findByProductIdAndTransactionTypeAndReferenceIdAndWarehouseId(product.getId(), InventoryTransactionType.INVENTORY_INWARD_OPENING,
+                    product.getId(), openingStock.getWarehouse().getId());
             if (Objects.isNull(transaction)) {
                 transaction = new InventoryTransaction();
                 transaction.setProduct(product);
@@ -161,7 +162,6 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
             inventoryTransactionRepository.save(transaction);
         }
     }
-
 
     public ProductCategory getUncategorized() {
         ProductCategory category = catRepo.findByCategory(AppConstants.UNCATEGORIZED_CAT_NAME);

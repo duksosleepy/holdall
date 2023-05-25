@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.salespackage;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
@@ -12,9 +13,11 @@ import com.xor.holdall.data.model.salesorder.SOShippingDetails;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.SalesOrderShippingMethod;
 import com.xor.holdall.data.model.salesorder.trackingdetails.SalesOrderTrackingDetails;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import dev.hilla.Nonnull;
 import org.springframework.data.domain.Sort;
 
+import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -35,6 +38,7 @@ public class SalesOrderPackage extends ApprovableEntity {
     @Enumerated
     private SalesOrderPackageStatus status = SalesOrderPackageStatus.PACKAGED;
 
+    @JsonBackReference("package_order")
     @NotNull
     @ManyToOne
     @JoinColumn(name = "for_order_id")
@@ -55,8 +59,7 @@ public class SalesOrderPackage extends ApprovableEntity {
 
     private SalesOrderShippingMethod shippingMethod;
 
-    @Nonnull
-    @NotNull
+    @Nullable
     private SOShippingDetails shippingDetails = new SOShippingDetails();
 
     @Nonnull
@@ -68,6 +71,21 @@ public class SalesOrderPackage extends ApprovableEntity {
     @ElementCollection
     @CollectionTable(name = "sales_order_tracking_details")
     private List<SalesOrderTrackingDetails> trackingDetails = new ArrayList<>();
+
+    @Nonnull
+    @Column(columnDefinition = "text default ''")
+    private String packageDetails = "";
+
+    @Nonnull
+    @Column(columnDefinition = "text default ''")
+    private String packageNotes = "";
+
+    @Nonnull
+    @NotNull
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "warehouse_id")
+    private Warehouse warehouse;
+
 
     public String getPackageNo() {
         return packageNo;
@@ -125,11 +143,12 @@ public class SalesOrderPackage extends ApprovableEntity {
         this.shippingMethod = shippingMethod;
     }
 
+    @Nullable
     public SOShippingDetails getShippingDetails() {
         return shippingDetails;
     }
 
-    public void setShippingDetails(SOShippingDetails shippingDetails) {
+    public void setShippingDetails(@Nullable SOShippingDetails shippingDetails) {
         this.shippingDetails = shippingDetails;
     }
 
@@ -147,5 +166,29 @@ public class SalesOrderPackage extends ApprovableEntity {
 
     public void setTrackingDetails(List<SalesOrderTrackingDetails> trackingDetails) {
         this.trackingDetails = trackingDetails;
+    }
+
+    public String getPackageDetails() {
+        return packageDetails;
+    }
+
+    public void setPackageDetails(String packageDetails) {
+        this.packageDetails = packageDetails;
+    }
+
+    public String getPackageNotes() {
+        return packageNotes;
+    }
+
+    public void setPackageNotes(String packageNotes) {
+        this.packageNotes = packageNotes;
+    }
+
+    public Warehouse getWarehouse() {
+        return warehouse;
+    }
+
+    public void setWarehouse(Warehouse warehouse) {
+        this.warehouse = warehouse;
     }
 }

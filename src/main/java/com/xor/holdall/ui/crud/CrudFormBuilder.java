@@ -168,107 +168,6 @@ public class CrudFormBuilder {
         };
     }
 
-    public static CrudEntityEditor<Brand> buildBrandCrudEditor(AppMediaService mediaService) {
-        TextField category = new TextField("Brand Name");
-        category.setPlaceholder("Enter Brand Name");
-        category.getElement().setAttribute(COL_SPAN, "2");
-
-        IntegerField uiOrder = new IntegerField("UI Order");
-        uiOrder.setPlaceholder("Enter UI Order");
-        uiOrder.getElement().setAttribute(COL_SPAN, "2");
-
-        AppMediaSingleSelectorField brandImage = new AppMediaSingleSelectorField(mediaService);
-
-        FormLayout form = new FormLayout(category, uiOrder, new Div(UIUtils.createH3Label("Brand Image"), brandImage));
-        BeanValidationBinder<Brand> binder = new BeanValidationBinder<>(Brand.class);
-
-        binder.bind(category, "brandName");
-        binder.forField(uiOrder).bind("uiOrder");
-        binder.bind(brandImage, "brandImage");
-
-        form.getElement().getStyle().set("padding", "20px");
-
-        return new BinderCrudEntityEditor<Brand>(binder, form) {
-            @Override
-            public boolean isValid() {
-                return binder.validate().isOk();
-            }
-        };
-    }
-
-    public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalWardRepository wardRepository) {
-        TextField warehouseName = new TextField("Store Name");
-        warehouseName.setPlaceholder("Enter Store Name");
-        warehouseName.getElement().setAttribute(COL_SPAN, "2");
-
-        TextField warehouseCode = new TextField("Warehouse Code");
-
-        TextField phoneNumber = new TextField("Contact no");
-        phoneNumber.setAllowedCharPattern("[0-9()+-]");
-        phoneNumber.setPlaceholder("Enter Contact No");
-        phoneNumber.getElement().setAttribute(COL_SPAN, "2");
-
-        TextField addressLine1 = new TextField("Address Line 1");
-        TextField addressLine2 = new TextField("Address Line 2");
-        TextField landMark = new TextField("City");
-
-        ComboBox<PostalWard> ward = new ComboBox<>("Select Ward");
-        ward.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(wardRepository));
-
-        FormLayout form = new FormLayout(warehouseName, warehouseCode, phoneNumber, addressLine1, addressLine2, landMark, ward);
-        BeanValidationBinder<Warehouse> binder = new BeanValidationBinder<>(Warehouse.class);
-
-        binder.bind(warehouseName, "name");
-        binder.bind(warehouseCode, "code");
-        binder.bind(phoneNumber, "address.addressPhoneNo");
-        binder.bind(addressLine1, "address.addressLine1");
-        binder.bind(addressLine2, "address.addressLine2");
-        binder.bind(landMark, "address.landmark");
-        binder.bind(ward, "address.ward");
-
-        form.getElement().getStyle().set("padding", "20px");
-
-        return new BinderCrudEntityEditor<Warehouse>(binder, form) {
-            @Override
-            public boolean isValid() {
-                return binder.validate().isOk();
-            }
-        };
-    }
-
-    public static CrudEntityEditor<Vendor> buildVendorCrudEditor() {
-        TextField companyName = new TextField("Company Name");
-        companyName.setPlaceholder("Enter Company Name");
-
-        TextField contactPersonName = new TextField("Contact Person Name");
-        contactPersonName.setPlaceholder("Enter Contact Person Name");
-
-        EmailField contactPersonEmail = new EmailField("Email");
-        contactPersonEmail.setPlaceholder("Enter Contact Person Email");
-
-        TextField phoneNumber = new TextField("Contact no");
-        phoneNumber.setAllowedCharPattern("[0-9()+-]");
-        phoneNumber.setPlaceholder("Enter Contact No");
-        phoneNumber.getElement().setAttribute(COL_SPAN, "2");
-
-        FormLayout form = new FormLayout(companyName, contactPersonName, contactPersonEmail, phoneNumber);
-        BeanValidationBinder<Vendor> binder = new BeanValidationBinder<>(Vendor.class);
-
-        binder.bind(companyName, "companyName");
-        binder.forField(contactPersonName).bind("contactPersonName");
-        binder.forField(contactPersonEmail).bind("contactPersonEmail");
-        binder.forField(phoneNumber).bind("contactPersonMobile");
-
-        form.getElement().getStyle().set("padding", "20px");
-
-        return new BinderCrudEntityEditor<Vendor>(binder, form) {
-            @Override
-            public boolean isValid() {
-                return binder.validate().isOk();
-            }
-        };
-    }
-
     public static CrudEntityEditor<TaxClass> buildTaxClassCrudEditor() {
         TextField name = new TextField("Tax Class");
         name.setPlaceholder("Enter Tax Class");
@@ -377,6 +276,7 @@ public class CrudFormBuilder {
         attributeItemType.setItems(ProductAttributeItemType.values());
 
         ColorPicker typeValue = new ColorPicker();
+        typeValue.getElement().setAttribute("theme", "compact");
         typeValue.setLabel("Pick Color");
 
         attributeItemType.addValueChangeListener(evt -> {

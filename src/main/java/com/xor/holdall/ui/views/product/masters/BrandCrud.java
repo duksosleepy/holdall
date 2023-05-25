@@ -2,7 +2,12 @@ package com.xor.holdall.ui.views.product.masters;
 
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.BeanValidationBinder;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -12,9 +17,13 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.product.master.BrandRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
+import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
+import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
+import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
+import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -33,9 +42,39 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
     private final BrandRepository _repo;
 
     public BrandCrud(BrandRepository repo, AppMediaService mediaService) {
-        super(Brand.class, new Grid<>(), CrudFormBuilder.buildBrandCrudEditor(mediaService),
+        super(Brand.class, new Grid<>(), buildBrandCrudEditor(mediaService),
                 FilterableCrudService.createService(repo));
         this._repo = repo;
+    }
+
+    public static CrudEntityEditor<Brand> buildBrandCrudEditor(AppMediaService mediaService) {
+        TextField category = new TextField("Brand Name");
+        category.setPlaceholder("Enter Brand Name");
+        category.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
+        IntegerField uiOrder = new IntegerField("UI Order");
+        uiOrder.setPlaceholder("Enter UI Order");
+        uiOrder.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
+        AppMediaSingleSelectorField brandImage = new AppMediaSingleSelectorField(mediaService);
+        var brandImageLabel = new Div(UIUtils.createH3Label("Brand Image"));
+        brandImageLabel.addClassNames("mt-l", "mb-m");
+
+        FormLayout form = new FormLayout(category, uiOrder, brandImageLabel, brandImage);
+        BeanValidationBinder<Brand> binder = new BeanValidationBinder<>(Brand.class);
+
+        binder.bind(category, "brandName");
+        binder.forField(uiOrder).bind("uiOrder");
+        binder.bind(brandImage, "brandImage");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<Brand>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
     }
 
     @Override

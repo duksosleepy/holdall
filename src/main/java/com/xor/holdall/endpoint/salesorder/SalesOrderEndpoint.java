@@ -186,15 +186,14 @@ public class SalesOrderEndpoint {
         });
 
         order.setItems(soItems);
-        if (Objects.equals(paymentMethod, PaymentMethod.CASH_ON_DELIVERY)) {
-            var paymentInfo = order.getPaymentInfo();
-            if (Objects.isNull(paymentInfo)) {
-                paymentInfo = new PaymentInformation();
-            }
 
-            paymentInfo.setPaymentMethod(paymentMethod);
-            order.setPaymentInfo(paymentInfo);
+        var paymentInfo = order.getPaymentInfo();
+        if (Objects.isNull(paymentInfo)) {
+            paymentInfo = new PaymentInformation();
         }
+
+        paymentInfo.setPaymentMethod(paymentMethod);
+        order.setPaymentInfo(paymentInfo);
 
         if (StringUtils.isNotBlank(deliveryNotes)) {
             order.addLogEntry("Delivery Notes By Customer: " + deliveryNotes);
@@ -217,7 +216,7 @@ public class SalesOrderEndpoint {
         try {
             if (!salesOrder.isExchangeOrder()) {
                 var paymentRequest = instamojoClient.createPaymentRequest(new InstamojoPaymentRequest(salesOrder));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.INSTAMOJO);
+                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -226,7 +225,7 @@ public class SalesOrderEndpoint {
             } else {
                 var paymentRequest = instamojoClient
                         .createPaymentRequest(new InstamojoPaymentRequest(salesOrder, totalAmount));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.INSTAMOJO);
+                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -240,10 +239,7 @@ public class SalesOrderEndpoint {
 
     @PermitAll
     public void hardDeleteOrder(Long orderId) {
-        SalesOrder order = service.findById(orderId).orElse(null);
-        if (order != null) {
-            service.performHardDelete(order);
-        }
+        service.findById(orderId).ifPresent(service::performHardDelete);
     }
 
     @PermitAll

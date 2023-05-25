@@ -1,7 +1,11 @@
 package com.xor.holdall.ui.views.purchase;
 
 import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.textfield.EmailField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.BeanValidationBinder;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
@@ -12,6 +16,8 @@ import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
+import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
+import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -27,7 +33,39 @@ import javax.annotation.security.RolesAllowed;
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class VendorCrud extends AbstractEntityCrud<Vendor> {
     public VendorCrud(VendorRepository vendorRepository) {
-        super(Vendor.class, new Grid<>(), CrudFormBuilder.buildVendorCrudEditor(), FilterableCrudService.createService(vendorRepository));
+        super(Vendor.class, new Grid<>(), buildVendorCrudEditor(), FilterableCrudService.createService(vendorRepository));
+    }
+
+    public static CrudEntityEditor<Vendor> buildVendorCrudEditor() {
+        TextField companyName = new TextField("Company Name");
+        companyName.setPlaceholder("Enter Company Name");
+
+        TextField contactPersonName = new TextField("Contact Person Name");
+        contactPersonName.setPlaceholder("Enter Contact Person Name");
+
+        EmailField contactPersonEmail = new EmailField("Email");
+        contactPersonEmail.setPlaceholder("Enter Contact Person Email");
+
+        TextField phoneNumber = new TextField("Contact no");
+        phoneNumber.setAllowedCharPattern("[0-9()+-]");
+        phoneNumber.setPlaceholder("Enter Contact No");
+
+        FormLayout form = new FormLayout(companyName, contactPersonName, contactPersonEmail, phoneNumber);
+        BeanValidationBinder<Vendor> binder = new BeanValidationBinder<>(Vendor.class);
+
+        binder.bind(companyName, "companyName");
+        binder.forField(contactPersonName).bind("contactPersonName");
+        binder.forField(contactPersonEmail).bind("contactPersonEmail");
+        binder.forField(phoneNumber).bind("contactPersonMobile");
+
+        form.getElement().getStyle().set("padding", "20px");
+
+        return new BinderCrudEntityEditor<Vendor>(binder, form) {
+            @Override
+            public boolean isValid() {
+                return binder.validate().isOk();
+            }
+        };
     }
 
     @Override

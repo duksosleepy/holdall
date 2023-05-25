@@ -1,4 +1,4 @@
-import {customElement, state} from 'lit/decorators.js';
+import {customElement, property, state} from 'lit/decorators.js';
 import {View} from "Frontend/view";
 import {html, PropertyValues} from "lit";
 import {Binder, field} from "@hilla/form";
@@ -36,13 +36,12 @@ import TaxClass from "Frontend/generated/com/xor/holdall/data/model/product/mast
 import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettings";
 import ProductDescription from "Frontend/generated/com/xor/holdall/data/model/product/ProductDescription";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
-import {property} from "lit/decorators";
 import ProductAttribute from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttribute";
 import ProductGroupAttributeInformation
     from "Frontend/generated/com/xor/holdall/data/model/product/ProductGroupAttributeInformation";
 import {DialogOpenedChangedEvent} from "@vaadin/dialog";
 import {dialogFooterRenderer, dialogRenderer} from "@vaadin/dialog/lit.js";
-import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
+import {ComboBoxDataProvider, ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import ProductVariation from "Frontend/generated/com/xor/holdall/data/model/product/ProductVariation";
@@ -51,6 +50,17 @@ import ProductQuestion from "Frontend/generated/com/xor/holdall/data/model/produ
 import '@vaadin/grid';
 import {columnBodyRenderer, GridColumnBodyLitRenderer} from "@vaadin/grid/lit.js";
 import ProductQuestionModel from "Frontend/generated/com/xor/holdall/data/model/product/ProductQuestionModel";
+import ProductMinimalData from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductMinimalData";
+import {
+    ComboBoxDataProviderCallback,
+    ComboBoxDataProviderParams
+} from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
+import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
+import {warehouseStore} from "Frontend/stores/warehouse-store";
+import ProductGroupMinimalData
+    from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
+import {comboBoxRenderer} from "@vaadin/combo-box/lit.js";
+import {ComboBoxLitRenderer} from "@vaadin/combo-box/lit";
 
 @customElement('product-editor')
 export class ProductEditor extends View {
@@ -108,10 +118,12 @@ export class ProductEditor extends View {
 
     @state()
     showAddAttributeDialog = false;
+
     @state()
     loadingData = false;
 
     selectedVariations: ProductVariation[] = [];
+    selectedRelatedGroupsMin: ProductGroupMinimalData[] = [];
 
     @state()
     refreshUI = false;
@@ -136,10 +148,41 @@ export class ProductEditor extends View {
 
     private questionBinder = new Binder<ProductQuestion, ProductQuestionModel>(this, ProductQuestionModel);
 
+    productDataProvider: ComboBoxDataProvider<ProductGroupMinimalData> = async (
+        params: ComboBoxDataProviderParams,
+        callback: ComboBoxDataProviderCallback<ProductGroupMinimalData>
+    ) => {
+        let page: Pageable = {
+            pageNumber: params.page,
+            pageSize: params.pageSize,
+            sort: {
+                orders: [],
+            },
+        };
+
+        let gridData = await ProductGroupEndpoint.getAllMinProductGroupsPaged(params.filter, page);
+        let itemCount = await ProductGroupEndpoint.count(params.filter);
+        callback(gridData, itemCount);
+    };
+
+    private productMinDataRenderer: ComboBoxLitRenderer<ProductGroupMinimalData> = (product) => html`
+        <div style="display: flex;">
+            ${product.featuredImage && product.featuredImage.mediaPath!.length > 0
+        ? html`<img class="h-m mr-s rounded-l"
+                                src="${'app_uploads/media/' + product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                alt="${product.name}"
+                    />`
+        : html`<img class="h-m mr-s rounded-l"
+                                src="/images/no-image.png" alt="${product.name}"/>`}
+            <div>
+                ${product.name} 
+            </div>
+        </div>
+    `;
+
     constructor() {
         super();
     }
-
 
     async connectedCallback() {
         super.connectedCallback();
@@ -215,6 +258,8 @@ export class ProductEditor extends View {
                             <vaadin-tab id="faq-tab">FAQ</vaadin-tab>
                             ${this.hasVariations ? html`
                                 <vaadin-tab id="attributes-tab">Attributes (e.g Color, Size)</vaadin-tab>` : html``}
+                            <vaadin-tab id="related-products-tab">Related Products</vaadin-tab>
+
                             ${this.productDescriptions.map((description, index) => {
                                 return html`
                                     <vaadin-tab id="desctab-${description.tempId}">${description.title}</vaadin-tab>`;
@@ -307,6 +352,9 @@ export class ProductEditor extends View {
                              class="bg-base border border-contrast-30 p-m flex flex-col gap-m overflow-auto">
                             <div class="flex gap-m flex-wrap">
                                 ${this.selectedAttributes.map(groupInfo => {
+                                    if (!groupInfo.tempId) {
+                                        groupInfo.tempId = CommonUIUtils.generateUniqueID();
+                                    }
                                     return html`
                                         <div class="flex gap-m items-center">
                                             <label>${groupInfo.attribute?.name}: </label>
@@ -325,7 +373,7 @@ export class ProductEditor extends View {
                                 })}
                                 <div>
                                     <vaadin-button theme="primary" @click="${() => {
-                                        this.showAttributeClicked();
+                                        this.showAttributeClicked().then();
                                     }}">
                                         <vaadin-icon icon="vaadin:plus"></vaadin-icon>
                                         Add Attribute
@@ -366,7 +414,6 @@ export class ProductEditor extends View {
                                                                         }
                                                                     });
 
-                                                                    console.warn(updated);
                                                                     this.selectedVariations = [...updated];
                                                                     this.forceRefreshUI();
                                                                 }}">Remove Variation
@@ -422,10 +469,10 @@ export class ProductEditor extends View {
                                                                 ${variation.openingStock ? html`
                                                                     <label class="text-secondary mt-m">Opening
                                                                         Stock</label>
-                                                                    <div class="flex py-xs gap-s" colSpan="2">
+                                                                    <div class="flex py-xs gap-m " colSpan="2">
                                                                         ${variation.openingStock.map(opening => {
                                                                             return html`
-                                                                                <div class="flex gap-m items-center mt-s">
+                                                                                <div class="flex gap-m items-center mt-s p-m bg-base">
                                                                                     <label class="text-secondary">${opening!.warehouse?.name}
                                                                                         : </label>
                                                                                     <vaadin-number-field class="flex-1"
@@ -447,6 +494,17 @@ export class ProductEditor extends View {
                                             </vaadin-tabsheet>
 
                                         </div>` : ''}
+
+                        </div>
+                        <div tab="related-products-tab" class="p-m bg-base shadow-xs">
+                            <vaadin-multi-select-combo-box class="w-full"
+                                                           item-label-path="name"
+                                                           ${comboBoxRenderer(this.productMinDataRenderer, [])}
+                                                           .placeholder="${`Select Related Products`}"
+                                                           .dataProvider="${this.productDataProvider}"
+                                                           .selectedItems="${this.selectedRelatedGroupsMin}"
+                                                           @selected-items-changed="${(evt: CustomEvent) => this.selectedRelatedGroupsMin = evt.detail.value}"
+                            </vaadin-multi-select-combo-box>
 
                         </div>
                         ${this.productDescriptions.map((description, index) => {
@@ -473,7 +531,7 @@ export class ProductEditor extends View {
                                         <label class="text-secondary">Description</label>
                                         <tinymce-editor id="content-editor-${description.tempId}" class="content-editor"
                                                         colSpan="4"
-                                                        plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
+                                                        plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
                                                         toolbar="bold italic underline strikethrough | blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
                                                         api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"
                                                         menubar="false">${description.description}
@@ -482,12 +540,13 @@ export class ProductEditor extends View {
                                 </div>`;
                         })}
                     </vaadin-tabsheet>
-
                 </div>
                 <div class="flex justify-end gap-m shadow-xs bg-base p-m">
                     <vaadin-button theme="primary" @click="${() => this.saveProduct(false)}">Save</vaadin-button>
-                    <vaadin-button theme="primary" @click="${() => this.saveProduct(false)}">Save &amp; Add New
-                    </vaadin-button>
+                    ${this.editProductId < 0 ? html`
+                        <vaadin-button theme="primary" @click="${() => this.saveProduct(true)}">Save &amp; Add New
+                        </vaadin-button>` : ''}
+                    
                     <vaadin-button theme="error" @click="${() => Router.go("/secured/product-management")}">Cancel
                     </vaadin-button>
                 </div>
@@ -500,7 +559,7 @@ export class ProductEditor extends View {
                     @opened-changed="${(event: DialogOpenedChangedEvent) => {
                         this.showAddAttributeDialog = event.detail.value;
                     }}"
-                    ${dialogRenderer(this.renderDialog, [])}
+                    ${dialogRenderer(this.renderDialog, [this.showAddAttributeDialog])}
                     ${dialogFooterRenderer(this.renderFooter, [])}
             ></vaadin-dialog>
 
@@ -583,14 +642,15 @@ export class ProductEditor extends View {
             <vaadin-combo-box .items="${this.productAttributes}" item-label-path="name"
                               @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<ProductAttribute>) => {
                                   this.attributeSelectedToAdd = evt.detail.value;
-                              }}">
+                              }}"
+                              .value="${this.attributeSelectedToAdd}">
         </vaadin-vertical-layout>
     `;
 
     private renderFooter = () => html`
         <vaadin-button @click="${() => {
-            this.showAddAttributeDialog = false;
             this.attributeSelectedToAdd = undefined;
+            this.showAddAttributeDialog = false;
         }}">Cancel
         </vaadin-button>
         <vaadin-button theme="primary" @click="${() => {
@@ -633,6 +693,24 @@ export class ProductEditor extends View {
                 }
             })
 
+            this.warehouses.map(warehouse => {
+                let foundWarehouse = false;
+                for (let warehouseOpeningStock of finalOpeningStocksToEdit) {
+                    if (warehouseOpeningStock.warehouse?.id === warehouse.id) {
+                        foundWarehouse = true;
+                        break;
+                    }
+                }
+
+                console.warn(foundWarehouse);
+                if (!foundWarehouse) {
+                    let opening = {} as WarehouseOpeningStock;
+                    opening.warehouse = warehouse;
+                    opening.stock = 0;
+                    finalOpeningStocksToEdit.push(opening);
+                }
+            });
+
             this.selectedOpening = [...finalOpeningStocksToEdit];
         } else {
             let productSelectedGroupInfo = this.editProduct.selectedAttributes;
@@ -644,6 +722,29 @@ export class ProductEditor extends View {
             });
             this.selectedAttributes = finalGroupInfo;
             this.selectedVariations = this.editProduct.variations;
+            this.selectedVariations.map(variation => {
+                let finalOpeningStocksToEdit = variation.openingStock!;
+                this.warehouses.map(warehouse => {
+                    let foundWarehouse = false;
+                    for (let warehouseOpeningStock of finalOpeningStocksToEdit) {
+                        if (warehouseOpeningStock!.warehouse?.id === warehouse.id) {
+                            foundWarehouse = true;
+                            break;
+                        }
+                    }
+
+                    console.warn(foundWarehouse);
+                    if (!foundWarehouse) {
+                        let opening = {} as WarehouseOpeningStock;
+                        opening.warehouse = warehouse;
+                        opening.stock = 0;
+                        finalOpeningStocksToEdit.push(opening);
+                    }
+                });
+
+                variation.openingStock = finalOpeningStocksToEdit;
+            });
+
         }
 
         if (this.editProduct.featuredImage) {
@@ -673,8 +774,10 @@ export class ProductEditor extends View {
             this.selectedFAQ = [...finalFaqToEdit];
         }
 
+        this.selectedRelatedGroupsMin = await ProductGroupEndpoint.getRelatedProductsById(this.editProduct.id, warehouseStore.warehouseId);
+
         this.binder.read(this.editProduct);
-        this.forceRefreshUI();
+        // this.forceRefreshUI();
     }
 
     private addNewDescription() {
@@ -714,6 +817,7 @@ export class ProductEditor extends View {
             let newInfo = {} as ProductGroupAttributeInformation;
             newInfo.approvalStatus = ApprovalStatus.APPROVED;
             newInfo.attribute = this.attributeSelectedToAdd;
+            newInfo.tempId = CommonUIUtils.generateUniqueID();
             this.selectedAttributes.push(newInfo);
             this.showAddAttributeDialog = false;
             this.attributeSelectedToAdd = undefined;
@@ -734,8 +838,15 @@ export class ProductEditor extends View {
 
     private async selectedProductAttributesItemsChanged(evt: CustomEvent, groupInfo: ProductGroupAttributeInformation) {
         for (let selectedAttribute of this.selectedAttributes) {
-            if (selectedAttribute.id === groupInfo.id) {
-                selectedAttribute.selectedAttributeItems = evt.detail.value;
+            if (selectedAttribute.id && groupInfo.id) {
+                if (selectedAttribute.id === groupInfo.id) {
+                    selectedAttribute.selectedAttributeItems = evt.detail.value;
+                }
+            } else {
+                if (selectedAttribute.tempId === groupInfo.tempId) {
+                    selectedAttribute.selectedAttributeItems = evt.detail.value;
+                }
+
             }
         }
 
@@ -777,7 +888,6 @@ export class ProductEditor extends View {
                 return addVariation;
             });
 
-            console.warn(variationsToAdd);
 
             if (variationsToAdd.length > 0) {
                 this.selectedVariations = [...this.selectedVariations, ...variationsToAdd]
@@ -832,7 +942,7 @@ export class ProductEditor extends View {
         toSaveGroup.productFAQ = this.selectedFAQ;
         toSaveGroup.approvalStatus = ApprovalStatus.APPROVED;
 
-        let saved = await ProductGroupEndpoint.update(toSaveGroup);
+        let saved = await ProductGroupEndpoint.updateGroup(toSaveGroup, this.selectedRelatedGroupsMin);
         if (saved.result) {
             if (this.editProductId > 0) {
                 AppNotification.showSuccess("Product Updated!");

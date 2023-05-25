@@ -51,28 +51,36 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
     public static CrudEntityEditor<BlogData> buildCrudEditor(AppMediaService mediaService) {
         TextField title = new TextField("Title");
         title.setPlaceholder("Enter title");
+        title.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         TextField authorName = new TextField("Author name");
         authorName.setPlaceholder("Enter author name");
+        authorName.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         TinyMce content = new TinyMce();
         content.configure("menubar", "view format");
         content.configure("plugins", "print preview importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor insertdatetime advlist lists wordcount textpattern noneditable help charmap quickbars emoticons");
         content.configure("toolbar", "undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | quickimage media link table");
         content.setMaxHeight("250px");
+        content.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         TextField videoLink = new TextField("Video Link");
         videoLink.setPlaceholder("Enter video link");
         videoLink.setAllowedCharPattern("https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)\n");
+        videoLink.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         AppMediaSingleSelectorField featuredImage = new AppMediaSingleSelectorField(mediaService);
+        featuredImage.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         ComboBox<BlogDataStatus> status = new ComboBox<>("Status");
         status.setItems(BlogDataStatus.values());
         status.setPlaceholder("Please select status");
+        status.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         var categoryImageLabel = UIUtils.createH3Label("Featured Image");
         categoryImageLabel.addClassNames("mt-m", "mb-m");
+        categoryImageLabel.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
         FormLayout form = new FormLayout(title, authorName, content, videoLink, new Div(categoryImageLabel, featuredImage), status);
 
         BeanValidationBinder<BlogData> binder = new BeanValidationBinder<>(BlogData.class);
@@ -125,5 +133,10 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
     @Override
     public boolean haveDeleteAccess() {
         return true;
+    }
+
+    @Override
+    public boolean showEditorInDialog() {
+        return false;
     }
 }
