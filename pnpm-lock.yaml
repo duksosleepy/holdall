@@ -13,6 +13,7 @@ specifiers:
   '@hilla/generator-typescript-plugin-push': 1.3.12
   '@hilla/generator-typescript-utils': 1.3.12
   '@polymer/iron-icon': 3.0.1
+  '@polymer/iron-icons': v3.0.1
   '@polymer/iron-iconset-svg': 3.0.1
   '@polymer/iron-list': 3.1.0
   '@polymer/iron-meta': 3.0.1
@@ -21,12 +22,15 @@ specifiers:
   '@rollup/plugin-replace': 3.1.0
   '@rollup/pluginutils': 4.1.0
   '@tinymce/tinymce-webcomponent': ^2.0.2
+  '@vaadin-component-factory/vcf-pdf-viewer': 1.4.1
   '@vaadin/accordion': 23.3.11
   '@vaadin/app-layout': 23.3.11
   '@vaadin/avatar': 23.3.11
   '@vaadin/avatar-group': 23.3.11
+  '@vaadin/board': 23.3.11
   '@vaadin/bundles': 23.3.11
   '@vaadin/button': 23.3.11
+  '@vaadin/charts': 23.3.11
   '@vaadin/checkbox': 23.3.11
   '@vaadin/checkbox-group': 23.3.11
   '@vaadin/combo-box': 23.3.11
@@ -34,6 +38,8 @@ specifiers:
   '@vaadin/component-base': 23.3.11
   '@vaadin/confirm-dialog': 23.3.11
   '@vaadin/context-menu': 23.3.11
+  '@vaadin/cookie-consent': 23.3.11
+  '@vaadin/crud': 23.3.11
   '@vaadin/custom-field': 23.3.11
   '@vaadin/date-picker': 23.3.11
   '@vaadin/date-time-picker': 23.3.11
@@ -44,6 +50,7 @@ specifiers:
   '@vaadin/field-highlighter': 23.3.11
   '@vaadin/form-layout': 23.3.11
   '@vaadin/grid': 23.3.11
+  '@vaadin/grid-pro': 23.3.11
   '@vaadin/horizontal-layout': 23.3.11
   '@vaadin/icon': 23.3.11
   '@vaadin/icons': 23.3.11
@@ -53,6 +60,7 @@ specifiers:
   '@vaadin/list-box': 23.3.11
   '@vaadin/lit-renderer': 23.3.11
   '@vaadin/login': 23.3.11
+  '@vaadin/map': 23.3.11
   '@vaadin/menu-bar': 23.3.11
   '@vaadin/message-input': 23.3.11
   '@vaadin/message-list': 23.3.11
@@ -63,6 +71,7 @@ specifiers:
   '@vaadin/polymer-legacy-adapter': 23.3.11
   '@vaadin/progress-bar': 23.3.11
   '@vaadin/radio-group': 23.3.11
+  '@vaadin/rich-text-editor': 23.3.11
   '@vaadin/router': 1.7.5
   '@vaadin/scroller': 23.3.11
   '@vaadin/select': 23.3.11
@@ -77,11 +86,15 @@ specifiers:
   '@vaadin/vaadin-accordion': 23.3.11
   '@vaadin/vaadin-app-layout': 23.3.11
   '@vaadin/vaadin-avatar': 23.3.11
+  '@vaadin/vaadin-board': 23.3.11
   '@vaadin/vaadin-button': 23.3.11
+  '@vaadin/vaadin-charts': 23.3.11
   '@vaadin/vaadin-checkbox': 23.3.11
   '@vaadin/vaadin-combo-box': 23.3.11
   '@vaadin/vaadin-confirm-dialog': 23.3.11
   '@vaadin/vaadin-context-menu': 23.3.11
+  '@vaadin/vaadin-cookie-consent': 23.3.11
+  '@vaadin/vaadin-crud': 23.3.11
   '@vaadin/vaadin-custom-field': 23.3.11
   '@vaadin/vaadin-date-picker': 23.3.11
   '@vaadin/vaadin-date-time-picker': 23.3.11
@@ -90,6 +103,7 @@ specifiers:
   '@vaadin/vaadin-dialog': 23.3.11
   '@vaadin/vaadin-form-layout': 23.3.11
   '@vaadin/vaadin-grid': 23.3.11
+  '@vaadin/vaadin-grid-pro': 23.3.11
   '@vaadin/vaadin-icon': 23.3.11
   '@vaadin/vaadin-icons': 23.3.11
   '@vaadin/vaadin-item': 23.3.11
@@ -105,6 +119,7 @@ specifiers:
   '@vaadin/vaadin-overlay': 23.3.11
   '@vaadin/vaadin-progress-bar': 23.3.11
   '@vaadin/vaadin-radio-button': 23.3.11
+  '@vaadin/vaadin-rich-text-editor': 23.3.11
   '@vaadin/vaadin-select': 23.3.11
   '@vaadin/vaadin-split-layout': 23.3.11
   '@vaadin/vaadin-tabs': 23.3.11
@@ -123,10 +138,14 @@ specifiers:
   date-fns: 2.29.3
   echarts: ^5.4.2
   glob: 7.2.3
+  jspdf: ^2.5.1
+  jspdf-autotable: ^3.5.29
   line-awesome: 1.3.0
   lit: 2.6.1
   mkdirp: 1.0.4
   mobx: ^6.3.5
+  print-js: 1.6.0
+  proj4: 2.8.1
   range-slider-input: ^2.4.4
   razorpay-checkout: ^1.0.4
   recaptcha-v3: ^1.10.0
@@ -155,18 +174,22 @@ dependencies:
   '@hilla/generator-typescript-plugin-push': 1.3.12_f5d111f53fbdeb32c6547d09b348b6ef
   '@hilla/generator-typescript-utils': 1.3.12
   '@polymer/iron-icon': 3.0.1
+  '@polymer/iron-icons': 3.0.1
   '@polymer/iron-iconset-svg': 3.0.1
   '@polymer/iron-list': 3.1.0
   '@polymer/iron-meta': 3.0.1
   '@polymer/iron-resizable-behavior': 3.0.1
   '@polymer/polymer': 3.5.1
   '@tinymce/tinymce-webcomponent': 2.0.2
+  '@vaadin-component-factory/vcf-pdf-viewer': 1.4.1
   '@vaadin/accordion': 23.3.11
   '@vaadin/app-layout': 23.3.11
   '@vaadin/avatar': 23.3.11
   '@vaadin/avatar-group': 23.3.11
-  '@vaadin/bundles': 23.3.11_550e396c135b68a1daa1a5efdf3dfe8e
+  '@vaadin/board': 23.3.11
+  '@vaadin/bundles': 23.3.11_cf6aa353dd32170da85607fbd7f0e136
   '@vaadin/button': 23.3.11
+  '@vaadin/charts': 23.3.11
   '@vaadin/checkbox': 23.3.11
   '@vaadin/checkbox-group': 23.3.11
   '@vaadin/combo-box': 23.3.11
@@ -174,6 +197,8 @@ dependencies:
   '@vaadin/component-base': 23.3.11
   '@vaadin/confirm-dialog': 23.3.11
   '@vaadin/context-menu': 23.3.11
+  '@vaadin/cookie-consent': 23.3.11
+  '@vaadin/crud': 23.3.11
   '@vaadin/custom-field': 23.3.11
   '@vaadin/date-picker': 23.3.11
   '@vaadin/date-time-picker': 23.3.11
@@ -184,6 +209,7 @@ dependencies:
   '@vaadin/field-highlighter': 23.3.11
   '@vaadin/form-layout': 23.3.11
   '@vaadin/grid': 23.3.11
+  '@vaadin/grid-pro': 23.3.11
   '@vaadin/horizontal-layout': 23.3.11
   '@vaadin/icon': 23.3.11
   '@vaadin/icons': 23.3.11
@@ -193,6 +219,7 @@ dependencies:
   '@vaadin/list-box': 23.3.11
   '@vaadin/lit-renderer': 23.3.11
   '@vaadin/login': 23.3.11
+  '@vaadin/map': 23.3.11
   '@vaadin/menu-bar': 23.3.11
   '@vaadin/message-input': 23.3.11
   '@vaadin/message-list': 23.3.11
@@ -203,6 +230,7 @@ dependencies:
   '@vaadin/polymer-legacy-adapter': 23.3.11
   '@vaadin/progress-bar': 23.3.11
   '@vaadin/radio-group': 23.3.11
+  '@vaadin/rich-text-editor': 23.3.11
   '@vaadin/router': 1.7.5
   '@vaadin/scroller': 23.3.11
   '@vaadin/select': 23.3.11
@@ -217,11 +245,15 @@ dependencies:
   '@vaadin/vaadin-accordion': 23.3.11
   '@vaadin/vaadin-app-layout': 23.3.11
   '@vaadin/vaadin-avatar': 23.3.11
+  '@vaadin/vaadin-board': 23.3.11
   '@vaadin/vaadin-button': 23.3.11
+  '@vaadin/vaadin-charts': 23.3.11
   '@vaadin/vaadin-checkbox': 23.3.11
   '@vaadin/vaadin-combo-box': 23.3.11
   '@vaadin/vaadin-confirm-dialog': 23.3.11
   '@vaadin/vaadin-context-menu': 23.3.11
+  '@vaadin/vaadin-cookie-consent': 23.3.11
+  '@vaadin/vaadin-crud': 23.3.11
   '@vaadin/vaadin-custom-field': 23.3.11
   '@vaadin/vaadin-date-picker': 23.3.11
   '@vaadin/vaadin-date-time-picker': 23.3.11
@@ -230,6 +262,7 @@ dependencies:
   '@vaadin/vaadin-dialog': 23.3.11
   '@vaadin/vaadin-form-layout': 23.3.11
   '@vaadin/vaadin-grid': 23.3.11
+  '@vaadin/vaadin-grid-pro': 23.3.11
   '@vaadin/vaadin-icon': 23.3.11
   '@vaadin/vaadin-icons': 23.3.11
   '@vaadin/vaadin-item': 23.3.11
@@ -245,6 +278,7 @@ dependencies:
   '@vaadin/vaadin-overlay': 23.3.11
   '@vaadin/vaadin-progress-bar': 23.3.11
   '@vaadin/vaadin-radio-button': 23.3.11
+  '@vaadin/vaadin-rich-text-editor': 23.3.11
   '@vaadin/vaadin-select': 23.3.11
   '@vaadin/vaadin-split-layout': 23.3.11
   '@vaadin/vaadin-tabs': 23.3.11
@@ -261,9 +295,13 @@ dependencies:
   construct-style-sheets-polyfill: 3.1.0
   date-fns: 2.29.3
   echarts: 5.4.2
+  jspdf: 2.5.1
+  jspdf-autotable: 3.5.29_jspdf@2.5.1
   line-awesome: 1.3.0
   lit: 2.6.1
   mobx: 6.9.0
+  print-js: 1.6.0
+  proj4: 2.8.1
   range-slider-input: 2.4.4
   razorpay-checkout: 1.0.4
   recaptcha-v3: 1.10.0
@@ -1453,7 +1491,6 @@ packages:
     engines: {node: '>=6.9.0'}
     dependencies:
       regenerator-runtime: 0.13.11
-    dev: true
 
   /@babel/template/7.20.7:
     resolution: {integrity: sha512-8SegXApWe6VoNw0r9JHpSteLKTpTiLZ4rMlGIm9JQ18KiCtyQiAMEazujAHrUS5flrcqYZa75ukev3P6QmUwUw==}
@@ -1689,6 +1726,33 @@ packages:
       '@lit-labs/ssr-dom-shim': 1.1.1
     dev: false
 
+  /@mapbox/jsonlint-lines-primitives/2.0.2:
+    resolution: {integrity: sha512-rY0o9A5ECsTQRVhv7tL/OyDpGAoUB4tTvLiW1DSzQGq4bvTPhNw1VpSNjDJc5GFZ2XuyOtSWSVN05qOtcD71qQ==}
+    engines: {node: '>= 0.6'}
+    dev: false
+
+  /@mapbox/mapbox-gl-style-spec/13.28.0:
+    resolution: {integrity: sha512-B8xM7Fp1nh5kejfIl4SWeY0gtIeewbuRencqO3cJDrCHZpaPg7uY+V8abuR+esMeuOjRl5cLhVTP40v+1ywxbg==}
+    hasBin: true
+    dependencies:
+      '@mapbox/jsonlint-lines-primitives': 2.0.2
+      '@mapbox/point-geometry': 0.1.0
+      '@mapbox/unitbezier': 0.0.0
+      csscolorparser: 1.0.3
+      json-stringify-pretty-compact: 2.0.0
+      minimist: 1.2.8
+      rw: 1.3.3
+      sort-object: 0.3.2
+    dev: false
+
+  /@mapbox/point-geometry/0.1.0:
+    resolution: {integrity: sha512-6j56HdLTwWGO0fJPlrZtdU/B13q8Uwmo18Ck2GnGgN9PCFyKTZ3UbXeEdRFh18i9XQ92eH2VdtpJHpBD3aripQ==}
+    dev: false
+
+  /@mapbox/unitbezier/0.0.0:
+    resolution: {integrity: sha512-HPnRdYO0WjFjRTSwO3frz1wKaU649OBFPX3Zo/2WZvuRi6zMiRGui8SnPQiQABgqCf8YikDe5t3HViTVw1WUzA==}
+    dev: false
+
   /@nodelib/fs.scandir/2.1.5:
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
     engines: {node: '>= 8'}
@@ -1714,6 +1778,10 @@ packages:
     resolution: {integrity: sha512-ukowSvzpZQDUH0Y3znJTsY88HkiGk3Khc0WGpIPhap1xlerieYi27QBg6wx/nTurpWfU6XXXsx9ocxDYCdtw0Q==}
     dev: false
 
+  /@petamoriken/float16/3.8.1:
+    resolution: {integrity: sha512-oj3dU9kuMy8AqrreIboVh3KCJGSQO5T+dJ8JQFl369961jTWvPLP1GIlLy0FVoWehXLoI9BXygu/yzuNiIHBlg==}
+    dev: false
+
   /@polymer/iron-a11y-keys-behavior/3.0.1:
     resolution: {integrity: sha512-lnrjKq3ysbBPT/74l0Fj0U9H9C35Tpw2C/tpJ8a+5g8Y3YJs1WSZYnEl1yOkw6sEyaxOq/1DkzH0+60gGu5/PQ==}
     dependencies:
@@ -1731,6 +1799,14 @@ packages:
     dependencies:
       '@polymer/iron-flex-layout': 3.0.1
       '@polymer/iron-meta': 3.0.1
+      '@polymer/polymer': 3.5.1
+    dev: false
+
+  /@polymer/iron-icons/3.0.1:
+    resolution: {integrity: sha512-xtEI8erH2GIBiF3QxEMyW81XuVjguu6Le5WjEEpX67qd9z7jjmc4T/ke3zRUlnDydex9p8ytcwVpMIKcyvjYAQ==}
+    dependencies:
+      '@polymer/iron-icon': 3.0.1
+      '@polymer/iron-iconset-svg': 3.0.1
       '@polymer/polymer': 3.5.1
     dev: false
 
@@ -1791,6 +1867,25 @@ packages:
       rollup: 2.79.1
     dev: true
 
+  /@rollup/plugin-buble/0.21.3:
+    resolution: {integrity: sha512-Iv8cCuFPnMdqV4pcyU+OrfjOfagPArRQ1PyQjx5KgHk3dARedI+8PNTLSMpJts0lQJr8yF2pAU4GxpxCBJ9HYw==}
+    engines: {node: '>= 8.0.0'}
+    peerDependencies:
+      rollup: ^1.20.0||^2.0.0
+    dependencies:
+      '@rollup/pluginutils': 4.1.0
+      '@types/buble': 0.19.2
+      buble: 0.20.0
+    dev: false
+
+  /@rollup/plugin-json/4.1.0:
+    resolution: {integrity: sha512-yfLbTdNS6amI/2OpmbiBoW12vngr5NW2jCJVZSBEz+H5KfUJZ2M7sDjk0U6GOOdCWFVScShte29o9NezJ53TPw==}
+    peerDependencies:
+      rollup: ^1.20.0 || ^2.0.0
+    dependencies:
+      '@rollup/pluginutils': 4.1.0
+    dev: false
+
   /@rollup/plugin-node-resolve/11.2.1_rollup@2.79.1:
     resolution: {integrity: sha512-yc2n43jcqVyGE2sqV5/YCmocy9ArjVAP/BeXyTtADTBBX6V0e5UMqwO8CdQ0kzjb6zu5P1qMzsScCMRvE9OlVg==}
     engines: {node: '>= 10.0.0'}
@@ -1833,7 +1928,6 @@ packages:
     dependencies:
       estree-walker: 2.0.2
       picomatch: 2.3.1
-    dev: true
 
   /@rollup/pluginutils/4.1.0_rollup@2.79.1:
     resolution: {integrity: sha512-TrBhfJkFxA+ER+ew2U2/fHbebhLT/l/2pRk0hfj9KusXUuRXd2v0R58AfaZK9VXDQ4TogOSEmICVrQAA3zFnHQ==}
@@ -1859,6 +1953,12 @@ packages:
     resolution: {integrity: sha512-mt3cP20mrKXTFsbO+ghi/8+qNSgxKkWq1NTSL/oxURl7lRShnaWMj7i4Wik21XE7un5xAs9qlRbm9Eyw9xBfYQ==}
     dev: false
 
+  /@types/buble/0.19.2:
+    resolution: {integrity: sha512-uUD8zIfXMKThmFkahTXDGI3CthFH1kMg2dOm3KLi4GlC5cbARA64bEcUMbbWdWdE73eoc/iBB9PiTMqH0dNS2Q==}
+    dependencies:
+      magic-string: 0.25.9
+    dev: false
+
   /@types/minimist/1.2.2:
     resolution: {integrity: sha512-jhuKLIRrhvCPLqwPcx6INqmKeiA5EWrsCOPhrlFSrbrmU4ZMPjj5Ul/oLCMDO98XRUIwVm78xICz4EPCektzeQ==}
     dev: false
@@ -1871,6 +1971,11 @@ packages:
     resolution: {integrity: sha512-Gj7cI7z+98M282Tqmp2K5EIsoouUEzbBJhQQzDE3jSIRk6r9gsz0oUokqIUR4u1R3dMHo0pDHM7sNOHyhulypw==}
     dev: false
 
+  /@types/raf/3.4.0:
+    resolution: {integrity: sha512-taW5/WYqo36N7V39oYyHP9Ipfd5pNFvGTIQsNGj86xV88YQ7GnI30/yMfKDF7Zgin0m3e+ikX88FvImnK4RjGw==}
+    dev: false
+    optional: true
+
   /@types/resolve/1.17.1:
     resolution: {integrity: sha512-yy7HuzQhj0dhGpD8RLXSZWEkLsV9ibvxvi6EiJ3bkqLAO1RGo0WbkWQiwpRlSFymTJRz0d3k5LM3kkx8ArDbLw==}
     dependencies:
@@ -1879,6 +1984,29 @@ packages:
 
   /@types/trusted-types/2.0.3:
     resolution: {integrity: sha512-NfQ4gyz38SL8sDNrSixxU2Os1a5xcdFxipAFxYEuLUlvU2uDwS4NUpsImcf1//SlWItCVMMLiylsxbmNMToV/g==}
+
+  /@vaadin-component-factory/vcf-pdf-viewer/1.4.1:
+    resolution: {integrity: sha512-sdACj0u1wko8IHt2EAfAcpQbPSv+eAifANBfvhxkMWjNlN6c2d40V/9OZQROm5nAv2POgTNvn2a0eWPxVgbtKw==}
+    dependencies:
+      '@polymer/iron-resizable-behavior': 3.0.1
+      '@polymer/polymer': 3.5.1
+      '@vaadin/button': 23.3.11
+      '@vaadin/component-base': 23.3.11
+      '@vaadin/icon': 23.3.11
+      '@vaadin/item': 23.3.11
+      '@vaadin/list-box': 23.3.11
+      '@vaadin/select': 23.3.11
+      '@vaadin/text-field': 23.3.11
+      '@vaadin/vaadin-lumo-styles': 23.3.11
+      '@vaadin/vaadin-material-styles': 23.3.11
+      '@vaadin/vaadin-overlay': 23.3.11
+      '@vaadin/vaadin-themable-mixin': 23.3.11
+      core-js: 3.30.2
+      dommatrix: 0.0.6
+      web-streams-polyfill: 3.2.1
+    transitivePeerDependencies:
+      - rollup
+    dev: false
 
   /@vaadin/accordion/23.3.11:
     resolution: {integrity: sha512-TUCTq64URjEc7OUQHKaFQtNmSvOy/VtkzXbFGZAS5iv2m4/w5IdVczJEnGJEs4d5RFSMMlQvZv+o/jsF7hJqAQ==}
@@ -1930,7 +2058,14 @@ packages:
       '@vaadin/vaadin-themable-mixin': 23.3.11
     dev: false
 
-  /@vaadin/bundles/23.3.11_550e396c135b68a1daa1a5efdf3dfe8e:
+  /@vaadin/board/23.3.11:
+    resolution: {integrity: sha512-54gR4wqVndrgypUlyO7rpBgHzwVxDbPHZ00Iifge/LjDWR0Pq1aB5KfjRWDolRim8ruW08jnz3SsIQWlTfPkkw==}
+    dependencies:
+      '@polymer/polymer': 3.5.1
+      '@vaadin/component-base': 23.3.11
+    dev: false
+
+  /@vaadin/bundles/23.3.11_cf6aa353dd32170da85607fbd7f0e136:
     resolution: {integrity: sha512-uU81jTnokjgp6TPinqnfYIONesamWam33LTmrhAc9PjOOwK2t19HJtR8xy06VCY8FN6qMX1qecpR6kpDRDijCA==}
     peerDependencies:
       '@polymer/iron-flex-layout': 3.0.1
@@ -2174,13 +2309,17 @@ packages:
       '@vaadin/app-layout': 23.3.11
       '@vaadin/avatar': 23.3.11
       '@vaadin/avatar-group': 23.3.11
+      '@vaadin/board': 23.3.11
       '@vaadin/button': 23.3.11
+      '@vaadin/charts': 23.3.11
       '@vaadin/checkbox': 23.3.11
       '@vaadin/checkbox-group': 23.3.11
       '@vaadin/combo-box': 23.3.11
       '@vaadin/component-base': 23.3.11
       '@vaadin/confirm-dialog': 23.3.11
       '@vaadin/context-menu': 23.3.11
+      '@vaadin/cookie-consent': 23.3.11
+      '@vaadin/crud': 23.3.11
       '@vaadin/custom-field': 23.3.11
       '@vaadin/date-picker': 23.3.11
       '@vaadin/date-time-picker': 23.3.11
@@ -2191,6 +2330,7 @@ packages:
       '@vaadin/field-highlighter': 23.3.11
       '@vaadin/form-layout': 23.3.11
       '@vaadin/grid': 23.3.11
+      '@vaadin/grid-pro': 23.3.11
       '@vaadin/horizontal-layout': 23.3.11
       '@vaadin/icon': 23.3.11
       '@vaadin/icons': 23.3.11
@@ -2200,6 +2340,7 @@ packages:
       '@vaadin/list-box': 23.3.11
       '@vaadin/lit-renderer': 23.3.11
       '@vaadin/login': 23.3.11
+      '@vaadin/map': 23.3.11
       '@vaadin/menu-bar': 23.3.11
       '@vaadin/message-input': 23.3.11
       '@vaadin/message-list': 23.3.11
@@ -2210,6 +2351,7 @@ packages:
       '@vaadin/polymer-legacy-adapter': 23.3.11
       '@vaadin/progress-bar': 23.3.11
       '@vaadin/radio-group': 23.3.11
+      '@vaadin/rich-text-editor': 23.3.11
       '@vaadin/scroller': 23.3.11
       '@vaadin/select': 23.3.11
       '@vaadin/split-layout': 23.3.11
@@ -2239,6 +2381,17 @@ packages:
       '@vaadin/vaadin-lumo-styles': 23.3.11
       '@vaadin/vaadin-material-styles': 23.3.11
       '@vaadin/vaadin-themable-mixin': 23.3.11
+    dev: false
+
+  /@vaadin/charts/23.3.11:
+    resolution: {integrity: sha512-rSBFfnqKxNq1paQ80fZ5Eb6ixNOl+lTJPRi7P2hes1bwS5bcPw6Q2dBneuF4cUxYOugn0OmrJI74SxotdffnwA==}
+    dependencies:
+      '@polymer/polymer': 3.5.1
+      '@vaadin/component-base': 23.3.11
+      '@vaadin/vaadin-lumo-styles': 23.3.11
+      '@vaadin/vaadin-material-styles': 23.3.11
+      '@vaadin/vaadin-themable-mixin': 23.3.11
+      highcharts: 9.2.2
     dev: false
 
   /@vaadin/checkbox-group/23.3.11:
@@ -2322,6 +2475,33 @@ packages:
       '@vaadin/list-box': 23.3.11
       '@vaadin/lit-renderer': 23.3.11
       '@vaadin/overlay': 23.3.11
+      '@vaadin/vaadin-lumo-styles': 23.3.11
+      '@vaadin/vaadin-material-styles': 23.3.11
+      '@vaadin/vaadin-themable-mixin': 23.3.11
+    dev: false
+
+  /@vaadin/cookie-consent/23.3.11:
+    resolution: {integrity: sha512-+jGY41Fd0oO+jWLuvn+6PuIu2nDqPKonvcNNpWVSEk8rBNo2Xa0MdTmDS9S+w9wDOjybmNVqmepz3FJN6e6dIA==}
+    dependencies:
+      '@polymer/polymer': 3.5.1
+      '@vaadin/component-base': 23.3.11
+      '@vaadin/vaadin-lumo-styles': 23.3.11
+      '@vaadin/vaadin-material-styles': 23.3.11
+      cookieconsent: 3.1.1
+    dev: false
+
+  /@vaadin/crud/23.3.11:
+    resolution: {integrity: sha512-NoPpxnlV5laAwRYapxfXkGFATKqtv/poOnLvET4owji7jIukv4h5x0VnVBGZDZE4MIOvXUkzuQay3sRw5ZmLUQ==}
+    dependencies:
+      '@open-wc/dedupe-mixin': 1.3.1
+      '@polymer/polymer': 3.5.1
+      '@vaadin/button': 23.3.11
+      '@vaadin/component-base': 23.3.11
+      '@vaadin/confirm-dialog': 23.3.11
+      '@vaadin/dialog': 23.3.11
+      '@vaadin/form-layout': 23.3.11
+      '@vaadin/grid': 23.3.11
+      '@vaadin/text-field': 23.3.11
       '@vaadin/vaadin-lumo-styles': 23.3.11
       '@vaadin/vaadin-material-styles': 23.3.11
       '@vaadin/vaadin-themable-mixin': 23.3.11
@@ -2433,6 +2613,24 @@ packages:
       '@vaadin/vaadin-themable-mixin': 23.3.11
     dev: false
 
+  /@vaadin/grid-pro/23.3.11:
+    resolution: {integrity: sha512-axhyVn0xTgIDGSlsyykALScsJwdYujFEOC2EDHyYYJHRJG69j43OZKqeXFJRWSfy3VvWdP8TZNJSrmJ+F4SNTg==}
+    dependencies:
+      '@open-wc/dedupe-mixin': 1.3.1
+      '@polymer/polymer': 3.5.1
+      '@vaadin/checkbox': 23.3.11
+      '@vaadin/component-base': 23.3.11
+      '@vaadin/grid': 23.3.11
+      '@vaadin/item': 23.3.11
+      '@vaadin/list-box': 23.3.11
+      '@vaadin/lit-renderer': 23.3.11
+      '@vaadin/select': 23.3.11
+      '@vaadin/text-field': 23.3.11
+      '@vaadin/vaadin-lumo-styles': 23.3.11
+      '@vaadin/vaadin-material-styles': 23.3.11
+      '@vaadin/vaadin-themable-mixin': 23.3.11
+    dev: false
+
   /@vaadin/grid/23.3.11:
     resolution: {integrity: sha512-xrwbJ8hmGDvQdkiPlQ6+daedbEScuy17Wk/pJR8xDirsPVmTPt+DGNZfxHLKgE8YSiqRMftqmh7onIEsXa0k7A==}
     dependencies:
@@ -2538,6 +2736,17 @@ packages:
       '@vaadin/vaadin-lumo-styles': 23.3.11
       '@vaadin/vaadin-material-styles': 23.3.11
       '@vaadin/vaadin-themable-mixin': 23.3.11
+    dev: false
+
+  /@vaadin/map/23.3.11:
+    resolution: {integrity: sha512-pC21Pkepw9g8lqDdrithuiJgwGcN1aJ2e77+Gb977DeIJMFkwP7TCQav9uRxjXA4qoKonNVLVsE4rZpOJwOmlg==}
+    dependencies:
+      '@polymer/polymer': 3.5.1
+      '@vaadin/component-base': 23.3.11
+      '@vaadin/vaadin-lumo-styles': 23.3.11
+      '@vaadin/vaadin-material-styles': 23.3.11
+      '@vaadin/vaadin-themable-mixin': 23.3.11
+      ol: 6.13.0
     dev: false
 
   /@vaadin/menu-bar/23.3.11:
@@ -2662,6 +2871,20 @@ packages:
       '@polymer/polymer': 3.5.1
       '@vaadin/component-base': 23.3.11
       '@vaadin/field-base': 23.3.11
+      '@vaadin/vaadin-lumo-styles': 23.3.11
+      '@vaadin/vaadin-material-styles': 23.3.11
+      '@vaadin/vaadin-themable-mixin': 23.3.11
+    dev: false
+
+  /@vaadin/rich-text-editor/23.3.11:
+    resolution: {integrity: sha512-wKTEXvDxdetjjPLjEhhqjNzdCOfX97ZP1dzdYWcnIiOG9THO5CC7ue4MqVpEOX5f5axPE6Ki4WOAlJBhv7OMdA==}
+    dependencies:
+      '@polymer/polymer': 3.5.1
+      '@vaadin/button': 23.3.11
+      '@vaadin/component-base': 23.3.11
+      '@vaadin/confirm-dialog': 23.3.11
+      '@vaadin/text-field': 23.3.11
+      '@vaadin/tooltip': 23.3.11
       '@vaadin/vaadin-lumo-styles': 23.3.11
       '@vaadin/vaadin-material-styles': 23.3.11
       '@vaadin/vaadin-themable-mixin': 23.3.11
@@ -2816,10 +3039,22 @@ packages:
       '@vaadin/avatar-group': 23.3.11
     dev: false
 
+  /@vaadin/vaadin-board/23.3.11:
+    resolution: {integrity: sha512-sFhn02vghRTKQm91re5ZGFM2Gv1DAzfManRNqsJO0AEgzKUygECZDsts/qjfi2l2FMpFPfKys7taLEW++0/vdA==}
+    dependencies:
+      '@vaadin/board': 23.3.11
+    dev: false
+
   /@vaadin/vaadin-button/23.3.11:
     resolution: {integrity: sha512-dzYw3SJXtpVAMw7LOThQ8lMBkl7fc5rFY2qaTwiQFStOeRmfJRL1X+6MznXqRoInMeGP6r4ZpQI+7rYRKhB+Rw==}
     dependencies:
       '@vaadin/button': 23.3.11
+    dev: false
+
+  /@vaadin/vaadin-charts/23.3.11:
+    resolution: {integrity: sha512-FbOMARIMTW1+hsG7+HVZxf/mQi1AVBprpzqSTC2UIRpWIWNiT3yGkBSfyHVGsZXX6pyLiwGSf3tgkfO/FSIjWA==}
+    dependencies:
+      '@vaadin/charts': 23.3.11
     dev: false
 
   /@vaadin/vaadin-checkbox/23.3.11:
@@ -2845,6 +3080,18 @@ packages:
     resolution: {integrity: sha512-GvkZumHTI0BaOXF+E0MpfjqXIKgrJY2KBFNEwgKVpNPsdcDxCMyvlTsKUEoZRlzZVNNPjz7Kxzx6flwDraDioQ==}
     dependencies:
       '@vaadin/context-menu': 23.3.11
+    dev: false
+
+  /@vaadin/vaadin-cookie-consent/23.3.11:
+    resolution: {integrity: sha512-JnXsUXaKS2GPeYkWCfWsOojUvdS78Dw/U8fjVLKBOu06a/kK5/N8KfJpGZ+nHWI9M5TgRhiuw0mlseYFaajGAw==}
+    dependencies:
+      '@vaadin/cookie-consent': 23.3.11
+    dev: false
+
+  /@vaadin/vaadin-crud/23.3.11:
+    resolution: {integrity: sha512-V2byl5ygObN7PpGqhCZDyX6hV9zDgSt1xeXczCGUkNqy6kx+K9Uxr6i9u6wJtg+J6lRiAxuieGPNj8uYTjsodQ==}
+    dependencies:
+      '@vaadin/crud': 23.3.11
     dev: false
 
   /@vaadin/vaadin-custom-field/23.3.11:
@@ -2885,6 +3132,12 @@ packages:
     resolution: {integrity: sha512-r9yYi40W9JnnVv/w4zW2ktKJi3swCMfyCj81i0cCxq8vPFvJgCzH6eFjXBHje/2T+97OxD5ce+w/PXvkivRxog==}
     dependencies:
       '@vaadin/form-layout': 23.3.11
+    dev: false
+
+  /@vaadin/vaadin-grid-pro/23.3.11:
+    resolution: {integrity: sha512-O2P+m6HlZ3hau9GDUqHu1ZM9u9eQg/v30qRLszYGnHfB2l8E9cmJM2BMiK1Ap0pdDlnjc8OcQ02buerjneXYHQ==}
+    dependencies:
+      '@vaadin/grid-pro': 23.3.11
     dev: false
 
   /@vaadin/vaadin-grid/23.3.11:
@@ -2993,6 +3246,12 @@ packages:
       '@vaadin/radio-group': 23.3.11
     dev: false
 
+  /@vaadin/vaadin-rich-text-editor/23.3.11:
+    resolution: {integrity: sha512-gEXMYjnxVsYLi8mqjFUh82KtKw1gibTdtPpsDT7gcdQs+L/fSsITHq3MH/VvcqsbrKZd04i49F+6eKipuF/i7g==}
+    dependencies:
+      '@vaadin/rich-text-editor': 23.3.11
+    dev: false
+
   /@vaadin/vaadin-select/23.3.11:
     resolution: {integrity: sha512-dHawjWtZg7uWsR+ZJS1YR8CuDX/1TYCOakCg6C4fcNXC7Ne+UyYF+1doGdezmlv722+ydnsbiastkWEnnXtX9w==}
     dependencies:
@@ -3091,6 +3350,23 @@ packages:
     resolution: {integrity: sha512-2hMV85HfRsjaO0cK7aUf1YVk4OonZ2+k7nW9NEsu/ZOMi1lZWNc3h2H2+pWNDV3IQ+2n0KtFCH/fyXP/RiijwQ==}
     dev: false
 
+  /acorn-dynamic-import/4.0.0_acorn@6.4.2:
+    resolution: {integrity: sha512-d3OEjQV4ROpoflsnUA8HozoIR504TFxNivYEUi6uwz0IYhBkTDXGuWlNdMtybRt3nqVx/L6XqMt0FxkXuWKZhw==}
+    deprecated: This is probably built in to whatever tool you're using. If you still need it... idk
+    peerDependencies:
+      acorn: ^6.0.0
+    dependencies:
+      acorn: 6.4.2
+    dev: false
+
+  /acorn-jsx/5.3.2_acorn@6.4.2:
+    resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
+    peerDependencies:
+      acorn: ^6.0.0 || ^7.0.0 || ^8.0.0
+    dependencies:
+      acorn: 6.4.2
+    dev: false
+
   /acorn-node/1.8.2:
     resolution: {integrity: sha512-8mt+fslDufLYntIoPAaIMUe/lrbrehIiwmR3t2k9LljIzoigEPF27eLk2hy8zSGzmR/ogr7zbRKINMo1u0yh5A==}
     dependencies:
@@ -3103,6 +3379,12 @@ packages:
     resolution: {integrity: sha512-OPdCF6GsMIP+Az+aWfAAOEt2/+iVDKE7oy6lJ098aoe59oAmK76qV6Gw60SbZ8jHuG2wH058GF4pLFbYamYrVA==}
     engines: {node: '>=0.4.0'}
     dev: true
+
+  /acorn/6.4.2:
+    resolution: {integrity: sha512-XtGIhXwF8YM8bJhGxG5kXgjkEuNGLTkoYqVE+KMR+aspr4KGYmKYg7yUe3KghyQ9yheNwLnjmzh/7+gfDBmHCQ==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+    dev: false
 
   /acorn/7.4.1:
     resolution: {integrity: sha512-nQyp0o1/mNdbTO1PO6kHkwSrmgZ0MT/jCCpNiwbUjGoRN4dlBhqJtoQuCnEOKzgTVwg0ZWiCoQy6SxMebQVh8A==}
@@ -3215,6 +3497,12 @@ packages:
     engines: {node: '>= 4.0.0'}
     dev: true
 
+  /atob/2.1.2:
+    resolution: {integrity: sha512-Wm6ukoaOGJi/73p/cl2GvLjTI5JM1k/O14isD73YML8StrH/7/lRFgmg8nICZgD3bZZvjwCGxtMOD3wWNAu8cg==}
+    engines: {node: '>= 4.5.0'}
+    hasBin: true
+    dev: false
+
   /atomic-sleep/1.0.0:
     resolution: {integrity: sha512-kNOjDqAh7px0XWNI+4QbzoiR/nTkHAWNud2uvnJquD1/x5a7EQZMJT0AczqK0Qn67oY/TTQ1LbUKajZpp3I9tQ==}
     engines: {node: '>=8.0.0'}
@@ -3264,6 +3552,12 @@ packages:
   /balanced-match/1.0.2:
     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
 
+  /base64-arraybuffer/1.0.2:
+    resolution: {integrity: sha512-I3yl4r9QB5ZRY3XuJVEPfc2XhZO6YweFPI+UovAzn+8/hb3oJ6lnysaFcjVpkCPfVWFUDvoZ8kmVDP7WyRtYtQ==}
+    engines: {node: '>= 0.6.0'}
+    dev: false
+    optional: true
+
   /binary-extensions/2.2.0:
     resolution: {integrity: sha512-jDctJ/IVQbZoJykoeHbhXpOlNBqGNcwXJKJog42E5HDPUwQTSdjCHdihjj0DlnheQ7blbT6dHOafNAiS8ooQKA==}
     engines: {node: '>=8'}
@@ -3303,9 +3597,27 @@ packages:
       update-browserslist-db: 1.0.11_browserslist@4.21.5
     dev: true
 
+  /btoa/1.2.1:
+    resolution: {integrity: sha512-SB4/MIGlsiVkMcHmT+pSmIPoNDoHg+7cMzmt3Uxt628MTz2487DKSqK/fuhFBrkuqrYv5UCEnACpF4dTFNKc/g==}
+    engines: {node: '>= 0.4.0'}
+    hasBin: true
+    dev: false
+
+  /buble/0.20.0:
+    resolution: {integrity: sha512-/1gnaMQE8xvd5qsNBl+iTuyjJ9XxeaVxAMF86dQ4EyxFJOZtsgOS8Ra+7WHgZTam5IFDtt4BguN0sH0tVTKrOw==}
+    hasBin: true
+    dependencies:
+      acorn: 6.4.2
+      acorn-dynamic-import: 4.0.0_acorn@6.4.2
+      acorn-jsx: 5.3.2_acorn@6.4.2
+      chalk: 2.4.2
+      magic-string: 0.25.9
+      minimist: 1.2.8
+      regexpu-core: 4.5.4
+    dev: false
+
   /buffer-from/1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
-    dev: true
 
   /builtin-modules/3.3.0:
     resolution: {integrity: sha512-zhaCDicdLuWN5UbN5IMnFqNMhNfo919sH85y2/ea+5Yg9TsTkeZxpL+JLbp6cgYFS4sRLp3YV4S6yDuqVWHYOw==}
@@ -3346,6 +3658,22 @@ packages:
   /caniuse-lite/1.0.30001481:
     resolution: {integrity: sha512-KCqHwRnaa1InZBtqXzP98LPg0ajCVujMKjqKDhZEthIpAsJl/YEIa3YvXjGXPVqzZVguccuu7ga9KOE1J9rKPQ==}
     dev: true
+
+  /canvg/3.0.10:
+    resolution: {integrity: sha512-qwR2FRNO9NlzTeKIPIKpnTY6fqwuYSequ8Ru8c0YkYU7U0oW+hLUvWadLvAu1Rl72OMNiFhoLu4f8eUjQ7l/+Q==}
+    engines: {node: '>=10.0.0'}
+    requiresBuild: true
+    dependencies:
+      '@babel/runtime': 7.21.0
+      '@types/raf': 3.4.0
+      core-js: 3.30.2
+      raf: 3.4.1
+      regenerator-runtime: 0.13.11
+      rgbcolor: 1.0.1
+      stackblur-canvas: 2.5.0
+      svg-pathdata: 6.0.3
+    dev: false
+    optional: true
 
   /chalk/1.1.3:
     resolution: {integrity: sha512-U3lRVLMSlsCfjqYPbLyVv11M9CPW4I728d6TCKMAOJueEeB9/8o+eSsMnxPJD+Q+K909sdESg7C+tIkoH6on1A==}
@@ -3418,7 +3746,6 @@ packages:
 
   /commander/2.20.3:
     resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
-    dev: true
 
   /commander/8.3.0:
     resolution: {integrity: sha512-OkTL9umf+He2DZkUq8f8J9of7yL6RJKI24dVITBmNfZBmri9zYZQrKkuXiKhyfPSu8tUhnVBB1iKXevvnlR4Ww==}
@@ -3441,16 +3768,36 @@ packages:
     resolution: {integrity: sha512-ASFBup0Mz1uyiIjANan1jzLQami9z1PoYSZCiiYW2FczPbenXc45FZdBZLzOT+r6+iciuEModtmCti+hjaAk0A==}
     dev: true
 
+  /cookieconsent/3.1.1:
+    resolution: {integrity: sha512-v8JWLJcI7Zs9NWrs8hiVldVtm3EBF70TJI231vxn6YToBGj0c9dvdnYwltydkAnrbBMOM/qX1xLFrnTfm5wTag==}
+    dev: false
+
   /core-js-compat/3.30.1:
     resolution: {integrity: sha512-d690npR7MC6P0gq4npTl5n2VQeNAmUrJ90n+MHiKS7W2+xno4o3F5GDEuylSdi6EJ3VssibSGXOa1r3YXD3Mhw==}
     dependencies:
       browserslist: 4.21.5
     dev: true
 
+  /core-js/3.30.2:
+    resolution: {integrity: sha512-uBJiDmwqsbJCWHAwjrx3cvjbMXP7xD72Dmsn5LOJpiRmE3WbBbN5rCqQ2Qh6Ek6/eOrjlWngEynBWo4VxerQhg==}
+    requiresBuild: true
+    dev: false
+
   /crypto-random-string/2.0.0:
     resolution: {integrity: sha512-v1plID3y9r/lPhviJ1wrXpLeyUIGAZ2SHNYTEapm7/8A9nLPoyvVp3RK/EPFqn5kEznyWgYZNsRtYYIWbuG8KA==}
     engines: {node: '>=8'}
     dev: true
+
+  /css-line-break/2.1.0:
+    resolution: {integrity: sha512-FHcKFCZcAha3LwfVBhCQbW2nCNbkZXn7KVUJcsT5/P8YmfsVja0FMPJr0B903j/E69HUphKiV9iQArX8SDYA4w==}
+    dependencies:
+      utrie: 1.0.2
+    dev: false
+    optional: true
+
+  /csscolorparser/1.0.3:
+    resolution: {integrity: sha512-umPSgYwZkdFoUrH5hIq5kf0wPSXiro51nPw0j2K/c83KflkPSTBGMz6NJvMB+07VlL0y7VPo6QJcDjcgKTTm3w==}
+    dev: false
 
   /dash-ast/1.0.0:
     resolution: {integrity: sha512-Vy4dx7gquTeMcQR/hDkYLGUnwVil6vk4FOOct+djUnHOUWt+zJPJAaRIXaAFkPXtJjvlY7o3rfRu0/3hpnwoUA==}
@@ -3507,6 +3854,22 @@ packages:
       has-property-descriptors: 1.0.0
       object-keys: 1.1.1
     dev: true
+
+  /dommatrix/0.0.6:
+    resolution: {integrity: sha512-arWsB8xJsMDU/oSaz8W/ha8W65CJSNJGdFbIYJIuI3pUxT+wtb4vcr8OxNMU+R+Cz6Ad4j+BfwBjzC74AZkytQ==}
+    dependencies:
+      '@rollup/plugin-buble': 0.21.3
+      '@rollup/plugin-json': 4.1.0
+      rollup-plugin-terser: 5.3.1
+    transitivePeerDependencies:
+      - rollup
+    dev: false
+
+  /dompurify/2.4.5:
+    resolution: {integrity: sha512-jggCCd+8Iqp4Tsz0nIvpcb22InKEBrGz5dw3EQJMs8HPJDsKbFIO3STYtAvCfDx26Muevn1MHVI0XxjgFfmiSA==}
+    requiresBuild: true
+    dev: false
+    optional: true
 
   /duplexify/4.1.2:
     resolution: {integrity: sha512-fz3OjcNCHmRP12MJoZMPglx8m4rrFP8rovnk4vT8Fs+aonZoCwGg10dSsQsfP/E62eZcPTMSMP6686fu9Qlqtw==}
@@ -3831,9 +4194,12 @@ packages:
     hasBin: true
     dev: false
 
+  /estree-walker/0.6.1:
+    resolution: {integrity: sha512-SqmZANLWS0mnatqbSfRP5g8OXZC12Fgg1IwNtLsyHDzJizORW4khDfjPqJZsemPWBB2uqykUah5YpQ6epsqC/w==}
+    dev: false
+
   /estree-walker/2.0.2:
     resolution: {integrity: sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w==}
-    dev: true
 
   /esutils/2.0.3:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
@@ -3872,6 +4238,10 @@ packages:
     dependencies:
       reusify: 1.0.4
     dev: true
+
+  /fflate/0.4.8:
+    resolution: {integrity: sha512-FJqqoDBR00Mdj9ppamLa/Y7vxm+PRmNWA67N846RvsoYVMKB4q3y/de5PA7gUmRMYK/8CMz2GDZQmCRN1wBcWA==}
+    dev: false
 
   /filelist/1.0.4:
     resolution: {integrity: sha512-w1cEuf3S+DrLCQL7ET6kz+gmlJdbq9J7yXCSjK/OZCPA+qEN1WyF4ZAf0YYJa4/shHJra2t/d/r8SV4Ji+x+8Q==}
@@ -3942,6 +4312,19 @@ packages:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
     dev: true
+
+  /geotiff/2.0.7:
+    resolution: {integrity: sha512-FKvFTNowMU5K6lHYY2f83d4lS2rsCNdpUC28AX61x9ZzzqPNaWFElWv93xj0eJFaNyOYA63ic5OzJ88dHpoA5Q==}
+    engines: {node: '>=10.19'}
+    dependencies:
+      '@petamoriken/float16': 3.8.1
+      lerc: 3.0.0
+      pako: 2.1.0
+      parse-headers: 2.0.5
+      quick-lru: 6.1.1
+      web-worker: 1.2.0
+      xml-utils: 1.7.0
+    dev: false
 
   /get-intrinsic/1.2.0:
     resolution: {integrity: sha512-L049y6nFOuom5wGyRc3/gdTLO94dySVKRACj1RmJZBQXlbTMhtNIgkWkUHq+jYmZvKf14EW1EoJnnjbmoHij0Q==}
@@ -4061,6 +4444,10 @@ packages:
     dependencies:
       function-bind: 1.1.1
 
+  /highcharts/9.2.2:
+    resolution: {integrity: sha512-OMEdFCaG626ES1JEcKAvJTpxAOMuchy0XuAplmnOs0Yu7NMd2RMfTLFQ2fCJOxo3ubSdm/RVQwKAWC+5HYThnw==}
+    dev: false
+
   /hosted-git-info/4.1.0:
     resolution: {integrity: sha512-kyCuEOWjJqZuDbRHzL8V93NzQhwIB71oFWSyzVo+KPZI+pnQPPxucdkrOZvkLRnrf5URsQM+IJ09Dw29cRALIA==}
     engines: {node: '>=10'}
@@ -4068,9 +4455,23 @@ packages:
       lru-cache: 6.0.0
     dev: false
 
+  /html2canvas/1.4.1:
+    resolution: {integrity: sha512-fPU6BHNpsyIhr8yyMpTLLxAbkaK8ArIBcmZIRiBLiDhjeqvXolaEmDGmELFuX9I4xDcaKKcJl+TKZLqruBbmWA==}
+    engines: {node: '>=8.0.0'}
+    requiresBuild: true
+    dependencies:
+      css-line-break: 2.1.0
+      text-segmentation: 1.0.3
+    dev: false
+    optional: true
+
   /idb/7.1.1:
     resolution: {integrity: sha512-gchesWBzyvGHRO9W8tzUWFDycow5gwjvFKfyV9FF32Y7F50yZMp7mP+T2mJIWFx49zicqyC4uefHM17o6xKIVQ==}
     dev: true
+
+  /ieee754/1.2.1:
+    resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
+    dev: false
 
   /indent-string/5.0.0:
     resolution: {integrity: sha512-m6FAo/spmsW2Ab2fU35JTYwtOKa2yAwXSwgjSv1TJzh4Mh7mC3lzAOVLBprb72XsTrgkEIsl7YrFNAiDiRhIGg==}
@@ -4264,6 +4665,14 @@ packages:
       minimatch: 3.1.2
     dev: true
 
+  /jest-worker/24.9.0:
+    resolution: {integrity: sha512-51PE4haMSXcHohnSMdM42anbvZANYTqMrr52tVKPqqsPJMzoP6FYYDVqahX/HrAoKEKz3uUPzSvKs9A3qR4iVw==}
+    engines: {node: '>= 6'}
+    dependencies:
+      merge-stream: 2.0.0
+      supports-color: 6.1.0
+    dev: false
+
   /jest-worker/26.6.2:
     resolution: {integrity: sha512-KWYVV1c4i+jbMpaBC+U++4Va0cp8OisU185o73T1vo99hqi7w8tSJfUXYswwqqrjzwxa6KpRK54WhPvwf5w6PQ==}
     engines: {node: '>= 10.13.0'}
@@ -4292,7 +4701,6 @@ packages:
   /jsesc/0.5.0:
     resolution: {integrity: sha512-uZz5UnB7u4T9LvwmFqXii7pZSouaRPorGs5who1Ip7VO0wxanFvBL7GkM6dTHlgX+jhBApRetaWpnDabOeTcnA==}
     hasBin: true
-    dev: true
 
   /jsesc/2.5.2:
     resolution: {integrity: sha512-OYu7XEzjkCQ3C5Ps3QIZsQfNpqoJyZZA99wd9aWd05NCtC5pWOkShK2mkL6HXQR6/Cy2lbNdPlZBpuQHXE63gA==}
@@ -4310,6 +4718,10 @@ packages:
   /json-schema/0.4.0:
     resolution: {integrity: sha512-es94M3nTIfsEPisRafak+HDLfHXnKBhV3vU5eqPcS3flIWqcxJWgXHXiey3YrpaNsanY5ei1VoYEbOzijuq9BA==}
     dev: true
+
+  /json-stringify-pretty-compact/2.0.0:
+    resolution: {integrity: sha512-WRitRfs6BGq4q8gTgOy4ek7iPFXjbra0H3PmDLKm2xnZ+Gh1HUhiKGgCZkSPNULlP7mvfu6FV/mOLhCarspADQ==}
+    dev: false
 
   /json5/2.2.3:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
@@ -4330,9 +4742,35 @@ packages:
     engines: {node: '>=0.10.0'}
     dev: true
 
+  /jspdf-autotable/3.5.29_jspdf@2.5.1:
+    resolution: {integrity: sha512-LCQ/FwlJJj2U9IEfjSXLmPk0pXizjJPBd46UpS8JysmU8nK8GnKRvbhct3bL9F014OO9wrssqSsRvuprRDd0WA==}
+    peerDependencies:
+      jspdf: ^2.5.1
+    dependencies:
+      jspdf: 2.5.1
+    dev: false
+
+  /jspdf/2.5.1:
+    resolution: {integrity: sha512-hXObxz7ZqoyhxET78+XR34Xu2qFGrJJ2I2bE5w4SM8eFaFEkW2xcGRVUss360fYelwRSid/jT078kbNvmoW0QA==}
+    dependencies:
+      '@babel/runtime': 7.21.0
+      atob: 2.1.2
+      btoa: 1.2.1
+      fflate: 0.4.8
+    optionalDependencies:
+      canvg: 3.0.10
+      core-js: 3.30.2
+      dompurify: 2.4.5
+      html2canvas: 1.4.1
+    dev: false
+
   /kind-of/6.0.3:
     resolution: {integrity: sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==}
     engines: {node: '>=0.10.0'}
+    dev: false
+
+  /lerc/3.0.0:
+    resolution: {integrity: sha512-Rm4J/WaHhRa93nCN2mwWDZFoRVF18G1f47C+kvQWyHGEZxFpTUi73p7lMVSAndyxGt6lJ2/CFbOcf9ra5p8aww==}
     dev: false
 
   /leven/2.1.0:
@@ -4420,7 +4858,6 @@ packages:
     resolution: {integrity: sha512-RmF0AsMzgt25qzqqLc1+MbHmhdx0ojF2Fvs4XnOqz2ZOBXzzkEwc/dJQZCYHAn7v1jbVOjAZfK8msRn4BxO4VQ==}
     dependencies:
       sourcemap-codec: 1.4.8
-    dev: true
 
   /map-obj/1.0.1:
     resolution: {integrity: sha512-7N/q3lyZ+LVCp7PzuxrJr4KMbBE2hW7BT7YNia330OFxIf4d3r5zVpicP2650l7CPN6RM9zOJRl3NGpqSiw3Eg==}
@@ -4430,6 +4867,10 @@ packages:
   /map-obj/4.3.0:
     resolution: {integrity: sha512-hdN1wVrZbb29eBGiGjJbeP8JbKjq1urkHJ/LIP/NY48MZ1QVXUsQBV1G1zvYFHn1XE06cwjBsOI2K3Ulnj1YXQ==}
     engines: {node: '>=8'}
+    dev: false
+
+  /mapbox-to-css-font/2.4.2:
+    resolution: {integrity: sha512-f+NBjJJY4T3dHtlEz1wCG7YFlkODEjFIYlxDdLIDMNpkSksqTt+l/d4rjuwItxuzkuMFvPyrjzV2lxRM4ePcIA==}
     dev: false
 
   /meow/10.1.5:
@@ -4458,12 +4899,15 @@ packages:
 
   /merge-stream/2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
-    dev: true
 
   /merge2/1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
     dev: true
+
+  /mgrs/1.0.0:
+    resolution: {integrity: sha512-awNbTOqCxK1DBGjalK3xqWIstBZgN6fxsMSiXLs9/spqWkF2pAhb2rrYCFSsr1/tT7PhcDGjZndG8SWYn0byYA==}
+    dev: false
 
   /micromatch/4.0.5:
     resolution: {integrity: sha512-DMy+ERcEW2q8Z2Po+WNXuw3c5YaUSFjAO5GsJqfEl7UjvtIuFKO6ZrKvcItdy98dwFI2N1tg3zNIdKaQT+aNdA==}
@@ -4497,6 +4941,10 @@ packages:
       arrify: 1.0.1
       is-plain-obj: 1.1.0
       kind-of: 6.0.3
+    dev: false
+
+  /minimist/1.2.8:
+    resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
     dev: false
 
   /mkdirp/1.0.4:
@@ -4585,6 +5033,23 @@ packages:
       object-keys: 1.1.1
     dev: true
 
+  /ol-mapbox-style/7.1.1:
+    resolution: {integrity: sha512-GLTEYiH/Ec9Zn1eS4S/zXyR2sierVrUc+OLVP8Ra0FRyqRhoYbXdko0b7OIeSHWdtJfHssWYefDOGxfTRUUZ/A==}
+    dependencies:
+      '@mapbox/mapbox-gl-style-spec': 13.28.0
+      mapbox-to-css-font: 2.4.2
+      webfont-matcher: 1.1.0
+    dev: false
+
+  /ol/6.13.0:
+    resolution: {integrity: sha512-Fa6yt+FArWE9fwYRRhi/8+ULcFDRS2ZuDcLp3R9bQeDVa5T4E4TT9iqLeJhmHG+bzWiLWJHIeFUqw8GD2gW0YA==}
+    dependencies:
+      geotiff: 2.0.7
+      ol-mapbox-style: 7.1.1
+      pbf: 3.2.1
+      rbush: 3.0.1
+    dev: false
+
   /on-exit-leak-free/0.2.0:
     resolution: {integrity: sha512-dqaz3u44QbRXQooZLTUKU41ZrzYrcvLISVgbrzbyCMxpmSLJvZ3ZamIJIZ29P6OhZIkNIQKosdeM6t1LYbA9hg==}
     dev: false
@@ -4610,6 +5075,14 @@ packages:
     engines: {node: '>=10'}
     dependencies:
       p-limit: 3.1.0
+    dev: false
+
+  /pako/2.1.0:
+    resolution: {integrity: sha512-w+eufiZ1WuJYgPXbV/PO3NCMEc3xqylkKHzp8bxp1uW4qaSNQUkwmLLEc3kKsfz8lpV1F8Ht3U1Cm+9Srog2ug==}
+    dev: false
+
+  /parse-headers/2.0.5:
+    resolution: {integrity: sha512-ft3iAoLOB/MlwbNXgzy43SWGP6sQki2jQvAyBg/zDFAgr9bfNWZIUj42Kw2eJIl8kEi4PbgE6U1Zau/HwI75HA==}
     dev: false
 
   /parse-json/5.2.0:
@@ -4644,6 +5117,19 @@ packages:
     resolution: {integrity: sha512-G6zHoVqC6GGTQkZwF4lkuEyMbVOjoBKAEybQUypI1WTkqinCOrq2x6U2+phkJ1XsEMTy4LjtwPI7HW+NVrRR2w==}
     dev: false
 
+  /pbf/3.2.1:
+    resolution: {integrity: sha512-ClrV7pNOn7rtmoQVF4TS1vyU0WhYRnP92fzbfF75jAIwpnzdJXf8iTd4CMEqO4yUenH6NDqLiwjqlh6QgZzgLQ==}
+    hasBin: true
+    dependencies:
+      ieee754: 1.2.1
+      resolve-protobuf-schema: 2.1.0
+    dev: false
+
+  /performance-now/2.1.0:
+    resolution: {integrity: sha512-7EAHlyLHI56VEIdK57uwHdHKIaAGbnXPiw0yWbarQZOKaKpvUIgW0jWRVLiatnM+XXlSwsanIBH/hzGMJulMow==}
+    dev: false
+    optional: true
+
   /picocolors/1.0.0:
     resolution: {integrity: sha512-1fygroTLlHu66zi26VoTDv8yRgm0Fccecssto+MhsZ0D/DGW2sm8E8AjW7NU5VVTRt5GxbeZ5qBuJr+HyLYkjQ==}
     dev: true
@@ -4651,7 +5137,6 @@ packages:
   /picomatch/2.3.1:
     resolution: {integrity: sha512-JU3teHTNjmE2VCGFzuY8EXzCDVwEqB2a8fsIvwaStHhAWJEeVd1o1QD80CU6+ZdEXXSLbSsuLwJjkCBWqRQUVA==}
     engines: {node: '>=8.6'}
-    dev: true
 
   /pino-abstract-transport/0.5.0:
     resolution: {integrity: sha512-+KAgmVeqXYbTtU2FScx1XS3kNyfZ5TrXY07V96QnUSFqo2gAqlvmaxH67Lj7SWazqsMabf+58ctdTcBgnOLUOQ==}
@@ -4719,8 +5204,23 @@ packages:
     engines: {node: '>= 0.8'}
     dev: true
 
+  /print-js/1.6.0:
+    resolution: {integrity: sha512-BfnOIzSKbqGRtO4o0rnj/K3681BSd2QUrsIZy/+WdCIugjIswjmx3lDEZpXB2ruGf9d4b3YNINri81+J0FsBWg==}
+    dev: false
+
   /process-warning/1.0.0:
     resolution: {integrity: sha512-du4wfLyj4yCZq1VupnVSZmRsPJsNuxoDQFdCFHLaYiEbFBD7QE0a+I4D7hOxrVnh78QE/YipFAj9lXHiXocV+Q==}
+    dev: false
+
+  /proj4/2.8.1:
+    resolution: {integrity: sha512-KK/bgM6oIwxdpeCaJ/JK3V1D8LMQCKKKzndab4/pYQNd+NVKTcddUNtds053Q110GxTALXVjx98L9f5q8xPVXQ==}
+    dependencies:
+      mgrs: 1.0.0
+      wkt-parser: 1.3.3
+    dev: false
+
+  /protocol-buffers-schema/3.6.0:
+    resolution: {integrity: sha512-TdDRD+/QNdrCGCE7v8340QyuXd4kIWIgapsE2+n/SaGiSSbomYl4TjHlvIoCWRpE7wFt02EpB35VVA2ImcBVqw==}
     dev: false
 
   /pump/3.0.0:
@@ -4751,11 +5251,26 @@ packages:
     engines: {node: '>=10'}
     dev: false
 
+  /quick-lru/6.1.1:
+    resolution: {integrity: sha512-S27GBT+F0NTRiehtbrgaSE1idUAJ5bX8dPAQTdylEyNlrdcH5X4Lz7Edz3DYzecbsCluD5zO8ZNEe04z3D3u6Q==}
+    engines: {node: '>=12'}
+    dev: false
+
+  /quickselect/2.0.0:
+    resolution: {integrity: sha512-RKJ22hX8mHe3Y6wH/N3wCM6BWtjaxIyyUIkpHOvfFnxdI4yD4tBXEBKSbriGujF6jnSVkJrffuo6vxACiSSxIw==}
+    dev: false
+
+  /raf/3.4.1:
+    resolution: {integrity: sha512-Sq4CW4QhwOHE8ucn6J34MqtZCeWFP2aQSmrlroYgqAV1PjStIhJXxYuTgUIfkEk7zTLjmIjLmU5q+fbD1NnOJA==}
+    dependencies:
+      performance-now: 2.1.0
+    dev: false
+    optional: true
+
   /randombytes/2.1.0:
     resolution: {integrity: sha512-vYl3iOX+4CKUWuxGi9Ukhie6fsqXqS9FE2Zaic4tNFD2N2QQaXOMFbuKK4QmDHC0JO6B1Zp41J0LpT0oR68amQ==}
     dependencies:
       safe-buffer: 5.2.1
-    dev: true
 
   /range-slider-input/2.4.4:
     resolution: {integrity: sha512-AbbDCz1g2FDwXUFIMgkBALqJZ4AGSiYQuUEwWmOWrbrT57zdG5OesIV3TjQ4W5D0EMUlR1S0rHI6dqla9wucMQ==}
@@ -4763,6 +5278,12 @@ packages:
 
   /razorpay-checkout/1.0.4:
     resolution: {integrity: sha512-AfVxQzsG1oWcah5zBbvuyXLjkkntLmG84N41tDNguq2OJgwxRoUSeH4CHoZedJmxIJyPkg9WhEzsErNUNfKd9Q==}
+    dev: false
+
+  /rbush/3.0.1:
+    resolution: {integrity: sha512-XRaVO0YecOpEuIvbhbpTrZgoiI6xBlz6hnlr6EHhd+0x9ase6EmeN+hdwwUaJvLcsFFQ8iWVF1GAK1yB0BWi0w==}
+    dependencies:
+      quickselect: 2.0.0
     dev: false
 
   /read-pkg-up/8.0.0:
@@ -4824,13 +5345,18 @@ packages:
       regenerate: 1.4.2
     dev: true
 
+  /regenerate-unicode-properties/8.2.0:
+    resolution: {integrity: sha512-F9DjY1vKLo/tPePDycuH3dn9H1OTPIkVD9Kz4LODu+F2C75mgjAJ7x/gwy6ZcSNRAAkhNlJSOHRe8k3p+K9WhA==}
+    engines: {node: '>=4'}
+    dependencies:
+      regenerate: 1.4.2
+    dev: false
+
   /regenerate/1.4.2:
     resolution: {integrity: sha512-zrceR/XhGYU/d/opr2EKO7aRHUeiBI8qjtfHqADTwZd6Szfy16la6kqD0MIUs5z5hx6AaKa+PixpPrR289+I0A==}
-    dev: true
 
   /regenerator-runtime/0.13.11:
     resolution: {integrity: sha512-kY1AZVr2Ra+t+piVaJ4gxaFaReZVH40AKNo7UCX6W+dEwBo/2oZJzqfuN1qLq1oL45o56cPaTXELwrTh8Fpggg==}
-    dev: true
 
   /regenerator-transform/0.15.1:
     resolution: {integrity: sha512-knzmNAcuyxV+gQCufkYcvOqX/qIIfHLv0u5x79kRxuGojfYVky1f15TzZEu2Avte8QGepvUNTnLskf8E6X6Vyg==}
@@ -4847,6 +5373,18 @@ packages:
       functions-have-names: 1.2.3
     dev: true
 
+  /regexpu-core/4.5.4:
+    resolution: {integrity: sha512-BtizvGtFQKGPUcTy56o3nk1bGRp4SZOTYrDtGNlqCQufptV5IkkLN6Emw+yunAJjzf+C9FQFtvq7IoA3+oMYHQ==}
+    engines: {node: '>=4'}
+    dependencies:
+      regenerate: 1.4.2
+      regenerate-unicode-properties: 8.2.0
+      regjsgen: 0.5.2
+      regjsparser: 0.6.9
+      unicode-match-property-ecmascript: 1.0.4
+      unicode-match-property-value-ecmascript: 1.2.0
+    dev: false
+
   /regexpu-core/5.3.2:
     resolution: {integrity: sha512-RAM5FlZz+Lhmo7db9L298p2vHP5ZywrVXmVXpmAD9GuL5MPH6t9ROw1iA/wfHkQ76Qe7AaPF0nGuim96/IrQMQ==}
     engines: {node: '>=4'}
@@ -4859,6 +5397,17 @@ packages:
       unicode-match-property-value-ecmascript: 2.1.0
     dev: true
 
+  /regjsgen/0.5.2:
+    resolution: {integrity: sha512-OFFT3MfrH90xIW8OOSyUrk6QHD5E9JOTeGodiJeBS3J6IwlgzJMNE/1bZklWz5oTg+9dCMyEetclvCVXOPoN3A==}
+    dev: false
+
+  /regjsparser/0.6.9:
+    resolution: {integrity: sha512-ZqbNRz1SNjLAiYuwY0zoXW8Ne675IX5q+YHioAGbCw4X96Mjl2+dcX9B2ciaeyYjViDAfvIjFpQjJgLttTEERQ==}
+    hasBin: true
+    dependencies:
+      jsesc: 0.5.0
+    dev: false
+
   /regjsparser/0.9.1:
     resolution: {integrity: sha512-dQUtn90WanSNl+7mQKcXAgZxvUe7Z0SqXlgzv0za4LwiUhyzBC58yQO3liFoUgu8GiJVInAhJjkj1N0EtQ5nkQ==}
     hasBin: true
@@ -4869,6 +5418,12 @@ packages:
   /require-from-string/2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
+
+  /resolve-protobuf-schema/2.1.0:
+    resolution: {integrity: sha512-kI5ffTiZWmJaS/huM8wZfEMer1eRd7oJQhDuxeCLe3t7N7mX3z94CN0xPxBQxFYQTSNz9T0i+v6inKqSdK8xrQ==}
+    dependencies:
+      protocol-buffers-schema: 3.6.0
+    dev: false
 
   /resolve/1.22.2:
     resolution: {integrity: sha512-Sb+mjNHOULsBv818T40qSPeRiuWLyaGMa5ewydRLFimneixmVy2zdivRl+AF6jaYPC8ERxGDmFSiqui6SfPd+g==}
@@ -4888,6 +5443,12 @@ packages:
     resolution: {integrity: sha512-V2hovdzFbOi77/WajaSMXk2OLm+xNIeQdMMuB7icj7bk6zi2F8GGAxigcnDFpJHbNyNcgyJDiP+8nOrY5cZGrA==}
     dev: false
 
+  /rgbcolor/1.0.1:
+    resolution: {integrity: sha512-9aZLIrhRaD97sgVhtJOW6ckOEh6/GnvQtdVNfdZ6s67+3/XwLS9lBcQYzEEhYVeUowN7pRzMLsyGhK2i/xvWbw==}
+    engines: {node: '>= 0.8.15'}
+    dev: false
+    optional: true
+
   /rimraf/3.0.2:
     resolution: {integrity: sha512-JZkJMZkAGFFPP2YqXZXPbMlMBgsxzE8ILs4lMIX/2o0L9UBw9O/Y3o6wFw/i9YLapcUJWwqbi3kdxIPdC62TIA==}
     hasBin: true
@@ -4899,6 +5460,19 @@ packages:
     resolution: {integrity: sha512-vXRPVd9B1x+aaXeBdmLKNNsai9AH3o0Qikf4u0m1icKqgi3qVA4UhOfwGaPYoAHML1GLMUnR//PDhiMHXN/M6g==}
     engines: {node: '>=11.7.0'}
     dev: true
+
+  /rollup-plugin-terser/5.3.1:
+    resolution: {integrity: sha512-1pkwkervMJQGFYvM9nscrUoncPwiKR/K+bHdjv6PFgRo3cgPHoRT83y2Aa3GvINj4539S15t/tpFPb775TDs6w==}
+    deprecated: This package has been deprecated and is no longer maintained. Please use @rollup/plugin-terser
+    peerDependencies:
+      rollup: '>=0.66.0 <3'
+    dependencies:
+      '@babel/code-frame': 7.21.4
+      jest-worker: 24.9.0
+      rollup-pluginutils: 2.8.2
+      serialize-javascript: 4.0.0
+      terser: 4.8.1
+    dev: false
 
   /rollup-plugin-terser/7.0.2_rollup@2.79.1:
     resolution: {integrity: sha512-w3iIaU4OxcF52UUXiZNsNeuXIMDvFrr+ZXK6bFZ0Q60qyVfq4uLptoS4bbq3paG3x216eQllFZX7zt6TIImguQ==}
@@ -4913,6 +5487,12 @@ packages:
       terser: 5.17.1
     dev: true
 
+  /rollup-pluginutils/2.8.2:
+    resolution: {integrity: sha512-EEp9NhnUkwY8aif6bxgovPHMoMoNr2FulJziTndpt5H9RdwC47GSGuII9XxpSdzVGM0GWrNPHV6ie1LTNJPaLQ==}
+    dependencies:
+      estree-walker: 0.6.1
+    dev: false
+
   /rollup/2.79.1:
     resolution: {integrity: sha512-uKxbd0IhMZOhjAiD5oAFp7BqvkA4Dv47qpOCtaNvng4HBwdbWtdOh8f5nZNuk2rp51PMGk3bzfWu5oayNEuYnw==}
     engines: {node: '>=10.0.0'}
@@ -4926,6 +5506,10 @@ packages:
     dependencies:
       queue-microtask: 1.2.3
     dev: true
+
+  /rw/1.3.3:
+    resolution: {integrity: sha512-PdhdWy89SiZogBLaw42zdeqtRJ//zFd2PgQavcICDUgJT5oW10QCRKbJ6bg4r0/UY2M6BWd5tkxuGFRvCkgfHQ==}
+    dev: false
 
   /safe-buffer/5.2.1:
     resolution: {integrity: sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==}
@@ -4963,7 +5547,6 @@ packages:
     resolution: {integrity: sha512-GaNA54380uFefWghODBWEGisLZFj00nS5ACs6yHa9nLqlLpVLO8ChDGeKRjZnV4Nh4n0Qi7nhYZD/9fCPzEqkw==}
     dependencies:
       randombytes: 2.1.0
-    dev: true
 
   /side-channel/1.0.4:
     resolution: {integrity: sha512-q5XPytqFEIKHkGdiMIrY10mvLRvnQh42/+GoBlFW3b2LXLE2xxJpZFdm94we0BaoV3RwJyGqg5wS7epxTv0Zvw==}
@@ -4979,6 +5562,24 @@ packages:
       atomic-sleep: 1.0.0
     dev: false
 
+  /sort-asc/0.1.0:
+    resolution: {integrity: sha512-jBgdDd+rQ+HkZF2/OHCmace5dvpos/aWQpcxuyRs9QUbPRnkEJmYVo81PIGpjIdpOcsnJ4rGjStfDHsbn+UVyw==}
+    engines: {node: '>=0.10.0'}
+    dev: false
+
+  /sort-desc/0.1.1:
+    resolution: {integrity: sha512-jfZacW5SKOP97BF5rX5kQfJmRVZP5/adDUTY8fCSPvNcXDVpUEe2pr/iKGlcyZzchRJZrswnp68fgk3qBXgkJw==}
+    engines: {node: '>=0.10.0'}
+    dev: false
+
+  /sort-object/0.3.2:
+    resolution: {integrity: sha512-aAQiEdqFTTdsvUFxXm3umdo04J7MRljoVGbBlkH7BgNsMvVNAJyGj7C/wV1A8wHWAJj/YikeZbfuCKqhggNWGA==}
+    engines: {node: '>=0.10.0'}
+    dependencies:
+      sort-asc: 0.1.0
+      sort-desc: 0.1.1
+    dev: false
+
   /source-map-js/1.0.2:
     resolution: {integrity: sha512-R0XvVJ9WusLiqTCEiGCmICCMplcCkIwwR11mOSD9CR5u+IXYdiseeEuXCVAjS54zqwkLcPNnmU4OeJ6tUrWhDw==}
     engines: {node: '>=0.10.0'}
@@ -4989,7 +5590,6 @@ packages:
     dependencies:
       buffer-from: 1.1.2
       source-map: 0.6.1
-    dev: true
 
   /source-map/0.5.7:
     resolution: {integrity: sha512-LbrmJOMUSdEVxIKvdcJzQC+nQhe8FUZQTXQy6+I75skNgn3OoQ0DZA8YnFa7gp8tqtL3KPf1kmo0R5DoApeSGQ==}
@@ -4999,7 +5599,6 @@ packages:
   /source-map/0.6.1:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
-    dev: true
 
   /source-map/0.8.0-beta.0:
     resolution: {integrity: sha512-2ymg6oRBpebeZi9UUNsgQ89bhx01TcTkmNTGnNO88imTmbSgy4nfujrgVEFKWpMTEGA11EDkTt7mqObTPdigIA==}
@@ -5011,7 +5610,6 @@ packages:
   /sourcemap-codec/1.4.8:
     resolution: {integrity: sha512-9NykojV5Uih4lgo5So5dtw+f0JgJX30KCNI8gwhz2J9A15wD0Ml6tjHKwf6fTSa6fAdVBdZeNOs9eJ71qCk8vA==}
     deprecated: Please use @jridgewell/sourcemap-codec instead
-    dev: true
 
   /spdx-correct/3.2.0:
     resolution: {integrity: sha512-kN9dJbvnySHULIluDHy32WHRUu3Og7B9sbY7tsFLctQkIqnMh3hErYgdMjTYuqmcXX+lK5T1lnUt3G7zNswmZA==}
@@ -5047,6 +5645,12 @@ packages:
   /ssr-window/4.0.2:
     resolution: {integrity: sha512-ISv/Ch+ig7SOtw7G2+qkwfVASzazUnvlDTwypdLoPoySv+6MqlOV10VwPSE6EWkGjhW50lUmghPmpYZXMu/+AQ==}
     dev: false
+
+  /stackblur-canvas/2.5.0:
+    resolution: {integrity: sha512-EeNzTVfj+1In7aSLPKDD03F/ly4RxEuF/EX0YcOG0cKoPXs+SLZxDawQbexQDBzwROs4VKLWTOaZQlZkGBFEIQ==}
+    engines: {node: '>=0.1.14'}
+    dev: false
+    optional: true
 
   /stream-shift/1.0.1:
     resolution: {integrity: sha512-AiisoFqQ0vbGcZgQPY1cdP2I76glaVA/RauYR4G4thNFgkTqr90yXTo4LYX60Jl+sIlPNHHdGSwo01AvbKUSVQ==}
@@ -5154,6 +5758,13 @@ packages:
     dependencies:
       has-flag: 3.0.0
 
+  /supports-color/6.1.0:
+    resolution: {integrity: sha512-qe1jfm1Mg7Nq/NSh6XE24gPXROEVsWHxC1LIx//XNlD9iw7YZQGjZNjYN7xGaEG6iKdA8EtNFW6R0gjnVXp+wQ==}
+    engines: {node: '>=6'}
+    dependencies:
+      has-flag: 3.0.0
+    dev: false
+
   /supports-color/7.2.0:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
@@ -5165,6 +5776,12 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
     dev: true
+
+  /svg-pathdata/6.0.3:
+    resolution: {integrity: sha512-qsjeeq5YjBZ5eMdFuUa4ZosMLxgr5RZ+F+Y1OrDhuOCEInRMA3x74XdBtggJcj9kOeInz0WE+LgCPDkZFlBYJw==}
+    engines: {node: '>=12.0.0'}
+    dev: false
+    optional: true
 
   /swiper/9.2.4:
     resolution: {integrity: sha512-L7y3K/iiMXNYQ94FbfcJn7jex4QPnS4+voXGupTdC+UHW4XrR40QDdm4c9hXJ+Br0Il7PP0vP1W3goM9/Ly6Sg==}
@@ -5188,6 +5805,16 @@ packages:
       unique-string: 2.0.0
     dev: true
 
+  /terser/4.8.1:
+    resolution: {integrity: sha512-4GnLC0x667eJG0ewJTa6z/yXrbLGv80D9Ru6HIpCQmO+Q4PfEtBFi0ObSckqwL6VyQv/7ENJieXHo2ANmdQwgw==}
+    engines: {node: '>=6.0.0'}
+    hasBin: true
+    dependencies:
+      commander: 2.20.3
+      source-map: 0.6.1
+      source-map-support: 0.5.21
+    dev: false
+
   /terser/5.17.1:
     resolution: {integrity: sha512-hVl35zClmpisy6oaoKALOpS0rDYLxRFLHhRuDlEGTKey9qHjS1w9GMORjuwIMt70Wan4lwsLYyWDVnWgF+KUEw==}
     engines: {node: '>=10'}
@@ -5198,6 +5825,13 @@ packages:
       commander: 2.20.3
       source-map-support: 0.5.21
     dev: true
+
+  /text-segmentation/1.0.3:
+    resolution: {integrity: sha512-iOiPUo/BGnZ6+54OsWxZidGCsdU8YbE4PSpdPinp7DeMtUJNJBoJ/ouUSTJjHkh1KntHaltHl/gDs2FC4i5+Nw==}
+    dependencies:
+      utrie: 1.0.2
+    dev: false
+    optional: true
 
   /thread-stream/0.15.2:
     resolution: {integrity: sha512-UkEhKIg2pD+fjkHQKyJO3yoIvAP3N6RlNFt2dUhcS1FGvCD1cQa1M/PGknCLFIyZdtJOWQjejp7bdNqmN7zwdA==}
@@ -5293,10 +5927,23 @@ packages:
       which-boxed-primitive: 1.0.2
     dev: true
 
+  /unicode-canonical-property-names-ecmascript/1.0.4:
+    resolution: {integrity: sha512-jDrNnXWHd4oHiTZnx/ZG7gtUTVp+gCcTTKr8L0HjlwphROEW3+Him+IpvC+xcJEFegapiMZyZe02CyuOnRmbnQ==}
+    engines: {node: '>=4'}
+    dev: false
+
   /unicode-canonical-property-names-ecmascript/2.0.0:
     resolution: {integrity: sha512-yY5PpDlfVIU5+y/BSCxAJRBIS1Zc2dDG3Ujq+sR0U+JjUevW2JhocOF+soROYDSaAezOzOKuyyixhD6mBknSmQ==}
     engines: {node: '>=4'}
     dev: true
+
+  /unicode-match-property-ecmascript/1.0.4:
+    resolution: {integrity: sha512-L4Qoh15vTfntsn4P1zqnHulG0LdXgjSO035fEpdtp6YxXhMT51Q6vgM5lYdG/5X3MjS+k/Y9Xw4SFCY9IkR0rg==}
+    engines: {node: '>=4'}
+    dependencies:
+      unicode-canonical-property-names-ecmascript: 1.0.4
+      unicode-property-aliases-ecmascript: 1.1.0
+    dev: false
 
   /unicode-match-property-ecmascript/2.0.0:
     resolution: {integrity: sha512-5kaZCrbp5mmbz5ulBkDkbY0SsPOjKqVS35VpL9ulMPfSl0J0Xsm+9Evphv9CoIZFwre7aJoa94AY6seMKGVN5Q==}
@@ -5306,10 +5953,20 @@ packages:
       unicode-property-aliases-ecmascript: 2.1.0
     dev: true
 
+  /unicode-match-property-value-ecmascript/1.2.0:
+    resolution: {integrity: sha512-wjuQHGQVofmSJv1uVISKLE5zO2rNGzM/KCYZch/QQvez7C1hUhBIuZ701fYXExuufJFMPhv2SyL8CyoIfMLbIQ==}
+    engines: {node: '>=4'}
+    dev: false
+
   /unicode-match-property-value-ecmascript/2.1.0:
     resolution: {integrity: sha512-qxkjQt6qjg/mYscYMC0XKRn3Rh0wFPlfxB0xkt9CfyTvpX1Ra0+rAmdX2QyAobptSEvuy4RtpPRui6XkV+8wjA==}
     engines: {node: '>=4'}
     dev: true
+
+  /unicode-property-aliases-ecmascript/1.1.0:
+    resolution: {integrity: sha512-PqSoPh/pWetQ2phoj5RLiaqIk4kCNwoV3CI+LfGmWLKI3rE3kl1h59XpX2BjgDrmbxD9ARtQobPGU1SguCYuQg==}
+    engines: {node: '>=4'}
+    dev: false
 
   /unicode-property-aliases-ecmascript/2.1.0:
     resolution: {integrity: sha512-6t3foTQI9qne+OZoVQB/8x8rk2k1eVy1gRXhV3oFQ5T6R1dqQ1xtin3XqSlx3+ATBkliTaR/hHyJBm+LVPNM8w==}
@@ -5352,6 +6009,13 @@ packages:
   /util-deprecate/1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
     dev: false
+
+  /utrie/1.0.2:
+    resolution: {integrity: sha512-1MLa5ouZiOmQzUbjbu9VmjLzn1QLXBhwpUa7kdLUQK+KQ5KA9I1vk5U4YHe/X2Ch7PYnJfWuWT+VbuxbGwljhw==}
+    dependencies:
+      base64-arraybuffer: 1.0.2
+    dev: false
+    optional: true
 
   /validate-npm-package-license/3.0.4:
     resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}
@@ -5488,6 +6152,19 @@ packages:
     resolution: {integrity: sha512-eOpPHogvorZRobNqJGhapa0JdwaxpjVvyBp0QIUMRMSf8ZAlqOdEquKuRmw9Qwu0qXtJIWqFtMkmvJjUZmMjVA==}
     dev: true
 
+  /web-streams-polyfill/3.2.1:
+    resolution: {integrity: sha512-e0MO3wdXWKrLbL0DgGnUV7WHVuw9OUvL4hjgnPkIeEvESk74gAITi5G606JtZPp39cd8HA9VQzCIvA49LpPN5Q==}
+    engines: {node: '>= 8'}
+    dev: false
+
+  /web-worker/1.2.0:
+    resolution: {integrity: sha512-PgF341avzqyx60neE9DD+XS26MMNMoUQRz9NOZwW32nPQrF6p77f1htcnjBSEV8BGMKZ16choqUG4hyI0Hx7mA==}
+    dev: false
+
+  /webfont-matcher/1.1.0:
+    resolution: {integrity: sha512-ov8lMvF9wi4PD7fK2Axn9PQEpO9cYI0fIoGqErwd+wi8xacFFDmX114D5Q2Lw0Wlgmb+Qw/dKI2KTtimrJf85g==}
+    dev: false
+
   /webidl-conversions/4.0.2:
     resolution: {integrity: sha512-YQ+BmxuTgd6UXZW3+ICGfyqRyHXVlD5GtQr5+qjiNW7bF0cqrzX500HVXPBOvgXb5YnzDd+h0zqyv61KUD7+Sg==}
     dev: true
@@ -5521,6 +6198,10 @@ packages:
       has-tostringtag: 1.0.0
       is-typed-array: 1.1.10
     dev: true
+
+  /wkt-parser/1.3.3:
+    resolution: {integrity: sha512-ZnV3yH8/k58ZPACOXeiHaMuXIiaTk1t0hSUVisbO0t4RjA5wPpUytcxeyiN2h+LZRrmuHIh/1UlrR9e7DHDvTw==}
+    dev: false
 
   /workbox-background-sync/6.5.4:
     resolution: {integrity: sha512-0r4INQZMyPky/lj4Ou98qxcThrETucOde+7mRGJl13MPJugQNKeZQOdIJe/1AchOP23cTqHcN/YVpD6r8E6I8g==}
@@ -5670,6 +6351,10 @@ packages:
 
   /wrappy/1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
+
+  /xml-utils/1.7.0:
+    resolution: {integrity: sha512-bWB489+RQQclC7A9OW8e5BzbT8Tu//jtAOvkYwewFr+Q9T9KDGvfzC1lp0pYPEQPEoPQLDkmxkepSC/2gIAZGw==}
+    dev: false
 
   /xtend/4.0.2:
     resolution: {integrity: sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==}

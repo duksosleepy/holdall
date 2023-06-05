@@ -27,6 +27,7 @@ import com.xor.holdall.ui.views.purchase.VendorCrud;
 import com.xor.holdall.ui.views.reports.CustomerReport;
 import com.xor.holdall.ui.views.reports.OrdersReportView;
 import com.xor.holdall.ui.views.reports.CurrentStockReportView;
+import com.xor.holdall.ui.views.reports.WarehouseTransactionsReport;
 import com.xor.holdall.ui.views.salesrefund.SalesRefundReasonCrud;
 import com.xor.holdall.ui.views.salesreturn.SalesReturnReasonCrud;
 import com.xor.holdall.ui.views.user.AppUserManagementView;
@@ -71,10 +72,9 @@ public enum AppNavigationSubMenus {
     COUNTER_SALES_INVOICE(NewCounterSalesInvoiceView.class, "Counter Sales Invoice"),
     SALES_INVOICES(InvoicesView.class, "Invoices"),
     DELIVERY_SALES_INVOICE(DeliverySalesInvoiceEditor.class, "Sales Invoice"),
-    SALES_REPORT(SalesReportView.class, "Sales Report"),
+    SALES_REPORT(WarehouseTransactionsReport.class, "Transactions"),
     ORDERS_REPORT(OrdersReportView.class, "Order Report"),
     CUSTOMER_REPORT(CustomerReport.class, "Customer Report"),
-    PRODUCT_REPORT(CurrentStockReportView.class, "Product Report"),
     CURRENT_STOCK_REPORT(CurrentStockReportView.class, "Current Stock Report");
 
     private final String title;

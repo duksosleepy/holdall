@@ -46,7 +46,6 @@ public class CustomerPaymentRefund extends AuditableEntity {
     @JoinColumn(name = "return_reason_id")
     private SalesReturnReason returnReason;
 
-    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "customer_payment_id")
     private CustomerPayment payment;

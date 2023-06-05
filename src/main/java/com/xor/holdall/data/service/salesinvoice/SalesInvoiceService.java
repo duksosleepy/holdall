@@ -14,6 +14,7 @@ import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesinvoice.SalesInvoiceRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRefundRepository;
+import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.utils.AppConstants;
 import org.apache.commons.collections4.CollectionUtils;
@@ -30,15 +31,18 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
     private final SalesInvoiceRepository _repo;
     private final InventoryTransactionRepository inventoryTransactionRepository;
     private final WarehouseTransactionService transactionService;
+    private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
     private final CustomerPaymentRefundRepository refundRepository;
 
     protected SalesInvoiceService(SalesInvoiceRepository repo,
                                   InventoryTransactionRepository inventoryTransactionRepository,
                                   WarehouseTransactionService transactionService,
+                                  LoyaltyPointsTransactionService loyaltyPointsTransactionService,
                                   CustomerPaymentRefundRepository refundRepository) {
         super(repo);
         this._repo = repo;
         this.transactionService = transactionService;
+        this.loyaltyPointsTransactionService = loyaltyPointsTransactionService;
         this.inventoryTransactionRepository = inventoryTransactionRepository;
         this.refundRepository = refundRepository;
         addBeforeSaveNewCallback(this::beforeSaveNew);
@@ -131,6 +135,7 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
 
                     refund = refundRepository.save(refund);
                     transactionService.saveTransactionFor(refund);
+                    loyaltyPointsTransactionService.saveTransactionFor(refund);
 
                     if (amountToRefund <= 0) {
                         break;

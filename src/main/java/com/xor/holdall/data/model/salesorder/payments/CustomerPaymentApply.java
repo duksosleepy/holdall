@@ -31,7 +31,6 @@ public class CustomerPaymentApply extends AuditableEntity {
 
     private Double amountApplied;
 
-    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "customer_payment_id")
     private CustomerPayment payment;

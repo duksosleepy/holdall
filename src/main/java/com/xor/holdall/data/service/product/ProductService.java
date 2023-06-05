@@ -56,7 +56,6 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
         }
     }
 
-
     public ProductCategory getUncategorized() {
         ProductCategory category = catRepo.findByCategory(AppConstants.UNCATEGORIZED_CAT_NAME);
         if (category == null) {
@@ -74,9 +73,18 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
         return _repo.findTopSelling(ApprovalStatus.getActiveCompatibleStatus(), PageRequest.of(0, limit));
     }
 
+    public List<Product> getProductsByFilterList(ProductFilters filters) {
+        try {
+            return EComAppUtils.addInventoryToPage(_repo.gwFindByFilter(getApplicableFilters(filters)), warehouseRepository, inventoryTransactionRepository, filters.getWarehouse());
+        } catch (UnsupportedFilterTypeException e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
     public Stream<Product> getProductsByFilter(ProductFilters filters, Pageable page) {
         try {
-            return EComAppUtils.addInventoryToPage(_repo.gwFindByFilter(getApplicableFilters(filters), page).getContent(), warehouseRepository, inventoryTransactionRepository).stream();
+            return EComAppUtils.addInventoryToPage(_repo.gwFindByFilter(getApplicableFilters(filters), page).getContent(), warehouseRepository, inventoryTransactionRepository, filters.getWarehouse()).stream();
         } catch (UnsupportedFilterTypeException e) {
             e.printStackTrace();
             return Stream.empty();

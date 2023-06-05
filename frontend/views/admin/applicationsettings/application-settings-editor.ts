@@ -12,6 +12,7 @@ import "@vaadin/text-field";
 import "@vaadin/combo-box";
 import "@vaadin/button";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 
 @customElement('application-settings-editor')
 export class ApplicationSettingsEditor extends View {
@@ -32,7 +33,7 @@ export class ApplicationSettingsEditor extends View {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.classList.add("flex", "flex-1");
+        this.classList.add("flex", "flex-col", "flex-1", "p-m", "gap-m");
         this.units = await ProductUnitEndpoint.list("");
         this.taxClasses = await TaxClassEndpoint.list("");
 
@@ -57,7 +58,7 @@ export class ApplicationSettingsEditor extends View {
 
     protected render(): unknown {
         return html`
-            <div class="flex flex-1 flex-col bg-base p-m">
+            <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
                 <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                     <vaadin-combo-box ${field(this.binder.model.defaultUnit)} item-label-path="unit"
                                       .items="${this.units}" label="Default Unit"></vaadin-combo-box>
@@ -73,14 +74,47 @@ export class ApplicationSettingsEditor extends View {
                                      label="Display system generated 'Top Selling' slider on landing page"></vaadin-checkbox>
                     <vaadin-checkbox class="mt-xs" ${field(this.binder.model.showFeaturedProductSlider)}
                                      label="Display system generated 'Featured Products' slider on landing page"></vaadin-checkbox>
-
-                    <div class="flex gap-m mt-m">
-                        <vaadin-button theme="primary" @click="${() => {
-                            this.updateAppSettings();
-                        }}">Update Settings
-                        </vaadin-button>
-                    </div>
                 </vaadin-form-layout>
-            </div>`;
+            </div>
+            <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
+                <vaadin-checkbox class="mt-xs mb-m" ${field(this.binder.model.enableLoyaltyProgram)}
+                                 label="Enable loyalty points redemption"></vaadin-checkbox>
+                
+                <h4>
+                    Loyalty Points Settings - Customer
+                </h4>
+                <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
+                    <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForCustomer)}
+                                       label="How much loyalty points customer get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
+                    <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForCustomer)}
+                                         label="Value of 1 loyalty point for redemption"></vaadin-number-field>
+                    <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderCustomer)}
+                                         label="Max loyalty points can be redeemed"></vaadin-number-field>
+                </vaadin-form-layout>
+            </div>
+            <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
+                <h4>
+                    Loyalty Points Settings - Agency
+                </h4>
+                <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
+                    <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForAgency)}
+                                       label="How much loyalty points agency get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
+                    <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForAgency)}
+                                         label="Value of 1 loyalty point for redemption"></vaadin-number-field>
+                    <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderAgency)}
+                                         label="Max loyalty points can be redeemed"></vaadin-number-field>
+                </vaadin-form-layout>
+            </div>
+            <div class="flex gap-m p-m shadow-xs rounded-s bg-base justify-end">
+                <vaadin-button theme="primary" @click="${() => {
+                    this.updateAppSettings();
+                }}">Update Settings
+                </vaadin-button>
+            </div>
+
+        `;
     }
+
+
+
 }

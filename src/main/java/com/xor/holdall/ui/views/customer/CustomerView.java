@@ -45,7 +45,7 @@ import java.util.Optional;
 @PageTitle(AppConstants.TITLE_CUSTOMER_MANAGEMENT)
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER})
+        SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class CustomerView extends Div implements HasLogger, HasNotifications {
     private static String TAB_LABEL_ALL = "All";
     // private final ExcelDataImporter excelImporter;

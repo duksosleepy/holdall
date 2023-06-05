@@ -106,7 +106,7 @@ public class SalesOrderEndpoint {
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER})
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
     public List<@Nonnull SalesOrder> getOrdersByCustomer(@Nonnull List<@Nonnull SalesOrderStatus> status,
                                                          @Nonnull Long customerId) {
         return service.getOrdersByCustomer(customerId, status);

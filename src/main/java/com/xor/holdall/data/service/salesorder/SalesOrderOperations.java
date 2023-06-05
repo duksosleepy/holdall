@@ -35,7 +35,6 @@ import com.xor.holdall.data.repository.customer.CartItemRepository;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderItemRepository;
-import com.xor.holdall.data.repository.warehouse.WarehouseTransactionRepository;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.creditnote.CreditNoteService;
@@ -43,6 +42,7 @@ import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentSe
 import com.xor.holdall.data.service.salespackage.SalesOrderPackageService;
 import com.xor.holdall.data.service.salesrefund.SalesOrderRefundService;
 import com.xor.holdall.data.service.salesreturn.SalesReturnService;
+import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.exceptions.OrderMarkedAsPaymentFailedBySystem;
 import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
@@ -78,6 +78,7 @@ public class SalesOrderOperations implements HasLogger {
     private final InventoryTransactionRepository inventoryTransactionRepository;
 
     private final WarehouseTransactionService transactionService;
+    private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
 
     private final CustomerCartRepo cartRepo;
     private final CartItemRepository cartItemRepo;
@@ -92,6 +93,7 @@ public class SalesOrderOperations implements HasLogger {
                                 SalesOrderRefundService salesRefundService, CreditNoteService creditNoteService,
                                 ProductService productService, InventoryTransactionRepository inventoryTransactionRepository,
                                 WarehouseTransactionService transactionService,
+                                LoyaltyPointsTransactionService loyaltyPointsTransactionService,
                                 CustomerCartRepo cartRepo,
                                 CartItemRepository cartItemRepo, InstamojoRestDataOperations instamojoOperations) {
         this.appUserService = appUserService;
@@ -106,6 +108,7 @@ public class SalesOrderOperations implements HasLogger {
         this.productService = productService;
         this.inventoryTransactionRepository = inventoryTransactionRepository;
         this.transactionService = transactionService;
+        this.loyaltyPointsTransactionService = loyaltyPointsTransactionService;
         this.cartRepo = cartRepo;
         this.cartItemRepo = cartItemRepo;
         this.instamojoOperations = instamojoOperations;
@@ -246,10 +249,10 @@ public class SalesOrderOperations implements HasLogger {
         paymentInfo.setAmountReceived(customerPayment.getAmount());
 
         if (StringUtils.isNotBlank(customerPayment.getPaymentId())) {
-            order.addLogEntry("Order Payment of Rs." + CommonUtils.formatToINRCurreny(customerPayment.getAmount(), true) + " received. Payment ID is "
+            order.addLogEntry("Order Payment of Rs." + CommonUtils.formatToCurrency(customerPayment.getAmount(), true) + " received. Payment ID is "
                     + customerPayment.getPaymentId());
         } else {
-            order.addLogEntry("Order Payment of Rs." + CommonUtils.formatToINRCurreny(customerPayment.getAmount(), true) + " received");
+            order.addLogEntry("Order Payment of Rs." + CommonUtils.formatToCurrency(customerPayment.getAmount(), true) + " received");
         }
 
         CustomerPaymentApply applyPayment = new CustomerPaymentApply();
@@ -261,6 +264,7 @@ public class SalesOrderOperations implements HasLogger {
         customerPayment = customerPaymentService.save(customerPayment);
 
         transactionService.saveTransactionFor(appliedPayment);
+        loyaltyPointsTransactionService.saveTransactionFor(appliedPayment);
 
         if (order.isExchangeOrder()) {
             var salesReturn = soExchangeReturnService.findByPlacedOrderId(order.getId(), ApprovalStatus.asList());
@@ -725,6 +729,7 @@ public class SalesOrderOperations implements HasLogger {
 
             refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
             transactionService.saveTransactionFor(refund);
+            loyaltyPointsTransactionService.saveTransactionFor(refund);
 
             amountProcessed += refundAmount;
 
@@ -793,6 +798,7 @@ public class SalesOrderOperations implements HasLogger {
 
                 refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
                 transactionService.saveTransactionFor(refund);
+                loyaltyPointsTransactionService.saveTransactionFor(refund);
 
                 if (Objects.nonNull(refund)) {
                     if (StringUtils.equals(refund.getPayment().getPaymentMethod(),

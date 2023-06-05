@@ -14,7 +14,7 @@ import javax.annotation.security.RolesAllowed;
 @Route(value = "counter-sales-invoice-view", layout = MainLayout.class)
 @PageTitle("Counter Sales Invoice")
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
-@JsModule("./views/admin/invoice/new-counter-sales-invoice-view.ts")
+@JsModule("./views/admin/invoice/new-invoices-view.ts")
 public class NewCounterSalesInvoiceView extends LitTemplate {
 
 }

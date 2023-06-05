@@ -20,6 +20,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.customer.BusinessRepository;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.user.ForgotPasswordDetailsRepository;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import dev.hilla.Endpoint;
@@ -46,16 +47,20 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     private final BusinessRepository businessRepo;
     private final ForgotPasswordDetailsRepository forgotPasswordDetailsRepository;
 
+    private final WarehouseRepository warehouseRepository;
+
     public UserInfoEndpoint(AppUserService appUserService, AppUserDataRepository userRepo,
                             AppMailSenderHelper optMailSender,
                             CustomerRepository customerRepo, BusinessRepository businessRepo,
-                            ForgotPasswordDetailsRepository forgotPasswordDetailsRepository) {
+                            ForgotPasswordDetailsRepository forgotPasswordDetailsRepository,
+                            WarehouseRepository warehouseRepository) {
         this.appUserService = appUserService;
         this.repo = userRepo;
         this.customerRepo = customerRepo;
         this.businessRepo = businessRepo;
         this.userMailSender = optMailSender;
         this.forgotPasswordDetailsRepository = forgotPasswordDetailsRepository;
+        this.warehouseRepository = warehouseRepository;
     }
 
     @Override

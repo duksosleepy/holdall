@@ -14,9 +14,6 @@ import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.saleexchange.ExchangeCartItem;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
-import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
-import com.xor.holdall.data.model.salesinvoice.SalesInvoiceItem;
-import com.xor.holdall.data.model.salesinvoice.SalesInvoiceType;
 import com.xor.holdall.data.model.salesorder.*;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
@@ -36,12 +33,12 @@ import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPayme
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.pdf.PackagingSlipReportService;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
-import com.xor.holdall.data.service.salesinvoice.SalesInvoiceService;
 import com.xor.holdall.data.service.salesorder.SalesOrderFilters;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentService;
 import com.xor.holdall.data.service.salespackage.SalesOrderPackageService;
+import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
 import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
@@ -87,6 +84,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     private final CustomerPaymentService customerPaymentService;
 
     private final WarehouseTransactionService transactionService;
+    private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
 
     private final CustomerPaymentApplyRepository customerPaymentApplyRepository;
 
@@ -108,6 +106,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
                                    CustomerRepository customerRepository,
                                    CustomerPaymentService customerPaymentService,
                                    WarehouseTransactionService transactionService,
+                                   LoyaltyPointsTransactionService loyaltyPointsTransactionService,
                                    CustomerPaymentApplyRepository customerPaymentApplyRepository,
                                    WarehouseRepository warehouseRepository,
                                    ProductGroupRepository productGroupRepository,
@@ -124,6 +123,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         this.instamojoClient = instamojoClient;
         this.customerPaymentService = customerPaymentService;
         this.transactionService = transactionService;
+        this.loyaltyPointsTransactionService = loyaltyPointsTransactionService;
         this.customerPaymentApplyRepository = customerPaymentApplyRepository;
         this.customerRepository = customerRepository;
         this.warehouseRepository = warehouseRepository;
@@ -535,8 +535,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             paymentApply.setAmountApplied(payment.getAmount());
             var appliedPayment = customerPaymentApplyRepository.save(paymentApply);
             transactionService.saveTransactionFor(appliedPayment);
-
-            salesOrder.addLogEntry("Order Payment of Rs." + CommonUtils.formatToINRCurreny(payment.getAmount(), true) + " received");
+            loyaltyPointsTransactionService.saveTransactionFor(paymentApply);
+            salesOrder.addLogEntry("Order Payment of Rs." + CommonUtils.formatToCurrency(payment.getAmount(), true) + " received");
         }
 
         this.service.save(salesOrder);

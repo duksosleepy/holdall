@@ -188,7 +188,7 @@ export class SingleSalesOrderViewComponent extends View {
                             ></vaadin-grid-column>
                         </vaadin-grid>
                     </div>
-                    <div class="flex gap-m p-m justify-between border-b border-contrast-30">
+                    <div class="flex gap-m p-m border-b border-contrast-30 ${this.order.orderPayments && this.order.orderPayments.length > 0 ? 'justify-between' : 'justify-end'}">
                         ${this.order.orderPayments && this.order.orderPayments.length > 0 ?
                                 html`
                                     <div class="bg-contrast-10 rounded-s border border-contrast-30">
@@ -199,10 +199,22 @@ export class SingleSalesOrderViewComponent extends View {
 
                                             let lastItem = (index + 1) >= this.order.orderPayments?.length!;
                                             return html`
-                                                <div class="${lastItem ? '' : 'border-b'} border-primary-50 p-m">
-                                                    Received
-                                                    ${CommonUIUtils.formatToCurrencyStandard(paymentApply.amountApplied!)}
-                                                    on ${DateFormatter.formatDateFromStr(paymentApply.creationDate!)}
+                                                <div class="${lastItem ? '' : 'border-b'} border-primary-50 p-m flex flex-col">
+                                                    <sapn>
+                                                        Received
+                                                        ${CommonUIUtils.formatToCurrencyStandard(paymentApply.amountApplied!)}
+                                                        on
+                                                        ${DateFormatter.formatDateFromStr(paymentApply.creationDate!)}
+                                                    </sapn>
+                                                    <span>
+                                                        Payment Mode: ${paymentApply.payment!.paymentMethod}
+                                                    </span>
+                                                    ${paymentApply.payment!.paymentMethod.toLowerCase() == 'online' ?
+                                                            html`
+                                                                <sapn>Reference ID:
+                                                                    ${CommonUIUtils.getStringSafeNA(paymentApply.payment!.paymentId)}
+                                                                </sapn>` :
+                                                            html``}
                                                 </div>`;
                                         })}
                                     </div>` :
@@ -216,7 +228,7 @@ export class SingleSalesOrderViewComponent extends View {
                                 ${totalRefundAmount > 0 ? html`
                                     <span class="text-error">Total Refunded</span>
                                     <span class="text-success text-l">Grand Total</span>
-                                `: ''}
+                                ` : ''}
                             </div>
                             <div class="flex flex-col text-right ml-xl pl-xl font-bold">
                                 <span>${CommonUIUtils.formatToCurrencyStandard((this.order.orderSubTotal! - this.order.totalDiscount!))}</span>
@@ -226,7 +238,7 @@ export class SingleSalesOrderViewComponent extends View {
                                 ${totalRefundAmount > 0 ? html`
                                     <span class="text-error">${CommonUIUtils.formatToCurrencyStandard(totalRefundAmount!)}</span>
                                     <span class="text-success text-l">${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount! - totalRefundAmount!)}</span>
-                                `: ''}
+                                ` : ''}
                             </div>
                         </div>
                     </div>
@@ -524,7 +536,7 @@ export class SingleSalesOrderViewComponent extends View {
         render(
             html`
                 <div class="flex flex-col">
-                    <div class="text-right pr-s"><span>${CommonUIUtils.formatToCurrency(total, 2, "compact")}</span>
+                    <div class="text-right pr-s"><span>${CommonUIUtils.formatToCurrencyStandard(total)}</span>
                     </div>
                     ${totalRefundAmount > 0
                             ? html`
@@ -536,7 +548,7 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(totalRefundAmount, 2, "compact")}</span>
+                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrencyStandard(totalRefundAmount)}</span>
                                 </div>
                             `
                             : html``}
@@ -559,8 +571,8 @@ export class SingleSalesOrderViewComponent extends View {
             html`
                 <div class="flex flex-col">
                     <div class="text-right pr-s">
-                        <span>${CommonUIUtils.formatToCurrency(taxAmt, 2, "compact")}</span>
-                        <span> (${CommonUIUtils.formatToCurrency(soItem.tax!, 2, "compact")}%)</span>
+                        <span>${CommonUIUtils.formatToCurrencyStandard(taxAmt)}</span>
+                        <span> (${CommonUIUtils.formatToCurrencyStandard(soItem.tax!)}%)</span>
                     </div>
                     ${soItem.quantityRefunded > 0 || soItem.quantityReturned > 0
                             ? html`
@@ -572,8 +584,8 @@ export class SingleSalesOrderViewComponent extends View {
                                             title="Confirmed"
                                             class="text-error text-xs"
                                     ></vaadin-icon>
-                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrency(totalRefundedTaxAmt, 2, "compact")}</span>
-                                    <span class="text-error text-xs"> (${CommonUIUtils.formatToCurrency(soItem.tax!, 2, "compact")}
+                                    <span class="text-error text-xs"> ${CommonUIUtils.formatToCurrencyStandard(totalRefundedTaxAmt)}</span>
+                                    <span class="text-error text-xs"> (${CommonUIUtils.formatToCurrencyStandard(soItem.tax!)}
                                         %)</span>
                                 </div>
                             `
@@ -590,7 +602,7 @@ export class SingleSalesOrderViewComponent extends View {
         render(
             html`
                 <div class="flex flex-col">
-                    <div class="text-right pr-s">${CommonUIUtils.formatToCurrency(itemPrice, 2, "compact")}</div>
+                    <div class="text-right pr-s">${CommonUIUtils.formatToCurrencyStandard(itemPrice)}</div>
                     ${soItem.quantityRefunded > 0
                             ? html`
                                 <div class="text-right pr-s" style="visibility: hidden">refunded</div> `

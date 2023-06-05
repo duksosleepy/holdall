@@ -247,4 +247,12 @@ public class SalesOrderItem extends AbstractEntity {
         this.billingState = billingState;
     }
 
+    public Double calculateNetTotal() {
+        double finalQuantity = this.calculateFinalQuantity();
+        return finalQuantity * getPrice();
+    }
+
+    public double calculateFinalQuantity() {
+        return getQuantity() - getQuantityRefunded() - getQuantityReturned();
+    }
 }

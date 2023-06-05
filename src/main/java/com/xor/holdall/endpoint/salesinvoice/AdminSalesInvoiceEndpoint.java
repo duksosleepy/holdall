@@ -20,6 +20,7 @@ import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPayme
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.salesinvoice.SalesInvoiceService;
 import com.xor.holdall.data.service.salesorder.customerpayment.CustomerPaymentService;
+import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
 import com.xor.holdall.utils.EComAppUtils;
@@ -48,6 +49,7 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
     private final WarehouseRepository warehouseRepository;
 
     private final WarehouseTransactionService transactionService;
+    private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
 
     private final CustomerRepository customerRepository;
 
@@ -58,6 +60,7 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
                                      CustomerPaymentApplyRepository customerPaymentApplyRepository,
                                      WarehouseRepository warehouseRepository,
                                      WarehouseTransactionService transactionService,
+                                     LoyaltyPointsTransactionService loyaltyPointsTransactionService,
                                      CustomerRepository customerRepository,
                                      PostalAddressRepository postalAddressRepository) {
         this.invoiceService = invoiceService;
@@ -65,6 +68,7 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
         this.customerPaymentApplyRepository = customerPaymentApplyRepository;
         this.warehouseRepository = warehouseRepository;
         this.transactionService = transactionService;
+        this.loyaltyPointsTransactionService = loyaltyPointsTransactionService;
         this.customerRepository = customerRepository;
         this.postalAddressRepository = postalAddressRepository;
     }
@@ -139,6 +143,7 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
         paymentApply.setPayment(savedPaymentDetails);
         paymentApply = customerPaymentApplyRepository.save(paymentApply);
         transactionService.saveTransactionFor(paymentApply);
+        loyaltyPointsTransactionService.saveTransactionFor(paymentApply);
         return savedInvoice;
     }
 
@@ -190,6 +195,7 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
         paymentApply.setPayment(savedPaymentDetails);
         paymentApply = customerPaymentApplyRepository.save(paymentApply);
         transactionService.saveTransactionFor(paymentApply);
+        loyaltyPointsTransactionService.saveTransactionFor(paymentApply);
         return savedInvoice;
     }
 

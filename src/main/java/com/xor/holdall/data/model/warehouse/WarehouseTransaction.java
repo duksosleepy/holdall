@@ -3,16 +3,20 @@ package com.xor.holdall.data.model.warehouse;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
-import dev.hilla.Nonnull;
 import org.springframework.data.domain.Sort;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id"}, defaultSortProperties = {
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id", "notes"}, defaultSortProperties = {
         "creationDate"}, defaultSortDirection = Sort.Direction.DESC)
 public class WarehouseTransaction extends AbstractEntity {
 
@@ -27,8 +31,9 @@ public class WarehouseTransaction extends AbstractEntity {
     @Enumerated(EnumType.STRING)
     private WarehouseTransactionMode transactionMode;
 
-    @NotNull
+    @Nullable
     @ManyToOne
+    @JoinColumn(nullable = false)
     private Warehouse warehouse;
 
     @NotNull
@@ -37,6 +42,17 @@ public class WarehouseTransaction extends AbstractEntity {
     @Nonnull
     @Column(columnDefinition = "text default ''", nullable = false)
     private String notes = "";
+
+    @Transient
+    private Double credit;
+
+    @Transient
+    private String creditFormatted;
+
+    @Transient
+    private String debitFormatted;
+
+    private LocalDateTime creationDate = LocalDateTime.now();
 
     public double getAmount() {
         return amount;
@@ -84,5 +100,37 @@ public class WarehouseTransaction extends AbstractEntity {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public LocalDateTime getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(LocalDateTime creationDate) {
+        this.creationDate = creationDate;
+    }
+
+    public Double getCredit() {
+        return (Objects.equals(getTransactionType(), WarehouseTransactionType.CREDIT) ? getAmount() : 0d) ;
+    }
+
+    public void setCredit(Double credit) {
+        this.credit = credit;
+    }
+
+    public String getCreditFormatted() {
+        return (Objects.equals(getTransactionType(), WarehouseTransactionType.CREDIT) ? CommonUtils.formatToCurrency(getAmount()) : "0") ;
+    }
+
+    public void setCreditFormatted(String creditFormatted) {
+        this.creditFormatted = creditFormatted;
+    }
+
+    public String getDebitFormatted() {
+        return (Objects.equals(getTransactionType(), WarehouseTransactionType.DEBIT) ? ("-" + CommonUtils.formatToCurrency(getAmount())) : "0") ;
+    }
+
+    public void setDebitFormatted(String debitFormatted) {
+        this.debitFormatted = debitFormatted;
     }
 }

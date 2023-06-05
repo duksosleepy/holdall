@@ -10,3 +10,17 @@
 :host([theme~='cursor-pointer']) [part~='cell'] ::slotted(vaadin-grid-cell-content) {
   cursor: pointer;
 }
+
+.success-10 {
+  color: var(--lumo-success-color);
+  font-weight: bold;
+}
+
+.error-10 {
+  color: var(--lumo-error-color);
+  font-weight: bold;
+}
+
+.font-weight-bold {
+  font-weight: bold;
+}

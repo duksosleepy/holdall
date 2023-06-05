@@ -32,6 +32,19 @@ public class ApplicationSettings extends AuditableEntity {
     private boolean showSystemGeneratedTopSellingProductSlider = false;
     private boolean showFeaturedProductSlider = false;
 
+    private boolean enableLoyaltyProgram = false;
+
+    private Double loyaltyPointsConversionForCustomer;
+
+    private Double loyaltyPointsConversionForAgency;
+    private Double maxLoyaltyPointsRedemptionSingleOrderCustomer;
+
+    private Double loyaltyPointsRedemptionConversionForCustomer;
+
+    private Double loyaltyPointsRedemptionConversionForAgency;
+
+    private Double maxLoyaltyPointsRedemptionSingleOrderAgency;
+
     @Nullable
     public ProductUnit getDefaultUnit() {
         return defaultUnit;
@@ -80,5 +93,61 @@ public class ApplicationSettings extends AuditableEntity {
 
     public void setShowFeaturedProductSlider(boolean showFeaturedProductSlider) {
         this.showFeaturedProductSlider = showFeaturedProductSlider;
+    }
+
+    public boolean isEnableLoyaltyProgram() {
+        return enableLoyaltyProgram;
+    }
+
+    public void setEnableLoyaltyProgram(boolean enableLoyaltyProgram) {
+        this.enableLoyaltyProgram = enableLoyaltyProgram;
+    }
+
+    public Double getLoyaltyPointsConversionForCustomer() {
+        return loyaltyPointsConversionForCustomer;
+    }
+
+    public void setLoyaltyPointsConversionForCustomer(Double loyaltyPointsConversionForCustomer) {
+        this.loyaltyPointsConversionForCustomer = loyaltyPointsConversionForCustomer;
+    }
+
+    public Double getLoyaltyPointsConversionForAgency() {
+        return loyaltyPointsConversionForAgency;
+    }
+
+    public void setLoyaltyPointsConversionForAgency(Double loyaltyPointsConversionForAgency) {
+        this.loyaltyPointsConversionForAgency = loyaltyPointsConversionForAgency;
+    }
+
+    public Double getMaxLoyaltyPointsRedemptionSingleOrderCustomer() {
+        return maxLoyaltyPointsRedemptionSingleOrderCustomer;
+    }
+
+    public void setMaxLoyaltyPointsRedemptionSingleOrderCustomer(Double maxLoyaltyPointsRedemptionSingleOrderCustomer) {
+        this.maxLoyaltyPointsRedemptionSingleOrderCustomer = maxLoyaltyPointsRedemptionSingleOrderCustomer;
+    }
+
+    public Double getLoyaltyPointsRedemptionConversionForCustomer() {
+        return loyaltyPointsRedemptionConversionForCustomer;
+    }
+
+    public void setLoyaltyPointsRedemptionConversionForCustomer(Double loyaltyPointsRedemptionConversionForCustomer) {
+        this.loyaltyPointsRedemptionConversionForCustomer = loyaltyPointsRedemptionConversionForCustomer;
+    }
+
+    public Double getLoyaltyPointsRedemptionConversionForAgency() {
+        return loyaltyPointsRedemptionConversionForAgency;
+    }
+
+    public void setLoyaltyPointsRedemptionConversionForAgency(Double loyaltyPointsRedemptionConversionForAgency) {
+        this.loyaltyPointsRedemptionConversionForAgency = loyaltyPointsRedemptionConversionForAgency;
+    }
+
+    public Double getMaxLoyaltyPointsRedemptionSingleOrderAgency() {
+        return maxLoyaltyPointsRedemptionSingleOrderAgency;
+    }
+
+    public void setMaxLoyaltyPointsRedemptionSingleOrderAgency(Double maxLoyaltyPointsRedemptionSingleOrderAgency) {
+        this.maxLoyaltyPointsRedemptionSingleOrderAgency = maxLoyaltyPointsRedemptionSingleOrderAgency;
     }
 }

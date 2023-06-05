@@ -28,6 +28,7 @@ import com.xor.holdall.data.model.product.ProductVariation;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
+import com.xor.holdall.data.service.product.ProductFilters;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
@@ -70,7 +71,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
     public ProductView(ProductService service, ProductCategoryRepository categoryRepository) {
         this._service = service;
         this.categoryRepository = categoryRepository;
-        dataProvider = CommonUtils.iterableToCollection(_service.findAll()).stream().filter(product -> {
+        dataProvider = CommonUtils.iterableToCollection(_service.getProductsByFilterList(new ProductFilters())).stream().filter(product -> {
             return !(product instanceof ProductVariation);
         }).collect(Collectors.toList());
         setupLayout();
@@ -85,10 +86,10 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         content.addClassNames("p-l", "pt-0");
 
         Tabs tabs = new Tabs();
-        tabs.add(new Tab("All"), new Tab("Out of stock"), new Tab("Inactive"));
+        tabs.add(new Tab("All"), new Tab("Low on stock"), new Tab("Inactive"));
 
         tabs.addSelectedChangeListener(evt -> {
-            outOfStock = StringUtils.equals(evt.getSelectedTab().getLabel(), "Out of stock");
+            outOfStock = StringUtils.equals(evt.getSelectedTab().getLabel(), "Low on stock");
             showInactive = StringUtils.equals(evt.getSelectedTab().getLabel(), "Inactive");
             search();
         });
@@ -278,7 +279,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         List<Product> result = new ArrayList<>(5);
         if (product instanceof ProductGroup && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
             ((ProductGroup) product).getVariations().forEach(variation -> {
-                if (outOfStock && variation.getAvailableStock() <= 0) {
+                if (outOfStock && variation.getAvailableStock() <= 10) {
                     result.add(variation);
                 } else {
                     result.add(variation);
@@ -290,7 +291,9 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
     }
 
     private void search() {
-        dataProvider = CommonUtils.iterableToCollection(_service.findAnyMatching(Optional.of(searchField.getValue())))
+        var filters = new ProductFilters();
+        filters.setNameOrSKU(searchField.getValue());
+        dataProvider = CommonUtils.iterableToCollection(_service.getProductsByFilterList(filters))
                 .stream().filter(product -> {
                     boolean filterResult = !(product instanceof ProductVariation);
 

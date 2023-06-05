@@ -26,7 +26,7 @@ import java.util.Objects;
 @PageTitle(AppConstants.TITLE_CUSTOMER_DETAILS_VIEW)
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_VIEWER})
+        SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 @JsModule("./views/admin/customer/admin-customer-details-view.ts")
 public class CustomerDetailsView extends LitTemplate implements HasUrlParameter<Long>, HasNotifications {
 

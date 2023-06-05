@@ -281,7 +281,7 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
             entry.setTransactionType(CLETransactionType.CREDIT_NOTE);
             entry.setBalance(0d);
 
-            String description = "Credit note of " + CommonUtils.formatToINRCurreny(entry.getPayment())
+            String description = "Credit note of " + CommonUtils.formatToCurrency(entry.getPayment())
                     + " created, <br/>Order No: "
                     + creditNote.getForReturn().getForOrder().getOrderNo() + "<br/>Exchange Order No: "
                     + creditNote.getForReturn().getPlacedOrder().getOrderNo();

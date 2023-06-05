@@ -77,10 +77,12 @@ public class CustomerPayment extends AuditableEntity {
     @Enumerated(EnumType.STRING)
     private CustomerPaymentStatus payoutStatus = CustomerPaymentStatus.PENDING_PAYOUT;
 
+    @JsonIgnore
     @NotNull
     @OneToMany(mappedBy = "payment")
     private Set<CustomerPaymentApply> appliedOn = new HashSet<>();
 
+    @JsonIgnore
     @Nullable
     @OneToMany(mappedBy = "payment")
     private Set<CustomerPaymentRefund> refunds = new HashSet<>();

@@ -232,7 +232,7 @@ export class InventoryInwardView extends View {
                         >
                         <vaadin-icon slot="prefix" icon="vaadin:search"></vaadin-icon>
                     </vaadin-combo-box>
-                    <h5 class="text-center mt-l">Or Enter Customer Details</h5>
+                    <h5 class="text-center mt-l">Or Enter Vendor Details</h5>
 
                     <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}" class="">
                         <vaadin-text-field

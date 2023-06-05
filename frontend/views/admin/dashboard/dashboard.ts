@@ -91,7 +91,7 @@ export class Dashboard extends AnimationBase {
                         <div class="flex-1 flex">
                             <div class="p-s">
                                 <h3 class="m-0 amount">
-                                    ${CommonUIUtils.formatToCurrency(this.totalCustomerSales, 2)}</h3>
+                                    ${CommonUIUtils.formatToCurrencyStandard(this.totalCustomerSales)}</h3>
                                 <span>Net sales this month vs last month</span>
                             </div>
                         </div>
@@ -112,7 +112,7 @@ export class Dashboard extends AnimationBase {
                     <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
                         <h3 class="m-0 card-head">Total Stock Value</h3>
                         <div class="p-s">
-                            <h3 class="m-0 amount">${CommonUIUtils.formatToCurrency(this.totalStockValue)}</h3>
+                            <h3 class="m-0 amount">${CommonUIUtils.formatToCurrencyStandard(this.totalStockValue)}</h3>
                             <span>As on date</span>
                         </div>
                         <div class="flex-1 flex">

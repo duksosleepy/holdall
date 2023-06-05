@@ -336,7 +336,7 @@ export class SalesInvoiceEditor extends View {
                                                  }}"
                                                  ${field(this.paymentDetailsBinder.model.cashPaidByCustomer)}
                                                  placeholder="Amount Paid">
-                                <div slot="prefix">Amount Paid: </div>
+                                <div slot="prefix">Amount Paid:</div>
                                 <div slot="suffix">₫</div>
                             </vaadin-number-field>
                             <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
@@ -471,45 +471,48 @@ export class SalesInvoiceEditor extends View {
                         </div>
                     </div>
 
-                    <div class="${!this.selectedCustomer ? '' : 'hidden'}" }>
-                        <h5 class="text-center mt-l">Or Enter Customer Details</h5>
-                        <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}" class="">
-                            <vaadin-text-field label="First name"
-                                               ${field(this.customerBinder.model.firstName)}></vaadin-text-field>
-                            <vaadin-text-field label="Last name"
-                                               ${field(this.customerBinder.model.lastName)}></vaadin-text-field>
-                            <vaadin-email-field label="Email" ${field(this.customerBinder.model.email)}
-                                                error-message="Enter a valid email address"></vaadin-email-field>
-                            <vaadin-text-field label="Phone No"
-                                               ${field(this.customerBinder.model.mobileNo)}></vaadin-text-field>
-                            <vaadin-text-field label="Address Line 1"
-                                               ${field(this.customerBinder.model.billingAddress.addressLine1)}></vaadin-text-field>
-                            <vaadin-text-field label="Address Line 2"
-                                               ${field(this.customerBinder.model.billingAddress.addressLine2)}></vaadin-text-field>
-                            <vaadin-text-field label="Landmark"
-                                               ${field(this.customerBinder.model.billingAddress.landmark)}></vaadin-text-field>
-                            <vaadin-combo-box
-                                    id="ward-combo"
-                                    item-label-path="wardWithCode"
-                                    label="Ward"
-                                    placeholder="Select Ward"
-                                    .selectedItem=${null}
-                                    .dataProvider="${this.wardDataProvider}"
-                                    ${field(this.customerBinder.model.billingAddress.ward)}
-                                    .renderer="${this.rendererWard}"
-                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
-                                        this.selectedPostalWard = evt.detail.value;
-                                    }}"
-                            ></vaadin-combo-box>
-                            <div colspan="2">
-                                ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
-                            </div>
-                        </vaadin-form-layout>
-                        <vaadin-button class="mt-m" @click="${() => {
-                            this.createCustomer();
-                        }}">
-                            Create Customer
-                        </vaadin-button>
+                    <div class="${!this.selectedCustomer ? '' : 'hidden'} mt-m" }>
+                        <vaadin-details theme="filled">
+                            <div slot="summary" class="text-l font-bold">Or Create New Customer</div>
+
+                            <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}" class="">
+                                <vaadin-text-field label="First name"
+                                                   ${field(this.customerBinder.model.firstName)}></vaadin-text-field>
+                                <vaadin-text-field label="Last name"
+                                                   ${field(this.customerBinder.model.lastName)}></vaadin-text-field>
+                                <vaadin-email-field label="Email" ${field(this.customerBinder.model.email)}
+                                                    error-message="Enter a valid email address"></vaadin-email-field>
+                                <vaadin-text-field label="Phone No"
+                                                   ${field(this.customerBinder.model.mobileNo)}></vaadin-text-field>
+                                <vaadin-text-field label="Address Line 1"
+                                                   ${field(this.customerBinder.model.billingAddress.addressLine1)}></vaadin-text-field>
+                                <vaadin-text-field label="Address Line 2"
+                                                   ${field(this.customerBinder.model.billingAddress.addressLine2)}></vaadin-text-field>
+                                <vaadin-text-field label="Landmark"
+                                                   ${field(this.customerBinder.model.billingAddress.landmark)}></vaadin-text-field>
+                                <vaadin-combo-box
+                                        id="ward-combo"
+                                        item-label-path="wardWithCode"
+                                        label="Ward"
+                                        placeholder="Select Ward"
+                                        .selectedItem=${null}
+                                        .dataProvider="${this.wardDataProvider}"
+                                        ${field(this.customerBinder.model.billingAddress.ward)}
+                                        .renderer="${this.rendererWard}"
+                                        @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
+                                            this.selectedPostalWard = evt.detail.value;
+                                        }}"
+                                ></vaadin-combo-box>
+                                <div colspan="2">
+                                    ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
+                                </div>
+                            </vaadin-form-layout>
+                            <vaadin-button class="mt-m" @click="${() => {
+                                this.createCustomer();
+                            }}">
+                                Create Customer
+                            </vaadin-button>
+                        </vaadin-details>
                     </div>
                 </div>
                 <div class="dispatch-information flex flex-col rounded-m bg-base p-l py-m shadow-s overflow-scroll">
@@ -808,7 +811,6 @@ export class SalesInvoiceEditor extends View {
         paymentDetails.fees = 0;
         paymentDetails.totalTaxes = 0;
         paymentDetails.payoutStatus = CustomerPaymentStatus.PENDING_PAYOUT;
-        paymentDetails.appliedOn = [];
 
         let soShippingDetails = this.shippingDetailsBinder.value;
         let result = await AdminSalesInvoiceEndpoint.createDeliverySalesInvoice(this.orderCart,

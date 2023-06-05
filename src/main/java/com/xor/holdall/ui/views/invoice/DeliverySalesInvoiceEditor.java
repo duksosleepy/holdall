@@ -16,5 +16,4 @@ import javax.annotation.security.RolesAllowed;
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 @JsModule("./views/admin/invoice/sales-invoice-editor.ts")
 public class DeliverySalesInvoiceEditor extends Div {
-
 }

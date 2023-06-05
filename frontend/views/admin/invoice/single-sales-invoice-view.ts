@@ -13,6 +13,9 @@ import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {appStore} from "Frontend/stores/app-store";
 import SalesInvoice from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoice";
 import './sales-invoice-view-component';
+import './printview/sales-invoice-print-view';
+import jsPDF from "jspdf";
+import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 
 @customElement('single-sales-invoice-view')
 export class SingleSalesInvoiceView extends View {
@@ -38,6 +41,9 @@ export class SingleSalesInvoiceView extends View {
     @state()
     isEditorOrAdmin: boolean = false;
 
+    @state()
+    printMode: boolean = false;
+
     render() {
         if (this.loadingData) {
             return html`
@@ -54,13 +60,13 @@ export class SingleSalesInvoiceView extends View {
 
         let refundAmount = CommonUIUtils.calculateSalesInvoiceTotalRefundAmount(this.invoice);
         return html`
-            <div class="p-m pl-l pr-l bg-base flex mb-xs shadow-xs items-center justify-between">
+            <div class="p-m pl-l pr-l bg-base flex mb-xs shadow-xs items-center justify-between hidden-print">
                 <div class="flex flex-col">
                     <div>
                         ${refundAmount > 0
                                 ? html`<span
                                         class="mt-xs mb-xs ml-xs"
-                                        theme="'badge small error"> REFUNDED </span>`
+                                        theme="badge small error"> REFUNDED </span>`
                                 : ''}
                     </div>
                     <h4 class="m-0 font-normal">Order #${this.invoice.invoiceNo}</h4>
@@ -85,6 +91,7 @@ export class SingleSalesInvoiceView extends View {
                     .invoice=${this.invoice}
                     .componentTopGap=${'213px'}
             ></sales-invoice-view-component>
+
         `;
     }
 
@@ -109,53 +116,21 @@ export class SingleSalesInvoiceView extends View {
         }
     }
 
-    sendPaymentLinkToCustomer() {
-    }
-
-    openPaymentLink() {
-        if (!this.invoice) {
-            AppNotification.showError('Something went wrong, please try again!');
-        }
-
-        // window.open(this.invoice.paymentInfo.paymentURL, '_blank')!.focus();
-    }
-
-    copyPaymentLinkToClipboard() {
-        if (!this.invoice) {
-            AppNotification.showError('Something went wrong, please try again!');
-        }
-
-        // navigator.clipboard.writeText(this.invoice.paymentInfo.paymentURL).then(() => {
-        //     AppNotification.showSuccess('Payment link coped to clipboard!');
-        // });
-    }
-
-    async sendInvoiceMail() {
-        if (!this.invoice) {
-            return;
-        }
-
-        const result = await AdminSalesInvoiceEndpoint.emailInvoiceToCustomer(this.invoice.id!);
-        if (result) {
-            AppNotification.showSuccess('Invoice sent to customer');
-        }
-    }
-
     printInvoice() {
         if (!this.invoice) {
             return;
         }
 
-        if (this.invoice.invoicePath && this.invoice.invoicePath.length > 0) {
-            var url = '/app_uploads/invoices/' + this.invoice.invoicePath.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        } else {
-            // var path = AdminSalesOrderEndpoint.pullInvoiceForOrder(this.invoice.id);
-            // path.then((value) => {
-            //     var url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-            //     window.open(url, '_blank')!.focus();
-            // });
-        }
+        this.printMode = true;
+        const doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
+        let height = PdfUtils.calculateInvoiceHeight(this.invoice, doc);
+        const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
+        console.warn(finalDoc.internal.pageSize.width);
+        console.warn(finalDoc.internal.pageSize.height);
+        PdfUtils.setupFonts(finalDoc);
+        PdfUtils.printInvoiceData(this.invoice, finalDoc);
+
+        window.open(finalDoc.output("bloburl"), "_blank");
     }
 
     async loadOrder() {

@@ -48,6 +48,9 @@ import SalesOrderShippingStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderShippingStatus";
 import SalesReturn from "Frontend/generated/com/xor/holdall/data/model/salesreturn/SalesReturn";
 import SalesOrderRefund from "Frontend/generated/com/xor/holdall/data/model/salesrefund/SalesOrderRefund";
+import jsPDF from "jspdf";
+import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
+import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
 
 @customElement('single-sales-order-view')
 export class SingleSalesOrderView extends View {
@@ -117,6 +120,7 @@ export class SingleSalesOrderView extends View {
 
     @state()
     showRefundEditor: boolean = false;
+    private cashSelected: boolean = false;
 
     render() {
         if (this.loadingData) {
@@ -154,18 +158,7 @@ export class SingleSalesOrderView extends View {
             if (!isOrderPackaged) {
                 items.push({text: SingleSalesOrderView.CREATE_PACKAGE});
             }
-        }
 
-        if (shippingStatus !== SalesOrderShippingStatus.NOT_SHIPPED) {
-            items.push({text: SingleSalesOrderView.CREATE_RETURN});
-            // items.push({text: SingleSalesOrderView.CREATE_EXCHANGE});
-        }
-
-        if (
-            this.order.orderStatus == SalesOrderStatus.READY_FOR_DISPATCH ||
-            this.order.orderStatus == SalesOrderStatus.SHIPPED ||
-            this.order.orderStatus == SalesOrderStatus.DELIVERED
-        ) {
             if (this.order.orderStatus)
                 items.push({
                     text: 'Invoice',
@@ -174,6 +167,11 @@ export class SingleSalesOrderView extends View {
                         {text: SingleSalesOrderView.INVOICE_PULL_ITEM},
                     ],
                 });
+        }
+
+        if (shippingStatus !== SalesOrderShippingStatus.NOT_SHIPPED) {
+            items.push({text: SingleSalesOrderView.CREATE_RETURN});
+            // items.push({text: SingleSalesOrderView.CREATE_EXCHANGE});
         }
 
         if (this.showPackageEditor && this.order) {
@@ -403,7 +401,7 @@ export class SingleSalesOrderView extends View {
                     @opened-changed="${(event: DialogOpenedChangedEvent) => {
                         this.customerPaymentDialogShow = event.detail.value;
                     }}"
-                    ${dialogRenderer(this.renderDialog, [this.savingShippingDetails])}
+                    ${dialogRenderer(this.renderDialog, [this.savingShippingDetails, this.cashSelected])}
                     ${dialogFooterRenderer(this.renderFooter, [])}
             ></vaadin-dialog>
         `;
@@ -527,16 +525,19 @@ export class SingleSalesOrderView extends View {
     }
 
     printInvoice() {
-        if (this.order.invoicePath && this.order.invoicePath.length > 0) {
-            var url = '/app_uploads/invoices/' + this.order.invoicePath.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        } else {
-            var path = AdminSalesOrderEndpoint.pullInvoiceForOrder(this.order.id);
-            path.then((value) => {
-                var url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-                window.open(url, '_blank')!.focus();
-            });
+        if (!this.order) {
+            return;
         }
+
+        const doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
+        let height = PdfUtils.calculateOrderHeight(this.order, doc);
+        const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
+        console.warn(finalDoc.internal.pageSize.width);
+        console.warn(finalDoc.internal.pageSize.height);
+        PdfUtils.setupFonts(finalDoc);
+        PdfUtils.printOrderData(this.order, finalDoc);
+
+        window.open(finalDoc.output("bloburl"), "_blank");
     }
 
     pullInvoice() {
@@ -630,6 +631,8 @@ export class SingleSalesOrderView extends View {
     private renderDialog = () => {
         let amountPaid = CommonUIUtils.calculateSalesOrderTotalPaidAmount(this.order);
         let amountPayable = this.order.totalAmount! - amountPaid;
+        let currentPayment = this.customerPaymentBinder.value;
+        let returnToCustomer = currentPayment.cashPaidByCustomer - amountPayable;
         return html`
             <div class="p-m bg-primary-10 border border-primary-50 rounded-s text-success flex flex-col text-l font-bold">
                 <span>Order Total: ${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount!)}</span>
@@ -640,11 +643,17 @@ export class SingleSalesOrderView extends View {
             <vaadin-form-layout style="align-items: stretch; width: 18rem; max-width: 100%;">
                 <vaadin-number-field label="Enter Amount"
                                      .max="${amountPayable}"
-                                     ${field(this.customerPaymentBinder.model.amount)}></vaadin-number-field>
+                                     ${field(this.customerPaymentBinder.model.amount)}
+                                     ${field(this.customerPaymentBinder.model.cashPaidByCustomer)}
+                ></vaadin-number-field>
                 <vaadin-combo-box label="Payment Method"
                                   .items="${["Cash", "Online"]}"
-                                  ${field(this.customerPaymentBinder.model.paymentMethod)}></vaadin-combo-box>
-                <vaadin-text-field label="Reference Id (in case)"
+                                  ${field(this.customerPaymentBinder.model.paymentMethod)}
+                                  @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
+                                      this.cashSelected = evt.detail.value ? evt.detail.value.toLowerCase() === "cash" : false;
+                                  }}"
+                ></vaadin-combo-box>
+                <vaadin-text-field class="${this.cashSelected ? 'hidden' : ''}" label="Reference Id (in case)"
                                    ${field(this.customerPaymentBinder.model.paymentId)}></vaadin-text-field>
             </vaadin-form-layout>
         `

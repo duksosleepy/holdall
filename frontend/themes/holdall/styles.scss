@@ -694,4 +694,146 @@ dashboard-view {
 //   position: relative;
 // }
 
+
+.app-styled-table {
+  border: 1px solid #ccc;
+  border-collapse: collapse;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  table-layout: fixed;
+  font-size:  var(--lumo-font-size-s);
+
+  caption {
+    margin: .5em 0 .75em;
+  }
+
+  tr {
+    background-color: #f8f8f8;
+    border: 1px solid #ddd;
+    padding: .35em;
+  }
+
+  th,
+  td {
+    padding: .625em;
+    text-align: center;
+  }
+
+  th {
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    background: var(--lumo-primary-color-50pct);
+    color: #fff;
+  }
+}
+
+
+@media screen and (max-width: 600px) {
+  .app-styled-table {
+    border: 0;
+
+    thead {
+      border: none;
+      clip: rect(0 0 0 0);
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      padding: 0;
+      position: absolute;
+      width: 1px;
+    }
+
+    tr {
+      border-bottom: 3px solid #ddd;
+      display: block;
+      margin-bottom: .625em;
+    }
+
+    td {
+      border-bottom: 1px solid #ddd;
+      display: block;
+      text-align: right;
+    }
+
+    td::before {
+      /*
+      * aria-label has no advantage, it won't be read inside a table
+      content: attr(aria-label);
+      */
+      content: attr(data-label);
+      float: left;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    td:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+
+@media print {
+  .display-in-print,
+  .display-in-print * {
+    display: block !important;
+  }
+
+  .hidden-print-element {
+    display: none;
+  }
+}
+
+.ticket {
+  font-size: 12px;
+  font-family: 'Times New Roman';
+
+  td,
+  th,
+  tr,
+  table {
+    border-top: 1px solid black;
+    border-collapse: collapse;
+  }
+
+  td.description,
+  th.description {
+    width: 75px;
+    max-width: 75px;
+  }
+
+  td.quantity,
+  th.quantity {
+    width: 40px;
+    max-width: 40px;
+    word-break: break-all;
+  }
+
+  td.price,
+  th.price {
+    width: 40px;
+    max-width: 40px;
+    word-break: break-all;
+  }
+
+  .centered {
+    text-align: center;
+    align-content: center;
+  }
+
+  .ticket {
+    width: 155px;
+    max-width: 155px;
+  }
+
+  img {
+    max-width: 30px;
+    width: inherit;
+  }
+}
+
+#sidebarToggle {
+  border: none !important;
+}
+
 @import './responsive';

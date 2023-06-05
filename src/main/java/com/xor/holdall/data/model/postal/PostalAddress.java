@@ -202,11 +202,11 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
             address += landmark + ", ";
         }
 
-        address += ", " + ward.toString();
+        address += ward.toString();
 
-        if (StringUtils.isNotBlank(addressPhoneNo)) {
-            address += ", \n" + addressPhoneNo;
-        }
+//        if (StringUtils.isNotBlank(addressPhoneNo)) {
+//            address += ", \n" + addressPhoneNo;
+//        }
 
         return address;
     }

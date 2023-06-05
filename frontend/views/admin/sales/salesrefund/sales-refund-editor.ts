@@ -127,7 +127,6 @@ export class SalesRefundEditor extends View {
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
-                           
                             <vaadin-grid-column
                                     path="soItem.quantityRefunded"
                                     header="Already Refunded"
@@ -135,8 +134,14 @@ export class SalesRefundEditor extends View {
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
+                                    ${columnBodyRenderer(this.quantityCanRefundRenderer)}
+                                    header="Can Refund"
+                                    auto-width
+                                    resizable
+                            ></vaadin-grid-column>
+                            <vaadin-grid-column
                                     ${columnBodyRenderer(this.quantityToReturnRenderer)}
-                                    header="Quantity To Return"
+                                    header="Quantity To Refund"
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
@@ -236,16 +241,25 @@ export class SalesRefundEditor extends View {
                 <span class="whitespace-normal"> ${salesOrderRefundItem.soItem.quantityShipped + salesOrderRefundItem.soItem.quantityPackaged} </span>`;
         }
 
+    private quantityCanRefundRenderer: GridColumnBodyLitRenderer<SalesOrderRefundItem> =
+        (salesOrderRefundItem) => {
+            let maxRefundQuantity = salesOrderRefundItem.soItem.quantity - (salesOrderRefundItem.soItem.quantityShipped +
+                salesOrderRefundItem.soItem.quantityPackaged + salesOrderRefundItem.soItem.quantityReturned + salesOrderRefundItem.soItem.quantityRefunded);
+            return html`
+                <span class="whitespace-normal"> ${maxRefundQuantity} </span>`;
+        }
+
+
     private quantityToReturnRenderer: GridColumnBodyLitRenderer<SalesOrderRefundItem> =
         (salesRefundItem) => {
-            let maxReturnQuantity = salesRefundItem.soItem.quantity - (salesRefundItem.soItem.quantityShipped +
+            let maxRefundQuantity = salesRefundItem.soItem.quantity - (salesRefundItem.soItem.quantityShipped +
                 salesRefundItem.soItem.quantityPackaged + salesRefundItem.soItem.quantityReturned + salesRefundItem.soItem.quantityRefunded);
             return html`
                 <div class="flex flex-col gap-m py-s">
-                    ${maxReturnQuantity <= 0 ? html`<span>Item can not be refunded now, please create return if it is shipped</span>` :  html`
+                    ${maxRefundQuantity <= 0 ? html`<span>Item can not be refunded now, please create return if it is shipped</span>` :  html`
                         <vaadin-number-field class="w-full" placeholder="Item with no quantity will be ignored"
-                                             .max="${maxReturnQuantity}"
-                                             .value="${maxReturnQuantity}"
+                                             .max="${maxRefundQuantity}"
+                                             .value="${0}"
                                              @value-changed="${(evt: NumberFieldValueChangedEvent) => {
                                                  salesRefundItem.quantity = +evt.detail.value;
                                                  this.updateTotalRefundAmount();
@@ -254,7 +268,6 @@ export class SalesRefundEditor extends View {
                             <div slot="suffix">${salesRefundItem.product.productUnit.unit}</div>
                         </vaadin-number-field>`}
                     <div class="flex flex-col items-end">
-                        <span>Stock on hand:${salesRefundItem.product.availableStock}</span>
                         <span>${this.order?.warehouse?.name!}</span>
                     </div>
                 </div>`;

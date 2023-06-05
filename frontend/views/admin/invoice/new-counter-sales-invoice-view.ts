@@ -386,45 +386,49 @@ export class NewCounterSalesInvoiceView extends View {
                     </div>
 
                     <div class="${!this.selectedCustomer ? '' : 'hidden'}" }>
-                        <h5 class="text-center mt-l">Or Enter Customer Details</h5>
-                        <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}" class="">
-                            <vaadin-text-field label="First name" colSpan="2"
-                                               ${field(this.customerBinder.model.firstName)}></vaadin-text-field>
-                            <vaadin-text-field label="Last name" colSpan="2"
-                                               ${field(this.customerBinder.model.lastName)}></vaadin-text-field>
-                            <vaadin-email-field label="Email" colSpan="2" ${field(this.customerBinder.model.email)}
-                                                error-message="Enter a valid email address"></vaadin-email-field>
-                            <vaadin-text-field label="Phone No" colSpan="2"
-                                               ${field(this.customerBinder.model.mobileNo)}></vaadin-text-field>
-                            <vaadin-text-field label="Address Line 1"
-                                               ${field(this.customerBinder.model.billingAddress.addressLine1)}></vaadin-text-field>
-                            <vaadin-text-field label="Address Line 2"
-                                               ${field(this.customerBinder.model.billingAddress.addressLine2)}></vaadin-text-field>
-                            <vaadin-text-field label="Landmark" colspan="2"
-                                               ${field(this.customerBinder.model.billingAddress.landmark)}></vaadin-text-field>
-                            <vaadin-combo-box
-                                    colspan="2"
-                                    id="ward-combo"
-                                    item-label-path="wardWithCode"
-                                    label="Ward"
-                                    placeholder="Select Ward"
-                                    .selectedItem=${null}
-                                    .dataProvider="${this.wardDataProvider}"
-                                    ${field(this.customerBinder.model.billingAddress.ward)}
-                                    .renderer="${this.rendererWard}"
-                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
-                                        this.selectedPostalWard = evt.detail.value;
-                                    }}"
-                            ></vaadin-combo-box>
-                            <div colspan="2">
-                                ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
-                            </div>
-                        </vaadin-form-layout>
-                        <vaadin-button class="mt-m" @click="${() => {
-                            this.createCustomer();
-                        }}">
-                            Create Customer
-                        </vaadin-button>
+                        <vaadin-details opened theme="filled">
+                            <div slot="summary">Create New Customer</div>
+                            <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}" class="">
+                                <vaadin-text-field label="First name" colSpan="2"
+                                                   ${field(this.customerBinder.model.firstName)}></vaadin-text-field>
+                                <vaadin-text-field label="Last name" colSpan="2"
+                                                   ${field(this.customerBinder.model.lastName)}></vaadin-text-field>
+                                <vaadin-email-field label="Email" colSpan="2" ${field(this.customerBinder.model.email)}
+                                                    error-message="Enter a valid email address"></vaadin-email-field>
+                                <vaadin-text-field label="Phone No" colSpan="2"
+                                                   ${field(this.customerBinder.model.mobileNo)}></vaadin-text-field>
+                                <vaadin-text-field label="Address Line 1"
+                                                   ${field(this.customerBinder.model.billingAddress.addressLine1)}></vaadin-text-field>
+                                <vaadin-text-field label="Address Line 2"
+                                                   ${field(this.customerBinder.model.billingAddress.addressLine2)}></vaadin-text-field>
+                                <vaadin-text-field label="Landmark" colspan="2"
+                                                   ${field(this.customerBinder.model.billingAddress.landmark)}></vaadin-text-field>
+                                <vaadin-combo-box
+                                        colspan="2"
+                                        id="ward-combo"
+                                        item-label-path="wardWithCode"
+                                        label="Ward"
+                                        placeholder="Select Ward"
+                                        .selectedItem=${null}
+                                        .dataProvider="${this.wardDataProvider}"
+                                        ${field(this.customerBinder.model.billingAddress.ward)}
+                                        .renderer="${this.rendererWard}"
+                                        @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
+                                            this.selectedPostalWard = evt.detail.value;
+                                        }}"
+                                ></vaadin-combo-box>
+                                <div colspan="2">
+                                    ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
+                                </div>
+                            </vaadin-form-layout>
+                            <vaadin-button class="mt-m" @click="${() => {
+                                this.createCustomer();
+                            }}">
+                                Create Customer
+                            </vaadin-button>
+                        </vaadin-details>
+
+                        
                     </div>
                 </div>
             </div>
@@ -467,11 +471,11 @@ export class NewCounterSalesInvoiceView extends View {
                 <div class="payment-information flex flex-col rounded-m bg-base p-l py-s shadow-s overflow-scroll">
                     <div class="order-summary flex flex-col">
                         <h4>Order Summary</h4>
-                        <h5>Sub Total: ${CommonUIUtils.formatToCurrency(subTotal)}</h5>
-                        <h5>Total Tax: ${CommonUIUtils.formatToCurrency(totalTax)}</h5>
-                        <h5>Total Discount: ${CommonUIUtils.formatToCurrency(discount)}</h5>
-                        <h5>Shipping: ${CommonUIUtils.formatToCurrency(shipping)}</h5>
-                        <h5>Total: ${CommonUIUtils.formatToCurrency(total)}</h5>
+                        <h5>Sub Total: ${CommonUIUtils.formatToCurrencyStandard(subTotal)}</h5>
+                        <h5>Total Tax: ${CommonUIUtils.formatToCurrencyStandard(totalTax)}</h5>
+                        <h5>Total Discount: ${CommonUIUtils.formatToCurrencyStandard(discount)}</h5>
+                        <h5>Shipping: ${CommonUIUtils.formatToCurrencyStandard(shipping)}</h5>
+                        <h5>Total: ${CommonUIUtils.formatToCurrencyStandard(total)}</h5>
                     </div>
                     <vaadin-combo-box
                             class="w-full"
@@ -777,7 +781,7 @@ export class NewCounterSalesInvoiceView extends View {
             <div>
                 ${carrier.name}
                 <div class="text-m text-secondary">
-                    ${CommonUIUtils.formatToCurrency(carrier.defaultShippingAmount)}
+                    ${CommonUIUtils.formatToCurrencyStandard(carrier.defaultShippingAmount)}
                 </div>
             </div>
         </div>

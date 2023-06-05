@@ -99,11 +99,11 @@ public class AppMailSenderHelper implements HasLogger {
             mjmlContent = mjmlContent.replace("{cutomer_name}", customer.getName());
             mjmlContent = mjmlContent.replace("{order_no}", order.getOrderNo());
             mjmlContent = mjmlContent.replace("{subtotal}",
-                    CommonUtils.formatToINRCurreny(order.getOrderSubTotal(), true));
+                    CommonUtils.formatToCurrency(order.getOrderSubTotal(), true));
             mjmlContent = mjmlContent.replace("{order_total}",
-                    CommonUtils.formatToINRCurreny(order.getTotalAmount(), true));
+                    CommonUtils.formatToCurrency(order.getTotalAmount(), true));
 
-            mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToINRCurreny(order.getTotalTax(), true));
+            mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToCurrency(order.getTotalTax(), true));
 
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
             sendMail("PICT Store | Order Confirmation",
@@ -128,11 +128,11 @@ public class AppMailSenderHelper implements HasLogger {
             mjmlContent = mjmlContent.replace("{shipment_carrier}", orderPackage.getShippingDetails().getCarrier().getName());
             mjmlContent = mjmlContent.replace("{tracking_no}", orderPackage.getShippingDetails().getTrackingNo());
             mjmlContent = mjmlContent.replace("{subtotal}",
-                    CommonUtils.formatToINRCurreny(order.getOrderSubTotal(), true));
+                    CommonUtils.formatToCurrency(order.getOrderSubTotal(), true));
             mjmlContent = mjmlContent.replace("{order_total}",
-                    CommonUtils.formatToINRCurreny(order.getTotalAmount(), true));
+                    CommonUtils.formatToCurrency(order.getTotalAmount(), true));
 
-            mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToINRCurreny(order.getTotalTax(), true));
+            mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToCurrency(order.getTotalTax(), true));
 
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
             sendMailWithAttachment("PICT Store | Shipment Confirmation", response.getHTML(), true,
@@ -152,11 +152,11 @@ public class AppMailSenderHelper implements HasLogger {
             mjmlContent = mjmlContent.replace("{cutomer_name}", customer.getName());
             mjmlContent = mjmlContent.replace("{order_no}", order.getOrderNo());
             mjmlContent = mjmlContent.replace("{subtotal}",
-                    CommonUtils.formatToINRCurreny(order.getOrderSubTotal(), true));
+                    CommonUtils.formatToCurrency(order.getOrderSubTotal(), true));
             mjmlContent = mjmlContent.replace("{order_total}",
-                    CommonUtils.formatToINRCurreny(order.getTotalAmount(), true));
+                    CommonUtils.formatToCurrency(order.getTotalAmount(), true));
 
-            mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToINRCurreny(order.getTotalTax(), true));
+            mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToCurrency(order.getTotalTax(), true));
 
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
             sendMailWithAttachment("PICT Store | Invoice",

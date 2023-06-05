@@ -1,6 +1,10 @@
 package com.xor.holdall.utils;
 
+import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.function.SerializableSupplier;
 import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.result.OperationResult;
@@ -43,6 +47,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.vaadin.reports.PrintPreviewReport;
 
 import javax.annotation.Nonnull;
 import java.time.LocalDate;
@@ -166,7 +171,7 @@ public class EComAppUtils {
 
     public static String calculatePriceRange(ProductGroup product) {
         if (CollectionUtils.isEmpty(product.getVariations())) {
-            return CommonUtils.formatToINRCurreny(product.getPrice().getPrice());
+            return CommonUtils.formatToCurrency(product.getPrice().getPrice());
         }
 
         var minPrice = 0d;
@@ -186,15 +191,15 @@ public class EComAppUtils {
         }
 
         if (minPrice == maxPrice) {
-            return CommonUtils.formatToINRCurreny(maxPrice);
+            return CommonUtils.formatToCurrency(maxPrice);
         }
 
-        return CommonUtils.formatToINRCurreny(minPrice) + " - " + CommonUtils.formatToINRCurreny(maxPrice);
+        return CommonUtils.formatToCurrency(minPrice) + " - " + CommonUtils.formatToCurrency(maxPrice);
     }
 
     public static String calculateSalePriceRange(ProductGroup product) {
         if (CollectionUtils.isEmpty(product.getVariations())) {
-            return CommonUtils.formatToINRCurreny(product.getPrice().getPrice());
+            return CommonUtils.formatToCurrency(product.getPrice().getPrice());
         }
 
         var minPrice = 0d;
@@ -214,10 +219,10 @@ public class EComAppUtils {
         }
 
         if (minPrice == maxPrice) {
-            return CommonUtils.formatToINRCurreny(maxPrice);
+            return CommonUtils.formatToCurrency(maxPrice);
         }
 
-        return CommonUtils.formatToINRCurreny(minPrice) + " - " + CommonUtils.formatToINRCurreny(maxPrice);
+        return CommonUtils.formatToCurrency(minPrice) + " - " + CommonUtils.formatToCurrency(maxPrice);
     }
 
     public static LocalDateTime parseDTDCDatetoLocalDateTime(String date, String time) {
@@ -427,6 +432,10 @@ public class EComAppUtils {
     }
 
     public static List<Product> addInventoryToPage(List<Product> data, WarehouseRepository warehouseRepository, InventoryTransactionRepository transactionRepository) {
+        return addInventoryToPage(data, warehouseRepository, transactionRepository, null);
+    }
+
+    public static List<Product> addInventoryToPage(List<Product> data, WarehouseRepository warehouseRepository, InventoryTransactionRepository transactionRepository, Warehouse warehouseFilter) {
         for (Product product : data) {
             double totalAvailableForSale = 0d;
             double totalCommitted = 0d;
@@ -435,7 +444,14 @@ public class EComAppUtils {
             double totalStockDamaged = 0d;
             double totalStockMissing = 0d;
 
-            var warehouses = getCurrentUserWarehouses(warehouseRepository);
+            List<Warehouse> warehouses = new ArrayList<>();
+
+            if (Objects.isNull(warehouseFilter)) {
+                warehouses = getCurrentUserWarehouses(warehouseRepository);
+            } else {
+                warehouses.add(warehouseFilter);
+            }
+
             for (Warehouse warehouse : warehouses) {
                 if (Objects.isNull(warehouse)) {
                     continue;
@@ -745,4 +761,25 @@ public class EComAppUtils {
         return WarehouseTransactionMode.OTHER;
     }
 
+    public static <T extends AbstractEntity> void initJasperExportButtons(Div container,
+                                                                         boolean removeAllBeforeAdding,
+                                                                         PrintPreviewReport<T> report,
+                                                                         SerializableSupplier<List<? extends T>> itemsSupplier) {
+        if (removeAllBeforeAdding) {
+            container.removeAll();
+        }
+
+        for (PrintPreviewReport.Format format : PrintPreviewReport.Format.values()) {
+            if (format.equals(PrintPreviewReport.Format.ODT) ||
+                    format.equals(PrintPreviewReport.Format.RTF) ||
+                    format.equals(PrintPreviewReport.Format.DOCX) ||
+                    format.equals(PrintPreviewReport.Format.PPTX)) {
+                continue;
+            }
+            Anchor anchor = new Anchor(report.getStreamResource("current-stock-report." + format.name().toLowerCase(), itemsSupplier, format), format.name());
+            anchor.getElement().setAttribute("download", true);
+            anchor.addClassNames("bg-primary", "font-m", "px-l", "py-s", "text-primary-contrast", "rounded-s");
+            container.add(anchor);
+        }
+    }
 }

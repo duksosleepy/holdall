@@ -87,7 +87,7 @@ export class CommonUIUtils {
         if (isNaN(value)) {
             value = 0;
         }
-        return value.toLocaleString('en-US', {
+        return value.toLocaleString('vi-VN', {
             maximumFractionDigits: fraction,
             style: 'currency',
             currency: 'VND',
@@ -478,6 +478,7 @@ export class CommonUIUtils {
 
     static calculateSalesOrderPaymentTotalRefundedAmount(order: SalesOrder) {
         let totalRefundAmount = 0;
+        console.warn(order.orderPaymentRefunds);
         order.orderPaymentRefunds?.map(refund => {
             totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
         });

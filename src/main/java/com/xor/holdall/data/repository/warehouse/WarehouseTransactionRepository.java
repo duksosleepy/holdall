@@ -1,7 +1,43 @@
 package com.xor.holdall.data.repository.warehouse;
 
 import com.xor.groundwork.springboot.data.repository.GWPagingSortingAndSearchRepo;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.model.warehouse.WarehouseTransaction;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionMode;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionType;
+import org.springframework.data.jpa.repository.Query;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 public interface WarehouseTransactionRepository extends GWPagingSortingAndSearchRepo<WarehouseTransaction, Long> {
+    public WarehouseTransaction findByReferenceIdAndTransactionTypeAndTransactionModeAndWarehouseId(long referenceId, WarehouseTransactionType transactionType, WarehouseTransactionMode transactionMode, long warehouseId);
+
+    public List<WarehouseTransaction> findAllByWarehouseIdAndCreationDateBetween(long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
+
+    public List<WarehouseTransaction> findAllByTransactionTypeAndWarehouseIdAndCreationDateBetween(WarehouseTransactionType transactionType, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
+
+    public List<WarehouseTransaction> findAllByTransactionModeAndWarehouseIdAndCreationDateBetween(WarehouseTransactionMode transactionMode, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
+
+    public List<WarehouseTransaction> findAllByTransactionTypeAndTransactionModeAndWarehouseIdAndCreationDateBetween(WarehouseTransactionType transactionType, WarehouseTransactionMode transactionMode, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
+
+    @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode = ?2 and trn.warehouse.id = ?3 and trn.creationDate between ?4 and ?5")
+    public Double findSumByTransactionTypeAndTransactionModeAndWarehouseIdAndCreationDateBetween(WarehouseTransactionType transactionType, WarehouseTransactionMode transactionMode, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
+
+    @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode in ?2 and trn.warehouse in (?3) and trn.creationDate between ?4 and ?5")
+    public Double getTotalAmount(WarehouseTransactionType transactionType, List<WarehouseTransactionMode> transactionMode, List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
+
+    @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionMode = ?1 and trn.warehouse.id = ?2 and trn.creationDate between ?3 and ?4")
+    public Double findSumByTransactionModeAndWarehouseIdAndCreationDateBetween(WarehouseTransactionMode transactionMode, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
+
+
+    public List<WarehouseTransaction> findAllByWarehouseInAndCreationDateBetween(List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
+
+    public List<WarehouseTransaction> findAllByTransactionTypeAndWarehouseInAndCreationDateBetween(WarehouseTransactionType transactionType, List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
+
+    public List<WarehouseTransaction> findAllByTransactionModeAndWarehouseInAndCreationDateBetween(WarehouseTransactionMode transactionMode, List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
+
+    public List<WarehouseTransaction> findAllByTransactionTypeAndTransactionModeAndWarehouseInAndCreationDateBetween(WarehouseTransactionType transactionType, WarehouseTransactionMode transactionMode, List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
+
+
 }

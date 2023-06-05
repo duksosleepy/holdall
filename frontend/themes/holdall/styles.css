@@ -9331,7 +9331,7 @@ vaadin-grid .list-item * {
   }
 }
 .navi-drawer {
-  z-index: 3;
+  z-index: 300;
 }
 
 .navi-drawer[open] + * {
@@ -9403,7 +9403,7 @@ vaadin-grid .list-item * {
 .navi-drawer[rail]:not([open]) .navi-drawer__content {
   left: 0;
   overflow: hidden;
-  position: absolute;
+  position: relative;
   top: 0;
   transition: width var(--transition-duration-s);
   width: var(--navi-drawer-rail-width);
@@ -9415,7 +9415,7 @@ vaadin-grid .list-item * {
 
 /* Push the content in rail mode. */
 .navi-drawer[rail]:not([open]) + .root__column {
-  padding-left: var(--navi-drawer-rail-width);
+  padding-left: 0;
 }
 
 @media (max-width: 1023px) {
@@ -10803,6 +10803,12 @@ vaadin-grid-cell-content {
     font-size: 12px;
   }
 }
+@media print {
+  .hidden-print,
+  .hidden-print * {
+    display: none !important;
+  }
+}
 main-menu * {
   margin: 0;
   padding: 0;
@@ -11926,6 +11932,127 @@ dashboard-view .card .amount {
 
 .border-dotted {
   border-style: dotted;
+}
+
+.app-styled-table {
+  border: 1px solid #ccc;
+  border-collapse: collapse;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  table-layout: fixed;
+  font-size: var(--lumo-font-size-s);
+}
+.app-styled-table caption {
+  margin: 0.5em 0 0.75em;
+}
+.app-styled-table tr {
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  padding: 0.35em;
+}
+.app-styled-table th,
+.app-styled-table td {
+  padding: 0.625em;
+  text-align: center;
+}
+.app-styled-table th {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--lumo-primary-color-50pct);
+  color: #fff;
+}
+
+@media screen and (max-width: 600px) {
+  .app-styled-table {
+    border: 0;
+  }
+  .app-styled-table thead {
+    border: none;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+  .app-styled-table tr {
+    border-bottom: 3px solid #ddd;
+    display: block;
+    margin-bottom: 0.625em;
+  }
+  .app-styled-table td {
+    border-bottom: 1px solid #ddd;
+    display: block;
+    text-align: right;
+  }
+  .app-styled-table td::before {
+    /*
+    * aria-label has no advantage, it won't be read inside a table
+    content: attr(aria-label);
+    */
+    content: attr(data-label);
+    float: left;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .app-styled-table td:last-child {
+    border-bottom: 0;
+  }
+}
+@media print {
+  .display-in-print,
+  .display-in-print * {
+    display: block !important;
+  }
+  .hidden-print-element {
+    display: none;
+  }
+}
+.ticket {
+  font-size: 12px;
+  font-family: "Times New Roman";
+}
+.ticket td,
+.ticket th,
+.ticket tr,
+.ticket table {
+  border-top: 1px solid black;
+  border-collapse: collapse;
+}
+.ticket td.description,
+.ticket th.description {
+  width: 75px;
+  max-width: 75px;
+}
+.ticket td.quantity,
+.ticket th.quantity {
+  width: 40px;
+  max-width: 40px;
+  word-break: break-all;
+}
+.ticket td.price,
+.ticket th.price {
+  width: 40px;
+  max-width: 40px;
+  word-break: break-all;
+}
+.ticket .centered {
+  text-align: center;
+  align-content: center;
+}
+.ticket .ticket {
+  width: 155px;
+  max-width: 155px;
+}
+.ticket img {
+  max-width: 30px;
+  width: inherit;
+}
+
+#sidebarToggle {
+  border: none !important;
 }
 
 @media (min-width: 851px) and (max-width: 1024px) {

@@ -1,17 +1,20 @@
 package com.xor.holdall.utils;
 
+import ar.com.fdvs.dj.domain.Style;
+import ar.com.fdvs.dj.domain.builders.StyleBuilder;
+import ar.com.fdvs.dj.domain.constants.Font;
+import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.vaadinstarter.utils.StarterConstants;
+
 import java.util.Locale;
 
 public class AppConstants {
+    public static final Style GLOBAL_HEADER_STYLE = new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).build();
     public static final String PAYMENT_METHOD_GATEWAY = "Payment gateway";
     public static final String PAYMENT_METHOD_INSTAMOJO = "Instamojo";
     public static final Locale APP_LOCALE = new Locale("en", "IN");
-
-    public static String COL_SPAN = "colspan";
-
     public static final String PAGE_APPLICATION_SETTINGS_EDITOR = "application-settings-editor";
     public static final String TITLE_APPLICATION_SETTINGS_EDITOR = "Global Settings Editor";
-
     // ******************* Homepage ************************** //
     public static final String PAGE_HOME_PAGE_BANNER = "home-page-banner";
     public static final String TITLE_HOME_PAGE_BANNER = "Home Page Banner";
@@ -27,10 +30,8 @@ public class AppConstants {
     public static final String TITLE_CHECKOUT_PAGE_CONDITIONS = "Checkout Page Conditions";
     public static final String PAGE_USER_MANAGEMENT = "app-user-management";
     public static final String TITLE_USER_MANAGEMENT = "User Management";
-
     public static final String PAGE_WAREHOUSE_USER_MANAGEMENT = "warehouse-user-management";
     public static final String TITLE_WAREHOUSE_USER_MANAGEMENT = "Store User Management";
-
     // ******************* Media And Others ************************** //
     public static final String PAGE_BLOG_DATA_MASTERS = "blog-data-masters";
     public static final String TITLE_BLOG_DATA_MASTERS = "Manage Blogs";
@@ -69,16 +70,12 @@ public class AppConstants {
     public static final String TITLE_ATTRIBUTES_MASTERS = "Attributes";
     public static final String PAGE_ATTRIBUTES_ITEM_MASTER = "attribute-items-masters";
     public static final String TITLE_ATTRIBUTES_ITEM_MASTERS = "Attributes Items";
-
     public static final String PAGE_WAREHOUSE_MASTER = "warehouse-master";
     public static final String TITLE_WAREHOUSE_MASTER = "Store Management";
-
     public static final String PAGE_VENDOR_MASTER = "vendor-master";
     public static final String TITLE_VENDOR_MASTER = "Vendor Management";
-
     public static final String PAGE_SALES_RETURN_REASON_MASTER = "sales-return-reason-master";
     public static final String TITLE_SALES_RETURN_REASON_MASTER = "Sales Return Reason Management";
-
     /********* Masters **********/
 
     public static final String PAGE_COMPANY_ACCOUNT_BUSINESS_VIEW = "company-account-business-management";
@@ -87,13 +84,10 @@ public class AppConstants {
     public static final String TITLE_PRODUCT_MASTERS = "Product Masters";
     public static final String PAGE_ORDER_MANAGEMENT = "order-management";
     public static final String TITLE_ORDER_MANAGEMENT = "Orders";
-
     public static final String PAGE_NEW_ORDER = "new-sales-order-view";
     public static final String TITLE_NEW_ORDER = "New Sales Order";
-
     public static final String PAGE_NEW_INVENTORY_INWARD = "new-inventory-inward-view";
     public static final String TITLE_NEW_INVENTORY_INWARD = "New Inventory Inward";
-
     public static final String PAGE_EXCHANGE_APPROVAL_VIEW = "exchange-approval-management";
     public static final String TITLE_PAGE_EXCHANGE_APPROVAL_VIEW = "Approve/Reject Exchanges";
     public static final String PAGE_SINGLE_ORDER_VIEW = "single-order-view";
@@ -124,13 +118,12 @@ public class AppConstants {
     public static final String TITLE_STORE_FRONT = "Storefront";
     public static final String PAGE_DISPATCH_CARRIER = "dispatch-carrier-management";
     public static final String TITLE_DISPATCH_CARRIER = "Carriers";
-
     public static final String PAGE_NEWSLETTER_SUBSCRIBER = "newsletter-subscribers";
     public static final String TITLE_NEWSLETTER_SUBSCRIBER = "Newsletter Subscribers";
-
     public static final String UNCATEGORIZED_CAT_NAME = "Uncategorized";
     public static final Double MIN_EXCHANGE_AMOUNT_PAYMNET_THRESHOLD = 0d;
     public static final Double SHIPPING_TAX = 0D;
+    public static String COL_SPAN = "colspan";
     public static String GST_API_ENDPOINT = "https://appyflow.in/api/verifyGST?key_secret=PMmO7qyMKDdgaSQShxXSHJvqwcf2&gstNo=";
 
     private AppConstants() {

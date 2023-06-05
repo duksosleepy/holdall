@@ -14,7 +14,7 @@ import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRefundRepository;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.data.service.salesrefund.SalesOrderRefundService;
-import com.xor.holdall.data.service.salesreturn.SalesReturnService;
+import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
 import com.xor.holdall.utils.AppConstants;
@@ -45,12 +45,14 @@ public class AdminSalesOrderRefundEndpoint extends AbstractEntityFilterableCrudE
     private final CustomerPaymentRefundRepository refundRepository;
 
     private final WarehouseTransactionService transactionService;
+    private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
 
     public AdminSalesOrderRefundEndpoint(SalesOrderRefundService service, SalesOrderRepository salesOrderRepository,
                                          InventoryTransactionRepository inventoryTransactionRepository,
                                          ProductService productService, SalesOrderItemRepository salesOrderItemRepository,
                                          CustomerPaymentRefundRepository refundRepository,
-                                         WarehouseTransactionService transactionService) {
+                                         WarehouseTransactionService transactionService,
+                                         LoyaltyPointsTransactionService loyaltyPointsTransactionService) {
         this.service = service;
         this.salesOrderRepository = salesOrderRepository;
         this.inventoryTransactionRepository = inventoryTransactionRepository;
@@ -58,6 +60,7 @@ public class AdminSalesOrderRefundEndpoint extends AbstractEntityFilterableCrudE
         this.salesOrderItemRepository = salesOrderItemRepository;
         this.refundRepository = refundRepository;
         this.transactionService = transactionService;
+        this.loyaltyPointsTransactionService = loyaltyPointsTransactionService;
     }
 
     @Override
@@ -104,6 +107,8 @@ public class AdminSalesOrderRefundEndpoint extends AbstractEntityFilterableCrudE
 
                         var savedRefund = refundRepository.save(refund);
                         transactionService.saveTransactionFor(refund);
+
+                        loyaltyPointsTransactionService.saveTransactionFor(savedRefund);
 
                         associatedRefunds.add(savedRefund);
                         if (StringUtils.equals(refundDetails.getRefundMode(), AppConstants.PAYMENT_METHOD_GATEWAY)) {

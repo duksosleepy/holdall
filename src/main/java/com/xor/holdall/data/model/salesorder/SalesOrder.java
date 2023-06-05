@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.FormattingUtils;
 import com.xor.groundwork.config.AppTimeZoneConfig;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
@@ -183,6 +184,20 @@ public class SalesOrder extends ApprovableEntity {
     @Transient
     @Nonnull
     private SalesOrderPaymentStatus paymentStatus;
+
+
+    //Report related
+    @Transient
+    private String subTotalFormatted;
+
+    @Transient
+    private String totalDiscountFormatted;
+
+    @Transient
+    private String totalTaxFormatted;
+
+    @Transient
+    private String totalAmountFormatted;
 
     public String getOrderNo() {
         return this.orderNo;
@@ -612,7 +627,50 @@ public class SalesOrder extends ApprovableEntity {
         return this.paymentStatus;
     }
 
+    public Double getTotalPaidAmount() {
+        Double totalPaid = 0D;
+        if (CollectionUtils.isNotEmpty(getOrderPayments())) {
+            for (CustomerPaymentApply orderPayment : getOrderPayments()) {
+                totalPaid += orderPayment.getAmountApplied();
+            }
+        }
+
+        return totalPaid;
+    }
+
     public void setPaymentStatus(SalesOrderPaymentStatus paymentStatus) {
         this.paymentStatus = paymentStatus;
+    }
+
+    public String getSubTotalFormatted() {
+        return CommonUtils.formatToCurrency(getOrderSubTotal());
+    }
+
+    public void setSubTotalFormatted(String subTotalFormatted) {
+        this.subTotalFormatted = subTotalFormatted;
+    }
+
+    public String getTotalDiscountFormatted() {
+        return CommonUtils.formatToCurrency(getTotalDiscount());
+    }
+
+    public void setTotalDiscountFormatted(String totalDiscountFormatted) {
+        this.totalDiscountFormatted = totalDiscountFormatted;
+    }
+
+    public String getTotalTaxFormatted() {
+        return CommonUtils.formatToCurrency(getTotalTax());
+    }
+
+    public void setTotalTaxFormatted(String totalTaxFormatted) {
+        this.totalTaxFormatted = totalTaxFormatted;
+    }
+
+    public String getTotalAmountFormatted() {
+        return CommonUtils.formatToCurrency(getTotalAmount());
+    }
+
+    public void setTotalAmountFormatted(String totalAmountFormatted) {
+        this.totalAmountFormatted = totalAmountFormatted;
     }
 }

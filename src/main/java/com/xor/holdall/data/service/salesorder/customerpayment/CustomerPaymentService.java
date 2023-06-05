@@ -9,6 +9,7 @@ import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentApplyRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRefundRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRepository;
+import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -25,15 +26,19 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
 
     private final WarehouseTransactionService transactionService;
 
+    private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
+
     protected CustomerPaymentService(CustomerPaymentRepository repo,
                                      CustomerPaymentApplyRepository customerPaymentApplyRepository,
                                      CustomerPaymentRefundRepository customerPaymentRefundRepository,
-                                     WarehouseTransactionService transactionService) {
+                                     WarehouseTransactionService transactionService,
+                                     LoyaltyPointsTransactionService loyaltyPointsTransactionService) {
         super(repo);
         this._repo = repo;
         this.customerPaymentApplyRepository = customerPaymentApplyRepository;
         this.customerPaymentRefundRepository = customerPaymentRefundRepository;
         this.transactionService = transactionService;
+        this.loyaltyPointsTransactionService = loyaltyPointsTransactionService;
         addBeforeSaveNewCallback(this::beforeSaveNew);
     }
 
@@ -57,6 +62,7 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
 
         var appliedPayment = customerPaymentApplyRepository.save(applyDetails);
         transactionService.saveTransactionFor(appliedPayment);
+        loyaltyPointsTransactionService.saveTransactionFor(appliedPayment);
         return _repo.findById(payment.getId()).orElse(null);
     }
 
@@ -71,6 +77,7 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
         refundDetails.setRefundMode(refundMode);
         refundDetails = customerPaymentRefundRepository.save(refundDetails);
         transactionService.saveTransactionFor(refundDetails);
+        loyaltyPointsTransactionService.saveTransactionFor(refundDetails);
 
         return _repo.findById(payment.getId()).orElse(null);
     }

@@ -3,6 +3,7 @@ package com.xor.holdall.data.service.product;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 
 import java.util.Set;
 
@@ -18,6 +19,8 @@ public class ProductFilters {
     private Set<Brand> brands;
 
     private Set<ProductAttributeItem> attributeItems;
+
+    private Warehouse warehouse;
 
     public String getNameOrSKU() {
         return nameOrSKU;
@@ -65,5 +68,13 @@ public class ProductFilters {
 
     public void setAttributeItems(Set<ProductAttributeItem> attributeItems) {
         this.attributeItems = attributeItems;
+    }
+
+    public Warehouse getWarehouse() {
+        return warehouse;
+    }
+
+    public void setWarehouse(Warehouse warehouse) {
+        this.warehouse = warehouse;
     }
 }

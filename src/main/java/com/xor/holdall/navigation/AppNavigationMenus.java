@@ -7,6 +7,7 @@ import com.xor.holdall.ui.dashboard.StoreFront;
 import com.xor.holdall.ui.master.ProductMasterView;
 import com.xor.holdall.ui.media.MediaGalleryView;
 import com.xor.holdall.ui.views.ApplicationSettingsEditor;
+import com.xor.holdall.ui.views.daybook.DaybookView;
 import com.xor.holdall.ui.views.homepage.HomepageBannerCrud;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestView;
 import com.xor.holdall.ui.views.invoice.InvoicesView;
@@ -23,6 +24,7 @@ import java.util.List;
 public enum AppNavigationMenus {
     STORE_FRONT(StoreFront.class, "Store Front", VaadinIcon.STORAGE),
     DASHBOARD(Dashboard.class, "Dashboard", VaadinIcon.DASHBOARD),
+    DAYBOOK(DaybookView.class, "Daybook", VaadinIcon.NOTEBOOK),
     //    SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppnavigationSubMenus.ORDERS,
 //            AppnavigationSubMenus.EXCHANGE_APPROVAL, AppnavigationSubMenus.CUSTOMERS),
     SALES(InvoicesView.class, "Sales", VaadinIcon.CART_O, AppNavigationSubMenus.SALES_INVOICES,
@@ -44,7 +46,6 @@ public enum AppNavigationMenus {
 
     REPORTS(OrdersReportView.class, "Reports", VaadinIcon.BOOKMARK, AppNavigationSubMenus.SALES_REPORT,
             AppNavigationSubMenus.ORDERS_REPORT,
-            AppNavigationSubMenus.PRODUCT_REPORT,
             AppNavigationSubMenus.CURRENT_STOCK_REPORT),
     SETTINGS(ApplicationSettingsEditor.class, "Settings", VaadinIcon.COGS, AppNavigationSubMenus.APPLICATION_SETTINGS, AppNavigationSubMenus.USER_MANAGEMENT),
     CONTENT_MANAGEMENT(HomepageBannerCrud.class, "Content Management", VaadinIcon.PACKAGE,
