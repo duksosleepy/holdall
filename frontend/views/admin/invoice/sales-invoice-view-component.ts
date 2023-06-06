@@ -17,6 +17,8 @@ import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import SalesInvoice from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoice";
 import SalesInvoiceItem from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoiceItem";
 import {Router} from "@vaadin/router";
+import jsPDF from "jspdf";
+import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 
 @customElement('sales-invoice-view-component')
 export class SalesInvoiceViewComponent extends View {
@@ -224,16 +226,19 @@ export class SalesInvoiceViewComponent extends View {
     }
 
     printInvoice() {
-        if (this.invoice.invoicePath && this.invoice.invoicePath.length > 0) {
-            let url = '/app_uploads/invoices/' + this.invoice.invoicePath.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        } else {
-            // let path = AdminSalesInvoiceEndpoint.generateInvoicePdf(this.invoice.id);
-            // path.then((value) => {
-            //     let url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-            //     window.open(url, '_blank')!.focus();
-            // });
+        if (!this.invoice) {
+            return;
         }
+
+        const doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
+        let height = PdfUtils.calculateInvoiceHeight(this.invoice, doc);
+        const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
+        console.warn(finalDoc.internal.pageSize.width);
+        console.warn(finalDoc.internal.pageSize.height);
+        PdfUtils.setupFonts(finalDoc);
+        PdfUtils.printInvoiceData(this.invoice, finalDoc);
+
+        window.open(finalDoc.output("bloburl"), "_blank");
     }
 
     async loadInvoice() {

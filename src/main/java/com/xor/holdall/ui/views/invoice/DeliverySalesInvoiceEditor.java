@@ -10,10 +10,10 @@ import com.xor.vaadinstarter.MainLayout;
 
 import javax.annotation.security.RolesAllowed;
 
-@Tag("delivery-sales-invoice-editor")
+@Tag("new-sales-invoices")
 @Route(value = "delivery-sales-invoice", layout = MainLayout.class)
 @PageTitle("Delivery Sales Invoice")
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
-@JsModule("./views/admin/invoice/sales-invoice-editor.ts")
+@JsModule("./views/admin/invoice/new-invoices-view.ts")
 public class DeliverySalesInvoiceEditor extends Div {
 }

@@ -128,19 +128,7 @@ export class PostalAddressForm extends AppComponent {
             validate: async (value: string) => {
                 var regex = /^\d+$/;
                 const reg = new RegExp(regex);
-                return value ? reg.test(value) && value.length == 10 : false;
-            },
-            impliesRequired: true,
-        });
-
-        this.binder.addValidator({
-            message: 'Please enter valid mobile no',
-            validate: (value: PostalAddress) => {
-                let pattern = /^[6789]\d{9}$/;
-                if (!value.addressPhoneNo || !value.addressPhoneNo!.match(pattern)) {
-                    return [{property: this.binder.model.addressPhoneNo}];
-                }
-                return [];
+                return value ? reg.test(value) && value.length <= 10 : false;
             },
             impliesRequired: true,
         });
@@ -256,7 +244,7 @@ export class PostalAddressForm extends AppComponent {
                 this.toEditAddress = address;
                 const result = await CustomerEndpoint.updateShippingAddress(this.toEditAddress);
                 if (result) {
-                    AppNotification.showSuccess('Address sucessfully added!');
+                    AppNotification.showSuccess('Address successfully added!');
                     var evt = new Event(PostalAddressForm.ON_SAVE_EVENT, {bubbles: true, cancelable: false});
                     this.dispatchEvent(evt);
                 } else {
@@ -264,7 +252,7 @@ export class PostalAddressForm extends AppComponent {
             } else {
                 const result = await CustomerEndpoint.addNewShippingAddress(address);
                 if (result > 0) {
-                    AppNotification.showSuccess('Address sucessfully added!');
+                    AppNotification.showSuccess('Address successfully added!');
                     var cevent = new CustomEvent(PostalAddressForm.ON_SAVE_EVENT, {
                         bubbles: true,
                         cancelable: false,

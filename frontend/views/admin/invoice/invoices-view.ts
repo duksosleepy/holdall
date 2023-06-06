@@ -22,6 +22,8 @@ import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {MenuBarItem, MenuBarItemSelectedEvent} from "@vaadin/menu-bar";
 import './single-sales-invoice-view';
 import {Router} from "@vaadin/router";
+import jsPDF from "jspdf";
+import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 
 
 @customElement('invoices-view')
@@ -131,18 +133,23 @@ export class InvoicesView extends View {
         this.viewSalesInvoice = false;
     }
 
-    printInvoice(salesInvoice: SalesInvoiceMinimalData) {
-        if (salesInvoice.invoicePath && salesInvoice.invoicePath.length > 0) {
-            var url = '/app_uploads/invoices/' + salesInvoice.invoicePath.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        } else {
-            // var path = AdminSalesInvoiceEndpoint.pullInvoiceForOrder(salesInvoice.id);
-            // path.then((value) => {
-            //     var url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-            //     window.open(url, '_blank')!.focus();
-            // });
+    async printInvoice(salesInvoice: SalesInvoiceMinimalData) {
+        if (!salesInvoice) {
+            return;
         }
+
+        let invoice = await AdminSalesInvoiceEndpoint.get(salesInvoice.id);
+        const doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
+        let height = PdfUtils.calculateInvoiceHeight(invoice, doc);
+        const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
+        console.warn(finalDoc.internal.pageSize.width);
+        console.warn(finalDoc.internal.pageSize.height);
+        PdfUtils.setupFonts(finalDoc);
+        PdfUtils.printInvoiceData(invoice, finalDoc);
+
+        window.open(finalDoc.output("bloburl"), "_blank");
     }
+
 
 
     private totalAmountRenderer: GridColumnBodyLitRenderer<SalesInvoiceMinimalData> = (salesInvoice) => html`
@@ -166,9 +173,9 @@ export class InvoicesView extends View {
         </div>`;
 
     private dateRenderer: GridColumnBodyLitRenderer<SalesInvoiceMinimalData> = (salesInvoice) => {
-        let difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(salesInvoice.invoiceDate!));
+        let difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(salesInvoice.creationDate!));
         if (difference < 1) {
-            let differenceInMinis = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(salesInvoice.invoiceDate!));
+            let differenceInMinis = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(salesInvoice.creationDate!));
             if (differenceInMinis < 0) {
                 return html`<span>Few Seconds ago</span>`;
             } else {
@@ -179,7 +186,7 @@ export class InvoicesView extends View {
                 return html`<span>${difference} hours ago</span>`;
             } else {
                 return html`<span class="whitespace-normal"
-                >${DateFormatter.formatDateFromStr(salesInvoice.invoiceDate!)}</span
+                >${DateFormatter.formatDateFromStr(salesInvoice.creationDate!)}</span
                 >`;
             }
         }

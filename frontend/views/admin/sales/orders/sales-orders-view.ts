@@ -635,7 +635,7 @@ export class SalesOrdersView extends View {
             customerPayment.amount, customerPayment.paymentMethod, customerPayment.paymentId!);
 
         if (result.result) {
-            AppNotification.showSuccess('Details sucessfully updated!');
+            AppNotification.showSuccess('Details successfully updated!');
             this.filterGrid();
             this.refreshCounts();
             this.customerPaymentDialogShow = false;

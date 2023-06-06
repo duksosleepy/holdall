@@ -22,8 +22,8 @@ import java.util.HashSet;
 import java.util.Objects;
 
 @Endpoint
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-        SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR})
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
+        SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Customer, CustomerFilters> {
 
     private final PostalAddressRepository postalAddressRepository;
@@ -41,7 +41,8 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public boolean updateCustomerData(@Nonnull Customer customer) {
         Customer toUpdate = service.findById(customer.getId()).orElse(null);
         Objects.requireNonNull(toUpdate);
@@ -61,7 +62,8 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public boolean updateCustomerBillingAddress(@Nonnull PostalAddress billingAddress, @Nonnull Long customerId) {
         Customer toUpdate = service.findById(customerId).orElse(null);
         Objects.requireNonNull(toUpdate);
@@ -78,7 +80,8 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public boolean addNewShippingAddress(@Nonnull PostalAddress address, Long customerId) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;
@@ -106,7 +109,8 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public boolean updateShippingAddress(@Nonnull PostalAddress shippingAddress, Long customerId) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;
@@ -127,7 +131,8 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
     }
 
     @Nonnull
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR})
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public boolean deleteShippingAddress(@Nonnull PostalAddress shippingAddress, @Nonnull Long customerId) {
         if (!SecurityUtils.isUserLoggedIn()) {
             return false;

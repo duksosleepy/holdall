@@ -11,10 +11,7 @@ import org.springframework.data.domain.Sort;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
+import javax.persistence.*;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -66,6 +63,9 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
     @ManyToOne
     @JoinColumn(name = "ward_id")
     private PostalWard ward;
+
+    @Transient
+    private String addressAsString = "";
 
     public PostalAddress() {
     }
@@ -221,5 +221,13 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
         }
 
         return 1;
+    }
+
+    public String getAddressAsString() {
+        return toString();
+    }
+
+    public void setAddressAsString(String addressAsString) {
+        this.addressAsString = addressAsString;
     }
 }

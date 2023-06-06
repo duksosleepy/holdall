@@ -602,7 +602,7 @@ export class AdminNewExchangeOrderView extends View {
         if (result.result) {
             localAdminExchangeCart.resetCart();
             this.processingOrder = false;
-            AppNotification.showSuccess('Order sucessfully created, order no is ' + result.resultData.orderNo);
+            AppNotification.showSuccess('Order successfully created, order no is ' + result.resultData.orderNo);
             Router.go('/secured/single-order-view/' + result.resultData.id);
         } else {
             this.addressId = -1;

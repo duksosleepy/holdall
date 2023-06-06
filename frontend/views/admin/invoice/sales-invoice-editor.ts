@@ -38,7 +38,6 @@ import SOShippingDetails from "Frontend/generated/com/xor/holdall/data/model/sal
 import SOShippingDetailsModel from "Frontend/generated/com/xor/holdall/data/model/salesorder/SOShippingDetailsModel";
 import DispatchCarrier from "Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier";
 import {NumberField} from "@vaadin/number-field";
-import {Router} from "@vaadin/router";
 import CustomerPayment from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/CustomerPayment";
 import CustomerPaymentModel
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/CustomerPaymentModel";
@@ -190,8 +189,8 @@ export class SalesInvoiceEditor extends View {
         let onlineSelected = this.paymentMethod && this.paymentMethod.toLowerCase() === "online";
 
         return html`
-            <div class="flex flex-col flex-1 rounded-m gap-s">
-                <div class="p-l flex flex-col rounded-m bg-base p-l shadow-s overflow-scroll">
+            <div class="flex flex-col flex-1 rounded-m gap-s border rounded-s border-contrast-30">
+                <div class="p-s flex flex-col rounded-m p-l overflow-scroll border-b border-contrast-30">
                     <vaadin-combo-box
                             id="product-combo"
                             class="w-full"
@@ -215,7 +214,7 @@ export class SalesInvoiceEditor extends View {
                         <vaadin-icon slot="prefix" icon="vaadin:search"></vaadin-icon>
                     </vaadin-combo-box>
                 </div>
-                <div class="flex flex-1 order-items bg-base shadow-s overflow-scroll">
+                <div class="flex flex-1 order-items overflow-scroll">
                     ${this.orderCart && this.orderCart.length > 0 ?
                             html`
                                 <ul class="list-none flex-1 m-0 p-0">
@@ -312,53 +311,9 @@ export class SalesInvoiceEditor extends View {
                                 </div>
                             `}
                 </div>
-                <div class="payment-information flex flex-col rounded-m bg-base p-l py-m shadow-s overflow-scroll">
-                    <div class="flex gap-m">
-                        <div class="flex-1 flex flex-col pr-xl">
-                            <vaadin-combo-box
-                                    class="w-full"
-                                    placeholder="Select Payment Method"
-                                    clear-button-visible
-                                    .items="${CommonUIUtils.getAvailablePaymentMethods()}"
-                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
-                                        this.paymentMethod = evt.detail.value;
-                                    }}"
-                                    ${field(this.paymentDetailsBinder.model.paymentMethod)}
-                            "></vaadin-combo-box>
-                            <vaadin-number-field class="${onlineSelected ? '' : 'hidden'} w-full"
-                                                 ${field(this.paymentDetailsBinder.model.paymentId)}
-                                                 placeholder="Transaction ID"></vaadin-number-field>
-                            <vaadin-number-field class="${cashSelected ? '' : 'hidden'}  w-full"
-                                                 .autoselect="${'ON'}"
-                                                 .min="${this.orderTotal}"
-                                                 @value-changed="${(evt: CustomEvent) => {
-                                                     this.amountPaid = evt.detail.value;
-                                                 }}"
-                                                 ${field(this.paymentDetailsBinder.model.cashPaidByCustomer)}
-                                                 placeholder="Amount Paid">
-                                <div slot="prefix">Amount Paid:</div>
-                                <div slot="suffix">₫</div>
-                            </vaadin-number-field>
-                            <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
-                                Return to customer: ${CommonUIUtils.formatToCurrency(returnToCustomer, 2, "standard")}
-                            </span>
-                        </div>
-                        <div class="order-summary flex flex-col justify-end items-end">
-                            <span class="text-m">Sub Total: ${CommonUIUtils.formatToCurrency(subTotal, 2, "standard")}</span>
-                            <span class="text-m">Total Tax: ${CommonUIUtils.formatToCurrency(totalTax, 2, "standard")}</span>
-                            <span class="text-m">Total Discount: ${CommonUIUtils.formatToCurrency(discount, 2, "standard")}</span>
-                            <span class="text-m">Shipping: ${CommonUIUtils.formatToCurrency(shipping, 2, "standard")}</span>
-                            <span class="text-m">Total: ${CommonUIUtils.formatToCurrency(this.orderTotal, 2, "standard")}</span>
-                        </div>
-                    </div>
-                    <vaadin-button theme="primary" @click="${() => this.placeOrder()}">
-                        <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                        Place Order
-                    </vaadin-button>
-                </div>
             </div>
-            <div class="flex flex-col w-40 gap-s">
-                <div class="customer-information flex flex-col rounded-m bg-base p-l shadow-s overflow-scroll">
+            <div class="flex flex-col w-40 gap-s border rounded-s border-contrast-30">
+                <div class="customer-information flex flex-col rounded-m p-l overflow-scroll">
                     <vaadin-combo-box
                             id="customer-combo"
                             item-label-path="fullName"
@@ -375,97 +330,22 @@ export class SalesInvoiceEditor extends View {
                     </vaadin-combo-box>
 
                     <div class="${this.selectedCustomer ? '' : 'hidden'}">
-                        <div class="shipping-details">
+                        <div class="shipping-details flex flex-col">
                             <h5 class="mt-m">SHIP TO</h5>
-                            <div class="shipping-details-data border-b border-contrast-10 pb-m mb-m flex">
-                                <vaadin-radio-group
-                                        theme="address-card-group"
-                                        class="relative mb-m flex-1"
-                                        @value-changed=${(evt: CustomEvent) => (this.addressId = evt.detail.value)}
-                                >
-                                    ${this.selectedCustomer?.shippingAddresses && this.selectedCustomer?.shippingAddresses.length > 0
-                                            ? html`${this.selectedCustomer?.shippingAddresses.map((shippingAddr, index) => {
-                                                let selectAddress = false;
-                                                if (this.selectedShippingAddressId > 0) {
-                                                    selectAddress = shippingAddr?.id == this.selectedShippingAddressId;
-                                                } else if (index == 0) {
-                                                    selectAddress = true;
-                                                }
-                                                if (selectAddress) {
-                                                    return html`
-                                                        <vaadin-radio-button theme="address-card"
-                                                                             value="${shippingAddr?.id!}"
-                                                                             checked>
-                                                            <div
-                                                                    slot="label"
-                                                                    class="address-card-container admin-new-order-address-card-container-checkout flex flex-col border border-contrast-20 mr-s p-s"
-                                                            >
-                                                                <div class="address-details h-full">
-                                                                    <div>
-                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
-                                                                    </div>
-                                                                </div>
-                                                                <div class="flex gap-s buttons-container z-index-3 justify-end">
-                                                                    <vaadin-button
-                                                                            theme="tertiary small"
-                                                                            @click="${() => this.editShippingAddress(shippingAddr!)}"
-                                                                    >Edit
-                                                                    </vaadin-button
-                                                                    >
-                                                                    <vaadin-button
-                                                                            theme="error tertiary small"
-                                                                            @click="${() => this.deleteShippingAddress(shippingAddr!)}"
-                                                                    >Delete
-                                                                    </vaadin-button
-                                                                    >
-                                                                </div>
-                                                            </div>
-                                                        </vaadin-radio-button>
-                                                    `;
-                                                } else {
-                                                    return html`
-                                                        <vaadin-radio-button theme="address-card"
-                                                                             value="${shippingAddr?.id!}">
-                                                            <div
-                                                                    slot="label"
-                                                                    class="address-card-container admin-new-order-address-card-container-checkout flex flex-col border border-contrast-20 mr-s p-s"
-                                                            >
-                                                                <div class="address-details h-full">
-                                                                    <div>
-                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
-                                                                    </div>
-                                                                </div>
-                                                                <div class="flex gap-s buttons-container z-index-3 justify-end">
-                                                                    <vaadin-button
-                                                                            theme="tertiary small"
-                                                                            @click="${() => this.editShippingAddress(shippingAddr!)}"
-                                                                    >Edit
-                                                                    </vaadin-button
-                                                                    >
-                                                                    <vaadin-button
-                                                                            theme="error tertiary small"
-                                                                            @click="${() => this.deleteShippingAddress(shippingAddr!)}"
-                                                                    >Delete
-                                                                    </vaadin-button
-                                                                    >
-                                                                </div>
-                                                            </div>
-                                                        </vaadin-radio-button>
-                                                    `;
-                                                }
-                                            })}`
-                                            : html`
-                                                <div class="p-m bg-error-10 text-l text-error">Please add
-                                                    shipping address
-                                                </div>`}
-                                </vaadin-radio-group>
-                            </div>
+                            <vaadin-combo-box .items="${this.selectedCustomer?.shippingAddresses}"
+                                              item-label-path="addressAsString"
+                                              ${comboBoxRenderer(this.addressRenderer, [])}
+                                              @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalAddress>) => {
+                                                  console.warn(evt.detail.value);
+                                                  this.addressId = evt.detail.value?.id!
+                                              }}"
+                                              .selectedItem="${(this.selectedCustomer && this.selectedCustomer.shippingAddresses && this.selectedCustomer.shippingAddresses.length > 0) ? this.selectedCustomer!.shippingAddresses[0] : undefined}">
+                            </vaadin-combo-box>
                             <vaadin-button theme="primary"
                                            @click="${() => (this.showShippingAddressDialog = true)}"
                             >
                                 <vaadin-icon class="mb-xs mr-s" icon="lumo:plus"></vaadin-icon>
-                                Create new shipping
-                                address
+                                Create new shipping address
                             </vaadin-button
                             >
                         </div>
@@ -515,7 +395,7 @@ export class SalesInvoiceEditor extends View {
                         </vaadin-details>
                     </div>
                 </div>
-                <div class="dispatch-information flex flex-col rounded-m bg-base p-l py-m shadow-s overflow-scroll">
+                <div class="dispatch-information flex flex-col rounded-m p-l py-m overflow-scroll">
                     <h5>Dispatch Information</h5>
                     <vaadin-combo-box
                             class="w-full"
@@ -540,6 +420,50 @@ export class SalesInvoiceEditor extends View {
                                        ${field(this.shippingDetailsBinder.model.notes)}></vaadin-text-field>
 
                 </div>
+                <div class="payment-information flex flex-col rounded-m p-l py-m overflow-scroll">
+                    <div class="flex flex-col gap-m">
+                        <div class="order-summary flex flex-col">
+                            <span class="text-m">Sub Total: ${CommonUIUtils.formatToCurrency(subTotal, 2, "standard")}</span>
+                            <span class="text-m">Total Tax: ${CommonUIUtils.formatToCurrency(totalTax, 2, "standard")}</span>
+                            <span class="text-m">Total Discount: ${CommonUIUtils.formatToCurrency(discount, 2, "standard")}</span>
+                            <span class="text-m">Shipping: ${CommonUIUtils.formatToCurrency(shipping, 2, "standard")}</span>
+                            <span class="text-m">Total: ${CommonUIUtils.formatToCurrency(this.orderTotal, 2, "standard")}</span>
+                        </div>
+                        <div class="flex-1 flex flex-col pr-xl">
+                            <vaadin-combo-box
+                                    class="w-full"
+                                    placeholder="Select Payment Method"
+                                    clear-button-visible
+                                    .items="${CommonUIUtils.getAvailablePaymentMethods()}"
+                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
+                                        this.paymentMethod = evt.detail.value;
+                                    }}"
+                                    ${field(this.paymentDetailsBinder.model.paymentMethod)}
+                            "></vaadin-combo-box>
+                            <vaadin-number-field class="${onlineSelected ? '' : 'hidden'} w-full"
+                                                 ${field(this.paymentDetailsBinder.model.paymentId)}
+                                                 placeholder="Transaction ID"></vaadin-number-field>
+                            <vaadin-number-field class="${cashSelected ? '' : 'hidden'}  w-full"
+                                                 .autoselect="${'ON'}"
+                                                 .min="${this.orderTotal}"
+                                                 @value-changed="${(evt: CustomEvent) => {
+                                                     this.amountPaid = evt.detail.value;
+                                                 }}"
+                                                 ${field(this.paymentDetailsBinder.model.cashPaidByCustomer)}
+                                                 placeholder="Amount Paid">
+                                <div slot="prefix">Amount Paid:</div>
+                                <div slot="suffix">₫</div>
+                            </vaadin-number-field>
+                            <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
+                                Return to customer: ${CommonUIUtils.formatToCurrency(returnToCustomer, 2, "standard")}
+                            </span>
+                        </div>
+                    </div>
+                    <vaadin-button theme="primary" @click="${() => this.placeOrder()}">
+                        <vaadin-icon icon="vaadin:plus"></vaadin-icon>
+                        Place Order
+                    </vaadin-button>
+                </div>
             </div>
 
             <vaadin-dialog
@@ -559,6 +483,12 @@ export class SalesInvoiceEditor extends View {
             ></vaadin-dialog>
         `;
     }
+
+    private addressRenderer: ComboBoxLitRenderer<PostalAddress> = (address) => html`
+        <div style="display: flex;">
+            ${CommonUIUtils.parsePostalAddressInStringHTML(address!)}
+        </div>
+    `;
 
     shippingDialogRenderer = () => {
         if (!this.currentEditShippingAddress) {
@@ -826,6 +756,9 @@ export class SalesInvoiceEditor extends View {
             this.shippingDetailsBinder.clear();
             this.paymentDetailsBinder.clear();
             this.updateLayoutC();
+
+            this.dispatchEvent(new Event(CommonUIUtils.ON_SAVED_EVENT,
+                {bubbles: true, cancelable: false}));
 
             // Router.go("/secured/single-order-view/" + result.resultData.id);
         } else {

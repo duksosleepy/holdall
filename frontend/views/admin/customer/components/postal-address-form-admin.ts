@@ -131,19 +131,7 @@ export class PostalAddressFormAdmin extends AppComponent {
             validate: async (value: string) => {
                 var regex = /^\d+$/;
                 const reg = new RegExp(regex);
-                return value ? reg.test(value) && value.length == 10 : false;
-            },
-            impliesRequired: true,
-        });
-
-        this.binder.addValidator({
-            message: 'Please enter valid mobile no',
-            validate: (value: PostalAddress) => {
-                let pattern = /^[6789]\d{9}$/;
-                if (!value.addressPhoneNo || !value.addressPhoneNo!.match(pattern)) {
-                    return [{property: this.binder.model.addressPhoneNo}];
-                }
-                return [];
+                return value ? reg.test(value) && value.length <= 10 : false;
             },
             impliesRequired: true,
         });
@@ -177,7 +165,6 @@ export class PostalAddressFormAdmin extends AppComponent {
                         <vaadin-number-field
                                 class="w-full"
                                 label="Mobile"
-                                max="12"
                                 ${field(this.binder.model.addressPhoneNo)}
                                 helper-text="Please type your 10 digit mobile no here."
                         >
@@ -262,7 +249,7 @@ export class PostalAddressFormAdmin extends AppComponent {
                 this.toEditAddress = address;
                 const result = await AdminCustomerEndpoint.updateShippingAddress(this.toEditAddress, this.customerId);
                 if (result) {
-                    AppNotification.showSuccess('Address sucessfully added!');
+                    AppNotification.showSuccess('Address successfully added!');
                     var evt = new Event(PostalAddressFormAdmin.ON_SAVE_EVENT, {bubbles: true, cancelable: false});
                     this.dispatchEvent(evt);
                 } else {
@@ -270,7 +257,7 @@ export class PostalAddressFormAdmin extends AppComponent {
             } else {
                 const result = await AdminCustomerEndpoint.addNewShippingAddress(address, this.customerId);
                 if (result) {
-                    AppNotification.showSuccess('Address sucessfully added!');
+                    AppNotification.showSuccess('Address successfully added!');
                     var evt = new Event(PostalAddressFormAdmin.ON_SAVE_EVENT, {bubbles: true, cancelable: false});
                     this.dispatchEvent(evt);
                 } else {
@@ -278,7 +265,9 @@ export class PostalAddressFormAdmin extends AppComponent {
             }
         } catch (e) {
             this.dispatchEvent(new Event(PostalAddressFormAdmin.ON_ERROR_EVENT, {bubbles: true, cancelable: false}));
+            console.warn(e);
             AppNotification.showError('Please correct errors.');
+            return;
         }
 
         this.savingAddress = false;

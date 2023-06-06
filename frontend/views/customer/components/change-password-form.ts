@@ -155,7 +155,7 @@ export class ChangePasswordForm extends AppComponent {
 
       const result = await CustomerEndpoint.updatePassword(this.oldPassword, this.newPassword);
       if (result) {
-        AppNotification.showSuccess('Password sucessfully added!');
+        AppNotification.showSuccess('Password successfully added!');
         this.dispatchEvent(new Event(ChangePasswordForm.ON_SAVE_EVENT, { bubbles: true, cancelable: false }));
       }
     } catch (e) {

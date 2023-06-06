@@ -47,6 +47,7 @@ export class DaybookView extends View {
                 {text: 'Invoice'},
             ],
         },
+        {text: 'Print'},
     ];
 
     @query("#opening-bal-field")
@@ -220,6 +221,8 @@ export class DaybookView extends View {
             Router.go("/secured/delivery-sales-invoice");
         } else if (e.detail.value.text === "Transaction") {
             this.newTransactionOpened = true;
+        } else if (e.detail.value.text === "Print") {
+            this.printTransactionsForToday();
         }
     }
 
@@ -316,5 +319,9 @@ export class DaybookView extends View {
     private closeNewTransactionEditor() {
         this.binder.clear();
         this.newTransactionOpened = false;
+    }
+
+    private printTransactionsForToday() {
+
     }
 }

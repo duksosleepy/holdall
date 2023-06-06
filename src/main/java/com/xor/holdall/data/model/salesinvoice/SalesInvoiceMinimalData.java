@@ -4,6 +4,7 @@ import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Nonnull;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class SalesInvoiceMinimalData {
@@ -12,6 +13,9 @@ public class SalesInvoiceMinimalData {
 
     @Nonnull
     private LocalDate invoiceDate;
+
+    @Nonnull
+    private LocalDateTime creationDate;
 
     @Nonnull
     private String invoiceNo;
@@ -40,6 +44,7 @@ public class SalesInvoiceMinimalData {
     public SalesInvoiceMinimalData(SalesInvoice invoice) {
         this.id = invoice.getId();
         this.invoiceDate = invoice.getInvoiceDate();
+        this.creationDate = invoice.getCreationDate();
         this.invoiceNo = invoice.getInvoiceNo();
         this.orderNo = (Objects.nonNull(invoice.getSalesOrder()) ? invoice.getSalesOrder().getOrderNo() : "-");
         this.customerName = invoice.getCustomer().getFullName();
@@ -63,6 +68,14 @@ public class SalesInvoiceMinimalData {
 
     public void setInvoiceDate(LocalDate invoiceDate) {
         this.invoiceDate = invoiceDate;
+    }
+
+    public LocalDateTime getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(LocalDateTime creationDate) {
+        this.creationDate = creationDate;
     }
 
     public String getInvoiceNo() {
