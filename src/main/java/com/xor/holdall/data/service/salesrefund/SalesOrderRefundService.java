@@ -14,7 +14,7 @@ import com.xor.holdall.data.repository.salesrefund.SalesRefundRepository;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -80,7 +80,7 @@ public class SalesOrderRefundService extends AbstractEntityFilterableCrudService
 
                 transaction.setTransactionType(transactionType);
                 transaction.setReferenceId(salesOrderRefund.getId());
-                transaction.setCreationDate(LocalDate.now());
+                transaction.setCreationDate(LocalDateTime.now());
 
                 transactionRepository.save(transaction);
             });

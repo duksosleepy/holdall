@@ -5,6 +5,7 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import org.springframework.data.domain.Sort;
 
 import javax.annotation.Nonnull;
@@ -28,8 +29,8 @@ public class WarehouseTransaction extends AbstractEntity {
     private WarehouseTransactionType transactionType;
 
     @NotNull
-    @Enumerated(EnumType.STRING)
-    private WarehouseTransactionMode transactionMode;
+    @ManyToOne
+    private PaymentMethod transactionMode;
 
     @Nullable
     @ManyToOne
@@ -70,11 +71,11 @@ public class WarehouseTransaction extends AbstractEntity {
         this.transactionType = transactionType;
     }
 
-    public WarehouseTransactionMode getTransactionMode() {
+    public PaymentMethod getTransactionMode() {
         return transactionMode;
     }
 
-    public void setTransactionMode(WarehouseTransactionMode transactionMode) {
+    public void setTransactionMode(PaymentMethod transactionMode) {
         this.transactionMode = transactionMode;
     }
 

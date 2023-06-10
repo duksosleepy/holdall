@@ -248,7 +248,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
                 transaction.setWarehouse(loadedOrder.getWarehouse());
                 transaction.setTransactionType(InventoryTransactionType.INVENTORY_COMMITTED);
                 transaction.setReferenceId(item.getId());
-                transaction.setCreationDate(LocalDate.now());
+                transaction.setCreationDate(LocalDateTime.now());
 
                 inventoryTransactionRepository.save(transaction);
             });

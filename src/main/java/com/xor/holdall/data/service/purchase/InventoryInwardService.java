@@ -17,7 +17,6 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -52,7 +51,7 @@ public class InventoryInwardService extends AbstractEntityFilterableCrudService<
         if (Objects.isNull(inward.getWarehouse())) {
             var warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
             Objects.requireNonNull(warehouse);
-            
+
             inward.setWarehouse(warehouse);
         }
 
@@ -75,7 +74,7 @@ public class InventoryInwardService extends AbstractEntityFilterableCrudService<
             transaction.setQuantity(item.getQuantity());
             transaction.setReferenceId(item.getId());
             transaction.setWarehouse(inward.getWarehouse());
-            transaction.setCreationDate(LocalDate.now());
+            transaction.setCreationDate(LocalDateTime.now());
 
             transactionRepository.save(transaction);
         });

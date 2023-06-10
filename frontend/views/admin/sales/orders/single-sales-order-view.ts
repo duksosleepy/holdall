@@ -43,7 +43,6 @@ import '../salesreturn/sales-return-editor';
 import '../salesreturn/sales-return-view-component';
 import '../salesrefund/sales-refund-editor';
 import '../salesrefund/sales-refund-view-component';
-import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
 import SalesOrderShippingStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderShippingStatus";
 import SalesReturn from "Frontend/generated/com/xor/holdall/data/model/salesreturn/SalesReturn";
@@ -137,7 +136,7 @@ export class SingleSalesOrderView extends View {
             this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID) {
             items.push({text: SingleSalesOrderView.ADD_ORDER_PAYMENT});
 
-            if (this.order.paymentInfo.paymentMethod === PaymentMethod.ONLINE) {
+            if (this.order.paymentInfo.paymentMethod.paymentMethod.toLowerCase() === "Online") {
                 items.push({
                     text: 'Payment Link',
                     children: [

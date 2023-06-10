@@ -12,11 +12,10 @@ import com.xor.holdall.data.repository.inventory.InventoryRequestItemRepository;
 import com.xor.holdall.data.repository.inventory.InventoryRequestShipmentRepository;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseUserRepository;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -78,7 +77,7 @@ public class InventoryRequestShipmentService extends AbstractEntityFilterableCru
                     transaction.setWarehouse(inventoryRequestShipment.getFromWarehouse());
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_OUTWARD_TRANSFER);
                     transaction.setReferenceId(requestShipmentItem.getId());
-                    transaction.setCreationDate(LocalDate.now());
+                    transaction.setCreationDate(LocalDateTime.now());
                 } else {
                     transaction.setQuantity(requestShipmentItem.getQuantity());
                 }

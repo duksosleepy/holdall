@@ -17,17 +17,19 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.StreamResource;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.FormattingUtils;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.model.warehouse.WarehouseTransaction;
-import com.xor.holdall.data.model.warehouse.WarehouseTransactionMode;
 import com.xor.holdall.data.model.warehouse.WarehouseTransactionType;
+import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionFilters;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Bottom;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
@@ -53,9 +55,11 @@ import java.util.Objects;
 public class WarehouseTransactionsReport extends Div {
 
     private final WarehouseTransactionService warehouseTransactionService;
+
+    private final PaymentMethodRepository paymentMethodRepository;
     private final ComboBox<Warehouse> warehouseComboBox = new ComboBox<>();
     private final ComboBox<WarehouseTransactionType> transactionTypeComboBox = new ComboBox<>();
-    private final ComboBox<WarehouseTransactionMode> transactionModeComboBox = new ComboBox<>();
+    private final ComboBox<PaymentMethod> transactionModeComboBox = new ComboBox<>();
     SerializableSupplier<List<? extends WarehouseTransaction>> itemsSupplier;
     private DatePicker startDateField;
     private DatePicker endDateField;
@@ -63,9 +67,9 @@ public class WarehouseTransactionsReport extends Div {
     private PrintPreviewReport<WarehouseTransaction> report;
     private PdfViewer reportPdfViewer;
 
-    public WarehouseTransactionsReport(WarehouseTransactionService warehouseTransactionService, WarehouseRepository warehouseRepository) {
+    public WarehouseTransactionsReport(WarehouseTransactionService warehouseTransactionService, PaymentMethodRepository paymentMethodRepository, WarehouseRepository warehouseRepository) {
         this.warehouseTransactionService = warehouseTransactionService;
-
+        this.paymentMethodRepository = paymentMethodRepository;
         setupLayout(warehouseRepository);
     }
 
@@ -86,9 +90,9 @@ public class WarehouseTransactionsReport extends Div {
         transactionTypeComboBox.addValueChangeListener(event -> search());
         transactionTypeComboBox.setClearButtonVisible(true);
 
-        transactionModeComboBox.setItems(WarehouseTransactionMode.values());
+        transactionModeComboBox.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(paymentMethodRepository));
         transactionModeComboBox.setPlaceholder("Select transaction mode filter");
-        transactionModeComboBox.setItemLabelGenerator(type -> CommonUtils.upperCaseUnderscoreToHumanFriendly(type.name()));
+        transactionModeComboBox.setItemLabelGenerator(PaymentMethod::getPaymentMethod);
         transactionModeComboBox.addValueChangeListener(event -> search());
         transactionModeComboBox.setClearButtonVisible(true);
 
@@ -152,7 +156,7 @@ public class WarehouseTransactionsReport extends Div {
         Double balance = totalIncome - totalExpense;
 
         AbstractColumn transactionModeColumn = ColumnBuilder.getNew()
-                .setColumnProperty("transactionMode", WarehouseTransactionMode.class)
+                .setColumnProperty("transactionMode.paymentMethod", String.class)
                 .setTitle("Mode")
                 .build();
         AbstractColumn creditColumn;

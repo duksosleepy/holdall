@@ -33,7 +33,6 @@ import ProductCategory from "Frontend/generated/com/xor/holdall/data/model/produ
 import Brand from "Frontend/generated/com/xor/holdall/data/model/product/masters/Brand";
 import ProductUnit from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductUnit";
 import TaxClass from "Frontend/generated/com/xor/holdall/data/model/product/masters/TaxClass";
-import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettings";
 import ProductDescription from "Frontend/generated/com/xor/holdall/data/model/product/ProductDescription";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import ProductAttribute from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttribute";
@@ -50,7 +49,6 @@ import ProductQuestion from "Frontend/generated/com/xor/holdall/data/model/produ
 import '@vaadin/grid';
 import {columnBodyRenderer, GridColumnBodyLitRenderer} from "@vaadin/grid/lit.js";
 import ProductQuestionModel from "Frontend/generated/com/xor/holdall/data/model/product/ProductQuestionModel";
-import ProductMinimalData from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductMinimalData";
 import {
     ComboBoxDataProviderCallback,
     ComboBoxDataProviderParams
@@ -61,6 +59,7 @@ import ProductGroupMinimalData
     from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
 import {comboBoxRenderer} from "@vaadin/combo-box/lit.js";
 import {ComboBoxLitRenderer} from "@vaadin/combo-box/lit";
+import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettings";
 
 @customElement('product-editor')
 export class ProductEditor extends View {
@@ -168,14 +167,14 @@ export class ProductEditor extends View {
     private productMinDataRenderer: ComboBoxLitRenderer<ProductGroupMinimalData> = (product) => html`
         <div style="display: flex;">
             ${product.featuredImage && product.featuredImage.mediaPath!.length > 0
-        ? html`<img class="h-m mr-s rounded-l"
+                    ? html`<img class="h-m mr-s rounded-l"
                                 src="${'app_uploads/media/' + product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
                                 alt="${product.name}"
                     />`
-        : html`<img class="h-m mr-s rounded-l"
+                    : html`<img class="h-m mr-s rounded-l"
                                 src="/images/no-image.png" alt="${product.name}"/>`}
             <div>
-                ${product.name} 
+                ${product.name}
             </div>
         </div>
     `;
@@ -546,7 +545,7 @@ export class ProductEditor extends View {
                     ${this.editProductId < 0 ? html`
                         <vaadin-button theme="primary" @click="${() => this.saveProduct(true)}">Save &amp; Add New
                         </vaadin-button>` : ''}
-                    
+
                     <vaadin-button theme="error" @click="${() => Router.go("/secured/product-management")}">Cancel
                     </vaadin-button>
                 </div>

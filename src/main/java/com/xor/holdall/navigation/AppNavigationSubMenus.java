@@ -1,8 +1,8 @@
 package com.xor.holdall.navigation;
 
 import com.vaadin.flow.component.Component;
-import com.xor.holdall.ui.dashboard.SalesReportView;
-import com.xor.holdall.ui.views.ApplicationSettingsEditor;
+import com.xor.holdall.ui.views.reports.*;
+import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.blog.BlogDataCrud;
 import com.xor.holdall.ui.views.carrier.DispatchCarrierCrud;
 import com.xor.holdall.ui.views.contact.NewsletterSubscriberCrud;
@@ -24,12 +24,9 @@ import com.xor.holdall.ui.views.product.variableproduct.NewVariableProductView;
 import com.xor.holdall.ui.views.productreviews.ProductReviewsView;
 import com.xor.holdall.ui.views.purchase.NewInventoryInwardView;
 import com.xor.holdall.ui.views.purchase.VendorCrud;
-import com.xor.holdall.ui.views.reports.CustomerReport;
-import com.xor.holdall.ui.views.reports.OrdersReportView;
-import com.xor.holdall.ui.views.reports.CurrentStockReportView;
-import com.xor.holdall.ui.views.reports.WarehouseTransactionsReport;
 import com.xor.holdall.ui.views.salesrefund.SalesRefundReasonCrud;
 import com.xor.holdall.ui.views.salesreturn.SalesReturnReasonCrud;
+import com.xor.holdall.ui.views.settings.PaymentMethodCrudView;
 import com.xor.holdall.ui.views.user.AppUserManagementView;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
 import com.xor.holdall.ui.views.warehouse.WarehouseUserManagementView;
@@ -42,6 +39,7 @@ public enum AppNavigationSubMenus {
     CUSTOMERS(CustomerView.class, "Customers"),
     ALL_PRODUCTS(ProductView.class, "All Products"),
     APPLICATION_SETTINGS(ApplicationSettingsEditor.class, "Global Settings"),
+    PAYMENT_METHODS(PaymentMethodCrudView.class, "Payment Methods"),
     USER_MANAGEMENT(AppUserManagementView.class, "User Management"),
     HOME_PAGE_BANNER(HomepageBannerCrud.class, "Banner"),
     HOME_PAGE_POPUP(HomepagePopupCrud.class, "Popup"),
@@ -75,7 +73,8 @@ public enum AppNavigationSubMenus {
     SALES_REPORT(WarehouseTransactionsReport.class, "Transactions"),
     ORDERS_REPORT(OrdersReportView.class, "Order Report"),
     CUSTOMER_REPORT(CustomerReport.class, "Customer Report"),
-    CURRENT_STOCK_REPORT(CurrentStockReportView.class, "Current Stock Report");
+    CURRENT_STOCK_REPORT(CurrentStockReportView.class, "Current Stock Report"),
+    STOCK_REPORT(StockReportView.class, "Stock Report");
 
     private final String title;
     private final Class<? extends Component> viewClass;

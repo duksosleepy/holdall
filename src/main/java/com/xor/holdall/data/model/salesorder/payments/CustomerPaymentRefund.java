@@ -5,7 +5,9 @@ import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.persistence.Entity;
 import javax.persistence.JoinColumn;
@@ -30,7 +32,9 @@ public class CustomerPaymentRefund extends AuditableEntity {
 
     private Double refundAmount;
 
-    private String refundMode;
+    @Nonnull
+    @ManyToOne
+    private PaymentMethod refundMode;
 
     private String referenceNo;
 
@@ -74,11 +78,11 @@ public class CustomerPaymentRefund extends AuditableEntity {
         this.refundAmount = refundAmount;
     }
 
-    public String getRefundMode() {
+    public PaymentMethod getRefundMode() {
         return this.refundMode;
     }
 
-    public void setRefundMode(String refundMode) {
+    public void setRefundMode(PaymentMethod refundMode) {
         this.refundMode = refundMode;
     }
 

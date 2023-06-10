@@ -58,8 +58,14 @@ export class PdfUtils {
         pageHeight += doc.getTextDimensions(dateTime).h + this.GAP_Y;
         pageHeight += doc.getTextDimensions(invoice.customer?.fullName!).h + this.GAP_Y;
 
-        pageHeight += invoice.items?.length! * 16;
-        pageHeight += 60;
+        let tableHeight = 0;
+        invoice.items!.forEach(item => {
+            let lines = item?.product.name.length! / 26;
+            tableHeight += lines * 16;
+        });
+
+        pageHeight += tableHeight;
+        // pageHeight += 60;
 
         return pageHeight;
     }
@@ -97,9 +103,11 @@ export class PdfUtils {
         let dateTime = DateFormatter.formatDateFromStr(invoice.creationDate!) + ' @ ' + DateFormatter.formatTimeFromStr(invoice.creationDate!);
         y += this.GAP_Y;
         y += this.GAP_Y;
-        this.printTextToPDF(doc, dateTime, y, 10);
+        this.printTextToPDF(doc, "Invoice No:" + invoice.invoiceNo!, y, 12, "bold");
         y += this.GAP_Y;
-        this.printTextToPDF(doc, invoice.customer?.fullName!, y, 10);
+        this.printTextToPDF(doc, dateTime, y, 12, "bold");
+        y += this.GAP_Y;
+        this.printTextToPDF(doc, (invoice.customer ? CommonUIUtils.getStringSafeNA(invoice.customer.fullName) : "NA"), y, 10, "bold");
 
         let body: RowInput[] = [];
         invoice.items?.map(invoiceItem => {
@@ -122,8 +130,10 @@ export class PdfUtils {
             body: body,
             theme: "plain",
             startY: y,
-            styles: {overflow: 'linebreak', cellWidth: 'wrap', font: this.FONT_NAME},
-            columnStyles: {text: {cellWidth: 'auto'}},
+            styles: {overflow: 'linebreak', cellWidth: 'wrap', font: this.FONT_NAME, fontStyle: "bold"},
+            columnStyles: {
+                0: { cellWidth: 150 }
+            },
             willDrawCell: function (data) {
                 // add borders around the head cells
                 if (data.row.section === "head") {
@@ -150,7 +160,6 @@ export class PdfUtils {
             },
         });
 
-        console.warn("Brfore >> " + y);
         y += this.GAP_Y;
         doc.setDrawColor(0, 0, 0); // set the border color
         doc.setLineWidth(0.5); // set the border with
@@ -160,8 +169,10 @@ export class PdfUtils {
         this.printTextToPDFRight(doc, ("Sub Total: " + CommonUIUtils.formatToCurrencyStandard(invoice.orderSubTotal!)), y, 15);
         y += this.GAP_Y;
         this.printTextToPDFRight(doc, ("Tax: " + CommonUIUtils.formatToCurrencyStandard(invoice.totalTax!)), y, 0);
+/*
         y += this.GAP_Y;
         this.printTextToPDFRight(doc, ("Shipping: " + CommonUIUtils.formatToCurrencyStandard(invoice.totalShipping!)), y, 0);
+*/
         y += this.GAP_Y;
         this.printTextToPDFRight(doc, ("Total: " + CommonUIUtils.formatToCurrencyStandard(invoice.totalAmount!)), y, 0);
 
@@ -206,8 +217,13 @@ export class PdfUtils {
         pageHeight += doc.getTextDimensions(dateTime).h + this.GAP_Y;
         pageHeight += doc.getTextDimensions(salesOrder.customer?.fullName!).h + this.GAP_Y;
 
-        pageHeight += salesOrder.items?.length! * 16;
-        pageHeight += 60;
+        let tableHeight = 0;
+        salesOrder.items!.forEach(item => {
+            let lines = item?.product.name.length! / 26;
+            tableHeight += lines * 16;
+        });
+
+        pageHeight += tableHeight;
 
         return pageHeight;
     }
@@ -298,7 +314,6 @@ export class PdfUtils {
             },
         });
 
-        console.warn("Brfore >> " + y);
         y += this.GAP_Y;
         doc.setDrawColor(0, 0, 0); // set the border color
         doc.setLineWidth(0.5); // set the border with
@@ -329,6 +344,7 @@ export class PdfUtils {
         doc.setFont(this.FONT_NAME, "", fontWeight);
         doc.text(text, x - offsetX, y);
     }
+
     public static printTextToPDF(doc: jsPDF, text: string, y: number, fontSize: number = 14, fontWeight: "bold" | "normal" = "normal") {
         let x = this.PAGE_MARGIN_LEFT;
         doc.setFontSize(fontSize);
@@ -345,6 +361,28 @@ export class PdfUtils {
         doc.text(text, x + offsetX, y, {
             charSpace: 0.1
         });
+    }
+
+    public static printInvoice(invoice: SalesInvoice) {
+        if (!invoice) {
+            return;
+        }
+
+        const mockPdf = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
+        let height = PdfUtils.calculateInvoiceHeight(invoice, mockPdf);
+        const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
+        PdfUtils.setupFonts(finalDoc);
+        PdfUtils.printInvoiceData(invoice, finalDoc);
+
+        // Open the print dialog
+        finalDoc.autoPrint({variant: 'non-conform'});
+        finalDoc.autoPrint();
+        window.open(finalDoc.output('bloburl'), '_blank');
+
+        // setTimeout(() => {
+        //     console.warn("Closing");
+        //     newTab!.close();
+        // }, 2000);
     }
 
 }

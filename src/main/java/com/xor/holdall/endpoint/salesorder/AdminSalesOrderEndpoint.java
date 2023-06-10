@@ -18,9 +18,9 @@ import com.xor.holdall.data.model.salesorder.*;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
-import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
@@ -428,7 +428,6 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         try {
             if (!salesOrder.isExchangeOrder()) {
                 var paymentRequest = instamojoClient.createPaymentRequest(new InstamojoPaymentRequest(salesOrder));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -437,7 +436,6 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             } else {
                 var paymentRequest = instamojoClient
                         .createPaymentRequest(new InstamojoPaymentRequest(salesOrder, totalAmount));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -512,7 +510,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
             SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public @Nonnull OperationResult<SalesOrder> recordPaymentForOrder(@Nonnull Long orderId, @NotNull Double amount,
-                                                                      @Nonnull String paymentMethod, @Nonnull String referenceId) {
+                                                                      @Nonnull PaymentMethod paymentMethod, @Nonnull String referenceId) {
         SalesOrder salesOrder = this.service.findById(orderId).orElse(null);
         if (Objects.isNull(salesOrder)) {
             return OperationResult.error("Order not found");
@@ -547,7 +545,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesOrder> placeOrderAdmin(@Nonnull List<SalesOrderItem> soItems, long customerId,
                                                        @Nonnull Long shippingAddressId,
-                                                       @Nonnull String paymentMethod,
+                                                       @Nonnull PaymentMethod paymentMethod,
                                                        @Nonnull String couponApplied,
                                                        @Nonnull SOShippingDetails shippingDetails,
                                                        @Nonnull Double shippingCharges) {
@@ -571,7 +569,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
                     .orElse(null);
             if (Objects.nonNull(shippingAddress)) {
                 SalesOrder placedOrder = createSalesOrder(warehouse, customer, soItems, shippingAddress,
-                        PaymentMethod.valueOf(paymentMethod), couponApplied, shippingCharges);
+                        paymentMethod, couponApplied, shippingCharges);
 
                 if (Objects.nonNull(shippingDetails)) {
                     this.markAsReadyForDispatch(placedOrder.getId());
@@ -619,13 +617,11 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         }
 
         order.setItems(new HashSet<>(soItems));
-        if (Objects.equals(paymentMethod, PaymentMethod.CASH_ON_DELIVERY)) {
+        if (paymentMethod.isCashOnDelivery()) {
             var paymentInfo = order.getPaymentInfo();
             if (Objects.isNull(paymentInfo)) {
                 paymentInfo = new PaymentInformation();
             }
-
-            paymentInfo.setPaymentMethod(paymentMethod);
             order.setPaymentInfo(paymentInfo);
         }
 

@@ -17,7 +17,7 @@ import javax.annotation.security.RolesAllowed;
 @PageTitle("Refund Invoice")
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER,
         SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
-@JsModule("./views/admin/invoice/sales-invoice-refund-editor.ts")
+@JsModule("./views/admin/invoice/refund/sales-invoice-refund-editor.ts")
 public class SalesInvoiceRefundView extends Div implements HasUrlParameter<Long> {
     @Override
     public void setParameter(BeforeEvent event, Long orderId) {

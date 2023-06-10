@@ -16,7 +16,7 @@ import com.xor.holdall.data.service.product.ProductService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -87,7 +87,7 @@ public class SalesReturnService extends AbstractEntityFilterableCrudService<Sale
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN);
                 }
                 transaction.setReferenceId(salesReturnItem.getId());
-                transaction.setCreationDate(LocalDate.now());
+                transaction.setCreationDate(LocalDateTime.now());
                 this.productService.findById(salesReturnItem.getProduct().getId()).ifPresent(product -> {
                     product.setSoldTill(product.getSoldTill() - transaction.getQuantity());
                     this.productService.save(product);

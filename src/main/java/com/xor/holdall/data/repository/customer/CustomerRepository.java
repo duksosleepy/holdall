@@ -15,6 +15,10 @@ public interface CustomerRepository extends GWPagingSortingAndSearchRepo<Custome
 
     public Customer findByUserAccountId(Long id);
 
+    public Customer findByMobileNo(String mobileNo);
+
+    public Customer findByEmail(String emailId);
+
     /**
      * name + email + mobile
      **/

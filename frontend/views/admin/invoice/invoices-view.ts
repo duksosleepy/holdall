@@ -24,11 +24,13 @@ import './single-sales-invoice-view';
 import {Router} from "@vaadin/router";
 import jsPDF from "jspdf";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
+import {th} from "date-fns/locale";
 
 
 @customElement('invoices-view')
 export class InvoicesView extends View {
     private static VIEW_ITEM: string = 'View';
+    private static EDIT_ITEM: string = 'Edit';
     private static PRINT_INVOICE_ITEM: string = 'Print Invoice';
     private static REFUND_INVOICE_ITEM: string = 'Refund';
 
@@ -41,9 +43,10 @@ export class InvoicesView extends View {
 
     @state()
     private items: MenuBarItem[] = [
-        {text: InvoicesView.VIEW_ITEM},
         {text: InvoicesView.PRINT_INVOICE_ITEM},
-        {text: InvoicesView.REFUND_INVOICE_ITEM}
+        {text: InvoicesView.VIEW_ITEM},
+        {text: InvoicesView.REFUND_INVOICE_ITEM},
+        {text: InvoicesView.EDIT_ITEM}
     ];
 
     @state()
@@ -72,7 +75,7 @@ export class InvoicesView extends View {
                         <vaadin-grid-column path="warehouseName" header="Store"></vaadin-grid-column>
                         <vaadin-grid-column
                                 header="Actions"
-                                width="100px"
+                                width="250px"
                                 flex-grow="0"
                                 ${columnBodyRenderer(this.menuBarRenderer)}
                         ></vaadin-grid-column>
@@ -86,7 +89,7 @@ export class InvoicesView extends View {
                         <single-sales-invoice-view
                                 invoiceId="${this.currentProcessingInvoice!.id}"
                                 .redirectOnClose="${false}"
-                                @on-close="${() => this.closeCurrentOrder()}"
+                                @on-close="${() => this.viewSalesInvoice = false}"
                         ></single-sales-invoice-view>`
                     : html``}
 
@@ -95,6 +98,9 @@ export class InvoicesView extends View {
 
     private menuBarRenderer: GridColumnBodyLitRenderer<SalesInvoiceMinimalData> = (salesInvoice) => {
         let menuItems: MenuBarItem[] = [...this.items];
+        if (salesInvoice.havePayments) {
+            menuItems = [this.items[0], this.items[1], this.items[2]]
+        }
         return html`
             <vaadin-menu-bar
                     theme="tertiary"
@@ -114,6 +120,9 @@ export class InvoicesView extends View {
             case InvoicesView.VIEW_ITEM:
                 this.viewInvoice(salesInvoice);
                 break;
+            case InvoicesView.EDIT_ITEM:
+                this.editInvoice(salesInvoice);
+                break;
             case InvoicesView.PRINT_INVOICE_ITEM:
                 this.printInvoice(salesInvoice);
                 break;
@@ -121,6 +130,10 @@ export class InvoicesView extends View {
                 this.refundInvoice(salesInvoice);
                 break;
         }
+    }
+
+    async editInvoice(salesInvoice: SalesInvoiceMinimalData) {
+        Router.go("/secured/edit-invoice/" + salesInvoice.id)
     }
 
     viewInvoice(salesOrder: SalesInvoiceMinimalData) {
@@ -139,17 +152,8 @@ export class InvoicesView extends View {
         }
 
         let invoice = await AdminSalesInvoiceEndpoint.get(salesInvoice.id);
-        const doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
-        let height = PdfUtils.calculateInvoiceHeight(invoice, doc);
-        const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
-        console.warn(finalDoc.internal.pageSize.width);
-        console.warn(finalDoc.internal.pageSize.height);
-        PdfUtils.setupFonts(finalDoc);
-        PdfUtils.printInvoiceData(invoice, finalDoc);
-
-        window.open(finalDoc.output("bloburl"), "_blank");
+        PdfUtils.printInvoice(invoice);
     }
-
 
 
     private totalAmountRenderer: GridColumnBodyLitRenderer<SalesInvoiceMinimalData> = (salesInvoice) => html`

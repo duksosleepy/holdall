@@ -2,9 +2,11 @@ package com.xor.holdall.data.model.salesinvoice;
 
 import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Nonnull;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Objects;
 
 public class SalesInvoiceMinimalData {
@@ -38,6 +40,9 @@ public class SalesInvoiceMinimalData {
     @Nonnull
     private String invoicePath = "";
 
+    @Nonnull
+    private boolean havePayments = false;
+
     public SalesInvoiceMinimalData() {
     }
 
@@ -52,6 +57,7 @@ public class SalesInvoiceMinimalData {
         this.warehouseName = invoice.getWarehouse().getName();
         this.refundedAmount = EComAppUtils.calculateSalesInvoiceTotalRefundAmount(invoice);
         this.invoicePath = invoice.getInvoicePath();
+        this.havePayments = CollectionUtils.isNotEmpty(invoice.getOrderPayments());
     }
 
     public long getId() {
@@ -132,5 +138,13 @@ public class SalesInvoiceMinimalData {
 
     public void setInvoicePath(String invoicePath) {
         this.invoicePath = invoicePath;
+    }
+
+    public boolean isHavePayments() {
+        return havePayments;
+    }
+
+    public void setHavePayments(boolean havePayments) {
+        this.havePayments = havePayments;
     }
 }

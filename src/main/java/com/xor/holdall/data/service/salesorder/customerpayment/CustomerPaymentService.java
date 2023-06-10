@@ -6,6 +6,7 @@ import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentApplyRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRefundRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRepository;
@@ -67,7 +68,7 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
     }
 
     public CustomerPayment refundPayment(CustomerPayment payment, SalesOrder order, Double refundAmount,
-                                         String reason, String refundMode) {
+                                         String reason, PaymentMethod refundMode) {
         CustomerPaymentRefund refundDetails = new CustomerPaymentRefund();
         refundDetails.setRefundAmount(refundAmount);
         refundDetails.setOnOrder(order);

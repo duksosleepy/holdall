@@ -13,7 +13,6 @@ import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {appStore} from "Frontend/stores/app-store";
 import SalesInvoice from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoice";
 import './sales-invoice-view-component';
-import './printview/sales-invoice-print-view';
 import jsPDF from "jspdf";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 

@@ -15,6 +15,7 @@ import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.repository.product.ProductRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
+import com.xor.holdall.data.service.product.report.StockReportLineItem;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
@@ -100,6 +101,17 @@ public class ProductService extends AbstractEntityFilterableCrudService<Product,
         }
     }
 
+
+    public List<StockReportLineItem> getStockReportItemsByFilter(ProductFilters filters) {
+        try {
+            return EComAppUtils.convertToStockReportItem(_repo.gwFindByFilter(getApplicableFilters(filters)),
+                    warehouseRepository, inventoryTransactionRepository, filters.getWarehouse(),
+                    filters.getStartDateForInventoryReport(), filters.getEndDateForInventoryReport());
+        } catch (UnsupportedFilterTypeException e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
 
     public GWFilter[] getApplicableFilters(ProductFilters filters) {
         List<GWFilter> applicableFilters = new ArrayList<>();

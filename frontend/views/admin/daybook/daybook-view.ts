@@ -8,13 +8,12 @@ import '@vaadin/menu-bar';
 import {MenuBarItemSelectedEvent} from "@vaadin/menu-bar";
 import WarehouseTransaction from "Frontend/generated/com/xor/holdall/data/model/warehouse/WarehouseTransaction";
 import WarehouseTransactionType from "Frontend/generated/com/xor/holdall/data/model/warehouse/WarehouseTransactionType";
-import {AdminWarehouseTransactionEndpoint, DaybookEndpoint} from "Frontend/generated/endpoints";
+import {AdminWarehouseTransactionEndpoint, DaybookEndpoint, PaymentMethodEndpoint} from "Frontend/generated/endpoints";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import DaybookOpeningData from "Frontend/generated/com/xor/holdall/data/model/daybook/DaybookOpeningData";
 import {Router} from "@vaadin/router";
 import {NumberField, NumberFieldValueChangedEvent} from "@vaadin/number-field";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
-import WarehouseTransactionMode from "Frontend/generated/com/xor/holdall/data/model/warehouse/WarehouseTransactionMode";
 import {GridColumnBodyLitRenderer} from "@vaadin/grid/lit";
 import {columnBodyRenderer} from "@vaadin/grid/lit.js";
 import {Binder, field} from "@hilla/form";
@@ -24,6 +23,7 @@ import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import type {DialogOpenedChangedEvent} from '@vaadin/dialog';
 import '@vaadin/dialog';
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 
 @customElement('daybook-view')
 export class DaybookView extends View {
@@ -55,23 +55,17 @@ export class DaybookView extends View {
 
     transactions: WarehouseTransaction[] = [];
 
-    cashCredit: number = 0;
-    cashDebit: number = 0;
-    totalCash: number = 0;
+    creditMap: Map<PaymentMethod, number> = new Map();
+    debitMap: Map<PaymentMethod, number> = new Map();
+    totalMap: Map<PaymentMethod, number> = new Map();
 
-    onlineCredit: number = 0;
-    onlineDebit: number = 0;
-    totalOnline: number = 0;
-
-    otherCredit: number = 0;
-    otherDebit: number = 0;
-    totalOther: number = 0;
     private openingToday: DaybookOpeningData | undefined;
     private enteredOpening: number = 0;
 
     private binder = new Binder<WarehouseTransaction, WarehouseTransactionModel>(this, WarehouseTransactionModel);
 
     private savingData: boolean = false;
+    private paymentMethods: PaymentMethod[] = [];
 
     render() {
         if (this.loadingData) {
@@ -118,33 +112,31 @@ export class DaybookView extends View {
                             <th>Debit</th>
                             <th>Balance</th>
                         </tr>
-                        <tr>
-                            <td class="font-bold font-size-m">Cash</td>
-                            <td class="text-success font-bold font-size-m">${CommonUIUtils.formatToCurrencyStandard(this.cashCredit)}</td>
-                            <td class="text-error font-bold font-size-m">-${CommonUIUtils.formatToCurrencyStandard(this.cashDebit)}</td>
-                            <td class="font-bold font-size-m">${CommonUIUtils.formatToCurrencyStandard(this.totalCash)}</td>
-                        </tr>
-                        <tr>
-                            <td class="font-bold font-size-m">Online</td>
-                            <td class="text-success font-bold font-size-m">${CommonUIUtils.formatToCurrencyStandard(this.onlineCredit)}</td>
-                            <td class="text-error font-bold font-size-m">-${CommonUIUtils.formatToCurrencyStandard(this.onlineDebit)}</td>
-                            <td class="font-bold font-size-m">${CommonUIUtils.formatToCurrencyStandard(this.totalOnline)}</td>
-                        </tr>
-                        <tr>
-                            <td class="font-bold font-size-m">Other</td>
-                            <td class="text-success font-bold font-size-m">${CommonUIUtils.formatToCurrencyStandard(this.otherCredit)}</td>
-                            <td class="text-error font-bold font-size-m">-${CommonUIUtils.formatToCurrencyStandard(this.otherDebit)}</td>
-                            <td class="font-bold font-size-m">${CommonUIUtils.formatToCurrencyStandard(this.totalOther)}</td>
-                        </tr>
+                        ${this.paymentMethods.map(paymentMethod => {
+                            return html`
+                                <tr>
+                                    <td class="font-bold font-size-m">${paymentMethod.paymentMethod}</td>
+                                    <td class="text-success font-bold font-size-m">
+                                        ${this.creditMap.get(paymentMethod) ? CommonUIUtils.formatToCurrencyStandard(this.creditMap.get(paymentMethod)!) : '0'}
+                                    </td>
+                                    <td class="text-error font-bold font-size-m">
+                                            -${this.debitMap.get(paymentMethod) ? CommonUIUtils.formatToCurrencyStandard(this.debitMap.get(paymentMethod)!) : '0'}
+                                    </td>
+                                    <td class="font-bold font-size-m">
+                                        ${this.totalMap.get(paymentMethod) ? CommonUIUtils.formatToCurrencyStandard(this.totalMap.get(paymentMethod)!) : '0'}
+                                    </td>
+                                </tr>
+                            `;
+                        })}
                     </table>
                 </div>
                 <div class="flex gap-m p-m pt-0">
                     <div class="shadow-s px-m py-s flex-1 rounded-s flex flex-col bg-base">
-                        <span class="text-xl font-bold">${CommonUIUtils.formatToCurrencyStandard((this.cashCredit + this.onlineCredit + this.otherCredit))}</span>
+                        <span class="text-xl font-bold">${CommonUIUtils.formatToCurrencyStandard(this.calculateTotalCredit())}</span>
                         <span class="text-m text-secondary">Total Credit</span>
                     </div>
                     <div class="shadow-s px-m py-s flex-1 rounded-s flex flex-col bg-base">
-                        <span class="text-xl font-bold">${CommonUIUtils.formatToCurrencyStandard((this.cashDebit + this.onlineDebit + this.otherDebit))}</span>
+                        <span class="text-xl font-bold">${CommonUIUtils.formatToCurrencyStandard(this.calculateTotalDebit())}</span>
                         <span class="text-m text-secondary">Total Debit</span>
                     </div>
                     <div class="shadow-s px-m py-s flex-1 rounded-s flex flex-col bg-base">
@@ -156,7 +148,7 @@ export class DaybookView extends View {
                     <vaadin-grid-column path="transactionType" header="Type" auto-width></vaadin-grid-column>
                     <vaadin-grid-column ${columnBodyRenderer(this.amountRenderer, [])} header="Amount"
                                         auto-width></vaadin-grid-column>
-                    <vaadin-grid-column path="transactionMode" header="Mode" auto-width></vaadin-grid-column>
+                    <vaadin-grid-column path="paymentMethod" header="Mode" auto-width></vaadin-grid-column>
                     <vaadin-grid-column
                             path="notes" header="Notes"
                             ${columnBodyRenderer(this.notesRenderer, [])}
@@ -177,6 +169,24 @@ export class DaybookView extends View {
         `;
     }
 
+    calculateTotalCredit(): number {
+        let totalCredit = 0;
+        for (const value of this.creditMap.values()) {
+            totalCredit += value;
+        }
+
+        return totalCredit;
+    }
+
+    calculateTotalDebit(): number {
+        let totalDebit = 0;
+        for (const value of this.debitMap.values()) {
+            totalDebit += value;
+        }
+
+        return totalDebit;
+    }
+
     private renderDialog = () => html`
         <vaadin-form-layout>
             <vaadin-number-field label="Enter Amount" ${field(this.binder.model.amount)}></vaadin-number-field>
@@ -187,7 +197,8 @@ export class DaybookView extends View {
             ></vaadin-combo-box>
             <vaadin-combo-box
                     label="Payment Mode"
-                    .items="${[WarehouseTransactionMode.CASH, WarehouseTransactionMode.ONLINE, WarehouseTransactionMode.OTHER]}"
+                    item-label-path="paymentMethod"
+                    .items="${this.paymentMethods}"
                     ${field(this.binder.model.transactionMode)}
             ></vaadin-combo-box>
             <vaadin-text-area label="Notes" ${field(this.binder.model.notes)}>
@@ -196,13 +207,15 @@ export class DaybookView extends View {
     `;
 
     private renderFooter = () => html`
-    <vaadin-button @click="${() => {
-        this.closeNewTransactionEditor();
-    }}">Cancel</vaadin-button>
-    <vaadin-button theme="primary" @click="${() => {
-        this.saveTransaction().then();
-    }}">Save</vaadin-button>
-  `;
+        <vaadin-button @click="${() => {
+            this.closeNewTransactionEditor();
+        }}">Cancel
+        </vaadin-button>
+        <vaadin-button theme="primary" @click="${() => {
+            this.saveTransaction().then();
+        }}">Save
+        </vaadin-button>
+    `;
 
     private notesRenderer: GridColumnBodyLitRenderer<WarehouseTransaction> = (transaction) => html`
         <span class="whitespace-normal">${transaction.notes}</span>
@@ -244,6 +257,10 @@ export class DaybookView extends View {
 
     async connectedCallback() {
         super.connectedCallback();
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
+        this.paymentMethods = this.paymentMethods.filter(method => {
+            return !method.isCashOnDelivery;
+        })
         this.classList.add("flex-1", "flex", "flex-col");
         this.loadData().then();
     }
@@ -271,17 +288,17 @@ export class DaybookView extends View {
         this.openingToday = await DaybookEndpoint.getOpeningBalanceForToday();
 
         this.transactions = await DaybookEndpoint.getTransactionsForToday();
-        this.cashCredit = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.CREDIT, WarehouseTransactionMode.CASH)
-        this.cashDebit = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.DEBIT, WarehouseTransactionMode.CASH)
-        this.totalCash = this.cashCredit - this.cashDebit;
 
-        this.onlineCredit = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.CREDIT, WarehouseTransactionMode.ONLINE)
-        this.onlineDebit = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.DEBIT, WarehouseTransactionMode.ONLINE)
-        this.totalOnline = this.onlineCredit - this.onlineDebit;
+        for (let paymentMethod of this.paymentMethods) {
+            let creditTotal = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.CREDIT, paymentMethod);
+            this.creditMap.set(paymentMethod, creditTotal);
 
-        this.otherCredit = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.CREDIT, WarehouseTransactionMode.OTHER)
-        this.otherDebit = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.DEBIT, WarehouseTransactionMode.OTHER)
-        this.totalOther = this.otherCredit - this.otherDebit;
+            let debitTotal = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.DEBIT, paymentMethod);
+            this.debitMap.set(paymentMethod, debitTotal);
+
+            let totalByPaymentMode = creditTotal - debitTotal;
+            this.totalMap.set(paymentMethod, totalByPaymentMode);
+        }
 
         this.loadingData = false;
     }

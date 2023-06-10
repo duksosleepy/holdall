@@ -112,6 +112,7 @@ public class SalesInvoice extends AuditableEntity {
     @OneToMany(mappedBy = "onInvoice")
     private Set<CreditNoteRefund> orderCreditNotesRefunds = new HashSet<>();
 
+    private boolean isExchangeInvoice = false;
 
     public String getInvoiceNo() {
         return invoiceNo;
@@ -293,5 +294,13 @@ public class SalesInvoice extends AuditableEntity {
 
     public void setOrderCreditNotesRefunds(Set<CreditNoteRefund> orderCreditNotesRefunds) {
         this.orderCreditNotesRefunds = orderCreditNotesRefunds;
+    }
+
+    public boolean isExchangeInvoice() {
+        return isExchangeInvoice;
+    }
+
+    public void setExchangeInvoice(boolean exchangeInvoice) {
+        isExchangeInvoice = exchangeInvoice;
     }
 }

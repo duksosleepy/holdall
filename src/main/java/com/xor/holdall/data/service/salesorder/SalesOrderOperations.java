@@ -21,7 +21,6 @@ import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderShippingStatu
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
-import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
 import com.xor.holdall.data.model.salesrefund.SalesOrderRefund;
@@ -35,6 +34,7 @@ import com.xor.holdall.data.repository.customer.CartItemRepository;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderItemRepository;
+import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.creditnote.CreditNoteService;
@@ -84,6 +84,7 @@ public class SalesOrderOperations implements HasLogger {
     private final CartItemRepository cartItemRepo;
     private final InstamojoRestDataOperations instamojoOperations;
 
+    private final PaymentMethodRepository paymentMethodRepository;
 
 
     public SalesOrderOperations(AppUserService appUserService, SalesOrderService soService,
@@ -95,7 +96,8 @@ public class SalesOrderOperations implements HasLogger {
                                 WarehouseTransactionService transactionService,
                                 LoyaltyPointsTransactionService loyaltyPointsTransactionService,
                                 CustomerCartRepo cartRepo,
-                                CartItemRepository cartItemRepo, InstamojoRestDataOperations instamojoOperations) {
+                                CartItemRepository cartItemRepo, InstamojoRestDataOperations instamojoOperations,
+                                PaymentMethodRepository paymentMethodRepository) {
         this.appUserService = appUserService;
         this.soService = soService;
         this.packageService = packageService;
@@ -112,6 +114,7 @@ public class SalesOrderOperations implements HasLogger {
         this.cartRepo = cartRepo;
         this.cartItemRepo = cartItemRepo;
         this.instamojoOperations = instamojoOperations;
+        this.paymentMethodRepository = paymentMethodRepository;
     }
 
     synchronized public void orderPlaced(long orderId, boolean isExchangeOrder, Double customerTotal) {
@@ -161,7 +164,7 @@ public class SalesOrderOperations implements HasLogger {
             }
         }
 
-        if (Objects.equals(order.getPaymentInfo().getPaymentMethod(), PaymentMethod.CASH_ON_DELIVERY)) {
+        if (order.getPaymentInfo().getPaymentMethod().isCashOnDelivery()) {
             order.setOrderStatus(SalesOrderStatus.PROCESSING);
         } else {
             order.setOrderStatus(SalesOrderStatus.PENDING_PAYMENT);
@@ -490,6 +493,9 @@ public class SalesOrderOperations implements HasLogger {
                             : finalAmount;
                 }
 
+                var instamojoPaymentMethod = paymentMethodRepository.findByPaymentMethod(AppConstants.PAYMENT_METHOD_INSTAMOJO);
+
+
                 CustomerPayment customerPayment = new CustomerPayment();
                 customerPayment.setCustomer(order.getCustomer());
                 customerPayment.setPaymentReceivedAt(LocalDateTime.now());
@@ -500,7 +506,7 @@ public class SalesOrderOperations implements HasLogger {
                 customerPayment.setInstrumentType(paymentDetails.getInstrumentType());
                 customerPayment.setBillingInstrument(paymentDetails.getBillingInstrument());
                 customerPayment.setPayoutURL(paymentDetails.getPayout());
-                customerPayment.setPaymentMethod(AppConstants.PAYMENT_METHOD_INSTAMOJO);
+                customerPayment.setPaymentMethod(instamojoPaymentMethod);
                 customerPayment.setPaymentURL(order.getPaymentInfo().getPaymentURL());
                 customerPayment = customerPaymentService.save(customerPayment);
                 SalesOrder savedOrder = this.orderPaymentSuccessful(order, customerPayment);
@@ -582,7 +588,7 @@ public class SalesOrderOperations implements HasLogger {
                         creditNoteRefund.setRefundAmount(amount);
                         creditNoteRefund.setRefundedFrom(customerPaymentApplied.getPayment());
                         creditNoteRefund.setDate(LocalDate.now());
-                        creditNoteRefund.setRefundMode(customerPaymentApplied.getPayment().getBillingInstrument());
+                        creditNoteRefund.setRefundMode(customerPaymentApplied.getPayment().getPaymentMethod());
                         creditNoteRefund.setReferenceNo(order.getOrderNo());
                         creditNoteRefund.setDescription("Refund against exchage order no " + order.getOrderNo()
                                 + ", Refunded from " + salesExchangeReturn.getForOrder().getOrderNo());
@@ -617,7 +623,7 @@ public class SalesOrderOperations implements HasLogger {
                     transaction.setWarehouse(soReturnItem.getSoItem().getOrder().getWarehouse());
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN);
                     transaction.setReferenceId(soReturnItem.getId());
-                    transaction.setCreationDate(LocalDate.now());
+                    transaction.setCreationDate(LocalDateTime.now());
                     inventoryTransactionRepository.save(transaction);
                 });
             }
@@ -733,8 +739,8 @@ public class SalesOrderOperations implements HasLogger {
 
             amountProcessed += refundAmount;
 
-            if (Objects.equals(salesOrder.getPaymentInfo().getPaymentMethod(),
-                    PaymentMethod.ONLINE)) {
+            if (Objects.equals(salesOrder.getPaymentInfo().getPaymentMethod().getPaymentMethod(),
+                    AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
                 this.createInstamojoRefund(refund);
             }
         }
@@ -801,7 +807,7 @@ public class SalesOrderOperations implements HasLogger {
                 loyaltyPointsTransactionService.saveTransactionFor(refund);
 
                 if (Objects.nonNull(refund)) {
-                    if (StringUtils.equals(refund.getPayment().getPaymentMethod(),
+                    if (StringUtils.equals(refund.getPayment().getPaymentMethod().getPaymentMethod(),
                             AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
                         this.createInstamojoRefund(refund);
                     }

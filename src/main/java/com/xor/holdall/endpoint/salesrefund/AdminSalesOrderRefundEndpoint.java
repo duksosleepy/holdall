@@ -111,7 +111,7 @@ public class AdminSalesOrderRefundEndpoint extends AbstractEntityFilterableCrudE
                         loyaltyPointsTransactionService.saveTransactionFor(savedRefund);
 
                         associatedRefunds.add(savedRefund);
-                        if (StringUtils.equals(refundDetails.getRefundMode(), AppConstants.PAYMENT_METHOD_GATEWAY)) {
+                        if (StringUtils.equals(refundDetails.getRefundMode().getPaymentMethod(), AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
                             //TODO create payment gateway refund
                         }
 

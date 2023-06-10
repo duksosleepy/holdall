@@ -1,9 +1,11 @@
 package com.xor.holdall.data.model.salesorder.creditnote;
 
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
+import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.product.ProductGroup;
 import com.xor.holdall.data.model.product.ProductVariation;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoiceItem;
 import com.xor.holdall.data.model.salesorder.SalesOrderItem;
 import dev.hilla.Nonnull;
 
@@ -14,8 +16,7 @@ import javax.validation.constraints.NotNull;
 @Entity
 public class CreditNoteItem extends AbstractEntity {
 
-    @Nonnull
-    @NotNull
+    @Nullable
     @ManyToOne
     @JoinColumn(name = "product_group_id")
     private ProductGroup product;
@@ -24,6 +25,12 @@ public class CreditNoteItem extends AbstractEntity {
     @ManyToOne
     @JoinColumn(name = "product_variation_id")
     private ProductVariation variation;
+
+    @Nonnull
+    @NotNull
+    @ManyToOne
+    @JoinColumn(name = "credited_product_id")
+    private Product creditedItem;
 
     @NotNull
     @Nonnull
@@ -36,11 +43,15 @@ public class CreditNoteItem extends AbstractEntity {
 
     private Double tax;
 
-    @NotNull
-    @Nonnull
+    @Nullable
     @OneToOne
     @JoinColumn(name = "so_item_id")
     private SalesOrderItem soItem;
+
+    @Nullable
+    @OneToOne
+    @JoinColumn(name = "so_invoice_item_id")
+    private SalesInvoiceItem soInvoiceItem;
 
     @Nullable
     @Nonnull
@@ -76,6 +87,14 @@ public class CreditNoteItem extends AbstractEntity {
 
     public void setVariation(ProductVariation variation) {
         this.variation = variation;
+    }
+
+    public Product getCreditedItem() {
+        return creditedItem;
+    }
+
+    public void setCreditedItem(Product creditedItem) {
+        this.creditedItem = creditedItem;
     }
 
     public Double getQuantity() {
@@ -116,6 +135,15 @@ public class CreditNoteItem extends AbstractEntity {
 
     public void setSoItem(SalesOrderItem soItem) {
         this.soItem = soItem;
+    }
+
+    @Nullable
+    public SalesInvoiceItem getSoInvoiceItem() {
+        return soInvoiceItem;
+    }
+
+    public void setSoInvoiceItem(@Nullable SalesInvoiceItem soInvoiceItem) {
+        this.soInvoiceItem = soInvoiceItem;
     }
 
     public SalesExchangeReturnItem getSoReturnItem() {

@@ -8,7 +8,6 @@ import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/e
 import AppUser from 'Frontend/generated/com/xor/groundwork/domain/model/user/AppUser';
 import {html, HTMLTemplateResult} from 'lit';
 import PostalCountry from "Frontend/generated/com/xor/holdall/data/model/postal/PostalCountry";
-import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
 import SalesOrderPaymentStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPaymentStatus";
 import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
@@ -457,12 +456,6 @@ export class CommonUIUtils {
         return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(mail);
     }
 
-    public static getAvailablePaymentMethods() {
-        return Object.keys(PaymentMethod).filter((item) => {
-            return isNaN(Number(item));
-        });
-    }
-
     public static generateUniqueID(): string {
         return Date.now().toString(36) + Math.random().toString(36).substring(2);
     }
@@ -519,6 +512,19 @@ export class CommonUIUtils {
 
     static calculateSalesInvoiceTotalRefundAmount(order: SalesInvoice) {
         return CommonUIUtils.calculateSalesInvoicePaymentTotalRefundedAmount(order) + CommonUIUtils.calculateSalesInvoiceCreditTotalRefundedAmount(order);
+    }
+
+    static calculateSalesInvoicePaymentTotalPaidAmount(invoice: SalesInvoice) {
+        let totalPaidAmount = 0;
+        invoice.orderPayments?.map(refund => {
+            totalPaidAmount += refund?.amountApplied ? refund?.amountApplied : 0;
+        });
+
+        return totalPaidAmount;
+    }
+
+    static isPaidOrPartiallyPaid(invoice: SalesInvoice) {
+        return CommonUIUtils.calculateSalesInvoicePaymentTotalPaidAmount(invoice) > 0;
     }
 
     public static getPackagingStatusFromOrder(order: SalesOrder): SalesOrderPackagingStatus {
@@ -590,7 +596,7 @@ export class CommonUIUtils {
     }
 
     public static isBlank(original: string | undefined): boolean {
-        return original ? original.length > 0 : true;
+        return original ? original.length <= 0 : true;
     }
 
     public static isCurrentUserApproves(request: AuditableEntity): boolean {

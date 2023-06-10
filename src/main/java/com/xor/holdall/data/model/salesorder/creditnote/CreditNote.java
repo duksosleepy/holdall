@@ -35,7 +35,6 @@ public class CreditNote extends ApprovableEntity {
     private Customer cutsomer;
 
     @JsonIgnore
-    @NotNull
     @OneToOne
     @JoinColumn(name = "sales_return_id")
     private SalesExchangeReturn forReturn;

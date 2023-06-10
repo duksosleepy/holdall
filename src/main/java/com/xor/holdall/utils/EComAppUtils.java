@@ -36,11 +36,11 @@ import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
 import com.xor.holdall.data.model.user.warehouse.WarehouseUser;
 import com.xor.holdall.data.model.warehouse.Warehouse;
-import com.xor.holdall.data.model.warehouse.WarehouseTransactionMode;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
+import com.xor.holdall.data.service.product.report.StockReportLineItem;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -458,10 +458,10 @@ public class EComAppUtils {
                 }
 
                 var availableForSale = getAvailableForSaleInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
-                var damaged = getTotalDamagedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
-                var missing = getTotalMissingInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
-                var committed = getTotalCommittedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
-                var sold = getTotalOutwardInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository);
+                var damaged = getTotalDamagedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, null, null);
+                var missing = getTotalMissingInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, null, null);
+                var committed = getTotalCommittedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, null, null);
+                var sold = getTotalOutwardInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, null, null);
                 totalAvailableForSale += availableForSale;
                 totalStockDamaged += damaged;
                 totalStockMissing += missing;
@@ -481,56 +481,125 @@ public class EComAppUtils {
         return data;
     }
 
-    public static double getStockOnHandInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
-        double totalInward = getTotalInwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
-        double totalOutward = getTotalOutwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
-        double totalCommitted = getTotalCommittedInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+    public static double getStockOnHandInventoryForProduct(long productId, long warehouseId,
+                                                           InventoryTransactionRepository inventoryTransactionRepository) {
+        return getStockOnHandInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, null, null);
+    }
+
+    public static double getStockOnHandInventoryForProduct(long productId, long warehouseId,
+                                                           InventoryTransactionRepository inventoryTransactionRepository,
+                                                           LocalDateTime startDate, LocalDateTime endDate) {
+        double totalInward = getTotalInwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, startDate, endDate);
+        double totalOutward = getTotalOutwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, startDate, endDate);
+        double totalCommitted = getTotalCommittedInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, startDate, endDate);
 
         return totalInward - totalOutward + totalCommitted;
     }
 
     public static double getAvailableForSaleInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
-        double totalInward = getTotalInwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
-        double totalOutward = getTotalOutwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
-        double totalCommitted = getTotalCommittedInventoryForProduct(productId, warehouseId, inventoryTransactionRepository);
+        return getAvailableForSaleInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, null, null);
+    }
+
+    public static double getAvailableForSaleInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository,
+                                                                LocalDateTime startDate, LocalDateTime endDate) {
+        double totalInward = getTotalInwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, startDate, endDate);
+        double totalOutward = getTotalOutwardInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, startDate, endDate);
+        double totalCommitted = getTotalCommittedInventoryForProduct(productId, warehouseId, inventoryTransactionRepository, startDate, endDate);
 
         return totalInward - totalOutward - totalCommitted;
     }
 
-    public static double getTotalInwardInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
-        Double totalInward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
-                InventoryTransactionType.getAllInwardTypes(), ApprovalStatus.getActiveCompatibleStatus());
+    public static double getTotalInwardInventoryForProduct(long productId, long warehouseId,
+                                                           InventoryTransactionRepository inventoryTransactionRepository,
+                                                           LocalDateTime startDate, LocalDateTime endDate) {
+        if (Objects.isNull(startDate)) {
+            startDate = CommonUtils.getStartDateFilter();
+        }
+
+        if (Objects.isNull(endDate)) {
+            endDate = CommonUtils.getEndOfTheDay();
+        }
+        Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllInwardTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
         return totalInward;
     }
 
-    public static double getTotalOutwardInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
-        Double totalOutward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
-                InventoryTransactionType.getAllOutwardTypes(), ApprovalStatus.getActiveCompatibleStatus());
+    public static double getTotalOutwardInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository,
+                                                            LocalDateTime startDate, LocalDateTime endDate) {
+        if (Objects.isNull(startDate)) {
+            startDate = CommonUtils.getStartDateFilter();
+        }
+
+        if (Objects.isNull(endDate)) {
+            endDate = CommonUtils.getEndOfTheDay();
+        }
+
+        Double totalOutward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllOutwardTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalOutward = Objects.isNull(totalOutward) ? 0 : totalOutward;
         return totalOutward;
     }
 
-    public static double getTotalCommittedInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
-        Double totalCommitted = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
-                InventoryTransactionType.getAllCommittedTypes(), ApprovalStatus.getActiveCompatibleStatus());
-        Double totalCommittedReturned = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
-                InventoryTransactionType.getAllCommittedReturnTypes(), ApprovalStatus.getActiveCompatibleStatus());
+    public static double getTotalSoldInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository,
+                                                            LocalDateTime startDate, LocalDateTime endDate) {
+        if (Objects.isNull(startDate)) {
+            startDate = CommonUtils.getStartDateFilter();
+        }
+
+        if (Objects.isNull(endDate)) {
+            endDate = CommonUtils.getEndOfTheDay();
+        }
+
+        Double totalOutward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllOutwardTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
+        totalOutward = Objects.isNull(totalOutward) ? 0 : totalOutward;
+        return totalOutward;
+    }
+
+
+    public static double getTotalCommittedInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository,
+                                                              LocalDateTime startDate, LocalDateTime endDate) {
+        if (Objects.isNull(startDate)) {
+            startDate = CommonUtils.getStartDateFilter();
+        }
+
+        if (Objects.isNull(endDate)) {
+            endDate = CommonUtils.getEndOfTheDay();
+        }
+
+        Double totalCommitted = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllCommittedTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
+        Double totalCommittedReturned = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllCommittedReturnTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalCommitted = Objects.isNull(totalCommitted) ? 0 : totalCommitted;
         totalCommittedReturned = Objects.isNull(totalCommittedReturned) ? 0 : totalCommittedReturned;
         return totalCommitted - totalCommittedReturned;
     }
 
-    public static double getTotalDamagedInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
-        Double totalInward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
-                InventoryTransactionType.getAllDamagedTypes(), ApprovalStatus.getActiveCompatibleStatus());
+    public static double getTotalDamagedInventoryForProduct(long productId, long warehouseId,
+                                                            InventoryTransactionRepository inventoryTransactionRepository,
+                                                            LocalDateTime startDate, LocalDateTime endDate) {
+        Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllDamagedTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
         return totalInward;
     }
 
-    public static double getTotalMissingInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository) {
-        Double totalInward = inventoryTransactionRepository.getTotalTransactionsForProductByWarehouseAndTransactionTypeIn(productId, warehouseId,
-                InventoryTransactionType.getAllMissingTypes(), ApprovalStatus.getActiveCompatibleStatus());
+    public static double getTotalReturnedInventoryForProduct(long productId, long warehouseId,
+                                                            InventoryTransactionRepository inventoryTransactionRepository,
+                                                            LocalDateTime startDate, LocalDateTime endDate) {
+        Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllReturnTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
+        totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
+        return totalInward;
+    }
+
+    public static double getTotalMissingInventoryForProduct(long productId, long warehouseId,
+                                                            InventoryTransactionRepository inventoryTransactionRepository,
+                                                            LocalDateTime startDate, LocalDateTime endDate) {
+        Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+                InventoryTransactionType.getAllMissingTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
         return totalInward;
     }
@@ -747,24 +816,10 @@ public class EComAppUtils {
         return allAvailable ? InventoryRequestFulfillmentStatus.CAN_BE_FULFILLED : allNotAvailable ? InventoryRequestFulfillmentStatus.CAN_NOT_BE_FULFILLED : InventoryRequestFulfillmentStatus.CAN_BE_PARTIALLY_FULFILLED;
     }
 
-    public static WarehouseTransactionMode paymentMethodToWarehouseTransactionMode(String paymentMethod) {
-        if (StringUtils.isBlank(paymentMethod)) {
-            return null;
-        }
-
-        if (StringUtils.equals(paymentMethod.toLowerCase(), "cash")) {
-            return WarehouseTransactionMode.CASH;
-        } else if (StringUtils.equals(paymentMethod.toLowerCase(), "online")) {
-            return WarehouseTransactionMode.ONLINE;
-        }
-
-        return WarehouseTransactionMode.OTHER;
-    }
-
     public static <T extends AbstractEntity> void initJasperExportButtons(Div container,
-                                                                         boolean removeAllBeforeAdding,
-                                                                         PrintPreviewReport<T> report,
-                                                                         SerializableSupplier<List<? extends T>> itemsSupplier) {
+                                                                          boolean removeAllBeforeAdding,
+                                                                          PrintPreviewReport<T> report,
+                                                                          SerializableSupplier<List<? extends T>> itemsSupplier) {
         if (removeAllBeforeAdding) {
             container.removeAll();
         }
@@ -781,5 +836,90 @@ public class EComAppUtils {
             anchor.addClassNames("bg-primary", "font-m", "px-l", "py-s", "text-primary-contrast", "rounded-s");
             container.add(anchor);
         }
+    }
+
+
+    public static List<StockReportLineItem> convertToStockReportItem(List<Product> data,
+                                                                     WarehouseRepository warehouseRepository,
+                                                                     InventoryTransactionRepository transactionRepository,
+                                                                     Warehouse warehouseFilter, LocalDateTime startDate, LocalDateTime endDate) {
+        boolean nullStartDate = false;
+        if (Objects.isNull(startDate)) {
+            startDate = CommonUtils.getStartDateFilter();
+            nullStartDate = true;
+        }
+
+        if (Objects.isNull(endDate)) {
+            endDate = CommonUtils.getEndOfTheDay();
+        }
+
+        List<StockReportLineItem> stockReportData = new ArrayList<>();
+        for (Product product : data) {
+            double totalOpening = 0d;
+            double totalAvailableForSale = 0d;
+            double totalCommitted = 0d;
+            double totalSold = 0d;
+            double totalStockInHand = 0d;
+            double totalStockDamaged = 0d;
+            double totalStockMissing = 0d;
+            double totalReturned = 0d;
+
+            List<Warehouse> warehouses = new ArrayList<>();
+
+            if (Objects.isNull(warehouseFilter)) {
+                warehouses = getCurrentUserWarehouses(warehouseRepository);
+            } else {
+                warehouses.add(warehouseFilter);
+            }
+
+            for (Warehouse warehouse : warehouses) {
+                if (Objects.isNull(warehouse)) {
+                    continue;
+                }
+
+
+                var openingStock = 0d;
+                if (nullStartDate) {
+                    openingStock = transactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(product.getId(), warehouse.getId(),
+                            List.of(InventoryTransactionType.INVENTORY_INWARD_OPENING), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
+                } else {
+                    openingStock = getStockOnHandInventoryForProduct(product.getId(), warehouse.getId(),
+                            transactionRepository, CommonUtils.getStartDateFilter(),
+                            startDate.minusDays(1L).withHour(23).withMinute(59).withSecond(59));
+                }
+
+                var returned = getTotalReturnedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, startDate, endDate);
+                var damaged = getTotalDamagedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, startDate, endDate);
+                var missing = getTotalMissingInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, startDate, endDate);
+                var committed = getTotalCommittedInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, startDate, endDate);
+                var sold = getTotalSoldInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, startDate, endDate);
+                var outward = getTotalOutwardInventoryForProduct(product.getId(), warehouse.getId(), transactionRepository, startDate, endDate);
+
+                var availableForSale = openingStock - damaged - missing - totalCommitted - outward + returned;
+                totalOpening += openingStock;
+                totalAvailableForSale += availableForSale;
+                totalStockDamaged += damaged;
+                totalStockMissing += missing;
+                totalCommitted += committed;
+                totalSold += sold;
+                totalReturned += returned;
+                totalStockInHand += availableForSale + committed;
+            }
+
+            var reportData = new StockReportLineItem();
+            reportData.setProductName(product.getName());
+            reportData.setProductSku(product.getSku());
+            reportData.setOpening(totalOpening);
+            reportData.setTotalAvailableForSale(totalAvailableForSale);
+            reportData.setTotalReturned(totalReturned);
+            reportData.setTotalSold(totalSold);
+            reportData.setTotalStockInHand(totalStockInHand);
+            reportData.setTotalStockDamaged(totalStockDamaged);
+            reportData.setTotalStockMissing(totalStockMissing);
+
+            stockReportData.add(reportData);
+        }
+
+        return stockReportData;
     }
 }

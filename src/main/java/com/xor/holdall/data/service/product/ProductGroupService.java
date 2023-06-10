@@ -20,7 +20,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -156,7 +156,7 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                 transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_OPENING);
                 transaction.setReferenceId(product.getId());
                 transaction.setWarehouse(openingStock.getWarehouse());
-                transaction.setCreationDate(LocalDate.now());
+                transaction.setCreationDate(LocalDateTime.now());
             }
             transaction.setQuantity(openingStock.getStock());
             inventoryTransactionRepository.save(transaction);

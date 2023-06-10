@@ -1,10 +1,10 @@
-package com.xor.holdall.endpoint;
+package com.xor.holdall.endpoint.settings;
 
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.result.OperationResult;
-import com.xor.holdall.data.model.ApplicationSettings;
-import com.xor.holdall.data.repository.ApplicationSettingsRepository;
+import com.xor.holdall.data.model.settings.ApplicationSettings;
+import com.xor.holdall.data.repository.settings.ApplicationSettingsRepository;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;

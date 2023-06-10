@@ -10,7 +10,6 @@ import java.util.Locale;
 
 public class AppConstants {
     public static final Style GLOBAL_HEADER_STYLE = new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).build();
-    public static final String PAYMENT_METHOD_GATEWAY = "Payment gateway";
     public static final String PAYMENT_METHOD_INSTAMOJO = "Instamojo";
     public static final Locale APP_LOCALE = new Locale("en", "IN");
     public static final String PAGE_APPLICATION_SETTINGS_EDITOR = "application-settings-editor";

@@ -4,8 +4,6 @@ import {html} from "lit";
 import ProductUnit from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductUnit";
 import TaxClass from "Frontend/generated/com/xor/holdall/data/model/product/masters/TaxClass";
 import {Binder, field} from "@hilla/form";
-import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettings";
-import ApplicationSettingsModel from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettingsModel";
 import {ApplicationSettingsEndpoint, ProductUnitEndpoint, TaxClassEndpoint} from "Frontend/generated/endpoints";
 import {FormLayoutResponsiveStep} from "@vaadin/form-layout";
 import "@vaadin/text-field";
@@ -13,6 +11,8 @@ import "@vaadin/combo-box";
 import "@vaadin/button";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
+import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettings";
+import ApplicationSettingsModel from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettingsModel";
 
 @customElement('application-settings-editor')
 export class ApplicationSettingsEditor extends View {
@@ -79,13 +79,13 @@ export class ApplicationSettingsEditor extends View {
             <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
                 <vaadin-checkbox class="mt-xs mb-m" ${field(this.binder.model.enableLoyaltyProgram)}
                                  label="Enable loyalty points redemption"></vaadin-checkbox>
-                
+
                 <h4>
                     Loyalty Points Settings - Customer
                 </h4>
                 <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForCustomer)}
-                                       label="How much loyalty points customer get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
+                                         label="How much loyalty points customer get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForCustomer)}
                                          label="Value of 1 loyalty point for redemption"></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderCustomer)}
@@ -98,7 +98,7 @@ export class ApplicationSettingsEditor extends View {
                 </h4>
                 <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForAgency)}
-                                       label="How much loyalty points agency get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
+                                         label="How much loyalty points agency get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForAgency)}
                                          label="Value of 1 loyalty point for redemption"></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderAgency)}
@@ -114,7 +114,6 @@ export class ApplicationSettingsEditor extends View {
 
         `;
     }
-
 
 
 }

@@ -4,11 +4,13 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.holdall.data.model.daybook.DaybookOpeningData;
+import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.warehouse.WarehouseTransaction;
-import com.xor.holdall.data.model.warehouse.WarehouseTransactionMode;
 import com.xor.holdall.data.model.warehouse.WarehouseTransactionType;
+import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseTransactionRepository;
 import com.xor.holdall.utils.EComAppUtils;
@@ -25,10 +27,14 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
 
     private final WarehouseRepository warehouseRepository;
 
-    protected WarehouseTransactionService(WarehouseTransactionRepository repo, WarehouseRepository warehouseRepository) {
+    private final PaymentMethodRepository paymentMethodRepository;
+
+    protected WarehouseTransactionService(WarehouseTransactionRepository repo, WarehouseRepository warehouseRepository,
+                                          PaymentMethodRepository paymentMethodRepository) {
         super(repo);
-        _repo = repo;
+        this._repo = repo;
         this.warehouseRepository = warehouseRepository;
+        this.paymentMethodRepository = paymentMethodRepository;
     }
 
     public List<WarehouseTransaction> getTransactionsForToday(long warehouseId) {
@@ -37,12 +43,14 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
 
     public Double getTotalCreditForFilters(WarehouseTransactionFilters filters) {
         setupFilters(filters);
-        return _repo.getTotalAmount(WarehouseTransactionType.CREDIT, List.of(WarehouseTransactionMode.values()), filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
+        return _repo.getTotalAmount(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
     }
 
     public Double getTotalDebitForFilters(WarehouseTransactionFilters filters) {
         setupFilters(filters);
-        return _repo.getTotalAmount(WarehouseTransactionType.DEBIT, List.of(WarehouseTransactionMode.values()), filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
+        return _repo.getTotalAmount(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
     }
 
     public List<WarehouseTransaction> getTransactionsByFilters(WarehouseTransactionFilters filters) {
@@ -78,12 +86,12 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
     }
 
     public void saveTransactionFor(DaybookOpeningData openingData) {
-
+        var cashMethod = paymentMethodRepository.findByIsCash(true);
         WarehouseTransaction transaction = new WarehouseTransaction();
         transaction.setWarehouse(openingData.getWarehouse());
         transaction.setTransactionType(WarehouseTransactionType.CREDIT);
         transaction.setAmount(openingData.getAmount());
-        transaction.setTransactionMode(WarehouseTransactionMode.CASH);
+        transaction.setTransactionMode(cashMethod);
         transaction.setReferenceId(openingData.getId());
         transaction.setApprovalStatus(ApprovalStatus.APPROVED);
         transaction.setNotes("Added " + CommonUtils.formatToCurrency(openingData.getAmount()) + " as opening balance by " + openingData.getCreatedByName());
@@ -91,7 +99,8 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
     }
 
     public void updateTransactionFor(DaybookOpeningData openingData) {
-        var transaction = _repo.findByReferenceIdAndTransactionTypeAndTransactionModeAndWarehouseId(openingData.getId(), WarehouseTransactionType.CREDIT, WarehouseTransactionMode.CASH, openingData.getWarehouse().getId());
+        PaymentMethod paymentMethodCash = paymentMethodRepository.findByIsCash(true);
+        var transaction = _repo.findByReferenceIdAndTransactionTypeAndTransactionModeAndWarehouseId(openingData.getId(), WarehouseTransactionType.CREDIT, paymentMethodCash, openingData.getWarehouse().getId());
         if (Objects.isNull(transaction)) {
             return;
         }
@@ -113,7 +122,7 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
 
         transaction.setTransactionType(WarehouseTransactionType.CREDIT);
         transaction.setAmount(paymentApply.getAmountApplied());
-        transaction.setTransactionMode(EComAppUtils.paymentMethodToWarehouseTransactionMode(paymentApply.getPayment().getPaymentMethod()));
+        transaction.setTransactionMode(paymentApply.getPayment().getPaymentMethod());
         transaction.setReferenceId(paymentApply.getId());
         transaction.setApprovalStatus(ApprovalStatus.APPROVED);
 
@@ -132,11 +141,29 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
 
         transaction.setTransactionType(WarehouseTransactionType.DEBIT);
         transaction.setAmount(paymentRefund.getRefundAmount());
-        transaction.setTransactionMode(EComAppUtils.paymentMethodToWarehouseTransactionMode(paymentRefund.getRefundMode()));
+        transaction.setTransactionMode(paymentRefund.getRefundMode());
         transaction.setReferenceId(paymentRefund.getId());
         transaction.setApprovalStatus(ApprovalStatus.APPROVED);
 
         save(transaction);
+    }
 
+    public void saveTransactionFor(CreditNoteRefund creditNoteRefund) {
+        WarehouseTransaction transaction = new WarehouseTransaction();
+        if (Objects.nonNull(creditNoteRefund.getOnOrder())) {
+            transaction.setWarehouse(creditNoteRefund.getOnOrder().getWarehouse());
+            transaction.setNotes("Refunded " + CommonUtils.formatToCurrency(creditNoteRefund.getRefundAmount()) + " against " + creditNoteRefund.getOnOrder().getOrderNo() + " to " + creditNoteRefund.getOnOrder().getCustomer().getFullName());
+        } else if (Objects.nonNull(creditNoteRefund.getOnInvoice())) {
+            transaction.setWarehouse(creditNoteRefund.getOnInvoice().getWarehouse());
+            transaction.setNotes("Refunded " + CommonUtils.formatToCurrency(creditNoteRefund.getRefundAmount()) + " against " + creditNoteRefund.getOnInvoice().getInvoiceNo() + " to " + creditNoteRefund.getOnInvoice().getCustomer().getFullName());
+        }
+
+        transaction.setTransactionType(WarehouseTransactionType.DEBIT);
+        transaction.setAmount(creditNoteRefund.getRefundAmount());
+        transaction.setTransactionMode(creditNoteRefund.getRefundMode());
+        transaction.setReferenceId(creditNoteRefund.getId());
+        transaction.setApprovalStatus(ApprovalStatus.APPROVED);
+
+        save(transaction);
     }
 }

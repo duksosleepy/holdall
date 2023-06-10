@@ -122,15 +122,17 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
             data.setCreationDate(LocalDateTime.now());
         }
 
-        if (StringUtils.isBlank(data.getBillingAddress().getCustomerName())) {
-            data.getBillingAddress().setCustomerName(data.getName());
-        }
-        data.getBillingAddress().setAddressPhoneNo(data.getMobileNo());
-
-        if (CollectionUtils.isEmpty(data.getShippingAddresses())) {
-            Set<PostalAddress> shippingAddresses = new HashSet<>();
-            shippingAddresses.add(new PostalAddress(data.getBillingAddress()));
-            data.setShippingAddresses(shippingAddresses);
+        if (Objects.nonNull(data.getBillingAddress())) {
+            if (StringUtils.isBlank(data.getBillingAddress().getCustomerName())) {
+                data.getBillingAddress().setCustomerName(data.getName());
+            }
+            data.getBillingAddress().setAddressPhoneNo(data.getMobileNo());
+            
+            if (CollectionUtils.isEmpty(data.getShippingAddresses())) {
+                Set<PostalAddress> shippingAddresses = new HashSet<>();
+                shippingAddresses.add(new PostalAddress(data.getBillingAddress()));
+                data.setShippingAddresses(shippingAddresses);
+            }
         }
     }
 
@@ -347,5 +349,13 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
         ledger.setEntries(entries);
 
         return ledger;
+    }
+
+    public Customer findByMobileNo(String mobileNo) {
+        return _repo.findByMobileNo(mobileNo);
+    }
+
+    public Customer findByUsername(String emailId) {
+        return _repo.findByEmail(emailId);
     }
 }

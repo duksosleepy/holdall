@@ -27,7 +27,6 @@ public class SalesInvoiceItem extends AbstractEntity {
     @Column(nullable = false)
     private Double refundedQuantity = 0d;
 
-
     @Nullable
     @OneToOne
     @JoinColumn(name = "so_item_id", nullable = true)

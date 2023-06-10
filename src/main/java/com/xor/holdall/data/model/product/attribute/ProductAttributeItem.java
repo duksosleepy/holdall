@@ -1,10 +1,10 @@
 package com.xor.holdall.data.model.product.attribute;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.github.jknack.handlebars.internal.lang3.StringUtils;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.domain.model.entities.UIOrdredAuditableEntity;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Sort.Direction;
 
 import javax.annotation.Nonnull;

@@ -11,7 +11,7 @@ import '@vaadin/tabsheet';
 import {warehouseStore} from "Frontend/stores/warehouse-store";
 import ProductGroupMinimalData
     from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
-import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/ApplicationSettings";
+import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettings";
 
 
 @customElement('product-homepage-sliders-tabs')

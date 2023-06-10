@@ -6,7 +6,7 @@ import com.xor.holdall.ui.dashboard.Dashboard;
 import com.xor.holdall.ui.dashboard.StoreFront;
 import com.xor.holdall.ui.master.ProductMasterView;
 import com.xor.holdall.ui.media.MediaGalleryView;
-import com.xor.holdall.ui.views.ApplicationSettingsEditor;
+import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.daybook.DaybookView;
 import com.xor.holdall.ui.views.homepage.HomepageBannerCrud;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestView;
@@ -46,8 +46,8 @@ public enum AppNavigationMenus {
 
     REPORTS(OrdersReportView.class, "Reports", VaadinIcon.BOOKMARK, AppNavigationSubMenus.SALES_REPORT,
             AppNavigationSubMenus.ORDERS_REPORT,
-            AppNavigationSubMenus.CURRENT_STOCK_REPORT),
-    SETTINGS(ApplicationSettingsEditor.class, "Settings", VaadinIcon.COGS, AppNavigationSubMenus.APPLICATION_SETTINGS, AppNavigationSubMenus.USER_MANAGEMENT),
+            AppNavigationSubMenus.CURRENT_STOCK_REPORT, AppNavigationSubMenus.STOCK_REPORT),
+    SETTINGS(ApplicationSettingsEditor.class, "Settings", VaadinIcon.COGS, AppNavigationSubMenus.APPLICATION_SETTINGS, AppNavigationSubMenus.USER_MANAGEMENT, AppNavigationSubMenus.PAYMENT_METHODS),
     CONTENT_MANAGEMENT(HomepageBannerCrud.class, "Content Management", VaadinIcon.PACKAGE,
             AppNavigationSubMenus.NEWSLETTER_SUBSCRIBERS,
             AppNavigationSubMenus.HOME_PAGE_BANNER,

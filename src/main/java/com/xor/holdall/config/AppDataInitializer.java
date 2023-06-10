@@ -10,13 +10,15 @@ import com.xor.groundwork.domain.repositories.AppUserDataRepository;
 import com.xor.groundwork.domain.repositories.OrganizationRepo;
 import com.xor.groundwork.springboot.data.repository.GWFilter;
 import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
-import com.xor.holdall.data.model.ApplicationSettings;
 import com.xor.holdall.data.model.carrier.DispatchCarrier;
 import com.xor.holdall.data.model.product.ProductDescription;
 import com.xor.holdall.data.model.salesorder.SalesOrderShippingMethod;
+import com.xor.holdall.data.model.settings.ApplicationSettings;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemAdministrator;
-import com.xor.holdall.data.repository.ApplicationSettingsRepository;
 import com.xor.holdall.data.repository.carrier.DispatchCarrierRepository;
+import com.xor.holdall.data.repository.settings.ApplicationSettingsRepository;
+import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.service.product.ProductGroupService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -34,16 +36,19 @@ public class AppDataInitializer implements HasLogger {
     private final ProductGroupService groupService;
     private final OrganizationRepo organizationRepo;
     private final ApplicationSettingsRepository settingsRepository;
+    private final PaymentMethodRepository paymentMethodRepository;
     private final DispatchCarrierRepository carrierRepository;
     private boolean updateDescriptions = true;
 
     public AppDataInitializer(AppUserDataRepository userRepo, ProductGroupService groupService,
                               OrganizationRepo organizationRepo, ApplicationSettingsRepository settingsRepository,
+                              PaymentMethodRepository paymentMethodRepository,
                               DispatchCarrierRepository carrierRepository) {
         this.userRepo = userRepo;
         this.groupService = groupService;
         this.organizationRepo = organizationRepo;
         this.settingsRepository = settingsRepository;
+        this.paymentMethodRepository = paymentMethodRepository;
         this.carrierRepository = carrierRepository;
     }
 
@@ -89,6 +94,36 @@ public class AppDataInitializer implements HasLogger {
             selfPickup.setName(CommonUtils.upperCaseUnderscoreToHumanFriendly(SalesOrderShippingMethod.SELF_PICKUP.name()));
             selfPickup.setTrackingPageURL("");
             carrierRepository.save(selfPickup);
+        }
+
+        List<PaymentMethod> cahsMethods = new ArrayList<>();
+        try {
+            cahsMethods = paymentMethodRepository.gwFindByFilter(GWFilter.equals(true, "isCash"));
+        } catch (UnsupportedFilterTypeException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (CollectionUtils.isEmpty((cahsMethods))) {
+            PaymentMethod defaultCash = new PaymentMethod();
+            defaultCash.setCash(true);
+            defaultCash.setCashOnDelivery(false);
+            defaultCash.setPaymentMethod("Cash");
+            paymentMethodRepository.save(defaultCash);
+        }
+
+        List<PaymentMethod> codMethods = new ArrayList<>();
+        try {
+            codMethods = paymentMethodRepository.gwFindByFilter(GWFilter.equals(true, "isCashOnDelivery"));
+        } catch (UnsupportedFilterTypeException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (CollectionUtils.isEmpty((codMethods))) {
+            PaymentMethod defaultCOD = new PaymentMethod();
+            defaultCOD.setCash(false);
+            defaultCOD.setCashOnDelivery(true);
+            defaultCOD.setPaymentMethod("Cash On Delivery");
+            paymentMethodRepository.save(defaultCOD);
         }
     }
 

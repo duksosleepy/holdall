@@ -1,4 +1,4 @@
-package com.xor.holdall.data.model;
+package com.xor.holdall.data.model.settings;
 
 
 import com.xor.groundwork.annotations.gwsearch.GWSearch;

@@ -3,14 +3,13 @@ package com.xor.holdall.endpoint.salesinvoice;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.holdall.data.model.postal.PostalAddress;
-import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
-import com.xor.holdall.data.model.salesinvoice.SalesInvoiceItem;
-import com.xor.holdall.data.model.salesinvoice.SalesInvoiceMinimalData;
-import com.xor.holdall.data.model.salesinvoice.SalesInvoiceType;
+import com.xor.holdall.data.model.salesinvoice.*;
+import com.xor.holdall.data.model.salesinvoice.exchange.SalesInvoiceExchangeItem;
 import com.xor.holdall.data.model.salesorder.SOShippingDetails;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
@@ -80,7 +79,8 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
-    public OperationResult<SalesInvoice> createDeliverySalesInvoice(@Nonnull List<SalesInvoiceItem> invoiceItems,
+    public OperationResult<SalesInvoice> createDeliverySalesInvoice(@Nonnull String invoiceNo,
+                                                                    @Nonnull List<SalesInvoiceItem> invoiceItems,
                                                                     long customerId,
                                                                     @Nonnull Long shippingAddressId,
                                                                     @Nonnull String couponApplied,
@@ -96,20 +96,16 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
         if (CollectionUtils.isNotEmpty(invoiceItems)) {
             PostalAddress shippingAddress = postalAddressRepository.findById(shippingAddressId)
                     .orElse(null);
-            if (Objects.nonNull(shippingAddress)) {
-                SalesInvoice salesInvoice = createDeliverySalesInvoice(warehouse, customer,
-                        paymentDetails, invoiceItems, couponApplied, shippingAddress, shippingDetails,
-                        shippingCharges);
-                return OperationResult.ok(salesInvoice);
-            }
-
-            return OperationResult.error("Please select shipping address");
+            SalesInvoice salesInvoice = createDeliverySalesInvoice(invoiceNo, warehouse, customer,
+                    paymentDetails, invoiceItems, couponApplied, shippingAddress, shippingDetails,
+                    shippingCharges);
+            return OperationResult.ok(salesInvoice);
         } else {
             return OperationResult.error("Please add items to invoice");
         }
     }
 
-    private SalesInvoice createDeliverySalesInvoice(Warehouse warehouse, Customer customer,
+    private SalesInvoice createDeliverySalesInvoice(String invoiceNo, Warehouse warehouse, Customer customer,
                                                     CustomerPayment paymentDetails,
                                                     List<SalesInvoiceItem> invoiceItems,
                                                     String couponApplied,
@@ -118,6 +114,7 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
                                                     Double shippingCharges) {
         Objects.requireNonNull(warehouse);
         SalesInvoice invoice = new SalesInvoice();
+        invoice.setInvoiceNo(invoiceNo);
         invoice.setInvoiceDate(LocalDate.now());
         invoice.setShippingAddress(shippingAddress);
         invoice.setBillingAddress(shippingAddress);
@@ -147,6 +144,24 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
         return savedInvoice;
     }
 
+
+    private SalesInvoice updateDeliverySalesInvoice(SalesInvoice invoice,
+                                                    String couponApplied,
+                                                    PostalAddress shippingAddress,
+                                                    SOShippingDetails shippingDetails,
+                                                    Double shippingCharges) {
+        if (Objects.isNull(shippingCharges)) {
+            shippingCharges = 0D;
+        }
+
+        invoice.setShippingAddress(shippingAddress);
+        invoice.setBillingAddress(shippingAddress);
+        invoice.setInvoiceType(SalesInvoiceType.COUNTER_DELIVERY);
+        invoice.setCouponApplied(couponApplied);
+        invoice.setTotalShipping(shippingCharges);
+        invoice.setShippingDetails(shippingDetails);
+        return invoiceService.save(invoice);
+    }
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
@@ -214,7 +229,7 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
     public boolean refundInvoice(long invoiceId, @Nonnull List<@Nonnull SalesInvoiceItem> refundItems,
-                                 double amountToRefund, @Nonnull String refundMode, double cashPaidToCustomer,
+                                 double amountToRefund, @Nonnull PaymentMethod refundMode, double cashPaidToCustomer,
                                  double cashReturned, @Nonnull SalesReturnReason returnReason) {
         var refunded = invoiceService.refundInvoice(invoiceId, refundItems, amountToRefund, refundMode, cashPaidToCustomer, cashReturned, returnReason);
         return Objects.nonNull(refunded);
@@ -222,5 +237,14 @@ public class AdminSalesInvoiceEndpoint extends AbstractEntityFilterableCrudEndpo
 
     public boolean emailInvoiceToCustomer(long invoiceId) {
         return false;
+    }
+
+    @Nonnull
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
+    public boolean exchangeInvoice(long originalInvoiceId, @Nonnull List<@Nonnull SalesInvoiceExchangeItem> exchangeItems,
+                                   double amountPaid, double amountToRefund, @Nonnull PaymentMethod refundMode, double cashPaidToCustomer,
+                                 double cashReturned) {
+        var refunded = invoiceService.exchangeInvoice(originalInvoiceId, exchangeItems, amountPaid, amountToRefund, refundMode, cashPaidToCustomer, cashReturned);
+        return Objects.nonNull(refunded);
     }
 }

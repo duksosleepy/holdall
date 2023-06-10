@@ -1,15 +1,18 @@
-import {customElement, state, property} from "lit/decorators.js";
+import {customElement, property, state} from "lit/decorators.js";
 import {View} from "Frontend/view";
 import {html, render} from "lit";
 import '@vaadin/icon';
 import '@vaadin/icons';
 import '@vaadin/form-layout';
 import {ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
-import {AdminSalesInvoiceEndpoint, SalesReturnEndpoint, SalesReturnReasonEndpoint} from "Frontend/generated/endpoints";
+import {
+    AdminSalesInvoiceEndpoint,
+    PaymentMethodEndpoint,
+    SalesReturnReasonEndpoint
+} from "Frontend/generated/endpoints";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {Binder, field} from "@hilla/form";
 import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
-import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import '../customer/components/postal-address-form-admin';
 import SalesInvoiceItem from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoiceItem";
@@ -20,14 +23,14 @@ import CustomerPaymentRefundModel
 import {DateFormatter} from "Frontend/utils/date-formatter";
 import SalesInvoice from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoice";
 import {IntegerFieldValueChangedEvent} from "@vaadin/integer-field";
-import {NumberField} from "@vaadin/number-field";
 import {Router} from "@vaadin/router";
 import SalesReturnReason from "Frontend/generated/com/xor/holdall/data/model/salesreturn/SalesReturnReason";
-import SalesReturnReasonModel from "Frontend/generated/com/xor/holdall/data/model/salesreturn/SalesReturnReasonModel";
-import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import SalesInvoiceExchangeItem
+    from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/exchange/SalesInvoiceExchangeItem";
 
-@customElement('sales-invoice-refund-editor')
-export class SalesInvoiceEditor extends View {
+@customElement('sales-invoice-exchange-editor')
+export class SalesInvoiceExchangeEditor extends View {
 
     @property({
         reflect: true,
@@ -39,22 +42,17 @@ export class SalesInvoiceEditor extends View {
 
     originalItemsQuantities: Map<number, number> = new Map<number, number>();
     originalItemsRefundedQuantities: Map<number, number> = new Map<number, number>();
-    refundItems: SalesInvoiceItem[] = [];
+    salesInvoiceExchangeItems: SalesInvoiceExchangeItem[] = [];
 
     @state()
     updateLayout = false;
 
     @state()
-    private paymentMethod: string | null | undefined = '';
+    private paymentMethod: PaymentMethod | null | undefined = undefined;
 
 
     @state()
     amountPaidToCustomer: number = -1;
-
-    @state()
-    availableReasons: SalesReturnReason[] = [];
-
-    private selectedReason: SalesReturnReason | null | undefined = undefined;
 
     private processingData = false;
 
@@ -62,13 +60,15 @@ export class SalesInvoiceEditor extends View {
 
     private totalRefundAmount = 0;
 
+    private paymentMethods: PaymentMethod[] = [];
+
     constructor() {
         super();
 
         this.paymentRefundBinder.addValidator({
             message: 'Please enter valid amount',
             validate: async (value) => {
-                if (value && value.refundMode && value.refundMode.toLowerCase() === 'cash') {
+                if (value && value.refundMode && value.refundMode.isCash) {
                     if (!value.cashPaidToCustomer || value.cashPaidToCustomer < this.totalRefundAmount) {
                         return [{property: this.paymentRefundBinder.model.cashPaidToCustomer}];
                     }
@@ -88,8 +88,7 @@ export class SalesInvoiceEditor extends View {
         let returnFromCustomer = this.amountPaidToCustomer - this.totalRefundAmount;
         returnFromCustomer = returnFromCustomer < 0 ? 0 : returnFromCustomer;
 
-        let cashSelected = this.paymentMethod && this.paymentMethod.toLowerCase() === "cash";
-        let onlineSelected = this.paymentMethod && this.paymentMethod.toLowerCase() === "online";
+        let cashSelected = this.paymentMethod && this.paymentMethod.isCash;
 
         return html`
             <div class="flex flex-col flex-1 rounded-m gap-m p-m">
@@ -114,27 +113,27 @@ export class SalesInvoiceEditor extends View {
                     </div>
                 </div>
                 <div class="flex order-items bg-base shadow-s overflow-scroll">
-                    ${this.refundItems && this.refundItems.length > 0 ?
+                    ${this.salesInvoiceExchangeItems && this.salesInvoiceExchangeItems.length > 0 ?
                             html`
                                 <ul class="list-none flex-1 m-0 p-0">
-                                    ${this.refundItems.map(item => {
-                                        let maxRefundQuantity = this.calculateMaxRefundQuantity(item);
-                                        let alreadyRefundedQuantity = this.calculateAlreadyRefundedQuantity(item);
+                                    ${this.salesInvoiceExchangeItems.map(item => {
+                                        let maxRefundQuantity = this.calculateMaxRefundQuantity(item.salesInvoiceItem!);
+                                        let alreadyRefundedQuantity = this.calculateAlreadyRefundedQuantity(item.salesInvoiceItem!);
                                         return html`
                                             <li class="flex flex-row gap-s p-m border-b border-contrast-10 items-center">
                                                 <div class="flex-1 flex-col flex items-top gap-s">
                                                     <div class="flex gap-s">
                                                         <vaadin-avatar img="${
-                                                                (item.product.featuredImage
-                                                                        ? 'app_uploads/media/' + item.product.featuredImage!.mediaPath!.replace(/^.*[\\\/]/, '')
+                                                                (item.product!.featuredImage
+                                                                        ? 'app_uploads/media/' + item.product!.featuredImage!.mediaPath!.replace(/^.*[\\\/]/, '')
                                                                         : '/images/no-image.png')}"
-                                                                       name="${item.product.name}"></vaadin-avatar>
+                                                                       name="${item.product!.name}"></vaadin-avatar>
 
                                                         <div class="flex-1 flex flex-col">
                                                             <h5>
-                                                                ${item.product.name}
+                                                                ${item.product!.name}
                                                             </h5>
-                                                            <span class="text-primary"> ${item.quantity - alreadyRefundedQuantity} quantity can be refunded</span>
+                                                            <span class="text-primary"> ${item.salesInvoiceItem?.quantity! - alreadyRefundedQuantity} quantity can be refunded</span>
                                                             <span class="text-error"> ${alreadyRefundedQuantity} refunded </span>
                                                         </div>
                                                     </div>
@@ -143,9 +142,9 @@ export class SalesInvoiceEditor extends View {
                                                                 theme="tertiary-inline error"
                                                                 class="mt-s cursor-pointer"
                                                                 @click=${() => {
-                                                                    const index = this.refundItems.indexOf(item, 0);
+                                                                    const index = this.salesInvoiceExchangeItems.indexOf(item, 0);
                                                                     if (index > -1) {
-                                                                        this.refundItems.splice(index, 1);
+                                                                        this.salesInvoiceExchangeItems.splice(index, 1);
                                                                         this.updateLayoutC();
                                                                     }
                                                                 }}>Delete Item
@@ -161,8 +160,8 @@ export class SalesInvoiceEditor extends View {
                                                                 min="0"
                                                                 max="${maxRefundQuantity}"
                                                                 @value-changed=${(evt: IntegerFieldValueChangedEvent) => {
-                                                                    item.refundedQuantity = +evt.detail.value;
-                                                                    if (item.refundedQuantity > maxRefundQuantity) {
+                                                                    item.quantityExchanged = +evt.detail.value;
+                                                                    if (item.quantityExchanged > maxRefundQuantity) {
                                                                         AppNotification.showError("Please select valid quantity");
                                                                     }
                                                                     this.updateLayoutC();
@@ -175,16 +174,16 @@ export class SalesInvoiceEditor extends View {
                                                             readonly
                                                             label="Price"
                                                             class="mr-m"
-                                                            value="${item.price}"
+                                                            value="${item.salesInvoiceItem?.price}"
                                                             min="0"
                                                             @value-changed=${(evt: CustomEvent) => {
-                                                                if (+evt.detail.value != item.quantity) {
-                                                                    item.price = +evt.detail.value;
+                                                                if (+evt.detail.value != item.quantityExchanged) {
+                                                                    // item.price = +evt.detail.value;
                                                                 }
                                                                 this.updateLayoutC();
                                                             }}
 
-                                                            .value="${item.product.price.price}"
+                                                            .value="${item.product!.price.price}"
                                                     ></vaadin-number-field>
                                                 </div>
                                             </li>
@@ -215,8 +214,9 @@ export class SalesInvoiceEditor extends View {
                                         class="w-full"
                                         placeholder="Select Payment Method"
                                         clear-button-visible
-                                        .items="${[PaymentMethod.CASH, PaymentMethod.ONLINE]}"
-                                        @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
+                                        item-label-path="paymentMethod"
+                                        .items="${this.paymentMethods}"
+                                        @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PaymentMethod>) => {
                                             this.paymentMethod = evt.detail.value;
                                         }}"
                                 "></vaadin-combo-box>
@@ -231,24 +231,13 @@ export class SalesInvoiceEditor extends View {
                                     <div slot="prefix">Paid To Customer:</div>
                                     <div slot="suffix">₫</div>
                                 </vaadin-number-field>
-                                
+
                                 <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
                                 Take from customer: ${CommonUIUtils.formatToCurrency(returnFromCustomer, 2, "standard")}
                             </span>
                             </div>
                         </div>
 
-                        <vaadin-combo-box
-                                class="w-full"
-                                item-label-path="reason"
-                                placeholder="Select Refund Reason"
-                                clear-button-visible
-                                .items="${this.availableReasons}"
-                                @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<SalesReturnReason>) => {
-                                    this.selectedReason = evt.detail.value;
-                                }}"
-                                ${field(this.paymentRefundBinder.model.refundMode)}
-                        "></vaadin-combo-box>
                         <vaadin-button theme="primary" @click="${() => this.createRefund()}">
                             <vaadin-icon icon="vaadin:plus"></vaadin-icon>
                             Create Refund
@@ -272,71 +261,61 @@ export class SalesInvoiceEditor extends View {
             return;
         }
 
-        if (!this.refundItems || this.refundItems.length <= 0) {
+        if (!this.salesInvoiceExchangeItems || this.salesInvoiceExchangeItems.length <= 0) {
             AppNotification.showError("Please add items");
             this.processingData = false;
             return;
         }
 
-        let finalRefundItems: SalesInvoiceItem[] = [];
-        for (let refundItem of this.refundItems) {
-            let maxRefundQuantity = this.calculateMaxRefundQuantity(refundItem);
-            if (refundItem.refundedQuantity > maxRefundQuantity) {
-                AppNotification.showError("Please add valid refund quantity for " + (refundItem.product.name + "(" + refundItem.product.sku) + ")");
+        let finalRefundItems: SalesInvoiceExchangeItem[] = [];
+        for (let refundItem of this.salesInvoiceExchangeItems) {
+            let maxRefundQuantity = this.calculateMaxRefundQuantity(refundItem.salesInvoiceItem!);
+            if (refundItem.quantityExchanged! > maxRefundQuantity) {
+                AppNotification.showError("Please add valid refund quantity for " + (refundItem.product!.name + "(" + refundItem.product!.sku) + ")");
                 this.processingData = false;
                 return;
             }
 
-            if (refundItem.refundedQuantity > 0) {
+            if (refundItem.quantityExchanged! > 0) {
                 finalRefundItems.push(refundItem);
             }
         }
 
-        if (!this.paymentMethod || this.paymentMethod.length < 0) {
+        if (!this.paymentMethod) {
             AppNotification.showError("Please select payment method");
             this.processingData = false;
             return;
         }
 
-        if (!this.selectedReason) {
-            AppNotification.showError("Please select refund reason");
-            this.processingData = false;
-            return;
-        }
-
-
-
         let paymentDetails = this.paymentRefundBinder.value;
         let returnToCustomer = this.amountPaidToCustomer - this.totalRefundAmount;
         returnToCustomer = returnToCustomer < 0 ? 0 : returnToCustomer;
 
-        console.warn(paymentDetails);
-
-        let result = await AdminSalesInvoiceEndpoint.refundInvoice(this.invoiceId, finalRefundItems, this.totalRefundAmount,
+/*        let result = await AdminSalesInvoiceEndpoint.exchangeInvoice(this.invoiceId, finalRefundItems, this.totalRefundAmount,
             this.paymentMethod, this.amountPaidToCustomer, returnToCustomer, this.selectedReason);
 
         if (result) {
             AppNotification.show("Refund successfully created!", "top-stretch", "success", 4000);
-            this.refundItems = [];
+            this.salesInvoiceExchangeItems = [];
             this.paymentMethod = undefined;
             this.paymentRefundBinder.clear();
             this.updateLayoutC();
             Router.go("/secured/invoices-view");
         } else {
             AppNotification.showError("Something went wrong, please try again");
-        }
+        }*/
 
         this.processingData = false;
     }
 
     private calculateSubtotal() {
         let subTotal = 0;
-        if (this.refundItems && this.refundItems.length > 0) {
-            for (let i = this.refundItems.length - 1; i >= 0; i--) {
-                let qty = this.refundItems[i].refundedQuantity;
-                let price = this.refundItems[i].price;
-
-                subTotal += (qty * (price ? price : 0));
+        if (this.salesInvoiceExchangeItems && this.salesInvoiceExchangeItems.length > 0) {
+            for (let i = this.salesInvoiceExchangeItems.length - 1; i >= 0; i--) {
+                // let qty = this.salesInvoiceExchangeItems[i].refundedQuantity;
+                // let price = this.salesInvoiceExchangeItems[i].price;
+                //
+                // subTotal += (qty * (price ? price : 0));
             }
         }
         return subTotal;
@@ -344,13 +323,13 @@ export class SalesInvoiceEditor extends View {
 
     private calculateTax() {
         let totalTax = 0;
-        if (this.refundItems && this.refundItems.length > 0) {
-            for (let i = this.refundItems.length - 1; i >= 0; i--) {
-                let qty = this.refundItems[i].refundedQuantity;
-                let price = this.refundItems[i].price;
-
-                let total = (qty * (price ? price : 0));
-                totalTax += total * ((this.refundItems[i].tax ? this.refundItems[i].tax! : 0) / 100);
+        if (this.salesInvoiceExchangeItems && this.salesInvoiceExchangeItems.length > 0) {
+            for (let i = this.salesInvoiceExchangeItems.length - 1; i >= 0; i--) {
+                // let qty = this.salesInvoiceExchangeItems[i].refundedQuantity;
+                // let price = this.salesInvoiceExchangeItems[i].price;
+                //
+                // let total = (qty * (price ? price : 0));
+                // totalTax += total * ((this.salesInvoiceExchangeItems[i].tax ? this.salesInvoiceExchangeItems[i].tax! : 0) / 100);
             }
         }
         return totalTax;
@@ -390,13 +369,13 @@ export class SalesInvoiceEditor extends View {
             }
         }
 
-        this.refundItems = [...refundItems];
+        this.salesInvoiceExchangeItems = [...refundItems];
     }
 
     async connectedCallback() {
         super.connectedCallback();
         this.classList.add('w-full', 'flex', 'gap-s', 'p-s');
-        this.availableReasons = await SalesReturnReasonEndpoint.list("");
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
         await this.loadInvoice();
     }
 

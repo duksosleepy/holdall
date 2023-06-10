@@ -1,7 +1,7 @@
 package com.xor.holdall.data.service.warehouse;
 
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.warehouse.Warehouse;
-import com.xor.holdall.data.model.warehouse.WarehouseTransactionMode;
 import com.xor.holdall.data.model.warehouse.WarehouseTransactionType;
 
 import java.time.LocalDateTime;
@@ -10,7 +10,7 @@ import java.util.List;
 public class WarehouseTransactionFilters {
     private List<Warehouse> warehouses;
     private WarehouseTransactionType transactionType;
-    private WarehouseTransactionMode transactionMode;
+    private PaymentMethod transactionMode;
     private LocalDateTime startDate;
     private LocalDateTime endDate;
 
@@ -30,11 +30,11 @@ public class WarehouseTransactionFilters {
         this.transactionType = transactionType;
     }
 
-    public WarehouseTransactionMode getTransactionMode() {
+    public PaymentMethod getTransactionMode() {
         return transactionMode;
     }
 
-    public void setTransactionMode(WarehouseTransactionMode transactionMode) {
+    public void setTransactionMode(PaymentMethod transactionMode) {
         this.transactionMode = transactionMode;
     }
 

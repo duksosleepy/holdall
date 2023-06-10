@@ -1,4 +1,4 @@
-package com.xor.holdall.ui.views;
+package com.xor.holdall.ui.views.settings;
 
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.dependency.JsModule;

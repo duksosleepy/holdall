@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.customer.Customer;
 import org.springframework.data.domain.Sort.Direction;
 
@@ -43,7 +45,7 @@ public class CustomerPayment extends AuditableEntity {
     @NotNull
     private String paymentURL = "";
 
-    private String currency = "VND";
+    private String currency = CommonUtils.currencyFormatter.getCurrency().getCurrencyCode();
 
     @NotNull(message = "Please enter amount")
     @Min(value = 0)
@@ -71,7 +73,8 @@ public class CustomerPayment extends AuditableEntity {
 
     @Nonnull
     @NotNull
-    private String paymentMethod = "";
+    @ManyToOne
+    private PaymentMethod paymentMethod;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -135,11 +138,12 @@ public class CustomerPayment extends AuditableEntity {
         this.paymentURL = paymentURL;
     }
 
-    public String getPaymentMethod() {
-        return this.paymentMethod;
+    @Nonnull
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
     }
 
-    public void setPaymentMethod(@Nonnull String paymentMethod) {
+    public void setPaymentMethod(@Nonnull PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
     }
 

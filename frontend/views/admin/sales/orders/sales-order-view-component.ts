@@ -207,9 +207,9 @@ export class SingleSalesOrderViewComponent extends View {
                                                         ${DateFormatter.formatDateFromStr(paymentApply.creationDate!)}
                                                     </sapn>
                                                     <span>
-                                                        Payment Mode: ${paymentApply.payment!.paymentMethod}
+                                                        Payment Mode: ${paymentApply.payment!.paymentMethod.paymentMethod}
                                                     </span>
-                                                    ${paymentApply.payment!.paymentMethod.toLowerCase() == 'online' ?
+                                                    ${paymentApply.payment!.paymentMethod.isCash ?
                                                             html`
                                                                 <sapn>Reference ID:
                                                                     ${CommonUIUtils.getStringSafeNA(paymentApply.payment!.paymentId)}

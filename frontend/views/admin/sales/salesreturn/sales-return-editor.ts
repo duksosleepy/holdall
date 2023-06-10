@@ -3,7 +3,7 @@ import {View} from "Frontend/view";
 import {html} from "lit";
 import {
     AdminSalesOrderEndpoint,
-    AdminSalesReturnEndpoint,
+    AdminSalesReturnEndpoint, PaymentMethodEndpoint,
     SalesReturnReasonEndpoint
 } from "Frontend/generated/endpoints";
 import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
@@ -31,8 +31,8 @@ import "@vaadin/text-area";
 import "@vaadin/number-field";
 import "@vaadin/combo-box";
 import "@vaadin/form-layout";
-import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
 import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 
 @customElement('sales-return-editor')
 export class SalesReturnEditor extends View {
@@ -62,13 +62,14 @@ export class SalesReturnEditor extends View {
     totalRefundAmount = 0;
 
     @state()
-    private paymentMethod: string | null | undefined = '';
+    private paymentMethod: PaymentMethod | null | undefined = undefined;
 
     @state()
     amountPaidToCustomer: number = -1;
 
     private binder = new Binder<SalesReturn, SalesReturnModel>(this, SalesReturnModel);
     private paymentRefundBinder = new Binder<CustomerPaymentRefund, CustomerPaymentRefundModel>(this, CustomerPaymentRefundModel);
+    private paymentMethods: PaymentMethod[] = [];
 
     constructor() {
         super();
@@ -76,7 +77,7 @@ export class SalesReturnEditor extends View {
         this.paymentRefundBinder.addValidator({
             message: 'Please enter valid amount',
             validate: async (value) => {
-                if (value && value.refundMode && value.refundMode.toLowerCase() === 'cash') {
+                if (value && value.refundMode && value.refundMode.isCash) {
                     if (!value.cashPaidToCustomer || value.cashPaidToCustomer < this.totalRefundAmount) {
                         return [{property: this.paymentRefundBinder.model.cashPaidToCustomer}];
                     }
@@ -97,7 +98,7 @@ export class SalesReturnEditor extends View {
             return '';
         }
 
-        let cashSelected = this.paymentMethod && this.paymentMethod.toLowerCase() === "cash";
+        let cashSelected = this.paymentMethod && this.paymentMethod.isCash;
         let returnFromCustomer = this.amountPaidToCustomer - this.totalRefundAmount;
         returnFromCustomer = returnFromCustomer < 0 ? 0 : returnFromCustomer;
 
@@ -163,9 +164,10 @@ export class SalesReturnEditor extends View {
                                     class="w-full"
                                     label="Select Refund Payment Method"
                                     clear-button-visible
-                                    .items="${[PaymentMethod.CASH, PaymentMethod.ONLINE, "Payment gateway"]}"
+                                    item-label-path="paymentMethod"
+                                    .items="${this.paymentMethods}"
                                     ${field(this.paymentRefundBinder.model.refundMode)}
-                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
+                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PaymentMethod>) => {
                                         this.paymentMethod = evt.detail.value;
                                     }}"
                             "></vaadin-combo-box>
@@ -257,6 +259,7 @@ export class SalesReturnEditor extends View {
         super.connectedCallback();
         this.classList.add("flex", "flex-1", "flex-col", "bg-base");
         this.availableReasons = await SalesReturnReasonEndpoint.list("");
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
 
         if (this.orderId > 0) {
             await this.loadOrder();
@@ -339,7 +342,7 @@ export class SalesReturnEditor extends View {
             }
         }
 
-        if (!this.paymentMethod || this.paymentMethod.length < 0) {
+        if (!this.paymentMethod) {
             AppNotification.showError("Please select payment method");
             return;
         }

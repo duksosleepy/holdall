@@ -5,6 +5,7 @@ import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 public class ProductFilters {
@@ -21,6 +22,9 @@ public class ProductFilters {
     private Set<ProductAttributeItem> attributeItems;
 
     private Warehouse warehouse;
+
+    private LocalDateTime startDateForInventoryReport;
+    private LocalDateTime endDateForInventoryReport;
 
     public String getNameOrSKU() {
         return nameOrSKU;
@@ -76,5 +80,21 @@ public class ProductFilters {
 
     public void setWarehouse(Warehouse warehouse) {
         this.warehouse = warehouse;
+    }
+
+    public LocalDateTime getStartDateForInventoryReport() {
+        return startDateForInventoryReport;
+    }
+
+    public void setStartDateForInventoryReport(LocalDateTime startDateForInventoryReport) {
+        this.startDateForInventoryReport = startDateForInventoryReport;
+    }
+
+    public LocalDateTime getEndDateForInventoryReport() {
+        return endDateForInventoryReport;
+    }
+
+    public void setEndDateForInventoryReport(LocalDateTime endDateForInventoryReport) {
+        this.endDateForInventoryReport = endDateForInventoryReport;
     }
 }

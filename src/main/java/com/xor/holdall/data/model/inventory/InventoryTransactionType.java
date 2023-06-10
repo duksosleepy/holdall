@@ -15,6 +15,7 @@ public enum InventoryTransactionType {
     INVENTORY_RETURN_PAYMENT_FAILED,
     INVENTORY_RETURN_CANCELLED,
     INVENTORY_RETURN_REFUND,
+    INVENTORY_RETURN_EXCHANGE,
     INVENTORY_INWARD_RETURN,
     INVENTORY_INWARD_RETURN_DAMAGED,
     INVENTORY_INWARD_TRANSFER_DAMAGED,
@@ -26,11 +27,20 @@ public enum InventoryTransactionType {
     public static List<InventoryTransactionType> getAllInwardTypes() {
         return Arrays.asList(INVENTORY_INWARD_OPENING, INVENTORY_INWARD_GRN, INVENTORY_INWARD_TRANSFER, INVENTORY_COMMITTED_REFUND,
                 INVENTORY_RETURN_PAYMENT_FAILED, INVENTORY_RETURN_CANCELLED,
-                INVENTORY_RETURN_REFUND, INVENTORY_INWARD_RETURN);
+                INVENTORY_RETURN_REFUND, INVENTORY_RETURN_EXCHANGE, INVENTORY_INWARD_RETURN);
+    }
+
+    public static List<InventoryTransactionType> getAllReturnTypes() {
+        return Arrays.asList(INVENTORY_RETURN_PAYMENT_FAILED, INVENTORY_RETURN_CANCELLED,
+                INVENTORY_RETURN_REFUND, INVENTORY_RETURN_EXCHANGE, INVENTORY_INWARD_RETURN);
     }
 
     public static List<InventoryTransactionType> getAllOutwardTypes() {
         return Arrays.asList(INVENTORY_OUTWARD_SHIPPED, INVENTORY_OUTWARD_INVOICED, INVENTORY_OUTWARD_TRANSFER);
+    }
+
+    public static List<InventoryTransactionType> getAllSoldTypes() {
+        return Arrays.asList(INVENTORY_OUTWARD_SHIPPED, INVENTORY_OUTWARD_INVOICED);
     }
 
     public static List<InventoryTransactionType> getAllDamagedTypes() {

@@ -1,19 +1,18 @@
 package com.xor.holdall.data.model.salesorder;
 
-import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 
 import javax.annotation.Nonnull;
 import javax.persistence.Embeddable;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
+import javax.persistence.ManyToOne;
 import javax.validation.constraints.NotNull;
 
 @Embeddable
 public class PaymentInformation {
 
     @Nonnull
-    @Enumerated(EnumType.STRING)
-    private PaymentMethod paymentMethod = PaymentMethod.ONLINE;
+    @ManyToOne
+    private PaymentMethod paymentMethod;
 
     @Nonnull
     @NotNull

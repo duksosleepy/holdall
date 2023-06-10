@@ -16,7 +16,7 @@ import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 import {
     AdminCustomerEndpoint,
     AdminSalesOrderEndpoint,
-    CustomerEndpoint,
+    CustomerEndpoint, PaymentMethodEndpoint,
     PostalEndpoint,
     ProductEndpoint
 } from "Frontend/generated/endpoints";
@@ -40,6 +40,7 @@ import {format} from "date-fns";
 import DispatchCarrier from "Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier";
 import {NumberField} from "@vaadin/number-field";
 import {Router} from "@vaadin/router";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 
 @customElement('admin-new-order-view')
 export class AdminNewSalesOrderOrderView extends View {
@@ -89,9 +90,10 @@ export class AdminNewSalesOrderOrderView extends View {
     private selectedCustomer: Customer | null | undefined = undefined;
 
     private shippingCharges = 0;
-    private paymentMethod: string | null | undefined = '';
+    private paymentMethod: PaymentMethod | null | undefined = undefined;
     private customerBinder = new Binder<Customer, CustomerModel>(this, CustomerModel);
     private processingData = false;
+    private paymentMethods: PaymentMethod[] = [];
 
     private shippingDetailsBinder = new Binder<SOShippingDetails, SOShippingDetailsModel>(this, SOShippingDetailsModel);
 
@@ -477,8 +479,9 @@ export class AdminNewSalesOrderOrderView extends View {
                             class="w-full"
                             placeholder="Select Payment Method"
                             clear-button-visible
-                            .items="${CommonUIUtils.getAvailablePaymentMethods()}"
-                            @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
+                            item-label-path="paymentMethod"
+                            .items="${this.paymentMethods}"
+                            @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PaymentMethod>) => {
                                 this.paymentMethod = evt.detail.value;
                             }}"
                     "></vaadin-combo-box>
@@ -683,6 +686,7 @@ export class AdminNewSalesOrderOrderView extends View {
         super.connectedCallback();
         this.classList.add('w-full', 'flex', 'gap-m', 'p-m');
         this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
     }
 
     async placeOrder() {
@@ -720,7 +724,7 @@ export class AdminNewSalesOrderOrderView extends View {
             return;
         }
 
-        if (!this.paymentMethod || this.paymentMethod.length < 0) {
+        if (!this.paymentMethod) {
             AppNotification.showError("Please select payment method");
             this.processingData = false;
             return;

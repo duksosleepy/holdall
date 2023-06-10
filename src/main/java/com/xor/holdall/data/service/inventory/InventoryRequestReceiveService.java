@@ -12,11 +12,10 @@ import com.xor.holdall.data.repository.inventory.InventoryRequestReceiveReposito
 import com.xor.holdall.data.repository.inventory.InventoryRequestShipmentItemRepository;
 import com.xor.holdall.data.repository.inventory.InventoryRequestShipmentRepository;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
-import com.xor.holdall.data.repository.warehouse.WarehouseUserRepository;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -78,7 +77,7 @@ public class InventoryRequestReceiveService extends AbstractEntityFilterableCrud
                     transaction.setWarehouse(inventoryRequestReceive.getReceivedAt());
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_TRANSFER);
                     transaction.setReferenceId(requestReceiveItem.getId());
-                    transaction.setCreationDate(LocalDate.now());
+                    transaction.setCreationDate(LocalDateTime.now());
                 } else {
                     transaction.setQuantity(requestReceiveItem.getQuantityReceived());
                 }
@@ -98,7 +97,7 @@ public class InventoryRequestReceiveService extends AbstractEntityFilterableCrud
                         damagedTransaction.setWarehouse(inventoryRequestReceive.getReceivedAt());
                         damagedTransaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_TRANSFER_DAMAGED);
                         damagedTransaction.setReferenceId(requestReceiveItem.getId());
-                        damagedTransaction.setCreationDate(LocalDate.now());
+                        damagedTransaction.setCreationDate(LocalDateTime.now());
                     } else {
                         damagedTransaction.setQuantity(requestReceiveItem.getQuantityReceived());
                     }
@@ -119,7 +118,7 @@ public class InventoryRequestReceiveService extends AbstractEntityFilterableCrud
                         missingTransaction.setWarehouse(inventoryRequestReceive.getReceivedAt());
                         missingTransaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_TRANSFER_MISSING);
                         missingTransaction.setReferenceId(requestReceiveItem.getId());
-                        missingTransaction.setCreationDate(LocalDate.now());
+                        missingTransaction.setCreationDate(LocalDateTime.now());
                     } else {
                         missingTransaction.setQuantity(requestReceiveItem.getQuantityReceived());
                     }

@@ -10,7 +10,7 @@ import com.xor.holdall.data.model.saleexchange.ExchangeCartItem;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
 import com.xor.holdall.data.model.salesorder.*;
-import com.xor.holdall.data.model.salesorder.payments.PaymentMethod;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
@@ -138,15 +138,14 @@ public class SalesOrderEndpoint {
         if (Objects.nonNull(foundCart)) {
             Set<CartItem> items = foundCart.getItems();
             if (CollectionUtils.isNotEmpty(items)) {
-                PostalAddress shippingAddress = postalAddressRepository.findById(shippingAddressId)
-                        .orElse(null);
-                if (Objects.nonNull(shippingAddress)) {
-                    SalesOrder placedOrder = createSalesOrder(warehouse, items, shippingAddress, paymentMethod,
-                            couponApplied, shippingMethod, deliveryNotes, redInvoiceDetails);
-                    return OperationResult.ok(placedOrder);
+                PostalAddress shippingAddress = null;
+                if (Objects.nonNull(shippingAddressId)) {
+                    shippingAddress = postalAddressRepository.findById(shippingAddressId)
+                            .orElse(null);
                 }
-
-                return OperationResult.error("No address selected");
+                SalesOrder placedOrder = createSalesOrder(warehouse, items, shippingAddress, paymentMethod,
+                        couponApplied, shippingMethod, deliveryNotes, redInvoiceDetails);
+                return OperationResult.ok(placedOrder);
             } else {
                 return OperationResult.error("No items in cart");
             }
@@ -216,7 +215,6 @@ public class SalesOrderEndpoint {
         try {
             if (!salesOrder.isExchangeOrder()) {
                 var paymentRequest = instamojoClient.createPaymentRequest(new InstamojoPaymentRequest(salesOrder));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);
@@ -225,7 +223,6 @@ public class SalesOrderEndpoint {
             } else {
                 var paymentRequest = instamojoClient
                         .createPaymentRequest(new InstamojoPaymentRequest(salesOrder, totalAmount));
-                salesOrder.getPaymentInfo().setPaymentMethod(PaymentMethod.ONLINE);
                 salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
                 salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
                 SalesOrder result = service.save(salesOrder);

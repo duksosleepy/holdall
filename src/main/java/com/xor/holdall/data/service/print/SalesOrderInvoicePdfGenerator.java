@@ -271,7 +271,7 @@ public class SalesOrderInvoicePdfGenerator {
         for (CustomerPaymentApply paymentApply : orderPayments) {
             tempDataSource[i][0] = String.valueOf(i + 1);
             tempDataSource[i][1] = round(paymentApply.getAmountApplied());
-            tempDataSource[i][2] = CommonUtils.getStringSafeNA(paymentApply.getPayment().getPaymentMethod());
+            tempDataSource[i][2] = CommonUtils.getStringSafeNA(paymentApply.getPayment().getPaymentMethod().getPaymentMethod());
             tempDataSource[i][3] = CalendarConverter.localDateInString(paymentApply.getCreationDate());
             tempDataSource[i][4] = paymentApply.getCreatedBy() != null
                     ? paymentApply.getCreatedBy().getName()

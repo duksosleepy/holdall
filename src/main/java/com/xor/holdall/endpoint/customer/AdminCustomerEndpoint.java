@@ -1,5 +1,6 @@
 package com.xor.holdall.endpoint.customer;
 
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
 import com.xor.holdall.data.model.postal.PostalAddress;
@@ -158,4 +159,19 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
 
         return service.getCustomerLedger(customerId, starDate, endDate);
     }
+
+    @Nonnull
+    @AnonymousAllowed
+    public boolean isContactNoUnique(String contactNo, Long id) {
+        var user = service.findByMobileNo(contactNo);
+        return user == null || user.getId().equals(id);
+    }
+
+    @Nonnull
+    @AnonymousAllowed
+    public boolean isUserNameUnique(String username, Long id) {
+        var user = service.findByUsername(username);
+        return user == null || user.getId().equals(id);
+    }
+
 }

@@ -5,7 +5,9 @@ import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.persistence.Entity;
 import javax.persistence.JoinColumn;
@@ -42,7 +44,9 @@ public class CreditNoteRefund extends AbstractEntity {
 
     private LocalDate date;
 
-    private String refundMode;
+    @Nonnull
+    @ManyToOne
+    private PaymentMethod refundMode;
 
     private String referenceNo;
 
@@ -96,11 +100,12 @@ public class CreditNoteRefund extends AbstractEntity {
         this.date = date;
     }
 
-    public String getRefundMode() {
-        return this.refundMode;
+    @Nonnull
+    public PaymentMethod getRefundMode() {
+        return refundMode;
     }
 
-    public void setRefundMode(String refundMode) {
+    public void setRefundMode(@Nonnull PaymentMethod refundMode) {
         this.refundMode = refundMode;
     }
 

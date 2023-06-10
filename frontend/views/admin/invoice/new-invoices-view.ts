@@ -6,7 +6,7 @@ import "@vaadin/tabs"
 import "@vaadin/icon"
 import "@vaadin/icons"
 import "@vaadin/confirm-dialog"
-import "./sales-invoice-editor"
+import "./new-sales-invoice-editor"
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {ConfirmDialogOpenedChangedEvent} from "@vaadin/confirm-dialog";
 
@@ -54,7 +54,15 @@ export class NewCounterSalesInvoiceView extends View {
                     return html`
                         <div tab="${editorData.id}">
                             <delivery-sales-invoice-editor
-                                    @on-saved="${() => this.closeEditor(editorData)}"></delivery-sales-invoice-editor>
+                                    @on-saved="${() => this.closeEditor(editorData)}"
+                                    @on-invoice-no-changed="${(evt: CustomEvent) => {
+                                        /*
+                                                                                if (evt.detail) {
+                                                                                    editorData.title = evt.detail;
+                                                                                }
+                                        */
+                                    }}"
+                            ></delivery-sales-invoice-editor>
                         </div>`;
                 }) : html``}
             </vaadin-tabsheet>

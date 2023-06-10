@@ -154,15 +154,15 @@ export class SalesInvoiceViewComponent extends View {
                                                             ${DateFormatter.formatDateFromStr(paymentApply.creationDate!)}
                                                         </sapn>
                                                         <span>
-                                                        Payment Mode: ${paymentApply.payment!.paymentMethod}
+                                                        Payment Mode: ${paymentApply.payment!.paymentMethod.paymentMethod}
                                                     </span>
-                                                        ${paymentApply.payment!.paymentMethod.toLowerCase() == 'cash' ?
+                                                        ${paymentApply.payment!.paymentMethod.isCash ?
                                                                 html`
                                                                     <sapn>Paid By Customer:
                                                                         ${CommonUIUtils.formatToCurrencyStandard(paymentApply.payment!.cashPaidByCustomer)}
                                                                     </sapn>` :
                                                                 html``}
-                                                        ${paymentApply.payment!.paymentMethod.toLowerCase() == 'cash' ?
+                                                        ${paymentApply.payment!.paymentMethod.isCash ?
                                                                 html`
                                                                     <sapn>Returned By Customer:
                                                                         ${CommonUIUtils.formatToCurrencyStandard(paymentApply.payment!.cashReturned)}
@@ -230,7 +230,7 @@ export class SalesInvoiceViewComponent extends View {
             return;
         }
 
-        const doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
+        let doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
         let height = PdfUtils.calculateInvoiceHeight(this.invoice, doc);
         const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
         console.warn(finalDoc.internal.pageSize.width);
@@ -239,6 +239,7 @@ export class SalesInvoiceViewComponent extends View {
         PdfUtils.printInvoiceData(this.invoice, finalDoc);
 
         window.open(finalDoc.output("bloburl"), "_blank");
+        doc.autoPrint({variant: 'non-conform'});
     }
 
     async loadInvoice() {

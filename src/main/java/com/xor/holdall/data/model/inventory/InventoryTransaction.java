@@ -16,6 +16,7 @@ import javax.persistence.ManyToOne;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @SoftDeleteAndFetch
@@ -46,7 +47,7 @@ public class InventoryTransaction extends AbstractEntity {
     private Double quantity;
 
     @NotNull
-    private LocalDate creationDate = LocalDate.now();
+    private LocalDateTime creationDate = LocalDateTime.now();
 
     @Nonnull
     public Product getProduct() {
@@ -91,11 +92,11 @@ public class InventoryTransaction extends AbstractEntity {
         this.quantity = quantity;
     }
 
-    public LocalDate getCreationDate() {
+    public LocalDateTime getCreationDate() {
         return creationDate;
     }
 
-    public void setCreationDate(LocalDate creationDate) {
+    public void setCreationDate(LocalDateTime creationDate) {
         this.creationDate = creationDate;
     }
 }

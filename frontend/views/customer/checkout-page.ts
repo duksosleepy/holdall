@@ -18,6 +18,7 @@ import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/custome
 import {
     CustomerEndpoint,
     HomePageEndpoint,
+    PaymentMethodEndpoint,
     ProductEndpoint,
     PromotionsEndpoint,
     RecaptchaEndpoint,
@@ -41,12 +42,12 @@ import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/
 import CheckoutPageConditions from "Frontend/generated/com/xor/holdall/data/model/homepage/CheckoutPageConditions";
 import PromotionalCoupon from "Frontend/generated/com/xor/holdall/data/model/promotions/PromotionalCoupon";
 import {DialogOpenedChangedEvent} from "@vaadin/dialog";
-import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/PaymentMethod";
 import {isLoggedIn} from "Frontend/login/auth";
 import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
 import {warehouseStore} from "Frontend/stores/warehouse-store";
 import SalesOrderShippingMethod
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderShippingMethod";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 
 declare let Instamojo: any;
 
@@ -114,7 +115,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     @state()
     couponTotalDiscount = 0;
 
-    paymentMethod: PaymentMethod | undefined = undefined;
+    selectedPaymentMethodId: number | undefined = undefined;
 
     @state()
     shippingMethod: SalesOrderShippingMethod | undefined = undefined;
@@ -125,6 +126,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
     @state()
     private warehouse: Warehouse | undefined = undefined;
+    private paymentMethods: PaymentMethod[] = [];
 
     render() {
         if (this.loadingData) {
@@ -437,19 +439,19 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                         label="Payment Method"
                                         theme="horizontal"
                                         @value-changed="${(evt: CustomEvent) => {
-                                            this.paymentMethod = evt.detail.value;
+                                            this.selectedPaymentMethodId = evt.detail.value;
                                         }}"
                                 >
-                                    ${CommonUIUtils.getAvailablePaymentMethods().map(method => {
-                                        if (method.toLowerCase() === 'cash') {
+                                    ${this.paymentMethods.map(method => {
+                                        if (method.isCash) {
                                             return '';
                                         }
-                                        
+
                                         return html`
-                                        <vaadin-radio-button
-                                                value="${method}"
-                                                label="${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(method)}"
-                                        ></vaadin-radio-button>`;
+                                            <vaadin-radio-button
+                                                    value="${method.id}"
+                                                    label="${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(method.paymentMethod)}"
+                                            ></vaadin-radio-button>`;
                                     })}
 
                                 </vaadin-radio-group>
@@ -720,15 +722,24 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
             return;
         }
 
-        if (!this.paymentMethod) {
+        if (!this.selectedPaymentMethodId) {
             AppNotification.showError('Please select payment method', 4000)
             this.processingOrder = false;
             return;
         }
 
+        console.warn(this.selectedPaymentMethodId);
+        let selectedPM = this.getCurrentSelectedPaymentMethod();
+        console.warn("Selected::");
+        console.warn(selectedPM);
+        if (!selectedPM) {
+            AppNotification.showError('Please select payment method', 4000)
+            this.processingOrder = false;
+            return;
+        }
 
         let result = await SalesOrderEndpoint.placeOrderForCurrentCart(this.addressId,
-            warehouseStore.warehouseId, this.paymentMethod!, this.enteredCouponCode, this.shippingMethod,
+            warehouseStore.warehouseId, selectedPM!, this.enteredCouponCode, this.shippingMethod,
             this.orderNotes, this.redInvoiceNotes);
         if (result.result) {
             setTimeout(() => {
@@ -744,9 +755,21 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         this.processingOrder = false;
     }
 
+    private getCurrentSelectedPaymentMethod(): PaymentMethod | undefined {
+        let selectedPM: PaymentMethod | undefined = undefined;
+        for (let paymentMethod of this.paymentMethods) {
+            if (paymentMethod.id == this.selectedPaymentMethodId) {
+                selectedPM = paymentMethod;
+            }
+        }
+
+        return selectedPM;
+    }
+
     async performPayment(order: SalesOrder) {
         let total = order.totalAmount!;
-        if (this.paymentMethod == CommonUIUtils.PAYMENT_METHOD_INSTAMOJO) {
+        let selectedPM = this.getCurrentSelectedPaymentMethod();
+        if (selectedPM?.paymentMethod === CommonUIUtils.PAYMENT_METHOD_INSTAMOJO) {
             this.performInstamojoPayPayment(total, order);
         }
     }
@@ -799,6 +822,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
     async connectedCallback() {
         super.connectedCallback();
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
         await this.refreshCustomerData();
         this.checkoutPageConditions = await HomePageEndpoint.getCheckoutPageConditions();
         let siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();

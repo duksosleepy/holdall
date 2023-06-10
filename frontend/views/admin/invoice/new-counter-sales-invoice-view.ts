@@ -16,7 +16,7 @@ import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 import {
     AdminCustomerEndpoint,
     AdminSalesOrderEndpoint,
-    CustomerEndpoint,
+    CustomerEndpoint, PaymentMethodEndpoint,
     PostalEndpoint,
     ProductEndpoint
 } from "Frontend/generated/endpoints";
@@ -40,6 +40,7 @@ import {format} from "date-fns";
 import DispatchCarrier from "Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier";
 import {NumberField} from "@vaadin/number-field";
 import {Router} from "@vaadin/router";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 
 @customElement('admin-new-counter-sales-invoice')
 export class NewCounterSalesInvoiceView extends View {
@@ -75,8 +76,9 @@ export class NewCounterSalesInvoiceView extends View {
     @state()
     shippingDialogError = false;
 
-    @state()
     dispatchCarriers: DispatchCarrier[] = [];
+
+    paymentMethods: PaymentMethod[] = [];
 
     private responsiveSteps: FormLayoutResponsiveStep[] = [
         // Use one column by default
@@ -89,7 +91,7 @@ export class NewCounterSalesInvoiceView extends View {
     private selectedCustomer: Customer | null | undefined = undefined;
 
     private shippingCharges = 0;
-    private paymentMethod: string | null | undefined = '';
+    private selectedPaymentMethod: PaymentMethod | null | undefined = undefined;
     private customerBinder = new Binder<Customer, CustomerModel>(this, CustomerModel);
     private processingData = false;
 
@@ -428,7 +430,7 @@ export class NewCounterSalesInvoiceView extends View {
                             </vaadin-button>
                         </vaadin-details>
 
-                        
+
                     </div>
                 </div>
             </div>
@@ -480,10 +482,11 @@ export class NewCounterSalesInvoiceView extends View {
                     <vaadin-combo-box
                             class="w-full"
                             placeholder="Select Payment Method"
+                            item-label-path="paymentMethod"
                             clear-button-visible
-                            .items="${CommonUIUtils.getAvailablePaymentMethods()}"
-                            @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
-                                this.paymentMethod = evt.detail.value;
+                            .items="${this.paymentMethods}"
+                            @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PaymentMethod>) => {
+                                this.selectedPaymentMethod = evt.detail.value;
                             }}"
                     "></vaadin-combo-box>
                     <vaadin-button theme="primary" @click="${() => this.placeOrder()}">
@@ -687,6 +690,7 @@ export class NewCounterSalesInvoiceView extends View {
         super.connectedCallback();
         this.classList.add('w-full', 'flex', 'gap-m', 'p-m');
         this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
     }
 
     async placeOrder() {
@@ -724,7 +728,7 @@ export class NewCounterSalesInvoiceView extends View {
             return;
         }
 
-        if (!this.paymentMethod || this.paymentMethod.length < 0) {
+        if (!this.selectedPaymentMethod) {
             AppNotification.showError("Please select payment method");
             this.processingData = false;
             return;
@@ -746,13 +750,13 @@ export class NewCounterSalesInvoiceView extends View {
 
         let soShippingDetails = this.shippingDetailsBinder.value;
         let result = await AdminSalesOrderEndpoint.placeOrderAdmin(this.orderCart,
-            this.selectedCustomer!.id!, this.addressId, this.paymentMethod, "", soShippingDetails, this.shippingCharges);
+            this.selectedCustomer!.id!, this.addressId, this.selectedPaymentMethod, "", soShippingDetails, this.shippingCharges);
         if (result.result) {
             AppNotification.show("Order successfully created!", "top-stretch", "success", 4000);
             this.orderCart = [];
             this.selectedCustomer = undefined;
             this.addressId = -1;
-            this.paymentMethod = undefined;
+            this.selectedPaymentMethod = undefined;
             this.shippingCharges = 0;
             this.shippingDetailsBinder.clear();
             this.updateLayoutC();
@@ -866,6 +870,8 @@ export class NewCounterSalesInvoiceView extends View {
 
     private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
         render(html`
-            <div style="display: flex;">${(ward.wardName ? ward.wardName + " - "  : '') + (ward.wardCode ? ward.wardCode : '')}</div>`, root);
+            <div style="display: flex;">
+                ${(ward.wardName ? ward.wardName + " - " : '') + (ward.wardCode ? ward.wardCode : '')}
+            </div>`, root);
     };
 }

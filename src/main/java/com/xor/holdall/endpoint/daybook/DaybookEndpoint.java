@@ -4,10 +4,10 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.holdall.data.model.daybook.DaybookOpeningData;
+import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.model.warehouse.WarehouseTransaction;
-import com.xor.holdall.data.model.warehouse.WarehouseTransactionMode;
 import com.xor.holdall.data.model.warehouse.WarehouseTransactionType;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseTransactionRepository;
@@ -73,7 +73,7 @@ public class DaybookEndpoint {
     }
 
     @Nonnull
-    public Double getTotalForTodayByTransactionMode(WarehouseTransactionMode transactionMode) {
+    public Double getTotalForTodayByTransactionMode(PaymentMethod transactionMode) {
         Warehouse warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
         if (Objects.isNull(warehouse)) {
             return 0D;
@@ -96,7 +96,7 @@ public class DaybookEndpoint {
     }
 
     @Nonnull
-    public Double getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType transactionType, WarehouseTransactionMode transactionMode) {
+    public Double getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType transactionType, PaymentMethod transactionMode) {
         Warehouse warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
         if (Objects.isNull(warehouse)) {
             return 0D;
