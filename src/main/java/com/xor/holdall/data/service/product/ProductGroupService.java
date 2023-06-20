@@ -1,5 +1,6 @@
 package com.xor.holdall.data.service.product;
 
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
@@ -17,9 +18,11 @@ import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Nullable;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -80,6 +83,16 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
             minPrice = maxPrice = save.getPrice().getPrice();
         }
 
+        StringBuilder permanentLink = new StringBuilder(save.getSeoDetails().getPermanentLink());
+        if (StringUtils.isBlank(save.getSeoDetails().getPermanentLink())) {
+            permanentLink.append(CommonUtils.replaceWhitespaceAndHyphens(save.getName()));
+        }
+
+        var result = _repo.findAllBySeoDetailsPermanentLink(permanentLink.toString());
+        if (CollectionUtils.isNotEmpty(result)) {
+            permanentLink.append("_").append(result.size()).append(1);
+        }
+
         save.setMaxPrice(maxPrice);
         save.setMinPrice(minPrice);
         save.setFullTextIndex(createFullTextIndex(save));
@@ -106,6 +119,15 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                 }
             });
         }
+    }
+
+    public ProductGroup findAllBySeoDetailsPermanentLink(String permanentLink) {
+        Set<ProductGroup> allBySeoDetailsPermanentLink = _repo.findAllBySeoDetailsPermanentLink(permanentLink);
+        if (CollectionUtils.isEmpty(allBySeoDetailsPermanentLink)) {
+            return null;
+        }
+
+        return allBySeoDetailsPermanentLink.stream().findFirst().orElse(null);
     }
 
     public void updateFullTextIndex(ProductGroup productGroup) {

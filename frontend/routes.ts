@@ -125,7 +125,7 @@ export const views: ViewRoute[] = [
     },
     {
         title: 'Product',
-        path: 'product-view/:productId',
+        path: 'product-view/:productPermanentLink',
         component: 'single-product-view',
         action: async () => {
             await import('./views/products/single-product-page');

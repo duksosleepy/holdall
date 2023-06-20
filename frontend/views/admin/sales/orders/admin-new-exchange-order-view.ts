@@ -155,9 +155,9 @@ export class AdminNewExchangeOrderView extends View {
                                                     ? html`<span
                                                             class="text-l text-primary mr-xs">${exchangeItem.quantity}</span
                                                     ><span class="text-xs">x</span><span
-                                                            class="text-l ml-xs">₫${exchangeItemSalePrice}</span>
+                                                            class="text-l ml-xs">${CommonUIUtils.getCurrencySymbol() + exchangeItemSalePrice}</span>
                                                     =
-                                                    <span class="text-l ml-xs">₫${exchangeItemSalePrice * exchangeItem.quantity}</span>
+                                                    <span class="text-l ml-xs">${CommonUIUtils.getCurrencySymbol() + (exchangeItemSalePrice * exchangeItem.quantity)}</span>
                                                     <br/>`
                                                     : exchangeItem.quantity <= 0
                                                             ? html`<span class="text-s">Please add quantity</span>`
@@ -221,7 +221,7 @@ export class AdminNewExchangeOrderView extends View {
                                                     }}"
                                                     value="${exchangeCartItem.selectedForExchange}"
                                             ></vaadin-checkbox>
-                                            <a href=${'/product-view/' + salesOrderItem.product.id} target="_blank"
+                                            <a href=${'/product-view/' + salesOrderItem.product.seoDetails.permanentLink} target="_blank"
                                                rel="noopener noreferrer">
                                                 <vaadin-avatar
                                                         .img="${'app_uploads/media/' +
@@ -235,7 +235,7 @@ export class AdminNewExchangeOrderView extends View {
                                             <div class="cart-item-details flex-1">
                                                 <h5>
                                                     <a
-                                                            href=${'/product-view/' + salesOrderItem.product.id}
+                                                            href=${'/product-view/' + salesOrderItem.product.seoDetails.permanentLink}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             class="${exchangeCartItem.selectedForExchange ? 'text-primary' : 'text-disabled'}"
@@ -475,7 +475,7 @@ export class AdminNewExchangeOrderView extends View {
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h5 class="flex-1">Shipping</h5>
                                     <span class="text-m text-secondary"
-                                    >${shipping >= 0 ? 'Flat rate: ₫' + shipping : 'Free Shipping: ₫0'}</span
+                                    >${shipping >= 0 ? 'Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping) : ('Free Shipping: 0 ' + CommonUIUtils.getCurrencySymbol())}</span
                                     >
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
@@ -484,7 +484,7 @@ export class AdminNewExchangeOrderView extends View {
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h3 class="flex-1">${total >= 0 ? 'Total' : 'Total Refund'}</h3>
-                                    <span class="text-m text-primary">${'₫' + total}</span>
+                                    <span class="text-m text-primary">${CommonUIUtils.formatToCurrencyStandard(total)}</span>
                                 </div>
                                 <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
                                     <vaadin-radio-group

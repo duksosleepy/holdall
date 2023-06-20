@@ -359,9 +359,9 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Shipping</h5>
-                                <span class="text-m text-secondary"
-                                >${shipping >= 0 ? 'Flat rate: ₫' + shipping : 'Free Shipping: ₫0'}</span
-                                >
+                                <span class="text-m text-secondary">
+                                    ${shipping <= 0 ? ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0)) : ('Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping))}
+                                </span>
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Total Tax</h5>
@@ -369,7 +369,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h3 class="flex-1">${total > 0 ? 'Total' : 'Total Refund'}</h3>
-                                <span class="text-m text-primary">${'₫' + total}</span>
+                                <span class="text-m text-primary">${CommonUIUtils.formatToCurrencyStandard(total)}</span>
                             </div>
                             <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
                                 <vaadin-radio-group

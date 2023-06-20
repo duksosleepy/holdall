@@ -15,6 +15,7 @@ import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import {load, ReCaptchaInstance} from 'recaptcha-v3';
 import {isLoggedIn} from "Frontend/login/auth";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 
 @customElement('request-product-view')
 export class RequestProductPage extends AnimationBase {
@@ -103,7 +104,7 @@ export class RequestProductPage extends AnimationBase {
               @value-changed="${(e: CustomEvent) => (this.expectedPrice = e.detail.value)}"
               class="mb-m"
             >
-              <div slot="prefix">₫</div>
+              <div slot="prefix">${CommonUIUtils.getCurrencySymbol()}</div>
             </vaadin-number-field>
             <vaadin-upload
               id="upload-field"

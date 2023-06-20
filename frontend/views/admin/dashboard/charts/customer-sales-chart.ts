@@ -29,7 +29,7 @@ export class CustomerSalesDataChart extends AnimationBase {
             return;
         }
 
-        var chartDom = document.getElementById('company-account-sale-graph') as HTMLDivElement;
+        let chartDom = document.getElementById('company-account-sale-graph') as HTMLDivElement;
         if (chartDom) {
             this.chart = echarts.init(chartDom);
             this.chartInitialized = true;
@@ -69,9 +69,9 @@ export class CustomerSalesDataChart extends AnimationBase {
             this.dayWiseSalesDataLastMonth &&
             this.dayWiseSalesDataLastMonth.length > 0
         ) {
-            var daysData: string[] = [];
-            var dataCustomerShare: number[] = [];
-            var dataCustomerShareLastMonth: number[] = [];
+            let daysData: string[] = [];
+            let dataCustomerShare: number[] = [];
+            let dataCustomerShareLastMonth: number[] = [];
 
             this.dayWiseSalesData.map((dayData) => {
                 daysData.push(dayData.day);
@@ -82,7 +82,7 @@ export class CustomerSalesDataChart extends AnimationBase {
                 dataCustomerShareLastMonth.push(dayData.customerSale + dayData.companyShare);
             });
 
-            var option: echarts.EChartsOption = {
+            let option: echarts.EChartsOption = {
                 grid: {
                     left: 0,
                     right: 0,

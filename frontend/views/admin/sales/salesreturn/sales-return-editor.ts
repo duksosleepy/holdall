@@ -148,8 +148,8 @@ export class SalesReturnEditor extends View {
                         <vaadin-combo-box
                                 class="w-full"
                                 item-label-path="reason"
-                                label="Select Refund Reason"
-                                placeholder="Select Refund Reason"
+                                label="Select Return Reason"
+                                placeholder="Select Return Reason"
                                 clear-button-visible
                                 .items="${this.availableReasons}"
                                 ${field(this.binder.model.returnReason)}
@@ -180,7 +180,7 @@ export class SalesReturnEditor extends View {
                                                  ${field(this.paymentRefundBinder.model.cashPaidToCustomer)}
                                                  placeholder="Amount Paid">
                                 <div slot="prefix">Paid To Customer:</div>
-                                <div slot="suffix">₫</div>
+                                <div slot="suffix">{${CommonUIUtils.getCurrencySymbol()}</div>
                             </vaadin-number-field>
 
                             <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
@@ -363,11 +363,8 @@ export class SalesReturnEditor extends View {
         paymentDetails.cashReturned = returnToCustomer;
         paymentDetails.approvalStatus = ApprovalStatus.APPROVED;
 
-        console.warn(paymentDetails);
-
         let result = await AdminSalesReturnEndpoint.createNewSalesReturn(salesReturn, paymentDetails);
         if (result.result) {
-            this.binder.clear();
             this.salesReturnItems = [];
             this.orderId = -1;
             this.order = undefined;

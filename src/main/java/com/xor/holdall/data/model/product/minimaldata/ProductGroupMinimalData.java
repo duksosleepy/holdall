@@ -54,6 +54,8 @@ public class ProductGroupMinimalData {
 
     private Double totalReviews = 0d;
 
+    @Nonnull
+    private String permanentLink = "";
 
     public ProductGroupMinimalData(ProductGroup fromGroup) {
         if (Objects.isNull(fromGroup)) {
@@ -74,6 +76,7 @@ public class ProductGroupMinimalData {
         this.featured = fromGroup.isFeatured();
         this.hotProduct = fromGroup.isHotProduct();
         this.categoryStr = fromGroup.getCategoryStr();
+        this.permanentLink = fromGroup.getSeoDetails().getPermanentLink();
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
             this.variationColors = Collections.emptyList();
@@ -126,6 +129,7 @@ public class ProductGroupMinimalData {
         this.featured = fromGroup.isFeatured();
         this.hotProduct = fromGroup.isHotProduct();
         this.categoryStr = fromGroup.getCategoryStr();
+        this.permanentLink = fromGroup.getSeoDetails().getPermanentLink();
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
             this.variationColors = Collections.emptyList();
@@ -466,5 +470,13 @@ public class ProductGroupMinimalData {
 
     public void setTotalReviews(Double totalReviews) {
         this.totalReviews = totalReviews;
+    }
+
+    public String getPermanentLink() {
+        return permanentLink;
+    }
+
+    public void setPermanentLink(String permanentLink) {
+        this.permanentLink = permanentLink;
     }
 }

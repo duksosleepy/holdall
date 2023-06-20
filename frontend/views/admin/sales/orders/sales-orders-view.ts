@@ -18,7 +18,7 @@ import {Router} from '@vaadin/router';
 import '@vaadin/text-field';
 import {TextField} from '@vaadin/text-field';
 import '@vaadin/vertical-layout';
-import {differenceInHours, differenceInMinutes, isAfter, isBefore, parseISO} from 'date-fns';
+import {differenceInHours, differenceInMinutes} from 'date-fns';
 import DispatchCarrier from 'Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier';
 import SalesOrderMinimalData
     from 'Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderMinimalData';
@@ -28,7 +28,7 @@ import SOShippingDetails from 'Frontend/generated/com/xor/holdall/data/model/sal
 import SOShippingDetailsModel from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SOShippingDetailsModel';
 import SalesOrderFilters from 'Frontend/generated/com/xor/holdall/data/service/salesorder/SalesOrderFilters';
 import Pageable from 'Frontend/generated/dev/hilla/mappedtypes/Pageable';
-import {AdminSalesOrderEndpoint, WarehouseEndpoint} from 'Frontend/generated/endpoints';
+import {AdminSalesOrderEndpoint, PaymentMethodEndpoint, WarehouseEndpoint} from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {DateFormatter} from 'Frontend/utils/date-formatter';
@@ -47,13 +47,14 @@ import CustomerPaymentModel
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/CustomerPaymentModel";
 import {DialogOpenedChangedEvent} from "@vaadin/dialog";
 import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 
 @customElement('sales-orders-view')
 export class SalesOrdersView extends View {
     private static RECORD_PAYMENT: string = 'Add Payment';
     private static VIEW_ITEM: string = 'View';
     private static PRINT_INVOICE_ITEM: string = 'Print Invoice';
-    private static PULL_INVOICE_ITEM: string = 'Regenerate Invoice';
     private static EDIT_DISPATCH_DETAILS_ITEM: string = 'Edit Dispatch Details';
     private static INIT_EXCHANGE_ITEM: string = 'Create Exchange';
 
@@ -75,15 +76,13 @@ export class SalesOrdersView extends View {
     gridData: SalesOrderMinimalData[] = [];
 
     @state()
-    dispatchCarriers: DispatchCarrier[] = [];
-    @state()
     showShippingDetails: boolean = false;
     @state()
     customerPaymentDialogShow: boolean = false;
+
     @state()
-    showReadyForDispatchConfirmation: boolean = false;
-    @state()
-    savingShippingDetails: boolean = false;
+    paymentDataProcessing: boolean = false;
+
     @state()
     isRefundAccess: boolean = false;
     @state()
@@ -102,12 +101,14 @@ export class SalesOrdersView extends View {
     showCancelProcessingConfirmDialog: boolean = false;
     @state()
     showPaymentIdDialog: boolean = false;
-    @state()
-    showStatusChangeDialog: boolean = false;
+
     @state()
     showForceBackOrderConfirm: boolean = false;
     @state()
     viewSalesOrder: boolean = false;
+
+    paymentMethods: PaymentMethod[] = [];
+
     filterData: boolean = true;
 
     @state()
@@ -123,7 +124,6 @@ export class SalesOrdersView extends View {
     private items: MenuBarItem[] = [
         {text: SalesOrdersView.VIEW_ITEM},
         {text: SalesOrdersView.PRINT_INVOICE_ITEM},
-        {text: SalesOrdersView.PULL_INVOICE_ITEM},
         {text: SalesOrdersView.EDIT_DISPATCH_DETAILS_ITEM},
         {text: SalesOrdersView.INIT_EXCHANGE_ITEM},
         {text: SalesOrdersView.RECORD_PAYMENT}
@@ -292,55 +292,20 @@ export class SalesOrdersView extends View {
                         <single-sales-order-view
                                 orderId="${this.currentProcessingOrder!.id}"
                                 .redirectOnClose="${false}"
-                                @on-close="${() => this.closeCurrentOrder()}"
+                                @order-closed="${() => this.closeCurrentOrder()}"
                                 @on-order-load="${() => {
                                     this.refreshGridData().then();
                                     this.filterGrid();
                                 }}"
                         ></single-sales-order-view>`
                     : html``}
-            <vaadin-dialog
-                    aria-label="Mark as ready for dispatch"
-                    .opened="${this.showReadyForDispatchConfirmation}"
-                    @opened-changed="${(e: CustomEvent) => {
-                        this.showReadyForDispatchConfirmation = e.detail.value;
-                    }}"
-                    .renderer="${guard([], () => (root: HTMLElement) => {
-                        render(
-                                html`
-                                    <vaadin-vertical-layout
-                                            style="align-items: stretch; width: 30rem; max-width: 100%;">
-                                        <h3 style="mt-0">
-                                            Are you sure you want to update this order
-                                            ${this.currentProcessingOrder!.orderNo} to ready for
-                                            dispatch?
-                                        </h3>
-                                        <vaadin-horizontal-layout
-                                                theme="spacing"
-                                                style="justify-content: flex-end; margin-top: var(--lumo-space-m);"
-                                        >
-                                            <vaadin-button
-                                                    @click="${() => (this.showReadyForDispatchConfirmation = false)}">
-                                                No
-                                            </vaadin-button>
-                                            <vaadin-button theme="primary"
-                                                           @click="${() => this.markCurrentSelectedToReadyForDispatch()}">
-                                                Yes
-                                            </vaadin-button>
-                                        </vaadin-horizontal-layout>
-                                    </vaadin-vertical-layout>
-                                `,
-                                root
-                        );
-                    })}"
-            ></vaadin-dialog>
 
             <vaadin-dialog
                     aria-label="Processing notice"
                     no-close-on-esc
                     no-close-on-outside-click
-                    .opened="${this.savingShippingDetails}"
-                    @opened-changed="${(e: CustomEvent) => (this.savingShippingDetails = e.detail.value)}"
+                    .opened="${this.paymentDataProcessing}"
+                    @opened-changed="${(e: CustomEvent) => (this.paymentDataProcessing = e.detail.value)}"
                     .renderer="${guard([], () => (root: HTMLElement) => {
                         render(
                                 html`
@@ -354,106 +319,7 @@ export class SalesOrdersView extends View {
                     })}"
             ></vaadin-dialog>
 
-            <vaadin-dialog
-                    aria-label="Order status change"
-                    .opened="${this.showStatusChangeDialog}"
-                    @opened-changed="${(e: CustomEvent) => (this.showStatusChangeDialog = e.detail.value)}"
-                    .renderer="${guard([], () => (root: HTMLElement) => {
-                        render(
-                                html`
-                                    <h2 style="margin: var(--lumo-space-m) 0; font-size: 1.5em; font-weight: bold;">
-                                        Update order</h2>
-                                    <vaadin-horizontal-layout
-                                            theme="spacing"
-                                            style="justify-content: flex-end; margin-top: var(--lumo-space-m);"
-                                    >
-                                        ${this.currentProcessingOrder?.orderStatus === SalesOrderStatus.PROCESSING
-                                                ? html`
-                                                    <vaadin-button
-                                                            theme="error"
-                                                            @click="${() => {
-                                                                this.showStatusChangeDialog = false;
-                                                                this.onHoldOrder();
-                                                            }}"
-                                                            style="align-self: flex-end;"
-                                                    >
-                                                        Hold order
-                                                    </vaadin-button>
-                                                    <vaadin-button
-                                                            theme="primary error"
-                                                            @click="${() => {
-                                                                this.showStatusChangeDialog = false;
-                                                                this.showCancelProcessingConfirmDialog = true;
-                                                            }}"
-                                                            style="align-self: flex-end;"
-                                                    >
-                                                        Cancel Order
-                                                    </vaadin-button>`
-                                                : html``}
-                                        ${this.currentProcessingOrder?.orderStatus === SalesOrderStatus.SHIPPED
-                                                ? html`
-                                                    <vaadin-button
-                                                            theme="primary success"
-                                                            @click="${() => {
-                                                                this.showStatusChangeDialog = false;
-                                                                this.markOrderDelivered();
-                                                            }}"
-                                                            style="align-self: flex-end;"
-                                                    >
-                                                        Mark as Delivered
-                                                    </vaadin-button>`
-                                                : this.currentProcessingOrder?.orderStatus === SalesOrderStatus.PENDING_PAYMENT ||
-                                                this.currentProcessingOrder?.orderStatus === SalesOrderStatus.ON_HOLD
-                                                        ? html`
-                                                            <vaadin-button
-                                                                    theme="primary error"
-                                                                    @click="${() => {
-                                                                        this.showStatusChangeDialog = false;
-                                                                        this.showCancelProcessingConfirmDialog = true;
-                                                                    }}"
-                                                                    style="align-self: flex-end;"
-                                                            >
-                                                                Cancel Order
-                                                            </vaadin-button>
-                                                            ${this.currentProcessingOrder?.orderStatus === SalesOrderStatus.PENDING_PAYMENT
-                                                                    ? html`
-                                                                        <vaadin-button
-                                                                                theme="error"
-                                                                                @click="${() => {
-                                                                                    this.showStatusChangeDialog = false;
-                                                                                    this.onHoldOrder();
-                                                                                }}"
-                                                                                style="align-self: flex-end;"
-                                                                        >
-                                                                            Hold order
-                                                                        </vaadin-button>`
-                                                                    : html``}`
-                                                        : ''}
-                                        ${this.currentProcessingOrder?.orderStatus === SalesOrderStatus.PAYMENT_FAILED ||
-                                        this.currentProcessingOrder?.orderStatus === SalesOrderStatus.PENDING_PAYMENT ||
-                                        this.currentProcessingOrder?.orderStatus === SalesOrderStatus.CANCELLED
-                                                ? html`
-                                                    <vaadin-button
-                                                            theme="success"
-                                                            @click="${() => {
-                                                                this.showStatusChangeDialog = false;
-                                                                this.showCollectPaymentId();
-                                                            }}"
-                                                            style="align-self: flex-end;"
-                                                    >
-                                                        Record payment manually
-                                                    </vaadin-button>`
-                                                : html``}
-                                        <vaadin-button @click="${() => (this.showStatusChangeDialog = false)}"
-                                                       style="align-self: flex-end;">
-                                            Close
-                                        </vaadin-button>
-                                    </vaadin-horizontal-layout>
-                                `,
-                                root
-                        );
-                    })}"
-            ></vaadin-dialog>
+
             <vaadin-dialog
                     aria-label="Mark payment failed confirm"
                     .opened="${this.showCancelConfirmDialog}"
@@ -596,14 +462,14 @@ export class SalesOrdersView extends View {
                     @opened-changed="${(event: DialogOpenedChangedEvent) => {
                         this.customerPaymentDialogShow = event.detail.value;
                     }}"
-                    ${dialogRenderer(this.renderDialog, [this.savingShippingDetails])}
+                    ${dialogRenderer(this.renderDialog, [this.paymentDataProcessing])}
                     ${dialogFooterRenderer(this.renderFooter, [])}
             ></vaadin-dialog>
         `;
     }
 
     async saveCustomerPayment() {
-        if (this.savingShippingDetails) {
+        if (this.paymentDataProcessing) {
             return;
         }
 
@@ -611,11 +477,11 @@ export class SalesOrdersView extends View {
             return;
         }
 
-        this.savingShippingDetails = true;
+        this.paymentDataProcessing = true;
         let validate = await this.customerPaymentBinder.validate();
         if (validate.length > 6) {
             AppNotification.showError("Please correct errors");
-            this.savingShippingDetails = false;
+            this.paymentDataProcessing = false;
             return;
         }
 
@@ -623,7 +489,7 @@ export class SalesOrdersView extends View {
 
         if (!customerPayment.amount || customerPayment.amount! > this.currentProcessingOrder.totalAmount) {
             AppNotification.showError("Please enter valid amount");
-            this.savingShippingDetails = false;
+            this.paymentDataProcessing = false;
             return;
         }
 
@@ -644,7 +510,7 @@ export class SalesOrdersView extends View {
             AppNotification.showError(result.message!);
         }
 
-        this.savingShippingDetails = false;
+        this.paymentDataProcessing = false;
 
     }
 
@@ -709,42 +575,10 @@ export class SalesOrdersView extends View {
             case SalesOrdersView.PRINT_INVOICE_ITEM:
                 this.printInvoice(salesOrder);
                 break;
-            case SalesOrdersView.PULL_INVOICE_ITEM:
-                this.pullInvoice(salesOrder);
-                break;
             case SalesOrdersView.INIT_EXCHANGE_ITEM:
                 this.exchangeOrder(salesOrder);
                 break;
         }
-    }
-
-    statusChangeDialog(salesOrder: SalesOrderMinimalData) {
-        if (
-            (salesOrder.orderStatus === SalesOrderStatus.PROCESSING ||
-                salesOrder.orderStatus === SalesOrderStatus.SHIPPED ||
-                salesOrder.orderStatus === SalesOrderStatus.PENDING_PAYMENT ||
-                salesOrder.orderStatus === SalesOrderStatus.ON_HOLD ||
-                salesOrder.orderStatus === SalesOrderStatus.CANCELLED ||
-                salesOrder.orderStatus === SalesOrderStatus.PAYMENT_FAILED) &&
-            this.isRefundAccess
-        ) {
-            this.currentProcessingOrder = salesOrder;
-            this.showStatusChangeDialog = true;
-        }
-    }
-
-    async markOrderDelivered() {
-        if (!this.currentProcessingOrder) {
-            return;
-        }
-
-        var result = await AdminSalesOrderEndpoint.markOrderDelivered(this.currentProcessingOrder.id);
-        AppNotification.showSuccess('Order status of ' + this.currentProcessingOrder.orderNo + ' is updated to delivered.');
-        if (result) {
-            await this.refreshOrder(result);
-        }
-        this.currentProcessingOrder = undefined;
-        this.showCancelConfirmDialog = false;
     }
 
     async cancelProcessing() {
@@ -854,25 +688,9 @@ export class SalesOrdersView extends View {
         this.refreshCounts();
     }
 
-    printInvoice(salesOrder: SalesOrderMinimalData) {
-        if (salesOrder.invoicePath && salesOrder.invoicePath.length > 0) {
-            var url = '/app_uploads/invoices/' + salesOrder.invoicePath.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        } else {
-            var path = AdminSalesOrderEndpoint.pullInvoiceForOrder(salesOrder.id);
-            path.then((value) => {
-                var url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-                window.open(url, '_blank')!.focus();
-            });
-        }
-    }
-
-    pullInvoice(salesOrder: SalesOrderMinimalData) {
-        var path = AdminSalesOrderEndpoint.pullInvoiceForOrder(salesOrder.id);
-        path.then((value) => {
-            var url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        });
+    async printInvoice(salesOrder: SalesOrderMinimalData) {
+        let order = await AdminSalesOrderEndpoint.get(salesOrder.id);
+        PdfUtils.printOrder(order);
     }
 
     closeCurrentOrder() {
@@ -895,47 +713,10 @@ export class SalesOrdersView extends View {
         Router.go('/secured/new-exchage-order-view/' + salesOrder.id);
     }
 
-    initMarkAsreadyForDispatch(salesOrder: SalesOrderMinimalData) {
-        this.currentProcessingOrder = salesOrder;
-        this.showReadyForDispatchConfirmation = true;
-    }
-
-    initShippingDetails(salesOrder: SalesOrderMinimalData) {
-        if (!this.dispatchCarriers || this.dispatchCarriers.length <= 0) {
-            AppNotification.showError('Please add dispatch carrieres!');
-            return;
-        }
-        this.currentProcessingOrder = salesOrder;
-        this.showShippingDetails = true;
-    }
-
     recordPayment(salesOrder: SalesOrderMinimalData) {
         this.currentProcessingOrder = salesOrder;
         this.customerPaymentBinder.clear();
         this.customerPaymentDialogShow = true;
-    }
-
-    async markCurrentSelectedToReadyForDispatch() {
-        if (this.savingShippingDetails) {
-            return;
-        }
-
-        if (!this.currentProcessingOrder) {
-            return;
-        }
-
-        this.savingShippingDetails = true;
-        const result = await AdminSalesOrderEndpoint.markAsReadyForDispatch(this.currentProcessingOrder.id);
-        if (result.result) {
-            AppNotification.showSuccess('Order successfully updated');
-            this.filterGrid();
-            this.refreshCounts();
-            this.showReadyForDispatchConfirmation = false;
-        } else {
-            AppNotification.showError(result.message!);
-        }
-
-        this.savingShippingDetails = false;
     }
 
     dataProvider: GridDataProvider<SalesOrderMinimalData> = async (
@@ -970,31 +751,6 @@ export class SalesOrdersView extends View {
         }
 
         (this.ordersGrid as Grid).clearCache();
-    }
-
-    betweenDate(so: SalesOrderMinimalData, startDateStr: string, endDateStr: string): boolean {
-        var orderDate = parseISO(so.creationDate!);
-        var startDate =
-            startDateStr && startDateStr.length > 0 ? parseISO(startDateStr!) : new Date(1990, 1, 1, 0, 0, 0, 0);
-        var endDate = endDateStr && endDateStr.length > 0 ? parseISO(endDateStr!) : Date.now();
-
-        return isAfter(orderDate, startDate) && isBefore(orderDate, endDate);
-    }
-
-    hasStatus(so: SalesOrderMinimalData, searchTerm: SalesOrderStatus[]): boolean {
-        if (searchTerm && searchTerm.length > 0) {
-            return searchTerm.includes(so.orderStatus);
-        } else {
-            return true;
-        }
-    }
-
-    hasSearchTerm(so: SalesOrderMinimalData, searchTerm: string): boolean {
-        return (
-            so.id?.toString() === searchTerm ||
-            so.orderNo! === searchTerm ||
-            so.customerName.toLowerCase().includes(searchTerm)
-        );
     }
 
     async firstUpdated() {
@@ -1055,8 +811,11 @@ export class SalesOrdersView extends View {
         this.classList.add('h-full', 'w-full', 'flex', 'flex-col');
         this.warehouses = await WarehouseEndpoint.getAllWarehouses();
         this.viewSalesOrder = false;
-        this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
         this.isRefundAccess = appStore.isSystemAdmin || appStore.isContributor || appStore.isEditor || appStore.isWarehouseManager || appStore.isWarehouseEmployee;
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
+        this.paymentMethods = this.paymentMethods.filter(method => {
+            return !method.isCashOnDelivery;
+        })
     }
 
     private renderDialog = () => html`
@@ -1065,7 +824,7 @@ export class SalesOrdersView extends View {
                                  max="${this.currentProcessingOrder?.totalAmount}"
                                  ${field(this.customerPaymentBinder.model.amount)}></vaadin-number-field>
             <vaadin-combo-box label="Payment Method"
-                              .items="${["Cash", "Online"]}"
+                              .items="${this.paymentMethods}"
                               ${field(this.customerPaymentBinder.model.paymentMethod)}></vaadin-combo-box>
             <vaadin-text-field label="Reference Id (in case)"
                                ${field(this.customerPaymentBinder.model.paymentId)}></vaadin-text-field>
@@ -1163,10 +922,8 @@ export class SalesOrdersView extends View {
     };
 
     private totalAmountRenderer: GridColumnBodyLitRenderer<SalesOrderMinimalData> = (salesOrder) => html`
-        <div
-                class="flex flex-col"
-        >
-            <span>${CommonUIUtils.formatToCurrency(salesOrder.totalAmount!, 2, "compact")}</span>
+        <div class="flex flex-col">
+            <span>${CommonUIUtils.formatToCurrencyStandard(salesOrder.totalAmount!)}</span>
             ${salesOrder.refundedAmount && salesOrder.refundedAmount > 0
                     ? html`
                         <div class="">
@@ -1177,7 +934,7 @@ export class SalesOrdersView extends View {
                                     title="Confirmed"
                                     class="text-error text-xs"
                             ></vaadin-icon>
-                            <span class="text-error"> ${CommonUIUtils.formatToCurrency(salesOrder.refundedAmount, 2, "compact")}</span>
+                            <span class="text-error"> ${CommonUIUtils.formatToCurrencyStandard(salesOrder.refundedAmount)}</span>
                         </div>`
                     : ''}
         </div>`;
@@ -1185,12 +942,9 @@ export class SalesOrdersView extends View {
     private statusRenderer: GridColumnBodyLitRenderer<SalesOrderMinimalData> = (salesOrder) => html`
         <div class="flex flex-col">
             <div>
-                <span
-                        class="${this.isRefundAccess ? 'cursor-pointer' : ''}"
-                        theme=${CommonUIUtils.getThemeByStatus('badge', salesOrder.orderStatus)}
-                        @click=${() => this.statusChangeDialog(salesOrder)}
-                >${salesOrder.orderStatus}</span
-                >
+                <span class="${this.isRefundAccess ? 'cursor-pointer' : ''}"
+                      theme=${CommonUIUtils.getThemeByStatus('badge', salesOrder.orderStatus)}>
+                    ${salesOrder.orderStatus}</span>
             </div>
             <div>
                 <span class="mt-s" theme=${CommonUIUtils.getThemeByPaymentStatus('badge', salesOrder.paymentStatus)}>
@@ -1200,9 +954,8 @@ export class SalesOrdersView extends View {
             <div>
                 ${salesOrder.refundStatus !== SalesOrderRefundStatus.NO_REFUND
                         ? html`<span
-                                theme=${CommonUIUtils.getThemeByRefundStatus('badge small', salesOrder.refundStatus)}
-                        >${salesOrder.refundStatus}</span
-                        >`
+                                theme=${CommonUIUtils.getThemeByRefundStatus('badge small', salesOrder.refundStatus)}>
+                            ${salesOrder.refundStatus}</span>`
                         : html``}
                 ${salesOrder.isExchangeOrder ? html`<span
                         theme="badge contrast primary mt-xs">EXCHANGE ORDER</span>` : html``}

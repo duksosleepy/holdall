@@ -14,6 +14,8 @@ public class SalesInvoiceExchangeItem {
 
     private Double tax;
 
+    private double discount;
+
     public Product getProduct() {
         return product;
     }
@@ -52,5 +54,13 @@ public class SalesInvoiceExchangeItem {
 
     public void setTax(Double tax) {
         this.tax = tax;
+    }
+
+    public double getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(double discount) {
+        this.discount = discount;
     }
 }

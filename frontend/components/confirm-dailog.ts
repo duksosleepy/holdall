@@ -60,14 +60,12 @@ export class ConfirmDialog extends LitElement {
 
   cancelled() {
     this.dialogOpened = false;
-    var evt = new Event(ConfirmDialog.ON_CANCEL_EVENT, { bubbles: true, cancelable: false });
-    this.dispatchEvent(evt);
+    this.dispatchEvent(new Event(ConfirmDialog.ON_CANCEL_EVENT, { bubbles: true, cancelable: false }));
   }
 
   confirmed() {
     this.dialogOpened = false;
-    var evt = new Event(ConfirmDialog.ON_CONFIRM_EVENT, { bubbles: true, cancelable: false });
-    this.dispatchEvent(evt);
+    this.dispatchEvent(new Event(ConfirmDialog.ON_CONFIRM_EVENT, { bubbles: true, cancelable: false }));
   }
 
   public static show(message: string, confirmText: string, onConfirm: () => any, onCancel: () => any) {

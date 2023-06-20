@@ -17,17 +17,13 @@ import com.xor.holdall.data.model.salesorder.*;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNote;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteCreditApply;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
+import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderPackagingStatus;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderShippingStatus;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
-import com.xor.holdall.data.model.salesrefund.SalesOrderRefund;
-import com.xor.holdall.data.model.salesrefund.SalesOrderRefundItem;
-import com.xor.holdall.data.model.salesreturn.SalesReturn;
-import com.xor.holdall.data.model.salesreturn.SalesReturnItem;
-import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
 import com.xor.holdall.data.repository.customer.CartItemRepository;
@@ -52,13 +48,13 @@ import com.xor.holdall.restdataoperations.instamojo.model.InstamojoPaymentRespon
 import com.xor.holdall.restdataoperations.instamojo.model.InstamojoRefundRequest;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
+import com.xor.holdall.utils.SalesOrderUtils;
 import com.xor.holdall.utils.UIInfoMessages;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Nonnull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -76,16 +72,12 @@ public class SalesOrderOperations implements HasLogger {
     private final SalesOrderRefundService salesRefundService;
     private final ProductService productService;
     private final InventoryTransactionRepository inventoryTransactionRepository;
-
     private final WarehouseTransactionService transactionService;
     private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
-
     private final CustomerCartRepo cartRepo;
     private final CartItemRepository cartItemRepo;
     private final InstamojoRestDataOperations instamojoOperations;
-
     private final PaymentMethodRepository paymentMethodRepository;
-
 
     public SalesOrderOperations(AppUserService appUserService, SalesOrderService soService,
                                 SalesOrderPackageService packageService, SalesOrderItemRepository salesOrderItemRepository,
@@ -342,7 +334,9 @@ public class SalesOrderOperations implements HasLogger {
             }
         });
 
-        for (CustomerPaymentApply orderPayments : order.getOrderPayments()) {
+
+        var payments = SalesOrderUtils.getPaymentsForOrder(order);
+        for (CustomerPaymentApply orderPayments : payments ) {
             // TODO create refund and refund amount applied
         }
 
@@ -549,8 +543,10 @@ public class SalesOrderOperations implements HasLogger {
 
                 // Apply to invoice
                 Double amountInvoiced = 0d;
-                if (CollectionUtils.isNotEmpty(order.getOrderPayments())) {
-                    for (CustomerPaymentApply orderPayments : order.getOrderPayments()) {
+                var payments = SalesOrderUtils.getPaymentsForOrder(order);
+
+                if (CollectionUtils.isNotEmpty(payments)) {
+                    for (CustomerPaymentApply orderPayments : payments) {
                         amountInvoiced += orderPayments.getAmountApplied();
                     }
                 }
@@ -573,7 +569,8 @@ public class SalesOrderOperations implements HasLogger {
                 if (remainingCredits > 0) {
                     // Refund remaining amount
                     Double creditsRefunded = 0d;
-                    for (CustomerPaymentApply customerPaymentApplied : salesExchangeReturn.getForOrder().getOrderPayments()) {
+                    var returnForOrderPayments = SalesOrderUtils.getPaymentsForOrder(salesExchangeReturn.getForOrder());
+                    for (CustomerPaymentApply customerPaymentApplied :returnForOrderPayments) {
                         if (creditsRefunded >= remainingCredits) {
                             break;
                         }
@@ -670,8 +667,9 @@ public class SalesOrderOperations implements HasLogger {
             salesOrderItemRepository.save(soItem);
         });
 
-        var shippingStatus = EComAppUtils.getShippingStatusFromOrder(savedPackage.getForOrder());
-        if (Objects.equals(shippingStatus, SalesOrderShippingStatus.SHIPPED)) {
+        var packagingStatus = SalesOrderUtils.getPackagingStatusFromOrder(savedPackage.getForOrder());
+        var shippingStatus = SalesOrderUtils.getShippingStatusFromOrder(savedPackage.getForOrder());
+        if (Objects.equals(packagingStatus, SalesOrderPackagingStatus.PACKAGED) && Objects.equals(shippingStatus, SalesOrderShippingStatus.SHIPPED)) {
             savedPackage.getForOrder().setOrderStatus(SalesOrderStatus.SHIPPED);
         }
 
@@ -679,209 +677,6 @@ public class SalesOrderOperations implements HasLogger {
         soService.save(savedPackage.getForOrder());
 
         return OperationResult.ok(savedPackage);
-    }
-
-    /******* Refund Related Operations ********/
-    synchronized public boolean initiateRefund(Long orderId, List<SalesOrderItem> refundItems,
-                                               Double totalRefundAmount, @Nonnull SalesReturnReason returnReason) {
-
-        if (Objects.isNull(returnReason)) {
-            return false;
-        }
-
-        SalesOrder salesOrder = this.soService.findById(orderId).orElse(null);
-        if (Objects.isNull(salesOrder)) {
-            return false;
-        }
-
-        Set<SalesOrderItem> items = salesOrder.getItems();
-        for (SalesOrderItem salesOrderItem : items) {
-            for (SalesOrderItem refundItem : refundItems) {
-                if (salesOrderItem.getId().equals(refundItem.getId())) {
-                    salesOrderItem
-                            .setNewRefundedQuantity(refundItem.getRefundedQuantity());
-                    salesOrderItem.setRefundedQuantity(
-                            salesOrderItem.getRefundedQuantity() + refundItem.getRefundedQuantity());
-                    salesOrderItem.setRefundReason(returnReason.getReason());
-                    break;
-                }
-            }
-        }
-
-        double finalRefundAmount = EComAppUtils.calculateTotalRefundAmount(salesOrder);
-        if (finalRefundAmount >= (salesOrder.getOrderSubTotal() - salesOrder.getTotalDiscount())) {
-            return this.initiateCompleteRefund(orderId, returnReason, returnReason.getReason());
-        }
-
-        salesOrder.setRefundStatus(SalesOrderRefundStatus.PARTIAL_REFUND);
-
-        Double amountProcessed = 0d;
-        for (CustomerPaymentApply paymentApplied : salesOrder.getOrderPayments()) {
-            if (amountProcessed.equals(totalRefundAmount)) {
-                break;
-            }
-
-            Double refundAmount = (totalRefundAmount > paymentApplied.getAmountApplied())
-                    ? paymentApplied.getAmountApplied()
-                    : totalRefundAmount;
-
-            CustomerPaymentRefund refund = new CustomerPaymentRefund();
-            refund.setOnOrder(salesOrder);
-            refund.setRefundAmount(refundAmount);
-            refund.setRefundMode(paymentApplied.getPayment().getPaymentMethod());
-            refund.setReferenceNo(salesOrder.getOrderNo());
-            refund.setDescription(returnReason.getReason());
-            refund.setPayment(paymentApplied.getPayment());
-
-            refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
-            transactionService.saveTransactionFor(refund);
-            loyaltyPointsTransactionService.saveTransactionFor(refund);
-
-            amountProcessed += refundAmount;
-
-            if (Objects.equals(salesOrder.getPaymentInfo().getPaymentMethod().getPaymentMethod(),
-                    AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
-                this.createInstamojoRefund(refund);
-            }
-        }
-
-        SalesOrder savedOrder = this.processRefund(salesOrder);
-        if (Objects.equals(SalesOrderStatus.SHIPPED, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.DELIVERED, salesOrder.getOrderStatus())) {
-            this.createSalesReturn(salesOrder, totalRefundAmount, returnReason);
-        } else if (Objects.equals(SalesOrderStatus.PROCESSING, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.PENDING_PAYMENT, salesOrder.getOrderStatus())) {
-            this.createSalesOrderRefund(salesOrder, totalRefundAmount, returnReason.getReason());
-        }
-
-
-        try {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    // mailSenderHelper.sendPartialRefundEmail(savedOrder);
-                    // smsSenderHelper.sendPartialRefundSMS(savedOrder);
-                }
-            }).start();
-        } catch (Exception e) {
-
-        }
-        return true;
-
-    }
-
-    public boolean initiateCompleteRefund(Long orderId, @Nonnull SalesReturnReason refundReason, String description) {
-        SalesOrder salesOrder = this.soService.findById(orderId).orElse(null);
-        if (Objects.isNull(salesOrder)) {
-            return false;
-        }
-
-        Set<SalesOrderItem> items = salesOrder.getItems();
-        List<SalesOrderItem> refundItems = new ArrayList<>();
-
-        for (SalesOrderItem salesOrderItem : items) {
-            salesOrderItem
-                    .setNewRefundedQuantity(salesOrderItem.getQuantity() - salesOrderItem.getRefundedQuantity());
-            salesOrderItem.setRefundedQuantity(salesOrderItem.getQuantity());
-            salesOrderItem.setRefundReason(refundReason.getReason());
-        }
-
-        Double totalRefundAmount = salesOrder.getTotalAmount();
-        totalRefundAmount -= EComAppUtils.calculateTotalRefundAmount(salesOrder);
-
-        salesOrder.setRefundStatus(SalesOrderRefundStatus.COMPLETE_REFUND);
-        salesOrder.setOrderStatus(SalesOrderStatus.CANCELLED);
-
-        try {
-            for (CustomerPaymentApply paymentApplied : salesOrder.getOrderPayments()) {
-                Double refundAmount = paymentApplied.getAmountApplied();
-                CustomerPaymentRefund refund = new CustomerPaymentRefund();
-                refund.setOnOrder(salesOrder);
-                refund.setRefundAmount(refundAmount);
-                refund.setRefundMode(paymentApplied.getPayment().getPaymentMethod());
-                refund.setReferenceNo(salesOrder.getOrderNo());
-                refund.setDescription(description);
-                refund.setReturnReason(refundReason);
-                refund.setPayment(paymentApplied.getPayment());
-
-                refund = customerPaymentService.getCustomerPaymentRefundRepository().save(refund);
-                transactionService.saveTransactionFor(refund);
-                loyaltyPointsTransactionService.saveTransactionFor(refund);
-
-                if (Objects.nonNull(refund)) {
-                    if (StringUtils.equals(refund.getPayment().getPaymentMethod().getPaymentMethod(),
-                            AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
-                        this.createInstamojoRefund(refund);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            salesOrder.getLogEntries()
-                    .add(new LogEntry(
-                            "Instamojo refund failed please process refund manually for payment ID "
-                                    + salesOrder.getPaymentInfo().getRazorPayPaymentId(),
-                            -1L, UIInfoMessages.ORDER_LOG_AUTO_USER_NAME, UIInfoMessages.ORDER_LOG_AUTO_NAME));
-        }
-
-        SalesOrder savedOrder = this.processRefund(salesOrder);
-
-        if (Objects.equals(SalesOrderStatus.SHIPPED, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.DELIVERED, salesOrder.getOrderStatus())) {
-            this.createSalesReturn(salesOrder, totalRefundAmount, refundReason);
-        } else if (Objects.equals(SalesOrderStatus.PROCESSING, salesOrder.getOrderStatus()) || Objects.equals(SalesOrderStatus.PENDING_PAYMENT, salesOrder.getOrderStatus())) {
-            this.createSalesOrderRefund(salesOrder, totalRefundAmount, refundReason.getReason());
-        }
-
-
-        try {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    // mailSenderHelper.sendCompleteRefundEmail(savedOrder);
-                    // smsSenderHelper.sendOrderCancelledSMS(savedOrder);
-                }
-            }).start();
-        } catch (Exception ignored) {
-        }
-        return true;
-    }
-
-
-    private void createSalesOrderRefund(SalesOrder salesOrder, Double totalRefundAmount, String refundReason) {
-        Set<SalesOrderRefundItem> salesRefundItems = new HashSet<>();
-        for (var refundItem :
-                salesOrder.getItems()) {
-            var salesRefundItem = new SalesOrderRefundItem();
-            salesRefundItem.setProduct(refundItem.getPurchasedProduct());
-            salesRefundItem.setQuantity(refundItem.getNewRefundedQuantity());
-//            salesRefundItem.setRefundReason(refundReason);
-            salesRefundItem.setSoItem(refundItem);
-            salesRefundItems.add(salesRefundItem);
-        }
-
-        SalesOrderRefund salesOrderRefund = new SalesOrderRefund();
-        salesOrderRefund.setForOrder(salesOrder);
-        salesOrderRefund.setOrderDate(LocalDate.now());
-        salesOrderRefund.setTotalRefundAmount(totalRefundAmount);
-        salesOrderRefund.setItems(salesRefundItems);
-        salesRefundService.save(salesOrderRefund);
-    }
-
-    private void createSalesReturn(SalesOrder salesOrder, Double totalRefundAmount, SalesReturnReason refundReason) {
-        Set<SalesReturnItem> salesReturnItems = new HashSet<>();
-        for (var refundItem :
-                salesOrder.getItems()) {
-            var salesReturnItem = new SalesReturnItem();
-            salesReturnItem.setProduct(refundItem.getPurchasedProduct());
-            salesReturnItem.setQuantity(refundItem.getNewRefundedQuantity());
-            salesReturnItem.setReturnReason(refundReason);
-            salesReturnItem.setSoItem(refundItem);
-            salesReturnItems.add(salesReturnItem);
-        }
-
-        SalesReturn salesReturn = new SalesReturn();
-        salesReturn.setForOrder(salesOrder);
-        salesReturn.setOrderDate(LocalDate.now());
-        salesReturn.setTotalReturnAmount(totalRefundAmount);
-        salesReturn.setItems(salesReturnItems);
-        salesReturnService.save(salesReturn);
     }
 
     private void createInstamojoRefund(CustomerPaymentRefund refund) {

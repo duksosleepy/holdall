@@ -2,6 +2,7 @@ package com.xor.holdall.data.model.product;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
@@ -33,9 +34,11 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
 
     @JsonIgnore
     @Transient
+    @JsonProperty("parentSKU")
     private String parentSKU = "";
 
     @Transient
+    @JsonProperty("tempId")
     private String tempId = "";
 
     public ProductVariation() {

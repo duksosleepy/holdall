@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.warehouse;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
@@ -45,12 +46,15 @@ public class WarehouseTransaction extends AbstractEntity {
     private String notes = "";
 
     @Transient
+    @JsonProperty("credit")
     private Double credit;
 
     @Transient
+    @JsonProperty("creditFormatted")
     private String creditFormatted;
 
     @Transient
+    @JsonProperty("debitFormatted")
     private String debitFormatted;
 
     private LocalDateTime creationDate = LocalDateTime.now();

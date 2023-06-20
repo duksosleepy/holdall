@@ -150,9 +150,6 @@ public class WarehouseTransactionsReport extends Div {
         Double totalIncome = warehouseTransactionService.getTotalCreditForFilters(getCurrentFilters());
         Double totalExpense = warehouseTransactionService.getTotalDebitForFilters(getCurrentFilters());
 
-        totalIncome = Objects.isNull(totalIncome) ? 0 : totalIncome;
-        totalExpense = Objects.isNull(totalExpense) ? 0 : totalExpense;
-
         Double balance = totalIncome - totalExpense;
 
         AbstractColumn transactionModeColumn = ColumnBuilder.getNew()

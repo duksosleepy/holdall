@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.salespackage;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.salesorder.SalesOrderItem;
@@ -28,6 +29,12 @@ public class SalesOrderPackageItem extends AbstractEntity {
     @JoinColumn(name = "so_item_id")
     private SalesOrderItem soItem;
 
+
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "sales_order_package_id", updatable = false, insertable = false)
+    private SalesOrderPackage orderPackage;
+
     public Product getProduct() {
         return product;
     }
@@ -50,5 +57,13 @@ public class SalesOrderPackageItem extends AbstractEntity {
 
     public void setSoItem(SalesOrderItem soItem) {
         this.soItem = soItem;
+    }
+
+    public SalesOrderPackage getOrderPackage() {
+        return orderPackage;
+    }
+
+    public void setOrderPackage(SalesOrderPackage orderPackage) {
+        this.orderPackage = orderPackage;
     }
 }

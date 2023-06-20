@@ -27,6 +27,10 @@ public class SalesInvoiceItem extends AbstractEntity {
     @Column(nullable = false)
     private Double refundedQuantity = 0d;
 
+    @Nonnull
+    @Column(nullable = false)
+    private Double exchangedQuantity = 0d;
+
     @Nullable
     @OneToOne
     @JoinColumn(name = "so_item_id", nullable = true)
@@ -62,6 +66,14 @@ public class SalesInvoiceItem extends AbstractEntity {
 
     public void setRefundedQuantity(Double refundedQuantity) {
         this.refundedQuantity = refundedQuantity;
+    }
+
+    public Double getExchangedQuantity() {
+        return exchangedQuantity;
+    }
+
+    public void setExchangedQuantity(Double exchangedQuantity) {
+        this.exchangedQuantity = exchangedQuantity;
     }
 
     @Nullable

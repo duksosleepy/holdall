@@ -1,5 +1,7 @@
 package com.xor.holdall.data.model.product;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import javax.persistence.Column;
 import javax.persistence.Embeddable;
 import javax.persistence.Transient;
@@ -12,6 +14,7 @@ public class ProductDescription {
     private String description;
 
     @Transient
+    @JsonProperty("tempId")
     private String tempId = "-1";
 
     public String getTitle() {

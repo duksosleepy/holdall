@@ -1,6 +1,7 @@
 package com.xor.holdall.data.model.postal;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
@@ -65,6 +66,7 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
     private PostalWard ward;
 
     @Transient
+    @JsonProperty("addressAsString")
     private String addressAsString = "";
 
     public PostalAddress() {

@@ -4,6 +4,7 @@ import com.xor.holdall.data.model.salesorder.SalesOrder;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.salesrefund.SalesOrderRefund;
 import com.xor.holdall.utils.EComAppUtils;
+import com.xor.holdall.utils.SalesOrderUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -31,7 +32,7 @@ public class AppSMSSenderHelper {
 
         String mobileNo = order.getCustomer().getMobileNo();
         // String mobileNo = "7768005773";
-        Double totalAmount = order.getTotalAmount() - EComAppUtils.calculateTotalRefundAmount(order);
+        double totalAmount = order.getTotalAmount() - SalesOrderUtils.calculateTotalRefundAmount(order);
         String message = "Dear {val}, a refund of Rs. {val} has been initiated on your order {val}. For more information, click My Account on holdall.com";
         String commaSeperatedValue = order.getCustomer().getFirstName().trim() + "," + order.getOrderNo() + ","
                 + totalAmount;

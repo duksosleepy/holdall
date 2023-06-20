@@ -17,8 +17,6 @@ public interface WarehouseTransactionRepository extends GWPagingSortingAndSearch
 
     public List<WarehouseTransaction> findAllByTransactionTypeAndWarehouseIdAndCreationDateBetween(WarehouseTransactionType transactionType, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
 
-    public List<WarehouseTransaction> findAllByTransactionModeAndWarehouseIdAndCreationDateBetween(PaymentMethod transactionMode, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
-
     public List<WarehouseTransaction> findAllByTransactionTypeAndTransactionModeAndWarehouseIdAndCreationDateBetween(WarehouseTransactionType transactionType, PaymentMethod transactionMode, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);
 
     @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode = ?2 and trn.warehouse.id = ?3 and trn.creationDate between ?4 and ?5")
@@ -26,6 +24,9 @@ public interface WarehouseTransactionRepository extends GWPagingSortingAndSearch
 
     @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode in ?2 and trn.warehouse in (?3) and trn.creationDate between ?4 and ?5")
     public Double getTotalAmount(WarehouseTransactionType transactionType, List<PaymentMethod> transactionMode, List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
+
+    @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode in ?2 and trn.warehouse in (?3) and trn.creationDate between ?4 and ?5 and trn.referenceId > 0")
+    public Double getTotalAmountWithRefID(WarehouseTransactionType transactionType, List<PaymentMethod> transactionMode, List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
 
     @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionMode = ?1 and trn.warehouse.id = ?2 and trn.creationDate between ?3 and ?4")
     public Double findSumByTransactionModeAndWarehouseIdAndCreationDateBetween(PaymentMethod transactionMode, long warehouseId, LocalDateTime startDate, LocalDateTime endDate);

@@ -46,6 +46,7 @@ public class SalesOrderPackage extends ApprovableEntity {
 
     @NotEmpty(message = "Please add items to package")
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "sales_order_package_id")
     private Set<SalesOrderPackageItem> items;
 
     @NotNull

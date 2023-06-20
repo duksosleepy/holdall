@@ -174,7 +174,7 @@ export class LandingPage extends AnimationBase {
     dialogRenderer = (root: HTMLElement) => {
         render(
             html`
-                <div class="justify-end" style="width: 60vw; display:flex;">
+                <div class="justify-end" style="height: 70vh; display:flex;">
                     <vaadin-button
                             class="absolute text-primary"
                             theme="tertiary large"

@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.inventory.inventoryrequest;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
@@ -56,6 +57,7 @@ public class InventoryRequest extends AuditableEntity {
     private Set<InventoryRequestShipment> shipments = new HashSet<>();
 
     @Transient
+    @JsonProperty("fulfillmentStatus")
     private InventoryRequestFulfillmentStatus fulfillmentStatus = InventoryRequestFulfillmentStatus.CAN_NOT_BE_FULFILLED;
 
     public String getInventoryRequestNo() {

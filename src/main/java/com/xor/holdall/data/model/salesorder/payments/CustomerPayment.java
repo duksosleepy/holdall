@@ -48,7 +48,7 @@ public class CustomerPayment extends AuditableEntity {
     private String currency = CommonUtils.currencyFormatter.getCurrency().getCurrencyCode();
 
     @NotNull(message = "Please enter amount")
-    @Min(value = 0)
+    @Min(value = 1, message = "Please enter valid amount")
     private Double amount;
 
     @Min(value = 0)
@@ -57,13 +57,11 @@ public class CustomerPayment extends AuditableEntity {
     @Min(value = 0)
     private double cashReturned;
 
-    @NotNull
     @Min(value = 0)
-    private Double fees = 0D;
+    private double fees = 0D;
 
-    @NotNull
     @Min(value = 0)
-    private Double totalTaxes = 0D;
+    private double totalTaxes = 0D;
 
     private String instrumentType;
 
@@ -76,7 +74,7 @@ public class CustomerPayment extends AuditableEntity {
     @ManyToOne
     private PaymentMethod paymentMethod;
 
-    @NotNull
+    @Nullable
     @Enumerated(EnumType.STRING)
     private CustomerPaymentStatus payoutStatus = CustomerPaymentStatus.PENDING_PAYOUT;
 
@@ -195,19 +193,19 @@ public class CustomerPayment extends AuditableEntity {
         this.cashReturned = cashReturned;
     }
 
-    public Double getFees() {
+    public double getFees() {
         return this.fees;
     }
 
-    public void setFees(Double fees) {
+    public void setFees(double fees) {
         this.fees = fees;
     }
 
-    public Double getTotalTaxes() {
+    public double getTotalTaxes() {
         return this.totalTaxes;
     }
 
-    public void setTotalTaxes(Double totalTaxes) {
+    public void setTotalTaxes(double totalTaxes) {
         this.totalTaxes = totalTaxes;
     }
 

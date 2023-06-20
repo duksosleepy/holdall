@@ -14,6 +14,8 @@ import java.util.Set;
 @Repository
 public interface ProductGroupRepository extends GWPagingSortingAndSearchRepo<ProductGroup, Long> {
 
+    public Set<ProductGroup> findAllBySeoDetailsPermanentLink(String permanentLink);
+
     public ProductGroup findAllByVariations_id(Long variationId);
 
     public Set<ProductGroup> findAllByApprovalStatusIn(List<ApprovalStatus> status);

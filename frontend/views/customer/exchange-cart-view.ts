@@ -177,7 +177,7 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                                                 }}"
                                                 value="${exchangeCartItem.selectedForExchange}"
                                         ></vaadin-checkbox>
-                                        <a href=${'/product-view/' + salesOrderItem.product.id} target="_blank"
+                                        <a href=${'/product-view/' + salesOrderItem.product.seoDetails.permanentLink} target="_blank"
                                            rel="noopener noreferrer">
                                             <img
                                                     src="${'app_uploads/media/' +
@@ -190,7 +190,7 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                                         <div class="cart-item-details flex-1">
                                             <h5>
                                                 <a
-                                                        href=${'/product-view/' + salesOrderItem.product.id}
+                                                        href=${'/product-view/' + salesOrderItem.product.seoDetails.permanentLink}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         class="${exchangeCartItem.selectedForExchange ? 'text-primary' : 'text-disabled'}"
@@ -270,19 +270,19 @@ export class ExchangeCartView extends View implements BeforeEnterObserver {
                         </div>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Shipping</h5>
-                            <span class="text-m text-secondary"
-                            >${shipping <= 0 ? 'Free Shipping: ₫0' : 'Flat rate: ₫' + shipping}</span
-                            >
+                            <span class="text-m text-secondary">
+                                ${shipping <= 0 ? ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0)) : ('Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping))}
+                            </span>
                         </div>
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Total Tax</h5>
-                            <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(totalTax)}</span>
+                            <span class="text-m text-secondary">${CommonUIUtils.formatToCurrencyStandard(totalTax)}</span>
                         </div>
                         <div class="flex flex-row mt-l pb-s">
                             <h3 class="flex-1">Total</h3>
-                                <!-- <span class="text-m text-primary">${'₫' + CommonUIUtils.createTrimmedDisplayAmount(total)}
+                                <!-- <span class="text-m text-primary">${CommonUIUtils.formatToCurrencyStandard(total)}
                                 </span> -->
-                            <span class="text-m text-primary">${'₫' + total}</span>
+                            <span class="text-m text-primary">${CommonUIUtils.formatToCurrencyStandard(total)}</span>
                         </div>
                         <vaadin-button
                                 class="w-full mt-l rounded-l"

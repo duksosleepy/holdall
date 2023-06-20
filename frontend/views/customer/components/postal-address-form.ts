@@ -21,6 +21,7 @@ import {
 } from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
 import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 import {isLoggedIn} from "Frontend/login/auth";
+import {DataProviders} from "Frontend/utils/data-providers";
 
 @customElement('postal-address-form')
 export class PostalAddressForm extends AppComponent {
@@ -187,7 +188,7 @@ export class PostalAddressForm extends AppComponent {
                                 label="Ward"
                                 placeholder="Select Ward"
                                 .selectedItem=${null}
-                                .dataProvider="${this.wardDataProvider}"
+                                .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
                                 ${field(this.binder.model.ward)}
                                 .renderer="${this.rendererWard}"
                                 @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
@@ -294,23 +295,6 @@ export class PostalAddressForm extends AppComponent {
             this.editMode = false;
         }
     }
-
-    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<PostalWard>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
-        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
-        callback(gridData, itemCount);
-    };
 
     protected firstUpdated() {
         this.clearForm();

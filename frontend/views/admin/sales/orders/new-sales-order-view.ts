@@ -41,6 +41,7 @@ import DispatchCarrier from "Frontend/generated/com/xor/holdall/data/model/carri
 import {NumberField} from "@vaadin/number-field";
 import {Router} from "@vaadin/router";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import {DataProviders} from "Frontend/utils/data-providers";
 
 @customElement('admin-new-order-view')
 export class AdminNewSalesOrderOrderView extends View {
@@ -165,7 +166,7 @@ export class AdminNewSalesOrderOrderView extends View {
                             item-label-path="sku"
                             placeholder="Search products by name, barcode"
                             clear-button-visible
-                            .dataProvider="${this.productDataProvider}"
+                            .dataProvider="${DataProviders.PRODUCT_MINIMAL_DATA_PROVIDER}"
                             ${comboBoxRenderer(this.productMinDataRenderer, [])}
                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<ProductMinimalData>) => {
                                 if (evt.detail.value) {
@@ -281,7 +282,7 @@ export class AdminNewSalesOrderOrderView extends View {
                             class="w-full"
                             placeholder="Search Customer"
                             clear-button-visible
-                            .dataProvider="${this.customerDataProvider}"
+                            .dataProvider="${DataProviders.CUSTOMER_DATA_PROVIDER}"
                             ${comboBoxRenderer(this.customerRenderer, [])}
                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<Customer>) => {
                                 this.selectedCustomer = evt.detail.value;
@@ -411,7 +412,7 @@ export class AdminNewSalesOrderOrderView extends View {
                                     label="Ward"
                                     placeholder="Select Ward"
                                     .selectedItem=${null}
-                                    .dataProvider="${this.wardDataProvider}"
+                                    .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
                                     ${field(this.customerBinder.model.billingAddress.ward)}
                                     .renderer="${this.rendererWard}"
                                     @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
@@ -569,44 +570,6 @@ export class AdminNewSalesOrderOrderView extends View {
             await this.refreshCustomerData();
         }
     }
-
-    productDataProvider: ComboBoxDataProvider<ProductMinimalData> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<ProductMinimalData>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await ProductEndpoint.getMinProductsPaged(params.filter, page);
-        let itemCount = await ProductEndpoint.countProductsPaged(params.filter);
-        callback(gridData, itemCount);
-    };
-
-    customerDataProvider: ComboBoxDataProvider<Customer> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<Customer>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let filters = {} as CustomerFilters;
-        filters.searchTerm = params.filter;
-
-        let gridData = await CustomerEndpoint.listPageable(filters, page);
-        let itemCount = await CustomerEndpoint.count(filters);
-        callback(gridData, itemCount);
-    };
-
     async productSelected(value: ProductMinimalData) {
         let product = await ProductEndpoint.getProductInfo(value.id);
         if (product && !this.itemsContains(product)) {
@@ -624,23 +587,6 @@ export class AdminNewSalesOrderOrderView extends View {
             }
         }
     }
-
-    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<PostalWard>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
-        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
-        callback(gridData, itemCount);
-    };
 
     async createCustomer() {
         if (this.processingData) {

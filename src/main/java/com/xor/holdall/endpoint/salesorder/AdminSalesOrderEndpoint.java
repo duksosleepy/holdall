@@ -47,6 +47,7 @@ import com.xor.holdall.restdataoperations.instamojo.InstamojoRestDataOperations;
 import com.xor.holdall.restdataoperations.instamojo.model.InstamojoPaymentRequest;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
+import com.xor.holdall.utils.SalesOrderUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
@@ -132,6 +133,40 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
     }
 
     @Override
+    public @Nonnull Optional<@Nonnull SalesOrder> get(@Nonnull Long id) {
+        var foundOrder = super.get(id);
+        if (foundOrder.isEmpty()) {
+            return foundOrder;
+        }
+
+        var salesOrder = foundOrder.get();
+        Set<SalesOrderItem> items = new HashSet<>();
+        for (SalesOrderItem soItem : salesOrder.getItems()) {
+            SalesOrderUtils.setAllQuantitiesToItem(soItem);
+            items.add(soItem);
+        }
+
+        salesOrder.setItems(items);
+
+        return Optional.of(salesOrder);
+    }
+
+    @Nonnull
+    public SalesOrder getOrderForProcessing(@Nonnull Long id) {
+        var foundOrder = super.get(id);
+        if (foundOrder.isEmpty()) {
+            return null;
+        }
+
+        var salesOrder = foundOrder.get();
+        for (SalesOrderItem soItem : salesOrder.getItems()) {
+            SalesOrderUtils.setAllQuantitiesToItem(soItem);
+        }
+
+        return salesOrder;
+    }
+
+        @Override
     protected SalesOrderService getService() {
         return this.service;
     }
@@ -147,20 +182,6 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public List<@Nonnull DispatchCarrier> getAllAvailableCarriers() {
         return CommonUtils.iterableToList(carrierRepository.findAll());
-    }
-
-    @Nonnull
-    @PermitAll
-    public String pullInvoiceForOrder(Long id) {
-        SalesOrder salesOrder = this.service.findById(id).orElse(null);
-        if (Objects.nonNull(salesOrder)) {
-            // TODO Add Invoice generation
-            String invoicePath = "";
-            salesOrder.setInvoicePath(invoicePath);
-            SalesOrder save = this.service.save(salesOrder);
-            return save.getInvoicePath();
-        }
-        return "";
     }
 
     @Nonnull
@@ -221,24 +242,6 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         }
 
         return null;
-    }
-
-    @Nonnull
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
-            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
-    public boolean initiateCompleteRefund(@Nonnull Long orderId, @Nonnull SalesReturnReason returnReason) {
-        return soOperations.initiateCompleteRefund(orderId, returnReason, returnReason.getReason());
-    }
-
-    @Nonnull
-    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
-            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
-            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
-    public boolean initiateRefund(@Nonnull Long orderId, @Nonnull List<@Nonnull SalesOrderItem> refundItems,
-                                  @Nonnull Double totalRefundAmount,
-                                  @Nonnull SalesReturnReason returnReason) {
-        return soOperations.initiateRefund(orderId, refundItems, totalRefundAmount, returnReason);
     }
 
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
@@ -628,6 +631,16 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         SalesOrder save = service.save(order);
         soOperations.orderPlaced(save.getId(), false, 0d);
         return save;
+    }
+
+
+    @Nonnull
+    public double getTotalPaidAmountForOrder(long salesOrderId) {
+        SalesOrder salesOrder = this.service.findById(salesOrderId).orElse(null);
+        if (Objects.isNull(salesOrder)) {
+            return 0;
+        }
+        return SalesOrderUtils.calculateTotalPaidAmount(salesOrder);
     }
 
 }

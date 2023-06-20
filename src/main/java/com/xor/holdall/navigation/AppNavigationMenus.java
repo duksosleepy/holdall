@@ -6,7 +6,6 @@ import com.xor.holdall.ui.dashboard.Dashboard;
 import com.xor.holdall.ui.dashboard.StoreFront;
 import com.xor.holdall.ui.master.ProductMasterView;
 import com.xor.holdall.ui.media.MediaGalleryView;
-import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.daybook.DaybookView;
 import com.xor.holdall.ui.views.homepage.HomepageBannerCrud;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestView;
@@ -14,6 +13,7 @@ import com.xor.holdall.ui.views.invoice.InvoicesView;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
 import com.xor.holdall.ui.views.promotions.PromotionsCrudView;
 import com.xor.holdall.ui.views.reports.OrdersReportView;
+import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
 import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationMenu;
 import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationSubMenu;
@@ -28,7 +28,7 @@ public enum AppNavigationMenus {
     //    SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppnavigationSubMenus.ORDERS,
 //            AppnavigationSubMenus.EXCHANGE_APPROVAL, AppnavigationSubMenus.CUSTOMERS),
     SALES(InvoicesView.class, "Sales", VaadinIcon.CART_O, AppNavigationSubMenus.SALES_INVOICES,
-            AppNavigationSubMenus.DELIVERY_SALES_INVOICE),
+            AppNavigationSubMenus.DELIVERY_SALES_INVOICE, AppNavigationSubMenus.REFUND_INVOICE, AppNavigationSubMenus.EXCHANGE_INVOICE),
     SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppNavigationSubMenus.ORDERS,
             AppNavigationSubMenus.CUSTOMERS, AppNavigationSubMenus.TAX_CLASS_MASTERS,
             AppNavigationSubMenus.DISPATCH_CARRIERS, AppNavigationSubMenus.SALES_RETURN_REASON_CRUD, AppNavigationSubMenus.SALES_REFUND_REASON_CRUD),

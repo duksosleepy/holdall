@@ -27,6 +27,7 @@ import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import InventoryInward from "Frontend/generated/com/xor/holdall/data/model/purchase/InventoryInward";
 import {format} from "date-fns";
 import {DatePickerValueChangedEvent} from "@vaadin/date-picker";
+import {DataProviders} from "Frontend/utils/data-providers";
 
 
 @customElement('admin-new-inventory-inward-view')
@@ -108,7 +109,7 @@ export class InventoryInwardView extends View {
                             item-label-path="sku"
                             placeholder="Search products by name, barcode"
                             clear-button-visible
-                            .dataProvider="${this.productDataProvider}"
+                            .dataProvider="${DataProviders.PRODUCT_MINIMAL_DATA_PROVIDER}"
                             ${comboBoxRenderer(this.productMinDataRenderer, [])}
                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<ProductMinimalData>) => {
                                 if (evt.detail.value) {
@@ -285,23 +286,6 @@ export class InventoryInwardView extends View {
             </div>
         `;
     }
-
-    productDataProvider: ComboBoxDataProvider<ProductMinimalData> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<ProductMinimalData>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await ProductEndpoint.getMinProductsPaged(params.filter, page);
-        let itemCount = await ProductEndpoint.countProductsPaged(params.filter);
-        callback(gridData, itemCount);
-    };
 
     vendorDataProvider: ComboBoxDataProvider<Vendor> = async (
         params: ComboBoxDataProviderParams,

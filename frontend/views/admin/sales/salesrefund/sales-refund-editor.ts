@@ -2,8 +2,10 @@ import {customElement, property, state} from "lit/decorators.js";
 import {View} from "Frontend/view";
 import {html} from "lit";
 import {
-    AdminSalesOrderEndpoint, AdminSalesOrderRefundEndpoint,
-    AdminSalesReturnEndpoint, PaymentMethodEndpoint, SalesRefundReasonEndpoint,
+    AdminSalesOrderEndpoint,
+    AdminSalesOrderRefundEndpoint,
+    PaymentMethodEndpoint,
+    SalesRefundReasonEndpoint,
 } from "Frontend/generated/endpoints";
 import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
 import {Binder, field} from "@hilla/form";
@@ -185,7 +187,7 @@ export class SalesRefundEditor extends View {
                                                  ${field(this.paymentRefundBinder.model.cashPaidToCustomer)}
                                                  placeholder="Amount Paid">
                                 <div slot="prefix">Paid To Customer:</div>
-                                <div slot="suffix">₫</div>
+                                <div slot="suffix">${CommonUIUtils.getCurrencySymbol()}</div>
                             </vaadin-number-field>
 
                             <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
@@ -193,7 +195,8 @@ export class SalesRefundEditor extends View {
                         </div>
 
                         <div class="flex justify-end gap-m mt-l">
-                            <vaadin-button theme="primary" @click="${() => this.saveSalesOrderRefund()}">Save</vaadin-button>
+                            <vaadin-button theme="primary" @click="${() => this.saveSalesOrderRefund()}">Save
+                            </vaadin-button>
                             <vaadin-button theme="error" @click="${() => this.closeEditor()}">Cancel</vaadin-button>
                         </div>
                     </div>
@@ -258,7 +261,7 @@ export class SalesRefundEditor extends View {
                 salesRefundItem.soItem.quantityPackaged + salesRefundItem.soItem.quantityReturned + salesRefundItem.soItem.quantityRefunded);
             return html`
                 <div class="flex flex-col gap-m py-s">
-                    ${maxRefundQuantity <= 0 ? html`<span>Item can not be refunded now, please create return if it is shipped</span>` :  html`
+                    ${maxRefundQuantity <= 0 ? html`<span>Item can not be refunded now, please create return if it is shipped</span>` : html`
                         <vaadin-number-field class="w-full" placeholder="Item with no quantity will be ignored"
                                              .max="${maxRefundQuantity}"
                                              .value="${0}"
@@ -354,7 +357,7 @@ export class SalesRefundEditor extends View {
         let finalSalesOrderRefundItem: SalesOrderRefundItem[] = [];
         for (let salesRefundItem of this.salesOrderRefundItem) {
             let maxReturnQuantity = salesRefundItem.soItem.quantity - (salesRefundItem.soItem.quantityShipped +
-                salesRefundItem.soItem.quantityPackaged + salesRefundItem.soItem.quantityReturned + salesRefundItem.soItem.quantityRefunded);;
+                salesRefundItem.soItem.quantityPackaged + salesRefundItem.soItem.quantityReturned + salesRefundItem.soItem.quantityRefunded);
             if (salesRefundItem.quantity > maxReturnQuantity) {
                 AppNotification.showError("Please add valid quantity for " + (salesRefundItem.product.name + "(" + salesRefundItem.product.sku) + ")");
                 return;
@@ -386,21 +389,19 @@ export class SalesRefundEditor extends View {
         paymentDetails.cashReturned = returnToCustomer;
         paymentDetails.approvalStatus = ApprovalStatus.APPROVED;
 
-        console.warn(paymentDetails);
-
         let result = await AdminSalesOrderRefundEndpoint.createNewSalesRefund(salesOrderRefund, paymentDetails);
+        this.savingData = false;
+        console.warn("Returned >> " + result);
         if (result.result) {
-            this.binder.clear();
+            AppNotification.showSuccess("Items successfully refunded.")
+            this.dispatchEvent(new Event(CommonUIUtils.ON_SAVED_EVENT, {bubbles: true, cancelable: false}));
+            // this.binder.clear();
             this.salesOrderRefundItem = [];
             this.orderId = -1;
             this.order = undefined;
-            AppNotification.showSuccess("Items successfully refunded.")
-            this.dispatchEvent(new Event(CommonUIUtils.ON_SAVED_EVENT, {bubbles: true, cancelable: false}));
         } else {
             AppNotification.showError(result.message!);
         }
-
-        this.savingData = false;
     }
 
     private updateTotalRefundAmount() {

@@ -17,6 +17,13 @@ import java.util.List;
 @Repository
 public interface SalesOrderRepository extends GWPagingSortingAndSearchRepo<SalesOrder, Long> {
 
+    /* New Methods */
+    @Query("select count(salesOrder.id) from SalesOrder salesOrder where salesOrder.orderStatus in (?1) and salesOrder.orderDate between ?2 and ?3 and salesOrder.warehouse in (?4)")
+    public int getTotalOrdersForDate(List<SalesOrderStatus> orderStatus, LocalDate startDate, LocalDate endDate, List<Warehouse> warehouses);
+
+    /* End New Methods */
+
+
     public Long countAllByCouponAppliedAndOrderStatusIn(String couponCode, List<SalesOrderStatus> salesOrderStatuses);
 
     public Long countAllByCouponAppliedAndCustomerIdAndOrderStatusIn(String couponCode, Long customerId, List<SalesOrderStatus> salesOrderStatuses);
@@ -93,27 +100,27 @@ public interface SalesOrderRepository extends GWPagingSortingAndSearchRepo<Sales
                                     LocalDate startDate, LocalDate endDate,
                                     List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query("select sum((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity - soItem.refundedQuantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and (so.customer not in (?1) and so.orderDate between ?2 and ?3 and so.orderStatus in (?4) and so.warehouse in (?5)) order by so.creationDate DESC")
+    @Query("select sum((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and (so.customer not in (?1) and so.orderDate between ?2 and ?3 and so.orderStatus in (?4) and so.warehouse in (?5)) order by so.creationDate DESC")
     public Double getTotalSalesByCustomersNotIn(List<Customer> customers, LocalDate startDate, LocalDate endDate,
                                                 List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query("select sum((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity - soItem.refundedQuantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and (so.customer.id in (?1) and so.orderDate between ?2 and ?3 and so.orderStatus in (?4) and so.warehouse in (?5)) order by so.creationDate DESC")
+    @Query("select sum((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and (so.customer.id in (?1) and so.orderDate between ?2 and ?3 and so.orderStatus in (?4) and so.warehouse in (?5)) order by so.creationDate DESC")
     public Double getTotalSalesByCustomers(List<Long> customers, LocalDate startDate, LocalDate endDate,
                                            List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query("select sum((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity - soItem.refundedQuantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
+    @Query("select sum((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
     public Double getTotalSalesByDate(LocalDate startDate, LocalDate endDate,
                                       List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query("select min((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity - soItem.refundedQuantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
+    @Query("select min((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
     public Double getMinOrderValueByDate(LocalDate startDate, LocalDate endDate,
                                          List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query("select max((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity - soItem.refundedQuantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
+    @Query("select max((soItem.price - (soItem.price * (soItem.discount / 100))) * (soItem.quantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
     public Double getMaxOrderValueByDate(LocalDate startDate, LocalDate endDate,
                                          List<SalesOrderStatus> status, List<Warehouse> warehouses);
 
-    @Query("select sum((soItem.price * (soItem.discount / 100)) * (soItem.quantity - soItem.refundedQuantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
+    @Query("select sum((soItem.price * (soItem.discount / 100)) * (soItem.quantity)) from SalesOrder so, SalesOrderItem soItem where soItem.order.id = so.id and so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) order by so.creationDate DESC")
     public Double getTotalDiscountByDate(LocalDate startDate, LocalDate endDate,
                                          List<SalesOrderStatus> status, List<Warehouse> warehouses);
 

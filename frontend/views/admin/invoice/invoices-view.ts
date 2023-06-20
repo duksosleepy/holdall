@@ -22,15 +22,13 @@ import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {MenuBarItem, MenuBarItemSelectedEvent} from "@vaadin/menu-bar";
 import './single-sales-invoice-view';
 import {Router} from "@vaadin/router";
-import jsPDF from "jspdf";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
-import {th} from "date-fns/locale";
 
 
 @customElement('invoices-view')
 export class InvoicesView extends View {
-    private static VIEW_ITEM: string = 'View';
     private static EDIT_ITEM: string = 'Edit';
+    private static EXCHANGE_ITEM: string = 'Exchange';
     private static PRINT_INVOICE_ITEM: string = 'Print Invoice';
     private static REFUND_INVOICE_ITEM: string = 'Refund';
 
@@ -44,7 +42,7 @@ export class InvoicesView extends View {
     @state()
     private items: MenuBarItem[] = [
         {text: InvoicesView.PRINT_INVOICE_ITEM},
-        {text: InvoicesView.VIEW_ITEM},
+        {text: InvoicesView.EXCHANGE_ITEM},
         {text: InvoicesView.REFUND_INVOICE_ITEM},
         {text: InvoicesView.EDIT_ITEM}
     ];
@@ -53,6 +51,16 @@ export class InvoicesView extends View {
     viewSalesInvoice: boolean = false;
 
     render() {
+
+        if (this.viewSalesInvoice) {
+            return html`
+                <single-sales-invoice-view
+                        invoiceId="${this.currentProcessingInvoice!.id}"
+                        .redirectOnClose="${false}"
+                        @on-close="${() => this.closeCurrentInvoiceView()}"
+                ></single-sales-invoice-view>`;
+        }
+
         return html`
             <div class="flex-1 flex flex-col gap-m p-l ${this.viewSalesInvoice ? 'hidden' : ''}">
                 <vaadin-text-field placeholder="Search by invoice no, customer name, customer mobile no"
@@ -64,7 +72,13 @@ export class InvoicesView extends View {
                 </vaadin-text-field>
                 <div class="flex-1">
                     <vaadin-grid id="invoices-grid" .dataProvider=${this.dataProvider} class="h-full">
-                        <vaadin-grid-column path="invoiceNo" auto-width header="Invoice No"></vaadin-grid-column>
+                        <vaadin-grid-column
+                                ${columnBodyRenderer(this.invoiceNoRenderer)}
+                                header="Invoice No"
+                                auto-width
+                                flex-grow="0"
+                                resizable
+                        ></vaadin-grid-column>
                         <vaadin-grid-column header="Date"
                                             ${columnBodyRenderer(this.dateRenderer)} auto-width></vaadin-grid-column>
                         <vaadin-grid-column path="orderNo" auto-width header="Order No"></vaadin-grid-column>
@@ -84,17 +98,18 @@ export class InvoicesView extends View {
                 </div>
             </div>
 
-            ${this.viewSalesInvoice
-                    ? html`
-                        <single-sales-invoice-view
-                                invoiceId="${this.currentProcessingInvoice!.id}"
-                                .redirectOnClose="${false}"
-                                @on-close="${() => this.viewSalesInvoice = false}"
-                        ></single-sales-invoice-view>`
-                    : html``}
-
         `;
     }
+
+    private invoiceNoRenderer: GridColumnBodyLitRenderer<SalesInvoiceMinimalData> = (invoiceData) =>
+        html`<span
+                @click="${() => {
+                    this.viewInvoice(invoiceData);
+                }}"
+                class="text-primary cursor-pointer"
+        >${invoiceData.invoiceNo}
+    </span> `;
+
 
     private menuBarRenderer: GridColumnBodyLitRenderer<SalesInvoiceMinimalData> = (salesInvoice) => {
         let menuItems: MenuBarItem[] = [...this.items];
@@ -117,11 +132,11 @@ export class InvoicesView extends View {
 
         const item = evt.detail.value;
         switch (item.text) {
-            case InvoicesView.VIEW_ITEM:
-                this.viewInvoice(salesInvoice);
-                break;
             case InvoicesView.EDIT_ITEM:
                 this.editInvoice(salesInvoice);
+                break;
+            case InvoicesView.EXCHANGE_ITEM:
+                this.exchangeInvoice(salesInvoice);
                 break;
             case InvoicesView.PRINT_INVOICE_ITEM:
                 this.printInvoice(salesInvoice);
@@ -132,8 +147,12 @@ export class InvoicesView extends View {
         }
     }
 
-    async editInvoice(salesInvoice: SalesInvoiceMinimalData) {
+    editInvoice(salesInvoice: SalesInvoiceMinimalData) {
         Router.go("/secured/edit-invoice/" + salesInvoice.id)
+    }
+
+    exchangeInvoice(salesInvoice: SalesInvoiceMinimalData) {
+        Router.go("/secured/exchange-invoice/" + salesInvoice.id)
     }
 
     viewInvoice(salesOrder: SalesInvoiceMinimalData) {
@@ -141,7 +160,7 @@ export class InvoicesView extends View {
         this.viewSalesInvoice = true;
     }
 
-    closeCurrentOrder() {
+    closeCurrentInvoiceView() {
         this.currentProcessingInvoice = undefined;
         this.viewSalesInvoice = false;
     }
@@ -160,7 +179,7 @@ export class InvoicesView extends View {
         <div
                 class="flex flex-col"
         >
-            <span>${CommonUIUtils.formatToCurrency(salesInvoice.totalAmount!, 2, "compact")}</span>
+            <span>${CommonUIUtils.formatToCurrencyStandard(salesInvoice.totalAmount!)}</span>
 
             ${salesInvoice.refundedAmount && salesInvoice.refundedAmount > 0 ? html`
                         <div class="">
@@ -171,7 +190,7 @@ export class InvoicesView extends View {
                                     title="Confirmed"
                                     class="text-error text-xs"
                             ></vaadin-icon>
-                            <span class="text-error"> ${CommonUIUtils.formatToCurrency(salesInvoice.refundedAmount, 2, "compact")}</span>
+                            <span class="text-error"> ${CommonUIUtils.formatToCurrencyStandard(salesInvoice.refundedAmount)}</span>
                         </div>`
                     : ''}
         </div>`;

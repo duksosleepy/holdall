@@ -135,8 +135,7 @@ public class AppMailSenderHelper implements HasLogger {
             mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToCurrency(order.getTotalTax(), true));
 
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
-            sendMailWithAttachment("PICT Store | Shipment Confirmation", response.getHTML(), true,
-                    order.getInvoicePath(), order.getCustomer().getEmail());
+            sendMail("PICT Store | Shipment Confirmation", response.getHTML(), true, order.getCustomer().getEmail());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -159,9 +158,8 @@ public class AppMailSenderHelper implements HasLogger {
             mjmlContent = mjmlContent.replace("{gst}", CommonUtils.formatToCurrency(order.getTotalTax(), true));
 
             MJMLResponse response = mjmlOperations.convertToHtml(mjmlContent);
-            sendMailWithAttachment("PICT Store | Invoice",
-                    response.getHTML(), true,
-                    order.getInvoicePath(), customer.getEmail());
+            sendMail("PICT Store | Invoice",
+                    response.getHTML(), true, customer.getEmail());
         } catch (IOException e) {
             e.printStackTrace();
         }

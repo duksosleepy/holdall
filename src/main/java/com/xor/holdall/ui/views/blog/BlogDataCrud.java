@@ -24,6 +24,7 @@ import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.binder.VSStringToStringListConvertor;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
@@ -81,7 +82,13 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
         categoryImageLabel.addClassNames("mt-m", "mb-m");
         categoryImageLabel.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        FormLayout form = new FormLayout(title, authorName, content, videoLink, new Div(categoryImageLabel, featuredImage), status);
+        TextField metaKeywords = new TextField("Meta Keywords");
+        metaKeywords.setPlaceholder("e.g. keyword1; keyword2 - Semicolon seperated values");
+
+        TextArea metaDescription = new TextArea("Meta Description");
+
+        FormLayout form = new FormLayout(title, authorName, content, videoLink,
+                new Div(categoryImageLabel, featuredImage), status, metaKeywords, metaDescription);
 
         BeanValidationBinder<BlogData> binder = new BeanValidationBinder<>(BlogData.class);
 
@@ -91,6 +98,8 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
         binder.bind(videoLink, "videoLink");
         binder.bind(featuredImage, "featuredImage");
         binder.bind(status, "status");
+        binder.forField(metaKeywords).withConverter(new VSStringToStringListConvertor(";")).bind("seoDetails.metaKeywords");
+        binder.bind(metaDescription, "seoDetails.metaDescription");
 
         form.getElement().getStyle().set("padding", "20px");
 

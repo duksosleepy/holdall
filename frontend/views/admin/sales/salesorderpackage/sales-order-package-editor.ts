@@ -263,7 +263,7 @@ export class SalesOrderPackageEditor extends View {
 
         let result = await AdminSalesOrderPackageEndpoint.update(salesPackage);
         if (result.result) {
-            this.binder.clear();
+            // this.binder.clear();
             this.packageItems = [];
             this.orderId = -1;
             this.order = undefined;

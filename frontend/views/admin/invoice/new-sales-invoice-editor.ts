@@ -1,29 +1,21 @@
 import {customElement, query, state} from "lit/decorators.js";
 import {View} from "Frontend/view";
-import {html, render} from "lit";
+import {html} from "lit";
 import '@vaadin/icon';
 import '@vaadin/icons';
 import type {FormLayoutResponsiveStep} from '@vaadin/form-layout';
 import '@vaadin/form-layout';
 import {comboBoxRenderer} from "@vaadin/combo-box/lit.js";
-import {ComboBox, ComboBoxDataProvider, ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
+import {ComboBox, ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
 import ProductMinimalData from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductMinimalData";
-import {
-    ComboBoxDataProviderCallback,
-    ComboBoxDataProviderParams
-} from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
-import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 import {
     AdminCustomerEndpoint,
     AdminSalesInvoiceEndpoint,
     AdminSalesOrderEndpoint,
     CustomerEndpoint,
     PaymentMethodEndpoint,
-    PostalEndpoint,
-    ProductEndpoint,
-    UserInfoEndpoint
+    ProductEndpoint
 } from "Frontend/generated/endpoints";
-import CustomerFilters from "Frontend/generated/com/xor/holdall/data/service/user/customer/CustomerFilters";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {ComboBoxLitRenderer} from "@vaadin/combo-box/lit";
 import Customer from "Frontend/generated/com/xor/holdall/data/model/user/customer/Customer";
@@ -45,11 +37,12 @@ import SalesInvoiceItem from "Frontend/generated/com/xor/holdall/data/model/sale
 import CustomerPaymentStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/CustomerPaymentStatus";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
-import {TextFieldValueChangedEvent} from "@vaadin/text-field";
 import PostalAddressModel from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddressModel";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 import CustomerPaymentModel
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/CustomerPaymentModel";
+import {DataProviders} from "Frontend/utils/data-providers";
+import {BinderUtils} from "Frontend/utils/binder-utils";
 
 @customElement('delivery-sales-invoice-editor')
 export class NewSalesInvoiceEditor extends View {
@@ -110,8 +103,8 @@ export class NewSalesInvoiceEditor extends View {
     @state()
     private selectedCustomer: Customer | null | undefined = undefined;
 
+    @state()
     private paymentMethod: PaymentMethod | null | undefined = undefined;
-    private paymentDetails: Map<PaymentMethod, CustomerPayment> = new Map();
 
     private shippingCharges = 0;
     private customerBinder = new Binder<Customer, CustomerModel>(this, CustomerModel);
@@ -122,73 +115,22 @@ export class NewSalesInvoiceEditor extends View {
     private paymentDetailsBinder = new Binder<CustomerPayment, CustomerPaymentModel>(this, CustomerPaymentModel);
 
     private orderTotal = 0;
-    private invoiceNo = '';
 
     constructor() {
         super();
-
-        this.customerBinder.for(this.customerBinder.model.firstName).addValidator({
-            message: 'Please enter valid name',
-            validate: async (value: string) => {
-                return value ? value.length > 2 : false;
-            },
-            impliesRequired: true,
-        });
-
-        this.customerBinder.for(this.customerBinder.model.firstName).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;`'~!@#$%^&*()-+=]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: true,
-        });
-
-        this.customerBinder.for(this.customerBinder.model.lastName).addValidator({
-            message: 'Please enter valid name',
-            validate: async (value: string) => {
-                return value ? value.length > 2 : false;
-            },
-            impliesRequired: true,
-        });
-
-        this.customerBinder.for(this.customerBinder.model.lastName).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;`'~!@#$%^&*()-+=]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: true,
-        });
-
-        this.customerBinder.for(this.customerBinder.model.mobileNo).addValidator({
-            message: 'Please enter valid contact no (max 14 digits)',
-            validate: async (value: string) => {
-                var regex = /^\d+$/;
-                const reg = new RegExp(regex);
-                return value ? reg.test(value) && value.length <= 14 : false;
-            },
-            impliesRequired: true,
-        });
-
+        BinderUtils.setupCustomerBinder(this.customerBinder);
         this.paymentDetailsBinder.addValidator({
             message: 'Please enter valid amount',
             validate: async (value) => {
-                if (value && value.paymentMethod.isCash) {
+                if (value && value.paymentMethod && value.paymentMethod.isCash) {
                     if (!value.cashPaidByCustomer || value.cashPaidByCustomer < this.orderTotal) {
-                        return [{property: this.paymentDetailsBinder.model.cashPaidByCustomer}];
+                        return [{
+                            property: this.paymentDetailsBinder.model.cashPaidByCustomer,
+                            message: "Please enter valid amount"
+                        }];
                     }
                 }
                 return [];
-            },
-        });
-
-        this.customerBinder.for(this.customerBinder.model.email).addValidator({
-            message: 'Oops, this email id is already registered!!',
-            validate: async (emailId: string) => {
-                return await UserInfoEndpoint.isUserNameUnique(emailId, this.customerBinder.value.id!);
             },
         });
     }
@@ -215,7 +157,7 @@ export class NewSalesInvoiceEditor extends View {
                             item-label-path="sku"
                             placeholder="Search products by name, barcode"
                             clear-button-visible
-                            .dataProvider="${this.productDataProvider}"
+                            .dataProvider="${DataProviders.PRODUCT_MINIMAL_DATA_PROVIDER}"
                             ${comboBoxRenderer(this.productMinDataRenderer, [])}
                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<ProductMinimalData>) => {
                                 if (evt.detail.value) {
@@ -332,25 +274,13 @@ export class NewSalesInvoiceEditor extends View {
             </div>
             <div class="flex flex-col w-40 gap-s border rounded-s border-contrast-30">
                 <div class="customer-information flex flex-col rounded-m p-l overflow-scroll">
-                    <vaadin-text-field label="Invoice No." required
-                                       @value-changed="${(evt: TextFieldValueChangedEvent) => {
-                                           this.invoiceNo = evt.detail.value;
-                                           this.dispatchEvent(new CustomEvent<string>(NewSalesInvoiceEditor.INVOICE_NO_CHANGED,
-                                                   {
-                                                       bubbles: true,
-                                                       cancelable: false,
-                                                       detail: this.invoiceNo
-                                                   }));
-
-                                       }}" class="mb-m">
-                    </vaadin-text-field>
                     <vaadin-combo-box
                             id="customer-combo"
                             item-label-path="fullName"
                             class="w-full"
                             placeholder="Search Customer"
                             clear-button-visible
-                            .dataProvider="${this.customerDataProvider}"
+                            .dataProvider="${DataProviders.CUSTOMER_DATA_PROVIDER}"
                             ${comboBoxRenderer(this.customerRenderer, [])}
                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<Customer>) => {
                                 this.selectedCustomer = evt.detail.value;
@@ -410,9 +340,9 @@ export class NewSalesInvoiceEditor extends View {
                                         label="Ward"
                                         placeholder="Select Ward"
                                         .selectedItem=${null}
-                                        .dataProvider="${this.wardDataProvider}"
+                                        .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
                                         ${field(this.postalAddressBinder.model.ward)}
-                                        .renderer="${this.rendererWard}"
+                                        .renderer="${CommonUIUtils.WARD_RENDERER}"
                                         @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
                                             this.selectedPostalWard = evt.detail.value;
                                         }}"
@@ -480,9 +410,10 @@ export class NewSalesInvoiceEditor extends View {
                                                      this.amountPaid = evt.detail.value;
                                                  }}"
                                                  ${field(this.paymentDetailsBinder.model.cashPaidByCustomer)}
+                                                 ${field(this.paymentDetailsBinder.model.amount)}
                                                  placeholder="Amount Paid">
                                 <div slot="prefix">Amount Paid:</div>
-                                <div slot="suffix">₫</div>
+                                <div slot="suffix">${CommonUIUtils.getCurrencySymbol()}</div>
                             </vaadin-number-field>
                             <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
                                 Return to customer: ${CommonUIUtils.formatToCurrency(returnToCustomer, 2, "standard")}
@@ -491,7 +422,7 @@ export class NewSalesInvoiceEditor extends View {
                     </div>
                     <vaadin-button theme="primary" @click="${() => this.createInvoiceAndPrint()}">
                         <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                        Place Order
+                        Create Invoice
                     </vaadin-button>
                 </div>
             </div>
@@ -579,79 +510,36 @@ export class NewSalesInvoiceEditor extends View {
         }
     }
 
-    productDataProvider: ComboBoxDataProvider<ProductMinimalData> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<ProductMinimalData>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await ProductEndpoint.getMinProductsPaged(params.filter, page);
-        let itemCount = await ProductEndpoint.countProductsPaged(params.filter);
-        callback(gridData, itemCount);
-    };
-
-    customerDataProvider: ComboBoxDataProvider<Customer> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<Customer>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let filters = {} as CustomerFilters;
-        filters.searchTerm = params.filter;
-
-        let gridData = await CustomerEndpoint.listPageable(filters, page);
-        let itemCount = await CustomerEndpoint.count(filters);
-        callback(gridData, itemCount);
-    };
-
     async productSelected(value: ProductMinimalData) {
         let product = await ProductEndpoint.getProductInfo(value.id);
-        if (product && !this.itemsContains(product)) {
+        if (!product) {
+            return;
+        }
+
+
+        if (!this.itemsContains(product)) {
             let salesInvoiceItem = {} as SalesInvoiceItem;
             salesInvoiceItem.product = product;
             salesInvoiceItem.quantity = 1;
-            salesInvoiceItem.price = 0;
-            salesInvoiceItem.tax = 0;
+            salesInvoiceItem.price = product.price.price;
+            salesInvoiceItem.tax = product.price.taxClass ? product.price.taxClass.tax : 0;
             salesInvoiceItem.discount = 0;
             salesInvoiceItem.couponCodeApplied = "";
 
             this.orderCart.push(salesInvoiceItem);
-            this.updateLayoutC();
-
-            if (this.productCombo) {
-                (this.productCombo as ComboBox).clear();
+        } else {
+            for (let item of this.orderCart.values()) {
+                if (item.product && item.product.id === product.id) {
+                    item.quantity += 1;
+                }
             }
         }
+
+        if (this.productCombo) {
+            (this.productCombo as ComboBox).clear();
+        }
+        this.updateLayoutC();
     }
-
-    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<PostalWard>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
-        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
-        callback(gridData, itemCount);
-    };
 
     async createCustomer() {
         let validate = await this.customerBinder.validate();
@@ -710,24 +598,8 @@ export class NewSalesInvoiceEditor extends View {
         if (this.processingData) {
             return;
         }
+
         this.processingData = true;
-
-        if (!this.invoiceNo && this.invoiceNo.length < 0) {
-            AppNotification.showError("Please enter invoice no");
-            this.processingData = false;
-            return;
-        }
-
-        let valid = await this.shippingDetailsBinder.validate();
-        if (valid.length > 0) {
-            AppNotification.showError("Please add shipping details");
-            this.processingData = false;
-            return;
-        }
-
-        if (!this.shippingCharges) {
-            this.shippingCharges = 0;
-        }
 
         if (!this.orderCart || this.orderCart.length <= 0) {
             AppNotification.showError("Please add items");
@@ -755,6 +627,17 @@ export class NewSalesInvoiceEditor extends View {
             this.addressId = -1;
         }
 
+        let valid = await this.shippingDetailsBinder.validate();
+        if (valid.length > 0) {
+            AppNotification.showError("Please add shipping details");
+            this.processingData = false;
+            return;
+        }
+
+        if (!this.shippingCharges) {
+            this.shippingCharges = 0;
+        }
+
         if (!this.paymentMethod) {
             AppNotification.showError("Please select payment method");
             this.processingData = false;
@@ -775,8 +658,8 @@ export class NewSalesInvoiceEditor extends View {
         }
 
         let validPayment = await this.paymentDetailsBinder.validate();
-        if (validPayment.length > 8) {
-            AppNotification.showError("Please add payment details");
+        if (validPayment.length > 0) {
+            // AppNotification.showError(validPayment[0].message);
             this.processingData = false;
             return;
         }
@@ -788,25 +671,15 @@ export class NewSalesInvoiceEditor extends View {
         paymentDetails.approvalStatus = ApprovalStatus.APPROVED;
         paymentDetails.cashReturned = returnToCustomer;
         paymentDetails.amount = this.orderTotal;
-        paymentDetails.paymentURL = "";
-        paymentDetails.fees = 0;
-        paymentDetails.totalTaxes = 0;
         paymentDetails.payoutStatus = CustomerPaymentStatus.PENDING_PAYOUT;
 
         let soShippingDetails = this.shippingDetailsBinder.value;
-        let result = await AdminSalesInvoiceEndpoint.createDeliverySalesInvoice(this.invoiceNo, this.orderCart,
+        let result = await AdminSalesInvoiceEndpoint.createDeliverySalesInvoice(this.orderCart,
             this.selectedCustomer!.id!, this.addressId, "", soShippingDetails, this.shippingCharges, paymentDetails);
 
         if (result.result) {
             AppNotification.show("Invoice successfully created!", "top-stretch", "success", 4000);
             PdfUtils.printInvoice(result.resultData);
-            this.orderCart = [];
-            this.selectedCustomer = undefined;
-            this.addressId = -1;
-            this.paymentMethod = undefined;
-            this.shippingCharges = 0;
-            this.shippingDetailsBinder.clear();
-            this.paymentDetails.clear();
             this.updateLayoutC();
 
             this.dispatchEvent(new Event(CommonUIUtils.ON_SAVED_EVENT,
@@ -918,11 +791,4 @@ export class NewSalesInvoiceEditor extends View {
     private calculateShipping() {
         return this.shippingCharges ? this.shippingCharges : 0;
     }
-
-    private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
-        render(html`
-            <div style="display: flex;">
-                ${(ward.wardName ? ward.wardName + " - " : '') + (ward.wardCode ? ward.wardCode : '')}
-            </div>`, root);
-    };
 }

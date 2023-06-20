@@ -250,7 +250,6 @@ export class SalesOrderPackageViewComponent extends View {
         }
 
         let validate = await this.shippingDetailsBinder.validate();
-        console.warn(validate);
         if (validate.length > 0) {
             return;
         }

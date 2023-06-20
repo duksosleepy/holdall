@@ -25,6 +25,9 @@ public class ProductMinimalData {
     @Nonnull
     private Double availableInventory;
 
+    @Nonnull
+    private Double price;
+
     public ProductMinimalData(Product fromProduct, long warehouseId, InventoryTransactionRepository transactionRepository) {
         fromProduct = EComAppUtils.setAvailableInventoryToProduct(fromProduct, warehouseId, transactionRepository);
         if (Objects.isNull(fromProduct)) {
@@ -35,6 +38,7 @@ public class ProductMinimalData {
         this.featuredImage = fromProduct.getFeaturedImage();
         this.name = fromProduct.getName();
         this.sku = fromProduct.getSku();
+        this.price = fromProduct.getPrice().getPrice();
         this.availableInventory = fromProduct.getAvailableStock();
     }
 }

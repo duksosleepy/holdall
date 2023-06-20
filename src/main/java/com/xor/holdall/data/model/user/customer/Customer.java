@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.user.customer;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
@@ -87,6 +88,7 @@ public class Customer extends AuditableEntity {
     private AppUser userAccount;
 
     @Transient
+    @JsonProperty("fullName")
     private String fullName;
 
     @Nonnull

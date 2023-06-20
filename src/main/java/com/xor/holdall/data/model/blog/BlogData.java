@@ -6,14 +6,12 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.holdall.data.model.media.AppMedia;
+import com.xor.holdall.data.model.seodetails.SEODetails;
 import org.springframework.data.domain.Sort;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Enumerated;
-import javax.persistence.ManyToOne;
+import javax.persistence.*;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
@@ -54,6 +52,10 @@ public class BlogData extends AuditableEntity {
     @NotNull
     @Enumerated
     private BlogDataStatus status = BlogDataStatus.PUBLISHED;
+
+    @Nonnull
+    @Embedded
+    private SEODetails seoDetails = new SEODetails();
 
     @Nonnull
     public String getTitle() {
@@ -107,5 +109,14 @@ public class BlogData extends AuditableEntity {
 
     public void setStatus(@Nonnull BlogDataStatus status) {
         this.status = status;
+    }
+
+    @Nonnull
+    public SEODetails getSeoDetails() {
+        return seoDetails;
+    }
+
+    public void setSeoDetails(@Nonnull SEODetails seoDetails) {
+        this.seoDetails = seoDetails;
     }
 }

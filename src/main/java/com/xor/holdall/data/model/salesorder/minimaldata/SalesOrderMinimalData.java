@@ -6,6 +6,7 @@ import com.xor.holdall.data.model.salesorder.SalesOrderRefundStatus;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.utils.EComAppUtils;
+import com.xor.holdall.utils.SalesOrderUtils;
 import dev.hilla.Nonnull;
 
 import java.time.LocalDateTime;
@@ -67,18 +68,17 @@ public class SalesOrderMinimalData {
         this.customerName = order.getCustomer().getName();
         this.customerUsername = order.getCustomer().getEmail();
         this.customerMobileNo = order.getCustomer().getMobileNo();
-        this.invoicePath = order.getInvoicePath();
         this.creationDate = order.getCreationDate();
-        this.refundedAmount = EComAppUtils.calculateTotalRefundAmount(order);
+        this.refundedAmount = SalesOrderUtils.calculateTotalRefundAmount(order);
         this.totalAmount = order.getTotalAmount();
         this.orderStatus = order.getOrderStatus();
         this.backorderStatus = order.getBackorderStatus();
         this.refundStatus = order.getRefundStatus();
         this.isExchangeOrder = order.isExchangeOrder();
         this.warehouse = order.getWarehouse();
-        this.paymentStatus = order.getPaymentStatus();
-        this.packagingStatus = EComAppUtils.getPackagingStatusFromOrder(order);
-        this.shippingStatus = EComAppUtils.getShippingStatusFromOrder(order);
+        this.paymentStatus = SalesOrderUtils.getPaymentStatusForOrder(order);
+        this.packagingStatus = SalesOrderUtils.getPackagingStatusFromOrder(order);
+        this.shippingStatus = SalesOrderUtils.getShippingStatusFromOrder(order);
     }
 
     public Long getId() {

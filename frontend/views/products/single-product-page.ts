@@ -48,7 +48,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
     variations: ProductVariation[] = [];
 
     @state()
-    productId: number = -1;
+    productPermanentLink: string | undefined = undefined;
 
     @state()
     selectedQuantity: number = 1;
@@ -81,6 +81,11 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
     private charLimit = 600;
 
     render() {
+        if (!this.product) {
+            return html`
+                <div class="xorapp-page-loading-indicator"></div>`;
+        }
+
         return html`
             <section class=" pt-xl"></section>
             <div class="container">
@@ -189,7 +194,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                             ${this.selectedVariation ? this.selectedVariation.availableStock + ' in stock' : 'Out of stock'}
                                                         </h3>
                                                     </div>
-                                                    ${this.stockAvailable ? 
+                                                    ${this.stockAvailable ?
                                                             html`
                                                                 <vaadin-integer-field
                                                                         class="pt-0"
@@ -201,12 +206,13 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                                         max=${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}
                                                                         @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
                                                                 ></vaadin-integer-field>` :
-                                                            html`<vaadin-integer-field
-                                                                    class="pt-0"
-                                                                    label="Select Quantity"
-                                                                    id="variable-product-quantity"
-                                                                    has-controls
-                                                                    disabled></vaadin-integer-field>`}`
+                                                            html`
+                                                                <vaadin-integer-field
+                                                                        class="pt-0"
+                                                                        label="Select Quantity"
+                                                                        id="variable-product-quantity"
+                                                                        has-controls
+                                                                        disabled></vaadin-integer-field>`}`
                                                 : html`
                                                     <vaadin-integer-field
                                                             label="Select Quantity"
@@ -381,7 +387,11 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
     }
 
     async loadProduct() {
-        this.product = await ProductGroupEndpoint.getProductFullInfo(this.productId, warehouseStore.warehouseId);
+        if (!this.productPermanentLink) {
+            return;
+        }
+
+        this.product = await ProductGroupEndpoint.getProductFullInfoByPermanentLink(this.productPermanentLink, warehouseStore.warehouseId);
         this.variations = this.product.variations;
         this.hasVariations = ProductUtils.hasVariations(this.product);
         this.stockAvailable = ProductUtils.hasStock(this.product);
@@ -390,11 +400,19 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         if (this.product.variations.length <= 0 && this.product.price.oldPrice && (this.product.price.oldPrice != this.product.price.price)) {
             this.amountSaved = CommonUIUtils.formatToCurrency(this.product.price.oldPrice - this.product.price.price);
         }
-        this.relatedGroups = await ProductGroupEndpoint.getRelatedProductsById(this.productId, warehouseStore.warehouseId);
+        this.relatedGroups = await ProductGroupEndpoint.getRelatedProductsById(this.product.id, warehouseStore.warehouseId);
+
+        if (this.product.seoDetails && this.product.seoDetails.metaKeywords && this.product.seoDetails.metaKeywords.length > 0) {
+            CommonUIUtils.addKeywordsToMeta(this.product.seoDetails.metaKeywords);
+        }
+
+        if (this.product.seoDetails && this.product.seoDetails.metaDescription && this.product.seoDetails.metaDescription.length > 0) {
+            CommonUIUtils.addDescriptionToMeta(this.product.seoDetails.metaDescription);
+        }
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
-        this.productId = Number(_location.params.productId);
+        this.productPermanentLink = _location.params.productPermanentLink.toString();
         await this.loadProduct();
     }
 

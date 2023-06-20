@@ -11,7 +11,7 @@ import SalesOrderRefundStatus from 'Frontend/generated/com/xor/holdall/data/mode
 import SalesOrderStatus from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderStatus';
 import SOShippingDetails from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SOShippingDetails';
 import SOShippingDetailsModel from 'Frontend/generated/com/xor/holdall/data/model/salesorder/SOShippingDetailsModel';
-import {AdminSalesOrderEndpoint} from 'Frontend/generated/endpoints';
+import {AdminSalesOrderEndpoint, SalesOrderUtilsEndpoint} from 'Frontend/generated/endpoints';
 import {appStore} from 'Frontend/stores/app-store';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {DateFormatter} from 'Frontend/utils/date-formatter';
@@ -24,6 +24,11 @@ import {DialogOpenedChangedEvent} from '@vaadin/dialog';
 import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import {Router} from '@vaadin/router';
 import SalesExchangeReturn from "Frontend/generated/com/xor/holdall/data/model/saleexchange/SalesExchangeReturn";
+import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
+import CustomerPaymentApply
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/CustomerPaymentApply";
+import CreditNoteCreditApply
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/creditnote/CreditNoteCreditApply";
 
 @customElement('sales-order-view-component')
 export class SingleSalesOrderViewComponent extends View {
@@ -36,8 +41,11 @@ export class SingleSalesOrderViewComponent extends View {
     @state()
     componentTopGap: string = '234px';
 
-    @state()
+
+    orderPayments: CustomerPaymentApply[] = [];
     order: SalesOrder = {} as SalesOrder;
+    @state()
+    orderCredits: CreditNoteCreditApply[] = [];
 
     @state()
     salesExchangeReturn: SalesExchangeReturn | undefined = undefined;
@@ -69,7 +77,6 @@ export class SingleSalesOrderViewComponent extends View {
             return;
         }
 
-        let totalRefundAmount = CommonUIUtils.calculateTotalRefundAmount(this.order);
         return html`
             <div class="flex gap-xs flex-1">
                 <div class="shadow-xs bg-base overflow-auto flex-1"
@@ -124,7 +131,7 @@ export class SingleSalesOrderViewComponent extends View {
                                                     : this.order.orderStatus == SalesOrderStatus.PROCESSING
                                                             ? html`
                                                                 <vaadin-button
-                                                                        @click=${() => this.initMarkAsreadyForDispatch()}
+                                                                        @click=${() => this.initMarkAlreadyForDispatch()}
                                                                         theme="success"
                                                                 >Ready for Dispatch
                                                                 </vaadin-button
@@ -188,16 +195,16 @@ export class SingleSalesOrderViewComponent extends View {
                             ></vaadin-grid-column>
                         </vaadin-grid>
                     </div>
-                    <div class="flex gap-m p-m border-b border-contrast-30 ${this.order.orderPayments && this.order.orderPayments.length > 0 ? 'justify-between' : 'justify-end'}">
-                        ${this.order.orderPayments && this.order.orderPayments.length > 0 ?
+                    <div class="flex gap-m p-m border-b border-contrast-30 ${this.orderPayments && this.orderPayments.length > 0 ? 'justify-between' : 'justify-end'}">
+                        ${this.orderPayments && this.orderPayments.length > 0 ?
                                 html`
                                     <div class="bg-contrast-10 rounded-s border border-contrast-30">
-                                        ${this.order.orderPayments.map((paymentApply, index) => {
+                                        ${this.orderPayments.map((paymentApply, index) => {
                                             if (!paymentApply) {
                                                 return '';
                                             }
 
-                                            let lastItem = (index + 1) >= this.order.orderPayments?.length!;
+                                            let lastItem = (index + 1) >= this.orderPayments?.length!;
                                             return html`
                                                 <div class="${lastItem ? '' : 'border-b'} border-primary-50 p-m flex flex-col">
                                                     <sapn>
@@ -225,7 +232,7 @@ export class SingleSalesOrderViewComponent extends View {
                                 <span>Shipping:</span>
                                 <span>Tax:</span>
                                 <span>Order Total:</span>
-                                ${totalRefundAmount > 0 ? html`
+                                ${this.order.totalRefundedAmount > 0 ? html`
                                     <span class="text-error">Total Refunded</span>
                                     <span class="text-success text-l">Grand Total</span>
                                 ` : ''}
@@ -235,9 +242,9 @@ export class SingleSalesOrderViewComponent extends View {
                                 <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalShipping!)}</span>
                                 <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalTax!)} </span>
                                 <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount!)}</span>
-                                ${totalRefundAmount > 0 ? html`
-                                    <span class="text-error">${CommonUIUtils.formatToCurrencyStandard(totalRefundAmount!)}</span>
-                                    <span class="text-success text-l">${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount! - totalRefundAmount!)}</span>
+                                ${this.order.totalRefundedAmount > 0 ? html`
+                                    <span class="text-error">${CommonUIUtils.formatToCurrencyStandard(this.order.totalRefundedAmount!)}</span>
+                                    <span class="text-success text-l">${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount! - this.order.totalRefundedAmount!)}</span>
                                 ` : ''}
                             </div>
                         </div>
@@ -303,7 +310,7 @@ export class SingleSalesOrderViewComponent extends View {
                                                         width="100%"></vaadin-grid-column>
                                 </vaadin-grid>`
                             : html`
-                                <div class="flex flex-col bg-contrast-10 rounded-m p-m">
+                                <div class="flex flex-col bg-contrast-10 rounded-m p-m mx-m">
                                     <div class="whitespace-normal mb-s"></div>
                                     <span class="text-secondary"> No entries </span>
                                 </div>`}
@@ -406,23 +413,24 @@ export class SingleSalesOrderViewComponent extends View {
     }
 
     printInvoice() {
-        if (this.order.invoicePath && this.order.invoicePath.length > 0) {
-            var url = '/app_uploads/invoices/' + this.order.invoicePath.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        } else {
-            var path = AdminSalesOrderEndpoint.pullInvoiceForOrder(this.order.id);
-            path.then((value) => {
-                var url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-                window.open(url, '_blank')!.focus();
-            });
+        if (!this.order) {
+            return;
         }
+
+        PdfUtils.printOrder(this.order);
     }
 
     async loadOrder() {
-        this.order = await AdminSalesOrderEndpoint.get(this.order.id!);
+        if (!this.order || !this.order.id) {
+            return;
+        }
+
+        this.order = await AdminSalesOrderEndpoint.get(this.order.id);
+        this.orderPayments = await SalesOrderUtilsEndpoint.getOrderPayments(this.order.id!);
+        this.orderCredits = await SalesOrderUtilsEndpoint.getOrderCreditsApplied(this.order.id!);
     }
 
-    initMarkAsreadyForDispatch() {
+    initMarkAlreadyForDispatch() {
         this.showReadyForDispatchConfirmation = true;
     }
 
@@ -499,6 +507,7 @@ export class SingleSalesOrderViewComponent extends View {
 
     async connectedCallback() {
         super.connectedCallback();
+        await this.loadOrder();
         this.classList.add('w-full');
         this.isAdmin = appStore.isSystemAdmin;
         this.isRefundAccess = appStore.isSystemAdmin || appStore.isContributor || appStore.isEditor;
@@ -576,7 +585,8 @@ export class SingleSalesOrderViewComponent extends View {
                     </div>
                     ${soItem.quantityRefunded > 0 || soItem.quantityReturned > 0
                             ? html`
-                                <div class="text-right pr-s" style="visibility: ${totalRefundedTaxAmt > 0 ? 'visible' : 'hidden' }">
+                                <div class="text-right pr-s"
+                                     style="visibility: ${totalRefundedTaxAmt > 0 ? 'visible' : 'hidden'}">
                                     <vaadin-icon
                                             aria-label="Refunded"
                                             icon="lumo:redo"
@@ -660,7 +670,7 @@ export class SingleSalesOrderViewComponent extends View {
                                 </div>
                             `
                             : html``}
-                    
+
                     ${exchangedQuantity > 0
                             ? html`
                                 <div class="text-right pr-s">

@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.product;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
@@ -33,6 +34,7 @@ public class ProductGroupAttributeInformation extends AbstractEntity implements 
 
 
     @Transient
+    @JsonProperty("tempId")
     private String tempId;
 
     public ProductAttribute getAttribute() {

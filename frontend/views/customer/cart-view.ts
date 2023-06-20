@@ -72,7 +72,7 @@ export class CartView extends View implements BeforeEnterObserver {
 
                                 return html`
                                     <li class="flex flex-row cart-item-container gap-l p-m border-b border-contrast-10">
-                                        <a href=${'/product-view/' + cartItem.product.id} target="_blank"
+                                        <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink} target="_blank"
                                            rel="noopener noreferrer">
                                             <img
                                                     src="${
@@ -84,7 +84,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                         </a>
                                         <div class="cart-item-details flex-1">
                                             <h5>
-                                                <a href=${'/product-view/' + cartItem.product.id} target="_blank"
+                                                <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink} target="_blank"
                                                    rel="noopener noreferrer"
                                                 >${hasVariation
                                                         ? cartItem.variation?.name
@@ -147,9 +147,9 @@ export class CartView extends View implements BeforeEnterObserver {
             </div> -->
                         <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Shipping</h5>
-                            <span class="text-m text-secondary"
-                            >${shipping <= 0 ? 'Free Shipping: ₫0' : 'Flat rate: ₫' + shipping}</span
-                            >
+                            <span class="text-m text-secondary">
+                                ${shipping <= 0 ? ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0)) : ('Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping))}
+                            </span>
                         </div>
                             <!--<div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                             <h5 class="flex-1">Total Tax</h5>

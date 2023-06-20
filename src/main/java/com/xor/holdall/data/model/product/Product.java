@@ -1,6 +1,7 @@
 package com.xor.holdall.data.model.product;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
@@ -9,6 +10,7 @@ import com.xor.groundwork.domain.model.entities.CommentableEntity;
 import com.xor.groundwork.springboot.rest.JsonDataView;
 import com.xor.holdall.data.model.media.AppMedia;
 import com.xor.holdall.data.model.product.masters.*;
+import com.xor.holdall.data.model.seodetails.SEODetails;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Sort.Direction;
@@ -33,6 +35,10 @@ public class Product extends CommentableEntity {
     @Nonnull
     @Column(name = "product_name")
     private String name;
+
+    @Nonnull
+    @Embedded
+    private SEODetails seoDetails = new SEODetails();
 
     @NotBlank(message = "Please enter product SKU")
     @Nonnull
@@ -128,24 +134,31 @@ public class Product extends CommentableEntity {
     private boolean hasVariations = false;
 
     @Transient
+    @JsonProperty("categoryStr")
     private String categoryStr = "";
 
     @Transient
+    @JsonProperty("availableStock")
     private Double availableStock;
 
     @Transient
+    @JsonProperty("committedStock")
     private Double committedStock = 0d;
 
     @Transient
+    @JsonProperty("stockInHand")
     private Double stockInHand = 0d;
 
     @Transient
+    @JsonProperty("stockDamaged")
     private Double stockDamaged = 0d;
 
     @Transient
+    @JsonProperty("stockMissing")
     private Double stockMissing = 0d;
 
     @Transient
+    @JsonProperty("totalSold")
     private Double totalSold = 0d;
 
     public String getName() {
@@ -154,6 +167,14 @@ public class Product extends CommentableEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public SEODetails getSeoDetails() {
+        return seoDetails;
+    }
+
+    public void setSeoDetails(SEODetails seoDetails) {
+        this.seoDetails = seoDetails;
     }
 
     public String getSku() {

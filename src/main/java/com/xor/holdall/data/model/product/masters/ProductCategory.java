@@ -1,6 +1,7 @@
 package com.xor.holdall.data.model.product.masters;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
@@ -39,6 +40,7 @@ public class ProductCategory extends UIOrdredAuditableEntity {
     private ProductCategory parentCategory;
 
     @Transient
+    @JsonProperty("subCategories")
     private SortedSet<ProductCategory> subCategories;
 
     private boolean featured = false;

@@ -9,6 +9,7 @@ import com.xor.holdall.data.model.salesorder.SalesOrderItem;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderPaymentStatus;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
+import com.xor.holdall.utils.SalesOrderUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -19,10 +20,10 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
 import java.awt.*;
 import java.io.*;
 import java.text.DecimalFormat;
+import java.util.List;
 import java.util.*;
 
 /**
@@ -42,17 +43,7 @@ public class SalesOrderInvoicePdfGenerator {
         this.env = env;
     }
 
-//	@PostConstruct
-	public void postConstruct() {
-		SalesOrder salesOrder = repo.findById(525L).orElse(null);
-		if (Objects.nonNull(salesOrder)) {
-			createHalfPageInvoice(salesOrder);
-		} else {
-			System.out.println("Order Not Found");
-		}
-	}
-
-	public static Point drawInstallmentTable(PDPage page, PDPageContentStream contentStream, float y, float margin,
+    public static Point drawInstallmentTable(PDPage page, PDPageContentStream contentStream, float y, float margin,
                                              String[][] content) throws IOException {
 
         if (content != null) {
@@ -256,12 +247,12 @@ public class SalesOrderInvoicePdfGenerator {
         return dataSource;
     }
 
-    private static LinkedList<String[][]> generateDataSourceInstalment(SalesOrder admission) {
+    private static LinkedList<String[][]> generateDataSourceInstalment(SalesOrder salesOrder) {
         int i = 0;
         int lastI = 9;
         Double totalPaid = 0.0d;
 
-        Set<CustomerPaymentApply> orderPayments = admission.getOrderPayments();
+        List<CustomerPaymentApply> orderPayments = SalesOrderUtils.getPaymentsForOrder(salesOrder);
         LinkedList<String[][]> dataSource = new LinkedList<>();
         String[][] tempDataSource = new String[(orderPayments.size() + 1)][5];
         if (dataSource.size() > lastI) {
@@ -275,7 +266,7 @@ public class SalesOrderInvoicePdfGenerator {
             tempDataSource[i][3] = CalendarConverter.localDateInString(paymentApply.getCreationDate());
             tempDataSource[i][4] = paymentApply.getCreatedBy() != null
                     ? paymentApply.getCreatedBy().getName()
-                    : admission.getCreatedBy() != null ? admission.getCreatedBy().getName() : "NA";
+                    : salesOrder.getCreatedBy() != null ? salesOrder.getCreatedBy().getName() : "NA";
             totalPaid += paymentApply.getAmountApplied();
             i++;
         }
@@ -316,6 +307,16 @@ public class SalesOrderInvoicePdfGenerator {
             format.setMaximumFractionDigits(0);
         }
         return format.format(Math.round(value * 100.0) / 100.0) + "/-";
+    }
+
+    //	@PostConstruct
+    public void postConstruct() {
+        SalesOrder salesOrder = repo.findById(525L).orElse(null);
+        if (Objects.nonNull(salesOrder)) {
+            createHalfPageInvoice(salesOrder);
+        } else {
+            System.out.println("Order Not Found");
+        }
     }
 
     public PDPage createHalfPageInvoice(SalesOrder salesOrder, PDDocument document, float margin,
@@ -412,7 +413,7 @@ public class SalesOrderInvoicePdfGenerator {
             // Tax Header
             contentStream.setFont(PDType1Font.TIMES_BOLD, 14);
 
-            var paymentStatus = salesOrder.getPaymentStatus();
+            var paymentStatus = SalesOrderUtils.getPaymentStatusForOrder(salesOrder);
             String taxHeader = Objects.equals(paymentStatus, SalesOrderPaymentStatus.PAID) ? "INVOICE"
                     : "Receipt";
             Point taxHeaderPoint = PDFUtils.linePrintWithWrap(contentStream, headerX, textY, false, headerColumnWidth,
@@ -633,16 +634,18 @@ public class SalesOrderInvoicePdfGenerator {
         totalY = totalY - diff - 7;
         PDFUtils.linePrintWithWrap(contentStream, margin + inWordsColumnLegnth, totalY, true,
                 ((tableWidth - inWordsColumnLegnth) / 2), "Amount Paid(Rs.)", PDType1Font.TIMES_ROMAN, 10, rowHeight);
+
+        double totalPaidAmount = SalesOrderUtils.calculateTotalPaidAmount(salesOrder);
         PDFUtils.linePrintWithWrap(contentStream,
                 margin + inWordsColumnLegnth + ((tableWidth - inWordsColumnLegnth) / 2), totalY, true,
-                ((tableWidth - inWordsColumnLegnth) / 2), (salesOrder.getTotalPaidAmount() + ""),
+                ((tableWidth - inWordsColumnLegnth) / 2), (totalPaidAmount + ""),
                 PDType1Font.TIMES_ROMAN, 10, rowHeight);
         totalY = totalY - diff - 9;
         PDFUtils.linePrintWithWrap(contentStream, margin + inWordsColumnLegnth, totalY, true,
                 ((tableWidth - inWordsColumnLegnth) / 2), "Pending(Rs.)", PDType1Font.TIMES_ROMAN, 10, rowHeight);
         PDFUtils.linePrintWithWrap(contentStream,
                 margin + inWordsColumnLegnth + ((tableWidth - inWordsColumnLegnth) / 2), totalY, true,
-                ((tableWidth - inWordsColumnLegnth) / 2), (round(salesOrder.getTotalAmount() - salesOrder.getTotalPaidAmount()) + ""),
+                ((tableWidth - inWordsColumnLegnth) / 2), (round(salesOrder.getTotalAmount() - totalPaidAmount) + ""),
                 PDType1Font.TIMES_ROMAN, 10, rowHeight);
 
         // Print Total Calculation

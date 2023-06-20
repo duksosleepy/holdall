@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.holdall.data.model.purchase.Vendor;
 import dev.hilla.Nonnull;
 import org.hibernate.annotations.SortNatural;
 import org.springframework.data.domain.Sort.Direction;
@@ -12,10 +13,7 @@ import org.springframework.data.domain.Sort.Direction;
 import javax.annotation.Nullable;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
-import java.util.List;
-import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
+import java.util.*;
 
 @Entity
 @SoftDeleteAndFetch
@@ -55,6 +53,11 @@ public class ProductGroup extends Product {
     @Nullable
     @ElementCollection
     private List<ProductQuestion> productFAQ;
+
+    @Nonnull
+    @ManyToMany
+    @JoinTable(name = "product_vendor_mapping")
+    private Set<Vendor> canPurchaseFrom = new HashSet<>();
 
     public SortedSet<ProductVariation> getVariations() {
         return this.variations;
@@ -111,5 +114,13 @@ public class ProductGroup extends Product {
 
     public void setProductFAQ(List<ProductQuestion> productFAQ) {
         this.productFAQ = productFAQ;
+    }
+
+    public Set<Vendor> getCanPurchaseFrom() {
+        return canPurchaseFrom;
+    }
+
+    public void setCanPurchaseFrom(Set<Vendor> canPurchaseFrom) {
+        this.canPurchaseFrom = canPurchaseFrom;
     }
 }

@@ -36,6 +36,7 @@ import {
     ComboBoxDataProviderCallback,
     ComboBoxDataProviderParams
 } from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
+import {DataProviders} from "Frontend/utils/data-providers";
 
 @customElement('individual-registration')
 export class IndividualRegistration extends AnimationBase implements BeforeEnterObserver {
@@ -332,7 +333,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
                                 item-label-path="wardWithCode"
                                 placeholder="Select Ward"
                                 .selectedItem=${null}
-                                .dataProvider="${this.wardDataProvider}"
+                                .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
                                 ${field(this.binder.model.billingAddress.ward)}
                                 ${comboBoxRenderer(this.rendererWard, [])}
                                 @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
@@ -483,24 +484,6 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
     }
-
-    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<PostalWard>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
-        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
-        callback(gridData, itemCount);
-    };
-
     private clearForm() {
         (document.querySelector('#otp-field') as HTMLInputElement).value = '';
         this.binder.clear();

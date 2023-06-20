@@ -13,6 +13,7 @@ import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeExcept
 import com.xor.holdall.data.model.carrier.DispatchCarrier;
 import com.xor.holdall.data.model.product.ProductDescription;
 import com.xor.holdall.data.model.salesorder.SalesOrderShippingMethod;
+import com.xor.holdall.data.model.seodetails.SEODetails;
 import com.xor.holdall.data.model.settings.ApplicationSettings;
 import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemAdministrator;
@@ -21,14 +22,12 @@ import com.xor.holdall.data.repository.settings.ApplicationSettingsRepository;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.service.product.ProductGroupService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class AppDataInitializer implements HasLogger {
@@ -38,7 +37,9 @@ public class AppDataInitializer implements HasLogger {
     private final ApplicationSettingsRepository settingsRepository;
     private final PaymentMethodRepository paymentMethodRepository;
     private final DispatchCarrierRepository carrierRepository;
+    private boolean updateProducts = true;
     private boolean updateDescriptions = true;
+    private boolean updatePermaLinks = true;
 
     public AppDataInitializer(AppUserDataRepository userRepo, ProductGroupService groupService,
                               OrganizationRepo organizationRepo, ApplicationSettingsRepository settingsRepository,
@@ -58,19 +59,34 @@ public class AppDataInitializer implements HasLogger {
             createDefaultAdminUser();
         }
 
-        if (updateDescriptions) {
+        if (updateProducts) {
             groupService.findAll().forEach(group -> {
-                if (CollectionUtils.isEmpty(group.getDescriptions())) {
-                    List<ProductDescription> descriptions = new ArrayList<>();
-                    ProductDescription defaultDescription = new ProductDescription();
-                    defaultDescription.setTitle("Product Description");
-                    defaultDescription.setDescription(group.getDescription());
-                    descriptions.add(defaultDescription);
 
-                    group.setDescriptions(descriptions);
-                    groupService.save(group);
-                    logInfo("Updated description for " + group.getName());
+                if (updateDescriptions) {
+                    if (CollectionUtils.isEmpty(group.getDescriptions())) {
+                        List<ProductDescription> descriptions = new ArrayList<>();
+                        ProductDescription defaultDescription = new ProductDescription();
+                        defaultDescription.setTitle("Product Description");
+                        defaultDescription.setDescription(group.getDescription());
+                        descriptions.add(defaultDescription);
+
+                        group.setDescriptions(descriptions);
+                        logInfo("Updated description for " + group.getName());
+                    }
                 }
+
+                if (updatePermaLinks) {
+                    if (Objects.isNull(group.getSeoDetails())) {
+                        group.setSeoDetails(new SEODetails());
+                    }
+
+                    if (StringUtils.isEmpty(group.getSeoDetails().getPermanentLink())) {
+                        group.getSeoDetails().setPermanentLink(CommonUtils.replaceWhitespaceAndHyphens(group.getName()));
+                        logInfo("Updated link >> " + group.getSku());
+                    }
+                }
+
+                groupService.save(group);
             });
         }
 

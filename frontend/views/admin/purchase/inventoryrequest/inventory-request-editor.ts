@@ -34,6 +34,7 @@ import InventoryRequestModel
     from "Frontend/generated/com/xor/holdall/data/model/inventory/inventoryrequest/InventoryRequestModel";
 import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
 import WarehouseUser from "Frontend/generated/com/xor/holdall/data/model/user/warehouse/WarehouseUser";
+import {DataProviders} from "Frontend/utils/data-providers";
 
 
 @customElement('inventory-request-editor')
@@ -85,7 +86,7 @@ export class InventoryRequestEditor extends View {
                             item-label-path="sku"
                             placeholder="Search products by name, barcode"
                             clear-button-visible
-                            .dataProvider="${this.productDataProvider}"
+                            .dataProvider="${DataProviders.PRODUCT_MINIMAL_DATA_PROVIDER}"
                             ${comboBoxRenderer(this.productMinDataRenderer, [])}
                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<ProductMinimalData>) => {
                                 if (evt.detail.value) {
@@ -231,23 +232,6 @@ export class InventoryRequestEditor extends View {
     closeEditor() {
         this.dispatchEvent(new Event(CommonUIUtils.ON_CLOSE_EVENT, {bubbles: true, cancelable: false}));
     }
-
-    productDataProvider: ComboBoxDataProvider<ProductMinimalData> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<ProductMinimalData>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await ProductEndpoint.getMinProductsPaged(params.filter, page);
-        let itemCount = await ProductEndpoint.countProductsPaged(params.filter);
-        callback(gridData, itemCount);
-    };
 
     warehouseDataProvider: ComboBoxDataProvider<Warehouse> = async (
         params: ComboBoxDataProviderParams,

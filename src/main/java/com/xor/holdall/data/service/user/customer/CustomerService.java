@@ -127,7 +127,7 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
                 data.getBillingAddress().setCustomerName(data.getName());
             }
             data.getBillingAddress().setAddressPhoneNo(data.getMobileNo());
-            
+
             if (CollectionUtils.isEmpty(data.getShippingAddresses())) {
                 Set<PostalAddress> shippingAddresses = new HashSet<>();
                 shippingAddresses.add(new PostalAddress(data.getBillingAddress()));
@@ -255,12 +255,12 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
                         || Objects.equals(order.getOrderStatus(), SalesOrderStatus.SHIPPED)
                         || Objects.equals(order.getOrderStatus(), SalesOrderStatus.DELIVERED)) {
                     CustomerLedgerEntry entry = new CustomerLedgerEntry();
-                    entry.setDate(CalendarConverter.localDateToLocalDateTime(order.getInvoiceDate()));
+                    entry.setDate(CalendarConverter.localDateToLocalDateTime(order.getOrderDate()));
                     entry.setPayment(0d);
                     entry.setAmount(CommonUtils.mathRound(order.getTotalAmount()));
                     entry.setTransactionType(CLETransactionType.INVOICE);
                     entry.setInvoiceNo(
-                            StringUtils.isNotBlank(order.getInvoiceNumber()) ? order.getInvoiceNumber() : "");
+                            StringUtils.isNotBlank(order.getOrderNo()) ? order.getOrderNo() : "");
                     entry.setOrderNo(order.getOrderNo());
                     entry.setBalance(0d);
                     if (entry.getDate().isBefore(startDateTime)) {
@@ -303,7 +303,7 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
                     refundEntry.setPayment(0d);
                     refundEntry.setAmount(CommonUtils.mathRound(refund.getRefundAmount()));
                     refundEntry.setTransactionType(CLETransactionType.CREDIT_NOTE_REFUND);
-                    refundEntry.setInvoiceNo(refund.getOnOrder().getInvoiceNumber());
+                    refundEntry.setInvoiceNo(refund.getOnOrder().getOrderNo());
                     refundEntry.setPaymentId(refund.getRefundedFrom().getPaymentId());
                     refundEntry.setBalance(0d);
                     if (refundEntry.getDate().isBefore(startDateTime)) {

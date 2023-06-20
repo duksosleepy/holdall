@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface CreditNoteRefundRepository extends GWPagingSortingAndSearchRepo<CreditNoteRefund, Long> {
     public List<CreditNoteRefund> findAllByCreditNoteId(Long id);
+
+    public List<CreditNoteRefund> findAllByOnOrderId(Long id);
 }

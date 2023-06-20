@@ -30,7 +30,7 @@ import java.util.Set;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id", "invoiceNo", "customer.firstName",
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"invoiceNo", "customer.firstName",
         "customer.lastName", "customer.mobileNo"}, defaultSortProperties = {"creationDate"}, defaultSortDirection = Sort.Direction.DESC)
 @JsonIgnoreProperties({"createdBy", "lastModifiedBy"})
 public class SalesInvoice extends AuditableEntity {

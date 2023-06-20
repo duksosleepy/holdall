@@ -35,7 +35,7 @@ export class ProductItemSmall extends AnimationBase {
                 ${!this.variationImagePath || this.variationImagePath.length <= 0 ?
                         html`
                             <a
-                                    href=${'product-view/' + this.product.id}>
+                                    href=${'product-view/' + this.product.permanentLink}>
                                 ${this.product.featuredImage && this.product.featuredImage.mediaPath!.length > 0
                                         ? html`<img
                                                 src="${'app_uploads/media/' + this.product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
@@ -44,7 +44,7 @@ export class ProductItemSmall extends AnimationBase {
                                         : html`<img src="/images/no-image.png" alt="${this.product.name}"/>`}
                             </a>` :
                         html`
-                            <a href=${'product-view/' + this.product.id}>
+                            <a href=${'product-view/' + this.product.permanentLink}>
                                 <img src="${this.variationImagePath}"
                                      alt="${this.product.name}"/>
                             </a>`}
@@ -65,7 +65,7 @@ export class ProductItemSmall extends AnimationBase {
                             </div>`}
                 <div class="view-product-button pt-s pb-s flex items-center justify-center gap-m">
                     <vaadin-button theme="contrast round"
-                                   @click=${() => Router.go('product-view/' + this.product.id)}>
+                                   @click=${() => Router.go('product-view/' + this.product.permanentLink)}>
                         <vaadin-icon icon="lumo:eye" class="text-m"></vaadin-icon>
                     </vaadin-button>
                     <vaadin-button theme="contrast round"
@@ -77,7 +77,7 @@ export class ProductItemSmall extends AnimationBase {
                 </div>
             </div>
             <span class="text-center font-size-xs uppercase font-bold"><a class="text-body"
-                                                                          href=${'product-view/' + this.product.id}>${this.product.name}</a>
+                                                                          href=${'product-view/' + this.product.permanentLink}>${this.product.name}</a>
             </span>
             <div class="price-container flex mt-xs gap-s">
                 ${this.discount && this.discount > 0

@@ -26,7 +26,7 @@ import {
     ProductCategoryEndpoint,
     ProductGroupEndpoint,
     ProductUnitEndpoint,
-    TaxClassEndpoint,
+    TaxClassEndpoint, UserInfoEndpoint,
     WarehouseEndpoint
 } from "Frontend/generated/endpoints";
 import ProductCategory from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory";
@@ -60,6 +60,7 @@ import ProductGroupMinimalData
 import {comboBoxRenderer} from "@vaadin/combo-box/lit.js";
 import {ComboBoxLitRenderer} from "@vaadin/combo-box/lit";
 import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettings";
+import '../../../components/chip-field';
 
 @customElement('product-editor')
 export class ProductEditor extends View {
@@ -71,6 +72,8 @@ export class ProductEditor extends View {
     editProductId = -1;
 
     editProduct: ProductGroup | undefined = undefined;
+
+    enteredKeywords: string[] = [];
 
     @state()
     appSettings: ApplicationSettings | undefined = undefined;
@@ -254,6 +257,7 @@ export class ProductEditor extends View {
                             ${!this.hasVariations ? html`
                                 <vaadin-tab id="sales-stock-tab">Sales &amp; Stock</vaadin-tab>` : html``}
                             <vaadin-tab id="images-tab">Images</vaadin-tab>
+                            <vaadin-tab id="seo-details-tab">SEO</vaadin-tab>
                             <vaadin-tab id="faq-tab">FAQ</vaadin-tab>
                             ${this.hasVariations ? html`
                                 <vaadin-tab id="attributes-tab">Attributes (e.g Color, Size)</vaadin-tab>` : html``}
@@ -306,6 +310,23 @@ export class ProductEditor extends View {
                                         this.selectedImageGallery = evt.detail;
                                     }}">
                             </media-gallery-selector-component>
+                        </div>
+                        <div tab="seo-details-tab" class=" flex py-m gap-s">
+                            <div class="shadow-xs bg-base p-m flex flex-col flex-1">
+                                ${this.editProduct ? html`
+                                    <vaadin-text-field label="Permanent Link"
+                                                       ${field(this.binder.model.seoDetails.permanentLink)}></vaadin-text-field>` : ''}
+                                <span class="text-secondary text-s mt-s">Meta Keywords</span>
+                                <chip-field
+                                        .value="${this.editProduct ? this.editProduct.seoDetails.metaKeywords : []}"
+                                        @on-changed="${(evt: CustomEvent<string[]>) => {
+                                            this.enteredKeywords = evt.detail;
+                                        }}"></chip-field>
+                                <vaadin-text-area label="Meta Description"
+                                                  ${field(this.binder.model.seoDetails.metaDescription)}>
+                                </vaadin-text-area>
+                            </div>
+
                         </div>
                         <div tab="faq-tab" class=" flex gap-m">
                             <div class="flex flex-col flex-1">
@@ -701,7 +722,6 @@ export class ProductEditor extends View {
                     }
                 }
 
-                console.warn(foundWarehouse);
                 if (!foundWarehouse) {
                     let opening = {} as WarehouseOpeningStock;
                     opening.warehouse = warehouse;
@@ -732,7 +752,6 @@ export class ProductEditor extends View {
                         }
                     }
 
-                    console.warn(foundWarehouse);
                     if (!foundWarehouse) {
                         let opening = {} as WarehouseOpeningStock;
                         opening.warehouse = warehouse;
@@ -940,6 +959,9 @@ export class ProductEditor extends View {
         toSaveGroup.descriptions = this.productDescriptions;
         toSaveGroup.productFAQ = this.selectedFAQ;
         toSaveGroup.approvalStatus = ApprovalStatus.APPROVED;
+        toSaveGroup.seoDetails.metaKeywords = this.enteredKeywords;
+
+        console.warn(toSaveGroup.seoDetails);
 
         let saved = await ProductGroupEndpoint.updateGroup(toSaveGroup, this.selectedRelatedGroupsMin);
         if (saved.result) {

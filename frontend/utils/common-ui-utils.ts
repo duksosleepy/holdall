@@ -6,11 +6,10 @@ import SalesOrderStatus from 'Frontend/generated/com/xor/holdall/data/model/sale
 import CLETransactionType from 'Frontend/generated/com/xor/holdall/data/model/user/customer/ledger/CLETransactionType';
 import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
 import AppUser from 'Frontend/generated/com/xor/groundwork/domain/model/user/AppUser';
-import {html, HTMLTemplateResult} from 'lit';
+import {html, HTMLTemplateResult, render} from 'lit';
 import PostalCountry from "Frontend/generated/com/xor/holdall/data/model/postal/PostalCountry";
 import SalesOrderPaymentStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPaymentStatus";
-import SalesOrder from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrder";
 import SalesInvoice from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoice";
 import SalesOrderPackagingStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPackagingStatus";
@@ -26,14 +25,27 @@ import InventoryRequestShipment
 import AuditableEntity from "Frontend/generated/com/xor/groundwork/domain/model/entities/AuditableEntity";
 import InventoryRequest
     from "Frontend/generated/com/xor/holdall/data/model/inventory/inventoryrequest/InventoryRequest";
+import {ComboBoxRenderer} from "@vaadin/combo-box";
+import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
 
 export class CommonUIUtils {
     public static ON_CLOSE_EVENT = 'on-close';
     public static ON_SAVED_EVENT = 'on-saved';
     public static ON_DELETED_EVENT = 'on-deleted';
     public static ON_RELOADED_EVENT = 'on-reloaded';
+    public static ON_CHANGED_EVENT = 'on-changed';
 
     public static PAYMENT_METHOD_INSTAMOJO = 'instamojo';
+
+    public static APP_LOCALE = "vi-VN";
+    public static APP_CURRENCY = "VND";
+
+    public static WARD_RENDERER: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
+        render(html`
+            <div style="display: flex;">
+                ${(ward.wardName ? ward.wardName + " - " : '') + (ward.wardCode ? ward.wardCode : '')}
+            </div>`, root);
+    };
 
     public static parseUserRoles(user: AppUser): string {
         var roles: string = '';
@@ -86,12 +98,24 @@ export class CommonUIUtils {
         if (isNaN(value)) {
             value = 0;
         }
-        return value.toLocaleString('vi-VN', {
+        return value.toLocaleString(CommonUIUtils.APP_LOCALE, {
             maximumFractionDigits: fraction,
             style: 'currency',
-            currency: 'VND',
+            currency: CommonUIUtils.APP_CURRENCY,
             notation: notation,
         });
+    }
+
+    public static getCurrencySymbol() {
+        return (0).toLocaleString(
+            CommonUIUtils.APP_LOCALE,
+            {
+                style: 'currency',
+                currency: CommonUIUtils.APP_CURRENCY,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }
+        ).replace(/\d/g, '').trim()
     }
 
     public static getThemeByBackorderStatus(prependTheme: string, status: SalesOrderBackorderStatus): string {
@@ -460,50 +484,18 @@ export class CommonUIUtils {
         return Date.now().toString(36) + Math.random().toString(36).substring(2);
     }
 
-    static calculateSalesOrderTotalPaidAmount(order: SalesOrder) {
+    static calculateSalesInvoicePaymentTotalRefundedAmount(salesInvoice: SalesInvoice) {
         let totalRefundAmount = 0;
-        order.orderPayments?.map(payment => {
-            totalRefundAmount += payment?.amountApplied ? payment?.amountApplied : 0;
-        });
-
-        return totalRefundAmount;
-    }
-
-    static calculateSalesOrderPaymentTotalRefundedAmount(order: SalesOrder) {
-        let totalRefundAmount = 0;
-        console.warn(order.orderPaymentRefunds);
-        order.orderPaymentRefunds?.map(refund => {
+        salesInvoice.orderPaymentRefunds?.map(refund => {
             totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
         });
 
         return totalRefundAmount;
     }
 
-    static calculateSalesOrderCreditTotalRefundedAmount(order: SalesOrder) {
+    static calculateSalesInvoiceCreditTotalRefundedAmount(salesInvoice: SalesInvoice) {
         let totalRefundAmount = 0;
-        order.orderCreditNotesRefunds?.map(refund => {
-            totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
-        });
-
-        return totalRefundAmount;
-    }
-
-    static calculateTotalRefundAmount(order: SalesOrder) {
-        return CommonUIUtils.calculateSalesOrderPaymentTotalRefundedAmount(order) + CommonUIUtils.calculateSalesOrderCreditTotalRefundedAmount(order);
-    }
-
-    static calculateSalesInvoicePaymentTotalRefundedAmount(order: SalesInvoice) {
-        let totalRefundAmount = 0;
-        order.orderPaymentRefunds?.map(refund => {
-            totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
-        });
-
-        return totalRefundAmount;
-    }
-
-    static calculateSalesInvoiceCreditTotalRefundedAmount(order: SalesInvoice) {
-        let totalRefundAmount = 0;
-        order.orderCreditNotesRefunds?.map(refund => {
+        salesInvoice.orderCreditNotesRefunds?.map(refund => {
             totalRefundAmount += refund?.refundAmount ? refund?.refundAmount : 0;
         });
 
@@ -512,6 +504,23 @@ export class CommonUIUtils {
 
     static calculateSalesInvoiceTotalRefundAmount(order: SalesInvoice) {
         return CommonUIUtils.calculateSalesInvoicePaymentTotalRefundedAmount(order) + CommonUIUtils.calculateSalesInvoiceCreditTotalRefundedAmount(order);
+    }
+
+    static calculateSalesInvoicePaymentTotalPaidInCredits(invoice: SalesInvoice) {
+        let totalPaidAmountInCredits = 0;
+        invoice.items?.forEach(invoiceItem => {
+            if (!invoiceItem) {
+                return;
+            }
+
+            let exchangeDiscount = (invoiceItem.price! * (invoiceItem.discount! / 100)) *
+                (invoiceItem.exchangedQuantity);
+
+            let credits = (invoiceItem.price! * invoiceItem.exchangedQuantity) - exchangeDiscount;
+            totalPaidAmountInCredits += credits;
+        });
+
+        return totalPaidAmountInCredits;
     }
 
     static calculateSalesInvoicePaymentTotalPaidAmount(invoice: SalesInvoice) {
@@ -525,66 +534,6 @@ export class CommonUIUtils {
 
     static isPaidOrPartiallyPaid(invoice: SalesInvoice) {
         return CommonUIUtils.calculateSalesInvoicePaymentTotalPaidAmount(invoice) > 0;
-    }
-
-    public static getPackagingStatusFromOrder(order: SalesOrder): SalesOrderPackagingStatus {
-        let allItemsPackaged = true;
-
-        if (!order.packages || order.packages.length <= 0 || !order.items) {
-            return SalesOrderPackagingStatus.NOT_PACKAGED;
-        }
-
-        for (let salesOrderItem of order.items) {
-            if (!salesOrderItem) {
-                continue;
-            }
-
-            let quantityPackaged = 0;
-            for (let salesOrderPackage of order.packages) {
-                if (!salesOrderPackage) {
-                    continue;
-                }
-                for (let salesOrderPackageItem of salesOrderPackage.items!) {
-                    if (!salesOrderPackageItem) {
-                        continue;
-                    }
-                    if (salesOrderPackageItem.soItem.id === salesOrderItem.id) {
-                        quantityPackaged += salesOrderPackageItem.quantity;
-                    }
-                }
-            }
-
-            if (quantityPackaged < salesOrderItem.quantity) {
-                allItemsPackaged = false;
-                break;
-            }
-        }
-
-
-        return allItemsPackaged ? SalesOrderPackagingStatus.PACKAGED : SalesOrderPackagingStatus.PARTIALLY_PACKAGED;
-    }
-
-    public static getShippingStatusFromOrder(order: SalesOrder): SalesOrderShippingStatus {
-        let allPackagesShipped = true;
-        let partiallyShipped = false;
-
-        if (!order.packages || order.packages.length <= 0 || !order.items) {
-            return SalesOrderShippingStatus.NOT_SHIPPED;
-        }
-
-        for (let salesOrderPackage of order.packages) {
-            if (!salesOrderPackage) {
-                continue;
-            }
-
-            if (salesOrderPackage.status === SalesOrderPackageStatus.PACKAGED) {
-                allPackagesShipped = false;
-            } else {
-                partiallyShipped = true;
-            }
-        }
-
-        return allPackagesShipped ? SalesOrderShippingStatus.SHIPPED : partiallyShipped ? SalesOrderShippingStatus.PARTIALLY_SHIPPED : SalesOrderShippingStatus.NOT_SHIPPED;
     }
 
     public static getStringSafeNA(original: string | undefined): string {
@@ -653,4 +602,57 @@ export class CommonUIUtils {
         return request.receiver.id == appStore.currentUser.id;
     }
 
+    public static addKeywordsToMeta(keyWords: string[]) {
+        if (!keyWords || keyWords.length <= 0) {
+            return;
+        }
+
+        const existingHead = document.querySelector('head');
+        if (existingHead) {
+            const keywordsTagInfo = {
+                tagName: 'meta',
+                attributes: {
+                    name: 'keywords',
+                    content: keyWords.join(",")
+                }
+            };
+
+            const {tagName, attributes} = keywordsTagInfo;
+            const newTag = document.createElement(tagName);
+
+            // Set the attributes for the new tag
+            for (const [key, value] of Object.entries(attributes)) {
+                newTag.setAttribute(key, value);
+            }
+
+            existingHead.appendChild(newTag);
+        }
+    }
+
+    public static addDescriptionToMeta(description: string) {
+        if (!description || description.length <= 0) {
+            return;
+        }
+
+        const existingHead = document.querySelector('head');
+        if (existingHead) {
+            const descriptionTagInfo = {
+                tagName: 'meta',
+                attributes: {
+                    name: 'description',
+                    content: description
+                }
+            };
+
+            const {tagName, attributes} = descriptionTagInfo;
+            const newTag = document.createElement(tagName);
+
+            // Set the attributes for the new tag
+            for (const [key, value] of Object.entries(attributes)) {
+                newTag.setAttribute(key, value);
+            }
+
+            existingHead.appendChild(newTag);
+        }
+    }
 }

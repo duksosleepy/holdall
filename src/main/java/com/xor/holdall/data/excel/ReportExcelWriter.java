@@ -18,6 +18,7 @@ import com.xor.holdall.data.service.salesorder.SalesOrderFilters;
 import com.xor.holdall.data.service.user.customer.CustomerFilters;
 import com.xor.holdall.data.service.user.customer.CustomerService;
 import com.xor.holdall.utils.EComAppUtils;
+import com.xor.holdall.utils.SalesOrderUtils;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import com.xor.vaadinstarter.vsworker.VSWorker;
 import com.xor.vaadinstarter.vsworker.VSWorkerTask;
@@ -143,12 +144,11 @@ public class ReportExcelWriter extends VSWorker {
             int recordCount = 1;
             for (SalesOrder salesOrder : result) {
                 Set<SalesOrderItem> soItems = salesOrder.getItems();
-                var refundTax = salesOrder.calculateTotalRefundTax();
                 var orderTotal = salesOrder.getTotalAmount() -
-                        EComAppUtils.calculateSalesOrderPaymentTotalRefundedAmount(salesOrder) -
-                        EComAppUtils.calculateSalesOrderCreditTotalRefundedAmount(salesOrder);
+                        SalesOrderUtils.calculateSalesOrderPaymentTotalRefundedAmount(salesOrder) -
+                        SalesOrderUtils.calculateSalesOrderCreditTotalRefundedAmount(salesOrder);
 
-                var totalTax = (salesOrder.getTotalTax() - refundTax);
+                var totalTax = (salesOrder.getTotalTax());
 
                 boolean addedOrderTotal = false;
                 for (SalesOrderItem item : soItems) {
@@ -157,7 +157,7 @@ public class ReportExcelWriter extends VSWorker {
                     updateProgress(progress, "exported " + (recordCount++) + " of " + totalRecords);
                     Row currentRow = newSheet.createRow(rownum++);
                     int cellIndex = 1;
-                    Double finalQuantity = item.getQuantity() - item.getRefundedQuantity();
+                    Double finalQuantity = item.getQuantity();
 
                     Double discountAmount = item.getPrice() * (item.getDiscount() / 100);
                     Double sellingRate = (item.getPrice() - discountAmount);
@@ -178,10 +178,10 @@ public class ReportExcelWriter extends VSWorker {
                     String shipmentCarrier = "NA";
                     String shipmentDate = "NA";
                     String shipmentTrackingNo = "NA";
+                    var packages = SalesOrderUtils.getPackagesForOrder(salesOrder);
                     if (salesOrder.getOrderStatus() == SalesOrderStatus.SHIPPED
                             || salesOrder.getOrderStatus() == SalesOrderStatus.DELIVERED) {
-
-                        for (SalesOrderPackage salesOrderPackage : salesOrder.getPackages()) {
+                        for (SalesOrderPackage salesOrderPackage : packages) {
                             if (Objects.nonNull(salesOrderPackage.getShippingDetails())) {
                                 shipmentCarrier = salesOrderPackage.getShippingDetails().getCarrier().getName() + ", ";
                                 shipmentDate = FormattingUtils.getFullDate(salesOrderPackage.getShippingDetails().getShipmentDate()) + ", ";
@@ -206,25 +206,25 @@ public class ReportExcelWriter extends VSWorker {
                             ? (salesOrder.getCustomer()).getParentBusiness().getTradeName()
                             : "NA";
 
-                    var firstPackage = salesOrder.getPackages().stream().findFirst().orElse(null);
+                    var firstPackage = packages.stream().findFirst().orElse(null);
                     var firstPackageShipmentDate = Objects.nonNull(firstPackage) ? firstPackage.getShippingDetails().getShipmentDate() : null;
 
                     String status = (salesOrder.isCompleted() && Objects.nonNull(firstPackageShipmentDate)
                             && CalendarConverter.localDateToLocalDateTime(filterEndDate.plusDays(1)).isBefore(firstPackageShipmentDate))
-                            ? (Objects.nonNull(salesOrder.getInvoiceDate())
-                            && filterEndDate.plusDays(1).isBefore(salesOrder.getInvoiceDate()))
+                            ? (Objects.nonNull(salesOrder.getOrderDate())
+                            && filterEndDate.plusDays(1).isBefore(salesOrder.getOrderDate()))
                             ? SalesOrderStatus.READY_FOR_DISPATCH.getDisplayName()
                             : SalesOrderStatus.PROCESSING.getDisplayName()
                             : salesOrder.getOrderStatus().getDisplayName();
 
                     String salesOrderNo = "NA";
 
-                    String invoiceNo = StringUtils.isNotBlank(salesOrder.getInvoiceNumber())
-                            ? salesOrder.getInvoiceNumber()
+                    String invoiceNo = StringUtils.isNotBlank(salesOrder.getOrderNo())
+                            ? salesOrder.getOrderNo()
                             : "NA";
 
-                    String invoiceDate = Objects.nonNull(salesOrder.getInvoiceDate())
-                            ? CalendarConverter.localDateInString(salesOrder.getInvoiceDate())
+                    String invoiceDate = Objects.nonNull(salesOrder.getOrderDate())
+                            ? CalendarConverter.localDateInString(salesOrder.getOrderDate())
                             : "NA";
 
                     writeValue(wb, FormattingUtils.getFullDate(salesOrder.getOrderDate()), currentRow,

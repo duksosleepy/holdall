@@ -3,12 +3,17 @@ import {View} from "Frontend/view";
 import {html} from "lit";
 import '@vaadin/grid';
 import type {GridColumn, GridItemModel} from '@vaadin/grid';
-import '@vaadin/vaadin-form-layout';
+import '@vaadin/form-layout';
 import '@vaadin/menu-bar';
 import {MenuBarItemSelectedEvent} from "@vaadin/menu-bar";
 import WarehouseTransaction from "Frontend/generated/com/xor/holdall/data/model/warehouse/WarehouseTransaction";
 import WarehouseTransactionType from "Frontend/generated/com/xor/holdall/data/model/warehouse/WarehouseTransactionType";
-import {AdminWarehouseTransactionEndpoint, DaybookEndpoint, PaymentMethodEndpoint} from "Frontend/generated/endpoints";
+import {
+    AdminWarehouseTransactionEndpoint,
+    DaybookEndpoint,
+    PaymentMethodEndpoint,
+    WarehouseEndpoint
+} from "Frontend/generated/endpoints";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import DaybookOpeningData from "Frontend/generated/com/xor/holdall/data/model/daybook/DaybookOpeningData";
 import {Router} from "@vaadin/router";
@@ -24,6 +29,7 @@ import type {DialogOpenedChangedEvent} from '@vaadin/dialog';
 import '@vaadin/dialog';
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 
 @customElement('daybook-view')
 export class DaybookView extends View {
@@ -282,27 +288,6 @@ export class DaybookView extends View {
         }
     }
 
-    private async loadData() {
-        this.loadingData = true;
-
-        this.openingToday = await DaybookEndpoint.getOpeningBalanceForToday();
-
-        this.transactions = await DaybookEndpoint.getTransactionsForToday();
-
-        for (let paymentMethod of this.paymentMethods) {
-            let creditTotal = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.CREDIT, paymentMethod);
-            this.creditMap.set(paymentMethod, creditTotal);
-
-            let debitTotal = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.DEBIT, paymentMethod);
-            this.debitMap.set(paymentMethod, debitTotal);
-
-            let totalByPaymentMode = creditTotal - debitTotal;
-            this.totalMap.set(paymentMethod, totalByPaymentMode);
-        }
-
-        this.loadingData = false;
-    }
-
     private async saveTransaction() {
         let valid = await this.binder.validate();
         console.warn(valid);
@@ -338,7 +323,39 @@ export class DaybookView extends View {
         this.newTransactionOpened = false;
     }
 
-    private printTransactionsForToday() {
+    private async loadData() {
+        this.loadingData = true;
 
+        this.openingToday = await DaybookEndpoint.getOpeningBalanceForToday();
+
+        this.transactions = await DaybookEndpoint.getTransactionsForToday();
+
+        for (let paymentMethod of this.paymentMethods) {
+            let creditTotal = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.CREDIT, paymentMethod);
+            this.creditMap.set(paymentMethod, creditTotal);
+
+            let debitTotal = await DaybookEndpoint.getTotalForTodayByTransactionTypeAndTransactionMode(WarehouseTransactionType.DEBIT, paymentMethod);
+            this.debitMap.set(paymentMethod, debitTotal);
+
+            let totalByPaymentMode = creditTotal - debitTotal;
+            this.totalMap.set(paymentMethod, totalByPaymentMode);
+        }
+
+        this.loadingData = false;
+    }
+
+    private async printTransactionsForToday() {
+        let totalSale = 0;
+        for (const [key, value] of this.creditMap) {
+            totalSale += value;
+        }
+
+        let totalExpense = 0;
+        for (const [key, value] of this.debitMap) {
+            totalExpense += value;
+        }
+
+        let warehouse = await WarehouseEndpoint.getCurrentUserWarehouses();
+        PdfUtils.printDaybook(warehouse, this.openingToday, totalSale, totalExpense, this.totalMap, this.paymentMethods);
     }
 }

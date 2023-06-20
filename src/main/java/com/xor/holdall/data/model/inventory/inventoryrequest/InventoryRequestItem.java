@@ -1,6 +1,7 @@
 package com.xor.holdall.data.model.inventory.inventoryrequest;
 
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.holdall.data.model.product.Product;
 import dev.hilla.Nonnull;
@@ -26,6 +27,7 @@ public class InventoryRequestItem extends AbstractEntity {
     private double quantityShipped;
 
     @Transient
+    @JsonProperty("currentAvailableStock")
     private double currentAvailableStock;
 
     public Product getProduct() {

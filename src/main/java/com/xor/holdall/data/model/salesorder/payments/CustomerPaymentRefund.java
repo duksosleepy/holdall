@@ -33,6 +33,7 @@ public class CustomerPaymentRefund extends AuditableEntity {
     private Double refundAmount;
 
     @Nonnull
+    @NotNull
     @ManyToOne
     private PaymentMethod refundMode;
 

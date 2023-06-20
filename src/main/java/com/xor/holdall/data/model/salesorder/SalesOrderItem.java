@@ -1,6 +1,7 @@
 package com.xor.holdall.data.model.salesorder;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.holdall.data.model.postal.PostalDistrict;
 import com.xor.holdall.data.model.product.Product;
@@ -38,24 +39,20 @@ public class SalesOrderItem extends AbstractEntity {
     @Column(nullable = false)
     private Double quantity = 0d;
 
-    @NotNull
-    @Nonnull
-    @Column(nullable = false)
+    @Transient
+    @JsonProperty("quantityPackaged")
     private double quantityPackaged = 0d;
 
-    @NotNull
-    @Nonnull
-    @Column(nullable = false)
+    @Transient
+    @JsonProperty("quantityShipped")
     private double quantityShipped = 0d;
 
-    @NotNull
-    @Nonnull
-    @Column(nullable = false)
+    @Transient
+    @JsonProperty("quantityRefunded")
     private double quantityRefunded = 0d;
 
-    @NotNull
-    @Nonnull
-    @Column(nullable = false)
+    @Transient
+    @JsonProperty("quantityReturned")
     private double quantityReturned = 0d;
 
     @JsonIgnore
@@ -71,21 +68,15 @@ public class SalesOrderItem extends AbstractEntity {
 
     private String couponCodeApplied;
 
-    @NotNull
-    @Nonnull
-    @Column(nullable = false)
-    private Double refundedQuantity = 0d;
-
-    @Transient
-    private Double newRefundedQuantity = 0d;
-
     private String refundReason;
 
     @Transient
     @Nullable
+    @JsonProperty("billingState")
     private PostalDistrict billingState;
 
     @Transient
+    @JsonProperty("productName")
     private String productName;
 
     public String getProductName() {
@@ -211,22 +202,6 @@ public class SalesOrderItem extends AbstractEntity {
 
     public void setCouponCodeApplied(String couponCodeApplied) {
         this.couponCodeApplied = couponCodeApplied;
-    }
-
-    public Double getRefundedQuantity() {
-        return this.refundedQuantity;
-    }
-
-    public void setRefundedQuantity(Double refundedQuantity) {
-        this.refundedQuantity = refundedQuantity;
-    }
-
-    public Double getNewRefundedQuantity() {
-        return this.newRefundedQuantity;
-    }
-
-    public void setNewRefundedQuantity(Double newRefundedQuantity) {
-        this.newRefundedQuantity = newRefundedQuantity;
     }
 
     public String getRefundReason() {

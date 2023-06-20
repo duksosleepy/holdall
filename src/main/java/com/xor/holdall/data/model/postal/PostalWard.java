@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.postal;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
@@ -29,9 +30,11 @@ public class PostalWard extends AbstractEntity {
     private PostalLevel level;
 
     @Transient
+    @JsonProperty("wardWithCode")
     private String wardWithCode;
 
     @Transient
+    @JsonProperty("stringValue")
     private String stringValue;
 
 

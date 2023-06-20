@@ -41,16 +41,18 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
         return _repo.findAllByWarehouseIdAndCreationDateBetween(warehouseId, CommonUtils.getStartOfTheDay(), CommonUtils.getEndOfTheDay());
     }
 
-    public Double getTotalCreditForFilters(WarehouseTransactionFilters filters) {
+    public double getTotalCreditForFilters(WarehouseTransactionFilters filters) {
         setupFilters(filters);
         List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
-        return _repo.getTotalAmount(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        var total = _repo.getTotalAmount(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        return Objects.isNull(total) ? 0D : total;
     }
 
-    public Double getTotalDebitForFilters(WarehouseTransactionFilters filters) {
+    public double getTotalDebitForFilters(WarehouseTransactionFilters filters) {
         setupFilters(filters);
         List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
-        return _repo.getTotalAmount(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        var total = _repo.getTotalAmount(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        return Objects.isNull(total) ? 0D : total;
     }
 
     public List<WarehouseTransaction> getTransactionsByFilters(WarehouseTransactionFilters filters) {

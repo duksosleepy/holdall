@@ -130,6 +130,7 @@ public class CurrentStockReportView extends Div {
     }
 
     private void search() {
+        filters.setNameOrSKU("HA6679");
         filters.setNameOrSKU(searchField.getValue());
         filters.setWarehouse(warehouseComboBox.getValue());
         rebuildReport();

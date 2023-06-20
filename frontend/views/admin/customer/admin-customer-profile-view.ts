@@ -1,6 +1,6 @@
 import {Binder, field} from '@hilla/form';
 import '@vaadin/combo-box';
-import {ComboBoxDataProvider, ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
+import {ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
 import '@vaadin/dialog';
 import '@vaadin/email-field';
 import {FormLayoutResponsiveStep} from '@vaadin/form-layout';
@@ -14,7 +14,7 @@ import PostalAddressModel from 'Frontend/generated/com/xor/holdall/data/model/po
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
 import CustomerGender from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerGender';
 import CustomerModel from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerModel';
-import {AdminCustomerEndpoint, PostalEndpoint, UserInfoEndpoint} from 'Frontend/generated/endpoints';
+import {AdminCustomerEndpoint, UserInfoEndpoint} from 'Frontend/generated/endpoints';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {View} from 'Frontend/view';
@@ -23,11 +23,7 @@ import {customElement, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
 import './components/postal-address-form-admin';
 import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
-import {
-    ComboBoxDataProviderCallback,
-    ComboBoxDataProviderParams
-} from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
-import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
+import {DataProviders} from "Frontend/utils/data-providers";
 
 @customElement('admin-customer-profile-view')
 export class CustomerProfileView extends View {
@@ -82,21 +78,7 @@ export class CustomerProfileView extends View {
         this.binder.for(this.binder.model.mobileNo).addValidator({
             message: 'Please enter valid contact no (max 10 digits)',
             validate: async (value: string) => {
-                var regex = /^\d+$/;
-                const reg = new RegExp(regex);
-                return value ? reg.test(value) && value.length == 10 : false;
-            },
-            impliesRequired: true,
-        });
-
-        this.binder.addValidator({
-            message: 'Please enter valid mobile no',
-            validate: (value: Customer) => {
-                let pattern = /^[6789]\d{9}$/;
-                if (!value.mobileNo.match(pattern)) {
-                    return [{property: this.binder.model.mobileNo}];
-                }
-                return [];
+                return value ? value.length <= 12 : false;
             },
             impliesRequired: true,
         });
@@ -104,14 +86,14 @@ export class CustomerProfileView extends View {
         this.binder.for(this.binder.model.mobileNo).addValidator({
             message: 'Oops, we already have account with this contact no!!',
             validate: async (contactNo: string) => {
-                return await UserInfoEndpoint.isContactNoUnique(contactNo, this.binder.value.id!);
+                return await AdminCustomerEndpoint.isContactNoUnique(contactNo, this.binder.value.id!);
             },
         });
 
         this.binder.for(this.binder.model.email).addValidator({
-            message: 'Oops, this email id is already registred!!',
+            message: 'Oops, this email id is already registered!!',
             validate: async (emailId: string) => {
-                return await UserInfoEndpoint.isUserNameUnique(emailId, this.binder.value.id!);
+                return await AdminCustomerEndpoint.isUserNameUnique(emailId, this.binder.value.id!);
             },
         });
 
@@ -203,7 +185,6 @@ export class CustomerProfileView extends View {
                             </vaadin-email-field>
                             <vaadin-number-field
                                     label="Mobile"
-                                    max="12"
                                     ${field(this.binder.model.mobileNo)}
                                     helper-text="Please type your 10 digit mobile no here."
                             >
@@ -278,7 +259,7 @@ export class CustomerProfileView extends View {
                                                     label="Ward"
                                                     placeholder="Select Ward"
                                                     .selectedItem=${null}
-                                                    .dataProvider="${this.wardDataProvider}"
+                                                    .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
                                                     ${field(this.billingAddressBinder.model.ward)}
                                                     .renderer="${this.rendererWard}"
                                                     @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
@@ -497,26 +478,11 @@ export class CustomerProfileView extends View {
         this.setBinderData(this.customer);
     }
 
-    wardDataProvider: ComboBoxDataProvider<PostalWard> = async (
-        params: ComboBoxDataProviderParams,
-        callback: ComboBoxDataProviderCallback<PostalWard>
-    ) => {
-        let page: Pageable = {
-            pageNumber: params.page,
-            pageSize: params.pageSize,
-            sort: {
-                orders: [],
-            },
-        };
-
-        let gridData = await PostalEndpoint.getPostalWardsPaged(params.filter, page);
-        let itemCount = await PostalEndpoint.countPostalWards(params.filter);
-        callback(gridData, itemCount);
-    };
-
     private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
         render(html`
-            <div style="display: flex;">${(ward.wardName ? ward.wardName + " - "  : '') + (ward.wardCode ? ward.wardCode : '')}</div>`, root);
+            <div style="display: flex;">
+                ${(ward.wardName ? ward.wardName + " - " : '') + (ward.wardCode ? ward.wardCode : '')}
+            </div>`, root);
     };
 
 }

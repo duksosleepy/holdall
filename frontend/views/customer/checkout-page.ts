@@ -220,7 +220,6 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         //   return addr?.address.state === billingAddress.state;
         // });
         let shippingAddresses = this.currentCustomer.shippingAddresses!;
-        console.log(shippingAddresses);
 
         return html`
             <div class="pt-xl"></div>
@@ -265,10 +264,6 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                         ? html`${shippingAddresses.map((shippingAddr, index) => {
                                                             let selectAddress = false;
                                                             if (this.selectedShippingAddressId > 0) {
-                                                                console.log(
-                                                                        'Comparing 1::: ' + shippingAddr?.id + ' with 2:::' + this.selectedShippingAddressId
-                                                                );
-
                                                                 selectAddress = shippingAddr?.id == this.selectedShippingAddressId;
                                                             } else if (index == 0) {
                                                                 selectAddress = true;
@@ -422,9 +417,9 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Shipping</h5>
-                                <span class="text-m text-secondary"
-                                >${shipping >= 0 ? 'Flat rate: ₫' + shipping : 'Free Shipping: ₫0'}</span
-                                >
+                                <span class="text-m text-secondary">
+                                    ${shipping >= 0 ? ('Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping)) : ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0))}
+                                </span>
                             </div>
                                 <!--<div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Total Tax</h5>
@@ -728,10 +723,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
             return;
         }
 
-        console.warn(this.selectedPaymentMethodId);
         let selectedPM = this.getCurrentSelectedPaymentMethod();
-        console.warn("Selected::");
-        console.warn(selectedPM);
         if (!selectedPM) {
             AppNotification.showError('Please select payment method', 4000)
             this.processingOrder = false;

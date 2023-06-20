@@ -1,0 +1,141 @@
+import * as echarts from 'echarts';
+import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
+import {AnimationBase} from 'Frontend/view';
+import {html} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
+import DayWiseTransactionData from "Frontend/generated/com/xor/holdall/endpoint/dashboard/DayWiseTransactionData";
+
+@customElement('credit-debit-area-chart-component')
+export class StateWiseSalesBarChart extends AnimationBase {
+    @state()
+    dayWiseTransactionData: DayWiseTransactionData[] = [];
+
+    @state()
+    chartInitialized: boolean = false;
+
+    @state()
+    mapJson: any = {};
+
+    chart: echarts.ECharts = {} as echarts.ECharts;
+
+    showNoData: boolean = false;
+
+    render() {
+        return html`
+            <div id="credit-debit-area-chart" style="width:100%; height: 350px;"></div>`;
+    }
+
+    private loadChart() {
+        if (!this.chartInitialized) {
+            this.initChart();
+            this.setChartAsLoading(true);
+            this.loadChart();
+        }
+
+        if (this.dayWiseTransactionData && this.dayWiseTransactionData.length > 0) {
+            let daysData: string[] = [];
+            let creditSeries: number[] = [];
+            let debitSeries: number[] = [];
+            this.dayWiseTransactionData.map((data) => {
+                daysData.push(data.day);
+                creditSeries.push(data.totalCredit);
+                debitSeries.push(data.totalDebit);
+            });
+
+            let option: echarts.EChartsOption = {
+                grid: {
+                    left: '3%',
+                    right: '2%',
+                    bottom: '20%',
+                    containLabel: true
+                },
+                toolbox: {
+                    feature: {
+                        saveAsImage: {}
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                },
+                legend: {
+                    data: ['Total Amount Collected', 'Total Amount Refunded']
+                },
+                xAxis: {
+                    show: false,
+                    type: 'category',
+                    data: daysData,
+                    axisLabel: {
+                        show: false,
+                        margin: 0,
+                    },
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: {
+                        inside: true,
+                        margin: 0,
+                    },
+                    splitNumber: 4,
+                },
+                color: ['#91cc75', '#F72B5A'],
+                series: [
+                    {
+                        name: 'Total Amount Collected',
+                        data: creditSeries,
+                        type: 'line',
+                        smooth: true,
+                        areaStyle: {},
+                        lineStyle: {
+                            width: 3,
+                        },
+                    },
+                    {
+                        name: 'Total Amount Refunded',
+                        data: debitSeries,
+                        type: 'line',
+                        smooth: true,
+                        areaStyle: {},
+                        lineStyle: {
+                            width: 1.7,
+                        },
+                    },
+                ],
+            };
+
+            this.chart.setOption(option);
+            this.setChartAsLoading(false);
+        }
+    }
+
+    initChart() {
+        if (this.chartInitialized) {
+            return;
+        }
+
+        let chartDom = document.getElementById('credit-debit-area-chart') as HTMLDivElement;
+        if (chartDom) {
+            this.chart = echarts.init(chartDom);
+            this.chartInitialized = true;
+        }
+    }
+
+    setChartAsLoading(loading: boolean) {
+        if (!this.chartInitialized) {
+            return;
+        }
+        if (loading) {
+            this.chart.showLoading();
+        } else {
+            this.chart.hideLoading();
+        }
+    }
+
+    protected firstUpdated() {
+        this.loadChart();
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        this.classList.add('w-full');
+    }
+}

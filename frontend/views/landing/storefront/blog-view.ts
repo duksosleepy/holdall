@@ -14,6 +14,7 @@ import "../components/bread-crumb-component";
 import BlogData from "Frontend/generated/com/xor/holdall/data/model/blog/BlogData";
 import {BlogEndpoint} from "Frontend/generated/endpoints";
 import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 
 @customElement('blog-page')
 export class BlogView extends AnimationBase implements AfterEnterObserver, BeforeEnterObserver {
@@ -130,6 +131,15 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
         this.loadingData = true;
         this.foundBlog = await BlogEndpoint.getById(this.blogId);
         this.otherBlogs = await BlogEndpoint.getAllBlogDataBut([this.blogId]);
+
+        if (this.foundBlog.seoDetails && this.foundBlog.seoDetails.metaKeywords && this.foundBlog.seoDetails.metaKeywords.length > 0) {
+            CommonUIUtils.addKeywordsToMeta(this.foundBlog.seoDetails.metaKeywords);
+        }
+
+        if (this.foundBlog.seoDetails && this.foundBlog.seoDetails.metaDescription && this.foundBlog.seoDetails.metaDescription.length > 0) {
+            CommonUIUtils.addDescriptionToMeta(this.foundBlog.seoDetails.metaDescription);
+        }
+
         this.loadingData = false;
     }
 }

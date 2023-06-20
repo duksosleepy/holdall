@@ -1,8 +1,6 @@
 package com.xor.holdall.navigation;
 
 import com.vaadin.flow.component.Component;
-import com.xor.holdall.ui.views.reports.*;
-import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.blog.BlogDataCrud;
 import com.xor.holdall.ui.views.carrier.DispatchCarrierCrud;
 import com.xor.holdall.ui.views.contact.NewsletterSubscriberCrud;
@@ -10,9 +8,10 @@ import com.xor.holdall.ui.views.customer.CustomerView;
 import com.xor.holdall.ui.views.homepage.*;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestShipmentView;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestView;
-import com.xor.holdall.ui.views.invoice.InvoicesView;
-import com.xor.holdall.ui.views.invoice.NewCounterSalesInvoiceView;
 import com.xor.holdall.ui.views.invoice.DeliverySalesInvoiceEditor;
+import com.xor.holdall.ui.views.invoice.ExchangeInvoiceEditor;
+import com.xor.holdall.ui.views.invoice.InvoicesView;
+import com.xor.holdall.ui.views.invoice.SalesInvoiceRefundView;
 import com.xor.holdall.ui.views.orders.ExchangeApprovalView;
 import com.xor.holdall.ui.views.orders.NewSalesOrderView;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
@@ -24,8 +23,10 @@ import com.xor.holdall.ui.views.product.variableproduct.NewVariableProductView;
 import com.xor.holdall.ui.views.productreviews.ProductReviewsView;
 import com.xor.holdall.ui.views.purchase.NewInventoryInwardView;
 import com.xor.holdall.ui.views.purchase.VendorCrud;
+import com.xor.holdall.ui.views.reports.*;
 import com.xor.holdall.ui.views.salesrefund.SalesRefundReasonCrud;
 import com.xor.holdall.ui.views.salesreturn.SalesReturnReasonCrud;
+import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.settings.PaymentMethodCrudView;
 import com.xor.holdall.ui.views.user.AppUserManagementView;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
@@ -67,9 +68,10 @@ public enum AppNavigationSubMenus {
     DISPATCH_CARRIERS(DispatchCarrierCrud.class, "Carriers"),
     SALES_REFUND_REASON_CRUD(SalesRefundReasonCrud.class, "Refund Reasons"),
     SALES_RETURN_REASON_CRUD(SalesReturnReasonCrud.class, "Return Reasons"),
-    COUNTER_SALES_INVOICE(NewCounterSalesInvoiceView.class, "Counter Sales Invoice"),
     SALES_INVOICES(InvoicesView.class, "Invoices"),
-    DELIVERY_SALES_INVOICE(DeliverySalesInvoiceEditor.class, "Sales Invoice"),
+    DELIVERY_SALES_INVOICE(DeliverySalesInvoiceEditor.class, "New Invoice"),
+    REFUND_INVOICE(SalesInvoiceRefundView.class, "Refund"),
+    EXCHANGE_INVOICE(ExchangeInvoiceEditor.class, "Exchange"),
     SALES_REPORT(WarehouseTransactionsReport.class, "Transactions"),
     ORDERS_REPORT(OrdersReportView.class, "Order Report"),
     CUSTOMER_REPORT(CustomerReport.class, "Customer Report"),

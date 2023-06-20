@@ -41,6 +41,21 @@ public class ProductEndpoint {
         this.inventoryTransactionRepository = inventoryTransactionRepository;
     }
 
+    @PermitAll
+    public double getAvailableQuantityCurrentWarehouse(Long productId) {
+        Warehouse warehouse = EComAppUtils.getCurrentWarehouseUserWarehouse(warehouseRepository);
+        if (Objects.isNull(warehouse)) {
+            return 0;
+        }
+
+        Product product = service.findById(productId).orElse(null);
+        if (product != null) {
+            return EComAppUtils.getAvailableForSaleInventoryForProduct(productId, warehouse.getId(), inventoryTransactionRepository);
+        }
+
+        return 0d;
+    }
+
     @AnonymousAllowed
     public Double getAvailableQuantity(Long productId, long warehouseId) {
         warehouseId = EComAppUtils.getWarehouseIdByIdSafe(warehouseRepository, warehouseId);

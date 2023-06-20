@@ -18,6 +18,7 @@ import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTra
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.SalesOrderUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
@@ -77,7 +78,8 @@ public class AdminSalesReturnEndpoint extends AbstractEntityFilterableCrudEndpoi
             var salesOrder = salesOrderRepository.findById(salesReturn.getForOrder().getId()).orElse(null);
             var amountToRefund = refundDetails.getRefundAmount();
             while (amountToRefund > 0) {
-                for (CustomerPaymentApply orderPayment : salesOrder.getOrderPayments()) {
+                var payments = SalesOrderUtils.getPaymentsForOrder(salesOrder);
+                for (CustomerPaymentApply orderPayment : payments) {
                     var payment = orderPayment.getPayment();
                     double alreadyRefunded = 0d;
                     if (CollectionUtils.isNotEmpty(payment.getRefunds())) {

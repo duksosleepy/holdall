@@ -16,7 +16,7 @@ import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.data.service.salespackage.SalesOrderPackageService;
 import com.xor.holdall.endpoint.AbstractEntityFilterableCrudEndpoint;
-import com.xor.holdall.utils.EComAppUtils;
+import com.xor.holdall.utils.SalesOrderUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 
@@ -71,7 +71,7 @@ public class AdminSalesOrderPackageEndpoint extends AbstractEntityFilterableCrud
 
         saved.getForOrder().addLogEntry("Package " + saved.getPackageNo() + " marked as delivered");
 
-        var shippingStatus = EComAppUtils.getShippingStatusFromOrder(saved.getForOrder());
+        var shippingStatus = SalesOrderUtils.getShippingStatusFromOrder(saved.getForOrder());
         if (Objects.equals(shippingStatus, SalesOrderShippingStatus.SHIPPED)) {
             saved.getForOrder().setOrderStatus(SalesOrderStatus.SHIPPED);
         }

@@ -9,7 +9,9 @@ import SalesOrderRefundStatus from 'Frontend/generated/com/xor/holdall/data/mode
 import {
     AdminSalesOrderEndpoint,
     AdminSalesOrderRefundEndpoint,
-    AdminSalesReturnEndpoint
+    AdminSalesReturnEndpoint,
+    PaymentMethodEndpoint,
+    SalesOrderUtilsEndpoint
 } from 'Frontend/generated/endpoints';
 import {CommonUIUtils} from 'Frontend/utils/common-ui-utils';
 import {DateFormatter} from 'Frontend/utils/date-formatter';
@@ -47,13 +49,14 @@ import SalesOrderShippingStatus
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderShippingStatus";
 import SalesReturn from "Frontend/generated/com/xor/holdall/data/model/salesreturn/SalesReturn";
 import SalesOrderRefund from "Frontend/generated/com/xor/holdall/data/model/salesrefund/SalesOrderRefund";
-import jsPDF from "jspdf";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import SalesOrderPackage from "Frontend/generated/com/xor/holdall/data/model/salespackage/SalesOrderPackage";
 
 @customElement('single-sales-order-view')
 export class SingleSalesOrderView extends View {
-    public static ON_CLOSE_EVENT = 'on-close';
+    public static ON_CLOSE_EVENT = 'order-closed';
     public static ON_ORDER_LOAD = 'on-order-load';
 
     private static CREATE_PACKAGE: string = 'Create Package';
@@ -61,7 +64,6 @@ export class SingleSalesOrderView extends View {
     private static CREATE_REFUND: string = 'Refund Items';
     private static ADD_ORDER_PAYMENT: string = 'Add payment ';
     private static INVOICE_PRINT_ITEM: string = 'Print';
-    private static INVOICE_PULL_ITEM: string = 'Pull';
     private static CREATE_EXCHANGE: string = 'Create Exchange';
     private static PAYMENT_LINK_EMAIL: string = 'Email';
     private static PAYMENT_LINK_OPEN: string = 'Open';
@@ -77,6 +79,7 @@ export class SingleSalesOrderView extends View {
 
     @state()
     order: SalesOrder = {} as SalesOrder;
+    packages: SalesOrderPackage[] = [];
 
     @state()
     orderReturns: SalesReturn[] = [];
@@ -120,6 +123,8 @@ export class SingleSalesOrderView extends View {
     @state()
     showRefundEditor: boolean = false;
     private cashSelected: boolean = false;
+    @state()
+    paymentMethods: PaymentMethod[] = [];
 
     render() {
         if (this.loadingData) {
@@ -128,9 +133,12 @@ export class SingleSalesOrderView extends View {
         }
 
         let items: MenuBarItem[] = [];
-        let isOrderPackaged = CommonUIUtils.getPackagingStatusFromOrder(this.order) == SalesOrderPackagingStatus.PACKAGED;
-        let shippingStatus = CommonUIUtils.getShippingStatusFromOrder(this.order);
-        let canRefund = (this.order.paymentStatus === SalesOrderPaymentStatus.PAID && !isOrderPackaged && shippingStatus !== SalesOrderShippingStatus.SHIPPED)
+        let isOrderPackaged = this.order.packagingStatus == SalesOrderPackagingStatus.PACKAGED;
+        let shippingStatus = this.order.shippingStatus;
+        let havePayment = this.order.paymentStatus === SalesOrderPaymentStatus.PAID || this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID;
+        let canRefund = (havePayment && !isOrderPackaged && shippingStatus !== SalesOrderShippingStatus.SHIPPED)
+
+        items.push({text: SingleSalesOrderView.INVOICE_PRINT_ITEM});
 
         if (this.order.paymentStatus === SalesOrderPaymentStatus.UNPAID ||
             this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID) {
@@ -157,15 +165,6 @@ export class SingleSalesOrderView extends View {
             if (!isOrderPackaged) {
                 items.push({text: SingleSalesOrderView.CREATE_PACKAGE});
             }
-
-            if (this.order.orderStatus)
-                items.push({
-                    text: 'Invoice',
-                    children: [
-                        {text: SingleSalesOrderView.INVOICE_PRINT_ITEM},
-                        {text: SingleSalesOrderView.INVOICE_PULL_ITEM},
-                    ],
-                });
         }
 
         if (shippingStatus !== SalesOrderShippingStatus.NOT_SHIPPED) {
@@ -199,8 +198,7 @@ export class SingleSalesOrderView extends View {
                 <sales-refund-editor .order="${this.order}"
                                      @on-close="${() => this.showRefundEditor = false}"
                                      @on-saved="${() => {
-                                         this.showRefundEditor = false;
-                                         this.loadOrder().then();
+                                         this.refundSaved();
                                      }}"
                 ></sales-refund-editor>`;
         }
@@ -211,7 +209,7 @@ export class SingleSalesOrderView extends View {
                 <div class="flex flex-col">
                     <div>
                         <span class="mt-xs mb-xs"
-                              theme="${CommonUIUtils.getThemeByPaymentStatus('badge small', this.order.paymentStatus)}"> ${this.order.paymentStatus} </span>
+                              theme="${CommonUIUtils.getThemeByPaymentStatus('badge small', this.order.paymentStatus!)}"> ${this.order.paymentStatus} </span>
                     </div>
                     <div>
                         <span class="mt-xs mb-xs"
@@ -266,11 +264,11 @@ export class SingleSalesOrderView extends View {
                                 <span theme="ml-m badge small">${this.orderRefunds.length}</span>
                             </div>
                         </vaadin-tab>` : html``}
-                    ${this.order.packages && this.order.packages.length > 0 ? html`
+                    ${this.packages && this.packages.length > 0 ? html`
                         <vaadin-tab id="packages-tab">
                             <div class="flex gap-m items-center justify-center">
                                 <span>Packages</span>
-                                <span theme="ml-m badge small">${this.order.packages.length}</span>
+                                <span theme="ml-m badge small">${this.packages.length}</span>
                             </div>
                         </vaadin-tab>` : html``}
                     ${this.orderReturns && this.orderReturns.length > 0 ? html`
@@ -325,10 +323,10 @@ export class SingleSalesOrderView extends View {
 
                     </div>` : html``}
 
-                ${this.order.packages && this.order.packages.length > 0 ? html`
+                ${this.packages && this.packages.length > 0 ? html`
                     <div tab="packages-tab">
                         <vaadin-accordion>
-                            ${this.order.packages.map((salesPackage, index) => {
+                            ${this.packages.map((salesPackage, index) => {
                                 if (!salesPackage) {
                                     return '';
                                 }
@@ -354,11 +352,11 @@ export class SingleSalesOrderView extends View {
                     <div tab="returns-tab">
                         <vaadin-accordion>
                             ${this.orderReturns.map((salesReturn, index) => {
-                    if (!salesReturn) {
-                        return '';
-                    }
+                                if (!salesReturn) {
+                                    return '';
+                                }
 
-                    return html`
+                                return html`
                                     <vaadin-accordion-panel theme="filled">
                                         <div slot="summary" class="text-l font-bold flex gap-m">
                                             <span> Return No: ${salesReturn.salesReturnNo}</span>
@@ -367,7 +365,7 @@ export class SingleSalesOrderView extends View {
                                                 @on-deleted="${() => this.loadOrder()}"
                                                 .salesReturn="${salesReturn}"></so-return-view-component>
                                     </vaadin-accordion-panel>`;
-                })}
+                            })}
 
                         </vaadin-accordion>
 
@@ -404,6 +402,11 @@ export class SingleSalesOrderView extends View {
                     ${dialogFooterRenderer(this.renderFooter, [])}
             ></vaadin-dialog>
         `;
+    }
+
+    async refundSaved() {
+        this.showRefundEditor = false;
+        await this.loadOrder();
     }
 
     async approveOrder() {
@@ -473,10 +476,7 @@ export class SingleSalesOrderView extends View {
                 this.exchangeOrder();
                 break;
             case SingleSalesOrderView.INVOICE_PRINT_ITEM:
-                this.printInvoice();
-                break;
-            case SingleSalesOrderView.INVOICE_PULL_ITEM:
-                this.pullInvoice();
+                this.print();
                 break;
             case SingleSalesOrderView.PAYMENT_LINK_COPY:
                 this.copyPaymentLinkToClipboard();
@@ -523,28 +523,12 @@ export class SingleSalesOrderView extends View {
         }
     }
 
-    printInvoice() {
+    print() {
         if (!this.order) {
             return;
         }
 
-        const doc = new jsPDF("p", "px", [5000, PdfUtils.PAGE_WIDTH_IN_PX]);
-        let height = PdfUtils.calculateOrderHeight(this.order, doc);
-        const finalDoc = new jsPDF("p", "px", [height, PdfUtils.PAGE_WIDTH_IN_PX]);
-        console.warn(finalDoc.internal.pageSize.width);
-        console.warn(finalDoc.internal.pageSize.height);
-        PdfUtils.setupFonts(finalDoc);
-        PdfUtils.printOrderData(this.order, finalDoc);
-
-        window.open(finalDoc.output("bloburl"), "_blank");
-    }
-
-    pullInvoice() {
-        var path = AdminSalesOrderEndpoint.pullInvoiceForOrder(this.order.id);
-        path.then((value) => {
-            var url = '/app_uploads/invoices/' + value.replace(/^.*[\\\/]/, '');
-            window.open(url, '_blank')!.focus();
-        });
+        PdfUtils.printOrder(this.order);
     }
 
     exchangeOrder() {
@@ -564,6 +548,7 @@ export class SingleSalesOrderView extends View {
         }
 
         this.order = await AdminSalesOrderEndpoint.get(this.orderId);
+        this.packages = await SalesOrderUtilsEndpoint.getOrderPackages(this.orderId);
         this.orderReturns = await AdminSalesReturnEndpoint.findAllByForOrderId(this.orderId);
         this.orderRefunds = await AdminSalesOrderRefundEndpoint.findAllByForOrderId(this.orderId);
         let result = await AdminSalesOrderEndpoint.getSalesReturn(this.orderId);
@@ -624,11 +609,15 @@ export class SingleSalesOrderView extends View {
         this.classList.add('w-full');
         this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
         this.isEditorOrAdmin = appStore.isSystemAdmin || appStore.isContributor || appStore.isEditor;
+        this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
+        this.paymentMethods = this.paymentMethods.filter(method => {
+            return !method.isCashOnDelivery;
+        })
         await this.loadOrder();
     }
 
     private renderDialog = () => {
-        let amountPaid = CommonUIUtils.calculateSalesOrderTotalPaidAmount(this.order);
+        let amountPaid = this.order.totalPaidAmount;
         let amountPayable = this.order.totalAmount! - amountPaid;
         let currentPayment = this.customerPaymentBinder.value;
         let returnToCustomer = currentPayment.cashPaidByCustomer - amountPayable;
@@ -646,10 +635,11 @@ export class SingleSalesOrderView extends View {
                                      ${field(this.customerPaymentBinder.model.cashPaidByCustomer)}
                 ></vaadin-number-field>
                 <vaadin-combo-box label="Payment Method"
-                                  .items="${["Cash", "Online"]}"
+                                  .items="${this.paymentMethods}"
+                                  item-label-path="paymentMethod"
                                   ${field(this.customerPaymentBinder.model.paymentMethod)}
-                                  @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<string>) => {
-                                      this.cashSelected = evt.detail.value ? evt.detail.value.toLowerCase() === "cash" : false;
+                                  @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PaymentMethod>) => {
+                                      this.cashSelected = evt.detail.value ? evt.detail.value.isCash : false;
                                   }}"
                 ></vaadin-combo-box>
                 <vaadin-text-field class="${this.cashSelected ? 'hidden' : ''}" label="Reference Id (in case)"
@@ -671,7 +661,7 @@ export class SingleSalesOrderView extends View {
     `;
 
     private createNewPackage() {
-        if (CommonUIUtils.getPackagingStatusFromOrder(this.order) === SalesOrderPackagingStatus.PACKAGED) {
+        if (this.order.packagingStatus === SalesOrderPackagingStatus.PACKAGED) {
             return;
         }
 
@@ -679,7 +669,7 @@ export class SingleSalesOrderView extends View {
     }
 
     private createNewSalesReturn() {
-        if (CommonUIUtils.getShippingStatusFromOrder(this.order) === SalesOrderShippingStatus.NOT_SHIPPED) {
+        if (this.order.shippingStatus === SalesOrderShippingStatus.NOT_SHIPPED) {
             return;
         }
 
@@ -687,17 +677,17 @@ export class SingleSalesOrderView extends View {
     }
 
     private createNewRefund() {
-        if (this.order.paymentStatus !== SalesOrderPaymentStatus.PAID) {
+        if (this.order.paymentStatus === SalesOrderPaymentStatus.UNPAID) {
             AppNotification.showError("Unpaid orders can not be refunded, please cancel the order instead.");
             return;
         }
 
-        if (CommonUIUtils.getShippingStatusFromOrder(this.order) === SalesOrderShippingStatus.SHIPPED) {
+        if (this.order.shippingStatus === SalesOrderShippingStatus.SHIPPED) {
             AppNotification.showError("Shipped orders can not be refunded, please create a sales return to process refund.");
             return;
         }
 
-        if (CommonUIUtils.getPackagingStatusFromOrder(this.order) === SalesOrderPackagingStatus.PACKAGED) {
+        if (this.order.packagingStatus === SalesOrderPackagingStatus.PACKAGED) {
             AppNotification.showError("Packed orders can not be refunded, please delete the packages to process refund.");
             return;
         }

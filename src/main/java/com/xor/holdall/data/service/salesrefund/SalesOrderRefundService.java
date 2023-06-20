@@ -52,22 +52,18 @@ public class SalesOrderRefundService extends AbstractEntityFilterableCrudService
         }
     }
 
-    private void afterSaveNew(SalesOrderRefund salesOrderRefund) {
-        salesOrderRefund.getForOrder().addLogEntry("Refund " + salesOrderRefund.getSalesRefundNo() + " created for order.");
-        var savedOrder = orderRepository.save(salesOrderRefund.getForOrder());
 
-        salesOrderRefund.getItems().forEach(salesReturnItem -> {
-            var soItem = salesReturnItem.getSoItem();
-            soItem.setQuantityRefunded(soItem.getQuantityRefunded() + salesReturnItem.getQuantity());
-            soItemRepository.save(soItem);
-        });
+    private void afterSaveNew(SalesOrderRefund salesOrderRefund) {
+        var forOrder = salesOrderRefund.getForOrder();
+        forOrder.addLogEntry("Refund " + salesOrderRefund.getSalesRefundNo() + " created for order.");
+        orderRepository.save(forOrder);
 
         aSyncUtils.executeOperation(() -> {
             salesOrderRefund.getItems().forEach(salesRefundItem -> {
                 InventoryTransaction transaction = new InventoryTransaction();
                 transaction.setProduct(salesRefundItem.getProduct());
                 transaction.setQuantity(salesRefundItem.getQuantity());
-                transaction.setWarehouse(savedOrder.getWarehouse());
+                transaction.setWarehouse(salesOrderRefund.getForOrder().getWarehouse());
 
                 InventoryTransactionType transactionType = null;
                 if (salesRefundItem.getRefundReason().isDamagedInventoryReason()) {

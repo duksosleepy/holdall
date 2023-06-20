@@ -21,17 +21,11 @@ import com.xor.holdall.data.model.promotions.PromotionalCoupon;
 import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
 import com.xor.holdall.data.model.salesinvoice.SalesInvoiceMinimalData;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
-import com.xor.holdall.data.model.salesorder.SalesOrderItem;
 import com.xor.holdall.data.model.salesorder.SalesOrderRefundStatus;
 import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
-import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderPackagingStatus;
-import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderShippingStatus;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
-import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
-import com.xor.holdall.data.model.salespackage.SalesOrderPackageItem;
-import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
 import com.xor.holdall.data.model.user.warehouse.WarehouseUser;
@@ -512,13 +506,8 @@ public class EComAppUtils {
     public static double getTotalInwardInventoryForProduct(long productId, long warehouseId,
                                                            InventoryTransactionRepository inventoryTransactionRepository,
                                                            LocalDateTime startDate, LocalDateTime endDate) {
-        if (Objects.isNull(startDate)) {
-            startDate = CommonUtils.getStartDateFilter();
-        }
-
-        if (Objects.isNull(endDate)) {
-            endDate = CommonUtils.getEndOfTheDay();
-        }
+        startDate = initStartDate(startDate);
+        endDate = initEndDate(endDate);
         Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
                 InventoryTransactionType.getAllInwardTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
@@ -527,14 +516,8 @@ public class EComAppUtils {
 
     public static double getTotalOutwardInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository,
                                                             LocalDateTime startDate, LocalDateTime endDate) {
-        if (Objects.isNull(startDate)) {
-            startDate = CommonUtils.getStartDateFilter();
-        }
-
-        if (Objects.isNull(endDate)) {
-            endDate = CommonUtils.getEndOfTheDay();
-        }
-
+        startDate = initStartDate(startDate);
+        endDate = initEndDate(endDate);
         Double totalOutward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
                 InventoryTransactionType.getAllOutwardTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalOutward = Objects.isNull(totalOutward) ? 0 : totalOutward;
@@ -543,14 +526,8 @@ public class EComAppUtils {
 
     public static double getTotalSoldInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository,
                                                             LocalDateTime startDate, LocalDateTime endDate) {
-        if (Objects.isNull(startDate)) {
-            startDate = CommonUtils.getStartDateFilter();
-        }
-
-        if (Objects.isNull(endDate)) {
-            endDate = CommonUtils.getEndOfTheDay();
-        }
-
+        startDate = initStartDate(startDate);
+        endDate = initEndDate(endDate);
         Double totalOutward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
                 InventoryTransactionType.getAllOutwardTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalOutward = Objects.isNull(totalOutward) ? 0 : totalOutward;
@@ -560,14 +537,8 @@ public class EComAppUtils {
 
     public static double getTotalCommittedInventoryForProduct(long productId, long warehouseId, InventoryTransactionRepository inventoryTransactionRepository,
                                                               LocalDateTime startDate, LocalDateTime endDate) {
-        if (Objects.isNull(startDate)) {
-            startDate = CommonUtils.getStartDateFilter();
-        }
-
-        if (Objects.isNull(endDate)) {
-            endDate = CommonUtils.getEndOfTheDay();
-        }
-
+        startDate = initStartDate(startDate);
+        endDate = initEndDate(endDate);
         Double totalCommitted = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
                 InventoryTransactionType.getAllCommittedTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         Double totalCommittedReturned = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
@@ -577,18 +548,38 @@ public class EComAppUtils {
         return totalCommitted - totalCommittedReturned;
     }
 
+    private static LocalDateTime initStartDate(LocalDateTime startDate) {
+        if (Objects.isNull(startDate)) {
+            startDate = CommonUtils.getStartDateFilter();
+        }
+
+        return startDate;
+    }
+
+    private static LocalDateTime initEndDate(LocalDateTime endDate) {
+        if (Objects.isNull(endDate)) {
+            endDate = CommonUtils.getEndOfTheDay();
+        }
+
+        return endDate;
+    }
+
     public static double getTotalDamagedInventoryForProduct(long productId, long warehouseId,
                                                             InventoryTransactionRepository inventoryTransactionRepository,
                                                             LocalDateTime startDate, LocalDateTime endDate) {
-        Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
+        startDate = initStartDate(startDate);
+        endDate = initEndDate(endDate);
+        Double totalDamagedInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
                 InventoryTransactionType.getAllDamagedTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
-        totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
-        return totalInward;
+        totalDamagedInward = Objects.isNull(totalDamagedInward) ? 0 : totalDamagedInward;
+        return totalDamagedInward;
     }
 
     public static double getTotalReturnedInventoryForProduct(long productId, long warehouseId,
                                                             InventoryTransactionRepository inventoryTransactionRepository,
                                                             LocalDateTime startDate, LocalDateTime endDate) {
+        startDate = initStartDate(startDate);
+        endDate = initEndDate(endDate);
         Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
                 InventoryTransactionType.getAllReturnTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
@@ -598,6 +589,8 @@ public class EComAppUtils {
     public static double getTotalMissingInventoryForProduct(long productId, long warehouseId,
                                                             InventoryTransactionRepository inventoryTransactionRepository,
                                                             LocalDateTime startDate, LocalDateTime endDate) {
+        startDate = initStartDate(startDate);
+        endDate = initEndDate(endDate);
         Double totalInward = inventoryTransactionRepository.getTotalQuantityForProductByWarehouseAndTransactionTypeInAndDate(productId, warehouseId,
                 InventoryTransactionType.getAllMissingTypes(), startDate, endDate, ApprovalStatus.getActiveCompatibleStatus());
         totalInward = Objects.isNull(totalInward) ? 0 : totalInward;
@@ -707,30 +700,6 @@ public class EComAppUtils {
         return OperationResult.error("Sorry coupon is not applicable to your account!");
     }
 
-    public static double calculateSalesOrderPaymentTotalRefundedAmount(SalesOrder order) {
-        double totalRefundAmount = 0d;
-        var refunds = order.getOrderPaymentRefunds();
-        for (CustomerPaymentRefund refund : refunds) {
-            totalRefundAmount += refund.getRefundAmount();
-        }
-
-        return totalRefundAmount;
-    }
-
-    public static double calculateSalesOrderCreditTotalRefundedAmount(SalesOrder order) {
-        double totalRefundAmount = 0d;
-        var refunds = order.getOrderCreditNotesRefunds();
-        for (CreditNoteRefund refund : refunds) {
-            totalRefundAmount += refund.getRefundAmount();
-        }
-
-        return totalRefundAmount;
-    }
-
-    public static double calculateTotalRefundAmount(SalesOrder order) {
-        return EComAppUtils.calculateSalesOrderPaymentTotalRefundedAmount(order) + EComAppUtils.calculateSalesOrderCreditTotalRefundedAmount(order);
-    }
-
     public static double calculateSalesInvoicePaymentTotalRefundedAmount(SalesInvoice invoice) {
         double totalRefundAmount = 0d;
         var refunds = invoice.getOrderPaymentRefunds();
@@ -753,51 +722,6 @@ public class EComAppUtils {
 
     public static double calculateSalesInvoiceTotalRefundAmount(SalesInvoice invoice) {
         return EComAppUtils.calculateSalesInvoicePaymentTotalRefundedAmount(invoice) + EComAppUtils.calculateSalesInvoiceCreditTotalRefundedAmount(invoice);
-    }
-
-    public static SalesOrderPackagingStatus getPackagingStatusFromOrder(SalesOrder order) {
-        boolean allItemsPackaged = true;
-
-        if (CollectionUtils.isEmpty(order.getPackages())) {
-            return SalesOrderPackagingStatus.NOT_PACKAGED;
-        }
-
-        for (SalesOrderItem salesOrderItem : order.getItems()) {
-            double quantityPackaged = 0d;
-            for (SalesOrderPackage salesOrderPackage : order.getPackages()) {
-                for (SalesOrderPackageItem salesOrderPackageItem : salesOrderPackage.getItems()) {
-                    if (Objects.equals(salesOrderPackageItem.getSoItem().getId(), salesOrderItem.getId())) {
-                        quantityPackaged += salesOrderPackageItem.getQuantity();
-                    }
-                }
-            }
-
-            if (quantityPackaged < (salesOrderItem.getQuantity() - salesOrderItem.getQuantityRefunded())) {
-                allItemsPackaged = false;
-                break;
-            }
-        }
-
-        return allItemsPackaged ? SalesOrderPackagingStatus.PACKAGED : SalesOrderPackagingStatus.PARTIALLY_PACKAGED;
-    }
-
-    public static SalesOrderShippingStatus getShippingStatusFromOrder(SalesOrder order) {
-        boolean allPackagesShipped = true;
-        boolean partiallyShipped = false;
-
-        if (CollectionUtils.isEmpty(order.getPackages())) {
-            return SalesOrderShippingStatus.NOT_SHIPPED;
-        }
-
-        for (SalesOrderPackage salesOrderPackage : order.getPackages()) {
-            if (Objects.equals(salesOrderPackage.getStatus(), SalesOrderPackageStatus.PACKAGED)) {
-                allPackagesShipped = false;
-            } else {
-                partiallyShipped = true;
-            }
-        }
-
-        return allPackagesShipped ? SalesOrderShippingStatus.SHIPPED : partiallyShipped ? SalesOrderShippingStatus.PARTIALLY_SHIPPED : SalesOrderShippingStatus.NOT_SHIPPED;
     }
 
     public static InventoryRequestFulfillmentStatus getFulfillmentStatusForInventoryRequest(@Nonnull InventoryRequest request, long warehouseId, InventoryTransactionRepository transactionRepository) {

@@ -24,58 +24,34 @@ import './charts/customer-sales-chart';
 import './charts/top-selling-products-bar-chart';
 import './charts/top-customers-bar-chart';
 import './charts/total-stock-value-guage';
+import './charts/credit-debit-area-chart';
 import TopCustomerData from 'Frontend/generated/com/xor/holdall/data/model/dashboard/TopCustomerData';
 import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
+import DayWiseTransactionData from "Frontend/generated/com/xor/holdall/endpoint/dashboard/DayWiseTransactionData";
 
 @customElement('dashboard-view')
 export class Dashboard extends AnimationBase {
+    @state()
+    loadingData = false;
 
     warehouses: Warehouse[] = [];
 
-    @state()
+    totalRevenue = 0;
+    totalCredits = 0;
+    totalRefunds = 0;
+    dayWiseTransactionData: DayWiseTransactionData[] = [];
+
     totalStockValue = 0;
-
-    @state()
     totalOrders = 0;
-
-    @state()
     totalCustomers = 0;
-
-    @state()
     totalNewCustomers = 0;
-
-    @state()
     topCustomerData: TopCustomerData[] = [];
-
-    @state()
     topSellingProducts: Product[] = [];
-
-    @state()
     stateWiseSalesOrders: StateWiseSalesOrderData[] = [];
-
-    @state()
     dayWiseSalesData: DayWiseSalesOrdersData[] = [];
-
-    @state()
     dayWiseSalesDataLastMonth: DayWiseSalesOrdersData[] = [];
-
-    @state()
     totalCustomerSales: number = 0;
-
-    @state()
     totalCustomerSalesTillDate: number = 0;
-
-    @state()
-    totalReceived: number = 0;
-
-    @state()
-    totalOutstanding: number = 0;
-
-    @state()
-    totalCompanySalesTillDate = 0;
-
-    @state()
-    totalRMSalesTillDate = 0;
 
     @state()
     private startDate: string | undefined = undefined;
@@ -83,72 +59,77 @@ export class Dashboard extends AnimationBase {
     private endDate: string | undefined = undefined;
 
     render() {
+        if (this.loadingData) {
+            return html`
+                <div class="xorapp-page-loading-indicator"></div>`;
+        }
+
         return html`
             <div class="cards p-l gap-m">
                 <div class="flex flex-col gap-m">
-                    <div class="flex-1 shadow-xs p-m bg-base rounded-l cursor-pointer card">
-                        <h3 class="m-0 card-head">Customer Sales</h3>
+                    <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
+                        <h3 class="m-0 card-head">Total Revenue</h3>
                         <div class="flex-1 flex">
                             <div class="p-s">
                                 <h3 class="m-0 amount">
-                                    ${CommonUIUtils.formatToCurrencyStandard(this.totalCustomerSales)}</h3>
-                                <span>Net sales this month vs last month</span>
+                                    ${CommonUIUtils.formatToCurrencyStandard(this.totalRevenue)}</h3>
+                                <span>Total revenue current month</span>
                             </div>
                         </div>
-                        ${this.dayWiseSalesData &&
-                        this.dayWiseSalesData.length > 0 &&
-                        this.dayWiseSalesDataLastMonth &&
-                        this.dayWiseSalesDataLastMonth.length > 0
-                                ? html`
-                                    <customer-sales-chart
-                                            .dayWiseSalesData=${this.dayWiseSalesData}
-                                            .dayWiseSalesDataLastMonth=${this.dayWiseSalesDataLastMonth}
-                                    ></customer-sales-chart>`
-                                : html`
-                                    <customer-sales-chart></customer-sales-chart>`}
                     </div>
                 </div>
                 <div class="flex flex-col gap-m">
                     <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                        <h3 class="m-0 card-head">Total Stock Value</h3>
-                        <div class="p-s">
-                            <h3 class="m-0 amount">${CommonUIUtils.formatToCurrencyStandard(this.totalStockValue)}</h3>
-                            <span>As on date</span>
-                        </div>
+                        <h3 class="m-0 card-head">Total Amount Collected</h3>
                         <div class="flex-1 flex">
-                            ${this.totalStockValue
-                                    ? html`
-                                        <total-stock-value-guage
-                                                .totalStockValue=${this.totalStockValue}></total-stock-value-guage>`
-                                    : html`
-                                        <total-stock-value-guage></total-stock-value-guage>`}
+                            <div class="p-s">
+                                <h3 class="m-0 amount">
+                                    ${CommonUIUtils.formatToCurrencyStandard(this.totalCredits)}</h3>
+                                <span>Current month</span>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="flex flex-col gap-m">
                     <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                        <h3 class="m-0 card-head">Average Order Value</h3>
-                        <div class="p-s">
-                            <h3 class="m-0 amount">
-                                ${CommonUIUtils.formatToCurrency(this.totalCustomerSalesTillDate / this.totalOrders, 2)}
-                            </h3>
-                            <span>As on date</span>
-                        </div>
-
+                        <h3 class="m-0 card-head">Total Refunds</h3>
                         <div class="flex-1 flex">
-                            ${this.totalOrders && this.totalCustomerSalesTillDate
-                                    ? html`
-                                        <average-order-value-guage
-                                                .totalStockValue=${this.totalCustomerSalesTillDate / this.totalOrders}
-                                                .minValue=${0}
-                                                .maxValue=${20000}
-                                        ></average-order-value-guage>`
-                                    : html`
-                                        <average-order-value-guage></average-order-value-guage>`}
+                            <div class="p-s">
+                                <h3 class="m-0 amount">
+                                    ${CommonUIUtils.formatToCurrencyStandard(this.totalRefunds)}</h3>
+                                <span>Current month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-m">
+                    <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
+                        <h3 class="m-0 card-head">Total Orders</h3>
+                        <div class="flex-1 flex">
+                            <div class="p-s">
+                                <h3 class="m-0 amount">
+                                    ${this.totalOrders}</h3>
+                                <span>Current month</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+            
+            <div class="flex p-l pt-0">
+                <div class="flex-1 shadow-xs bg-base rounded-l card">
+                    <div class="p-s pb-s">
+                        <h3 class="p-m pb-0 mb-0">Monthly Sales / Refunds</h3>
+                        <span class="p-m pt-0">Current month</span>
+                    </div>
+                    ${this.dayWiseTransactionData && this.dayWiseTransactionData.length > 0
+                            ? html`
+                                <credit-debit-area-chart-component
+                                        .dayWiseTransactionData=${this.dayWiseTransactionData}></credit-debit-area-chart-component>`
+                            : html``}
+                </div>
+            </div>
+            
 
             <div class="cards-2 p-l pt-0 gap-m">
                 <div class="flex-1 shadow-xs bg-base rounded-l card">
@@ -244,13 +225,19 @@ export class Dashboard extends AnimationBase {
 
     async connectedCallback() {
         super.connectedCallback();
+        this.loadingData = true;
         this.classList.add('h-full', 'w-full', 'flex', 'flex-col', 'overflow-auto');
         this.warehouses = await WarehouseEndpoint.getAllWarehouses();
+
+        this.totalRevenue = await DashboardEndpoint.getTotalRevenue(this.warehouses, undefined, undefined);
+        this.totalCredits = await DashboardEndpoint.getTotalCredits(this.warehouses, undefined, undefined);
+        this.totalRefunds = await DashboardEndpoint.getTotalRefunds(this.warehouses, undefined, undefined);
+        this.totalOrders = await DashboardEndpoint.getTotalOrdersAndInvoices(this.warehouses, undefined, undefined);
+        this.dayWiseTransactionData = await DashboardEndpoint.getDayWiseTransactionData(this.warehouses, undefined, undefined);
 
         this.totalCustomerSales = await DashboardEndpoint.getTotalSalesCurrentMonthCustomersD(this.warehouses);
         this.totalCustomerSalesTillDate = await DashboardEndpoint.getCustomersTotalSalesTillDate(this.warehouses);
         this.totalStockValue = await DashboardEndpoint.getTotalStockValueD(this.warehouses);
-        this.totalOrders = await DashboardEndpoint.getTotalOrders();
         this.topSellingProducts = await DashboardEndpoint.getTopSellingProductsWithLimit(15);
         this.dayWiseSalesData = await DashboardEndpoint.getDayWiseSalesOrders(this.warehouses);
         this.dayWiseSalesDataLastMonth = await DashboardEndpoint.getDayWiseSalesOrdersLastMonth(this.warehouses);
@@ -258,6 +245,7 @@ export class Dashboard extends AnimationBase {
         this.totalNewCustomers = await DashboardEndpoint.getTotalNewCustomersCurrentMonthByRole();
         this.topCustomerData = await DashboardEndpoint.getTopCustomersForCurrentMonth(this.warehouses);
         this.loadStateData();
+        this.loadingData = false;
     }
 
     async loadStateData() {

@@ -145,6 +145,16 @@ public class ProductGroupEndpoint extends AbstractEntityFilterableCrudEndpoint<P
     @AnonymousAllowed
     public @Nonnull Optional<@Nonnull ProductGroup> getProductFullInfo(@Nonnull Long id, long warehouseId) {
         var group = super.get(id).orElse(null);
+        return getInfoWithInventory(group, warehouseId);
+    }
+
+    @AnonymousAllowed
+    public @Nonnull Optional<@Nonnull ProductGroup> getProductFullInfoByPermanentLink(@Nonnull String permanentLink, long warehouseId) {
+        var group = service.findAllBySeoDetailsPermanentLink(permanentLink);
+        return getInfoWithInventory(group, warehouseId);
+    }
+
+    public Optional<@Nonnull ProductGroup> getInfoWithInventory(ProductGroup group, long warehouseId) {
         if (Objects.isNull(group)) {
             return Optional.empty();
         }
@@ -154,6 +164,7 @@ public class ProductGroupEndpoint extends AbstractEntityFilterableCrudEndpoint<P
 
         assert group != null;
         return Optional.of(group);
+
     }
 
     @AnonymousAllowed
