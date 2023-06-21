@@ -14,6 +14,7 @@
     "@hilla/generator-typescript-plugin-push": "1.3.12",
     "@hilla/generator-typescript-utils": "1.3.12",
     "@polymer/iron-icon": "3.0.1",
+    "@polymer/iron-icons": "v3.0.1",
     "@polymer/iron-iconset-svg": "3.0.1",
     "@polymer/iron-list": "3.1.0",
     "@polymer/iron-meta": "3.0.1",
@@ -177,6 +178,7 @@
       "@hilla/generator-typescript-plugin-push": "1.3.12",
       "@hilla/generator-typescript-utils": "1.3.12",
       "@polymer/iron-icon": "3.0.1",
+      "@polymer/iron-icons": "v3.0.1",
       "@polymer/iron-iconset-svg": "3.0.1",
       "@polymer/iron-list": "3.1.0",
       "@polymer/iron-meta": "3.0.1",
@@ -317,7 +319,7 @@
       "workbox-core": "6.5.4",
       "workbox-precaching": "6.5.4"
     },
-    "hash": "9319d0cfa758e0acfd9f0dde38080d1f57b2990ea5af91793a782a34bc27914b"
+    "hash": "0322b886762d84f11aab798dd3220e3df50da51467c4bb47a19accdc5afa2c08"
   },
   "overrides": {
     "@vaadin/bundles": "$@vaadin/bundles",

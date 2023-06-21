@@ -112,6 +112,7 @@ export class NewCounterSalesInvoiceView extends View {
 
         this.editors = [...newEditors];
         if (this.editors.length < 1) {
+            this.editors = [];
             this.addEditor();
         }
     }

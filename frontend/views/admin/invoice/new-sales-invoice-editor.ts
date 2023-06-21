@@ -56,6 +56,9 @@ export class NewSalesInvoiceEditor extends View {
     @query("#product-combo")
     productCombo: any;
 
+    @query("#customer-combo")
+    customerCombo: any;
+
     @query('#ward-combo')
     wardCombo: any;
 
@@ -292,7 +295,9 @@ export class NewSalesInvoiceEditor extends View {
                     <div class="${this.selectedCustomer ? '' : 'hidden'}">
                         <div class="shipping-details flex flex-col">
                             <h5 class="mt-m">SHIP TO</h5>
-                            <vaadin-combo-box .items="${this.selectedCustomer?.shippingAddresses}"
+                            <vaadin-combo-box
+                                    id = "customer-combo"
+                                    .items="${this.selectedCustomer?.shippingAddresses}"
                                               item-label-path="addressAsString"
                                               ${comboBoxRenderer(this.addressRenderer, [])}
                                               @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalAddress>) => {
@@ -658,7 +663,13 @@ export class NewSalesInvoiceEditor extends View {
         }
 
         let validPayment = await this.paymentDetailsBinder.validate();
-        if (validPayment.length > 0) {
+        if (this.paymentMethod.isCash) {
+            if (validPayment.length > 0) {
+                // AppNotification.showError(validPayment[0].message);
+                this.processingData = false;
+                return;
+            }
+        } else if (validPayment.length > 2) {
             // AppNotification.showError(validPayment[0].message);
             this.processingData = false;
             return;
@@ -680,6 +691,16 @@ export class NewSalesInvoiceEditor extends View {
         if (result.result) {
             AppNotification.show("Invoice successfully created!", "top-stretch", "success", 4000);
             PdfUtils.printInvoice(result.resultData);
+            this.orderCart = [];
+            this.selectedCustomer = undefined;
+            this.addressId = -1;
+            this.paymentMethod = undefined;
+            this.shippingCharges = 0;
+            this.shippingDetailsBinder.clear();
+            this.paymentDetailsBinder.clear();
+            if (this.customerCombo) {
+                (this.customerCombo as ComboBox).clear();
+            }
             this.updateLayoutC();
 
             this.dispatchEvent(new Event(CommonUIUtils.ON_SAVED_EVENT,
