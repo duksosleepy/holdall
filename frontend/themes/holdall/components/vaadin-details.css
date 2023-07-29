@@ -1,0 +1,21 @@
+:host([theme~='custom-faq']) [part='content'] {
+  display: block;
+  position: absolute;
+  left: -10000px;
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out;
+}
+
+:host([theme~='custom-faq'][opened]) [part='content'] {
+  position: inherit;
+  opacity: 1;
+}
+
+:host([theme~='custom-faq']) [part='toggle'] {
+  color: #000;
+  font-size: 30px;
+}
+
+:host([theme~='custom-faq']) [part='toggle']::before {
+  content: var(--lumo-icons-plus);
+}

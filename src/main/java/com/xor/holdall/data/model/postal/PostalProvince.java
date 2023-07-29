@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.postal;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Sort;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.Transient;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.Objects;
@@ -27,6 +29,10 @@ public class PostalProvince extends AbstractEntity {
     @NotNull
     @Enumerated(EnumType.STRING)
     private PostalCountry country;
+
+    @Transient
+    @JsonProperty("nameWithCode")
+    private String nameWithCode;
 
     public PostalProvince() {
     }
@@ -61,12 +67,20 @@ public class PostalProvince extends AbstractEntity {
         this.country = country;
     }
 
+    public String getNameWithCode() {
+        return getName() + " - " + getCode();
+    }
+
+    public void setNameWithCode(String nameWithCode) {
+        this.nameWithCode = nameWithCode;
+    }
+
     @Override
     public String toString() {
         StringBuilder result = new StringBuilder();
 
         if (StringUtils.isNotBlank(getName())) {
-            result.append(getName()).append(StringUtils.isNotBlank(getCode()) ? " (" + getCode() + ")" : "");
+            result.append(getName());
         }
 
         if (Objects.nonNull(getCountry())) {

@@ -1,11 +1,27 @@
+:host([theme~="bordered"]) {
+    background-color: transparent;
+    border: 1px solid var(--lumo-primary-color);
+    color: var(--lumo-primary-color);
+    cursor: pointer;
+}
+
 :host([theme~="outlined"]) {
     background-color: transparent;
     border: 1px solid #ddd;
-    padding: 0rem 1rem !important;
+    padding: 0 1rem;
     color: #ddd;
-    border-radius: 0 !important;
+    border-radius: 10px;
     cursor: pointer;
 }
+
+:host([theme~="footer-button"]) {
+    padding: 22px 34px;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px; /* 150% */
+}
+
 
 :host([theme~="outlined"]):host([theme~="primary"]) {
     border: 1px solid var(--lumo-primary-color);

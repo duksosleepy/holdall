@@ -1,13 +1,15 @@
 package com.xor.holdall.data.model.salesinvoice;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
-import com.xor.groundwork.domain.model.entities.ApprovableEntity;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.groundwork.springboot.rest.JsonDataView;
+import com.xor.holdall.accessvalueresolvers.SalesAccessValueResolver;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.salesorder.SOShippingDetails;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
@@ -17,6 +19,7 @@ import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.utils.EComAppUtils;
 import org.springframework.data.domain.Sort;
 
 import javax.annotation.Nonnull;
@@ -26,12 +29,16 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
 @SoftDeleteAndFetch
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"invoiceNo", "customer.firstName",
-        "customer.lastName", "customer.mobileNo"}, defaultSortProperties = {"creationDate"}, defaultSortDirection = Sort.Direction.DESC)
+        "customer.lastName", "customer.mobileNo"},
+        defaultSortProperties = {"creationDate"}, defaultSortDirection = Sort.Direction.DESC,
+        accessValidationProperty = {"warehouse", "createdBy"},
+        accessorValueResolver = SalesAccessValueResolver.class)
 @JsonIgnoreProperties({"createdBy", "lastModifiedBy"})
 public class SalesInvoice extends AuditableEntity {
 
@@ -40,7 +47,7 @@ public class SalesInvoice extends AuditableEntity {
 
     @JsonView(value = {JsonDataView.CompleteData.class})
     @NotEmpty(message = "Please add items to invoice")
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL)
     private Set<SalesInvoiceItem> items;
 
     @JsonView(value = {JsonDataView.CompleteData.class, JsonDataView.MinimalData.class})
@@ -50,11 +57,11 @@ public class SalesInvoice extends AuditableEntity {
     private SalesInvoiceType invoiceType;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne
     @JoinColumn(name = "invoice_customer_id")
     private Customer customer;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
 
@@ -77,10 +84,14 @@ public class SalesInvoice extends AuditableEntity {
 
     private Double totalDiscount;
 
+    private Double loyaltyPointsApplied;
+
     private Double totalAmount;
 
     @Nullable
-    private String couponApplied = "";
+    @ManyToOne
+    @JoinColumn(name = "voucher_applied_id", nullable = true)
+    private SalesInvoiceVoucher voucherApplied;
 
     @Nullable
     @Column(columnDefinition = "text default ''")
@@ -91,6 +102,7 @@ public class SalesInvoice extends AuditableEntity {
 
     private String invoicePath = "";
 
+    @JsonIgnore
     @Nullable
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "sales_order_id", nullable = true)
@@ -113,6 +125,30 @@ public class SalesInvoice extends AuditableEntity {
     private Set<CreditNoteRefund> orderCreditNotesRefunds = new HashSet<>();
 
     private boolean isExchangeInvoice = false;
+
+    @Transient
+    private String orderSubTotalFormatted;
+
+    @Transient
+    private String totalShippingFormatted;
+
+    @Transient
+    private String totalTaxFormatted;
+
+    @Transient
+    private String totalDiscountFormatted;
+
+    @Transient
+    private String loyaltyPointsAppliedFormatted;
+
+    @Transient
+    private String totalAmountFormatted;
+
+    @Transient
+    private String totalAmountRefundedFormatted;
+
+    @Transient
+    private String voucherAppliedFormatted;
 
     public String getInvoiceNo() {
         return invoiceNo;
@@ -212,6 +248,14 @@ public class SalesInvoice extends AuditableEntity {
         this.totalDiscount = totalDiscount;
     }
 
+    public Double getLoyaltyPointsApplied() {
+        return loyaltyPointsApplied;
+    }
+
+    public void setLoyaltyPointsApplied(Double loyaltyPointsApplied) {
+        this.loyaltyPointsApplied = loyaltyPointsApplied;
+    }
+
     public Double getTotalAmount() {
         return totalAmount;
     }
@@ -221,12 +265,12 @@ public class SalesInvoice extends AuditableEntity {
     }
 
     @Nullable
-    public String getCouponApplied() {
-        return couponApplied;
+    public SalesInvoiceVoucher getVoucherApplied() {
+        return voucherApplied;
     }
 
-    public void setCouponApplied(@Nullable String couponApplied) {
-        this.couponApplied = couponApplied;
+    public void setVoucherApplied(@Nullable SalesInvoiceVoucher voucherApplied) {
+        this.voucherApplied = voucherApplied;
     }
 
     @Nullable
@@ -302,5 +346,41 @@ public class SalesInvoice extends AuditableEntity {
 
     public void setExchangeInvoice(boolean exchangeInvoice) {
         isExchangeInvoice = exchangeInvoice;
+    }
+
+    public String getOrderSubTotalFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(orderSubTotal));
+    }
+
+    public String getTotalShippingFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalShipping));
+    }
+
+    public String getTotalTaxFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalTax));
+    }
+
+    public String getTotalDiscountFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalDiscount));
+    }
+
+    public String getLoyaltyPointsAppliedFormatted() {
+        return CommonUtils.round(loyaltyPointsApplied, false);
+    }
+
+    public String getTotalAmountFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalAmount));
+    }
+
+    public String getTotalAmountRefundedFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(EComAppUtils.calculateSalesInvoiceTotalRefundAmount(this)));
+    }
+
+    public double getTotalAmountRefunded() {
+        return EComAppUtils.calculateSalesInvoiceTotalRefundAmount(this);
+    }
+
+    public String getVoucherAppliedFormatted() {
+        return Objects.nonNull(voucherApplied) ? voucherApplied.getVoucherCode() : "-";
     }
 }

@@ -4,13 +4,14 @@ import './landing/main-menu';
 import './landing/main-footer';
 import {Layout} from 'Frontend/view';
 import "./landing/components/chat-component";
+import {appStore} from "Frontend/stores/app-store";
 
 @customElement('main-layout')
 export class MainLayout extends Layout {
     render() {
         return html`
             <main-menu></main-menu>
-            <div id="main-layout-main-page">
+            <div id="${appStore.isHomePage ? "main-layout-main-page" : "main-layout-main-page-plus-mt"}">
                 <slot></slot>
             </div>
             <main-footer></main-footer>

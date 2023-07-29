@@ -196,9 +196,9 @@ export class InvoicesView extends View {
         </div>`;
 
     private dateRenderer: GridColumnBodyLitRenderer<SalesInvoiceMinimalData> = (salesInvoice) => {
-        let difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(salesInvoice.creationDate!));
+        let difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(salesInvoice.creationDate!)!);
         if (difference < 1) {
-            let differenceInMinis = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(salesInvoice.creationDate!));
+            let differenceInMinis = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(salesInvoice.creationDate!)!);
             if (differenceInMinis < 0) {
                 return html`<span>Few Seconds ago</span>`;
             } else {

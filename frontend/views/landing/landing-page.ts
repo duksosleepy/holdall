@@ -13,10 +13,13 @@ import {AnimationBase} from 'Frontend/view';
 import {html, render} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
+import './components/landing-featured-categories-component';
 import './components/promotions-items-list-slider';
 import './components/blog-items-list-slider';
 import './components/brand-logo-slider';
+import './components/testimonials-slider';
 import '../products/components/product-homepage-sliders-tabs';
+import '../products/components/landing-slider-new-arrival';
 import Swiper, {Autoplay, Navigation, Pagination} from 'swiper';
 import 'swiper/css';
 import 'swiper/css/navigation';
@@ -69,50 +72,12 @@ export class LandingPage extends AnimationBase {
                                     />`
                             : html``}
                 </div>
-                <section class="flex p-l border-t border-b border-contrast-30">
-                    <div class="container flex flex-1 ">
-                        <div class="flex flex-1 gap-m justify-between flex-col-xs py-s-xs hidden-s">
-                            <div class="flex gap-m items-center justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                     width="32" height="32" fill="#00000040">
-                                    <path fill="none" d="M0 0H24V24H0z"></path>
-                                    <path d="M12 13c1.657 0 3 1.343 3 3 0 .85-.353 1.616-.92 2.162L12.17 20H15v2H9v-1.724l3.693-3.555c.19-.183.307-.438.307-.721 0-.552-.448-1-1-1s-1 .448-1 1H9c0-1.657 1.343-3 3-3zm6 0v4h2v-4h2v9h-2v-3h-4v-6h2zM4 12c0 2.527 1.171 4.78 3 6.246v2.416C4.011 18.933 2 15.702 2 12h2zm8-10c5.185 0 9.449 3.947 9.95 9h-2.012C19.446 7.054 16.08 4 12 4 9.25 4 6.824 5.387 5.385 7.5H8v2H2v-6h2V6c1.824-2.43 4.729-4 8-4z"></path>
-                                </svg>
-                                <span class="text-body text-m font-semibold mt-xs"> 24/7 customer support </span>
-                            </div>
-                            <div class="flex gap-m items-center justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36"
-                                     fill="#00000040">
-                                    <path fill="none" d="M0 0h24v24H0z"></path>
-                                    <path d="M8.965 18a3.5 3.5 0 0 1-6.93 0H1V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2h3l3 4.056V18h-2.035a3.5 3.5 0 0 1-6.93 0h-5.07zM15 7H3v8.05a3.5 3.5 0 0 1 5.663.95h5.674c.168-.353.393-.674.663-.95V7zm2 6h4v-.285L18.992 10H17v3zm.5 6a1.5 1.5 0 1 0 0-3.001 1.5 1.5 0 0 0 0 3.001zM7 17.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0z"></path>
-                                </svg>
-
-                                <span class="text-body text-m font-semibold mt-xs"> Free shipping </span>
-                            </div>
-                            <div class="flex gap-m items-center justify-center">
-                                <svg viewBox="0 0 24 24" width="32" height="32"
-                                     fill="#00000040">
-                                    <path fill="none" d="M0 0h24v24H0z"></path>
-                                    <path d="M5.828 7l2.536 2.536L6.95 10.95 2 6l4.95-4.95 1.414 1.414L5.828 5H13a8 8 0 1 1 0 16H4v-2h9a6 6 0 1 0 0-12H5.828z"></path>
-                                </svg>
-
-                                <span class="text-body text-m font-semibold mt-xs"> Free returns up to 30 days </span>
-                            </div>
-                            <div class="flex gap-m items-center justify-end justify-center-xs">
-                                <svg viewBox="0 0 24 24" width="36" height="36"
-                                     fill="#00000040">
-                                    <path fill="none" d="M0 0h24v24H0z"></path>
-                                    <path d="M11 2l7.298 2.28a1 1 0 0 1 .702.955V7h2a1 1 0 0 1 1 1v2H9V8a1 1 0 0 1 1-1h7V5.97l-6-1.876L5 5.97v7.404a4 4 0 0 0 1.558 3.169l.189.136L11 19.58 14.782 17H10a1 1 0 0 1-1-1v-4h13v4a1 1 0 0 1-1 1l-3.22.001c-.387.51-.857.96-1.4 1.33L11 22l-5.38-3.668A6 6 0 0 1 3 13.374V5.235a1 1 0 0 1 .702-.954L11 2z"></path>
-                                </svg>
-
-                                <span class="text-body text-m font-semibold mt-xs"> Secure & worry-free shopping </span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
             </section>
 
             <section class="pt-l pb-l pr-s">
+                <landing-featured-categories-component></landing-featured-categories-component>
+            </section>
+            <section class="flex flex-col p-xxxl bg-grey">
                 <promotions-item-list-slider></promotions-item-list-slider>
             </section>
             <section>
@@ -123,17 +88,32 @@ export class LandingPage extends AnimationBase {
                     </div>
                 </div>
             </section>
-
-            <section class="border-t border-contrast-30 flex flex-col gap-m mt-l mb-xl">
-                <h2 class="uppercase my-l mx-s text-center text-l">Latest Posts</h2>
-                <blog-item-list-slider>
-                </blog-item-list-slider>
+            <section>
+                ${warehouseStore.warehouseId && warehouseStore.warehouseId > 0 ? html`
+                    <landing-slider-new-arrival></landing-slider-new-arrival>` : html``}
             </section>
 
-            <section class="border-t border-contrast-30 flex flex-col mt-l">
-                <h2 class="uppercase mt-l mb-0 mx-s text-center text-l">Brands</h2>
+            <section class="flex flex-col p-xxxl bg-grey">
                 <brand-logo-slider>
                 </brand-logo-slider>
+            </section>
+
+            <section class="flex gap-l p-xxxl bg-grey">
+                <div class="flex flex-col gap-m">
+                    <h1 class="mb-0">About us</h1>
+                    <span>Accompanying famous brands to have the <br/>best products</span>
+                    <div>
+                        <vaadin-button theme="primary" @click="${() => Router.go("/about-us/")}">About us</vaadin-button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center flex-1">
+                    <img src="/images/landing-bg-about.png" alt="About Us" width="100%">
+            </section>
+
+            <section id="testimonial-bg" class="p-xxxl">
+                <div class="flex flex-col gap-m">
+                    <testimonials-slider></testimonials-slider>
+                </div>
             </section>
 
             <vaadin-dialog

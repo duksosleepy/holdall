@@ -11,6 +11,7 @@ import dev.hilla.Nonnull;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.springframework.lang.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.SortedSet;
@@ -44,6 +45,36 @@ public class ProductCategoryEndpoint extends AbstractEntityFilterableCrudEndpoin
 
         return featuredCat;
     }
+
+    @NonNull
+    public List<@Nonnull ProductCategory> getForMenCategories() {
+        return this.repo.findAllByForMenEquals(true);
+    }
+
+    @NonNull
+    public List<@Nonnull ProductCategory> getForWomenCategories() {
+        return this.repo.findAllByForWomenEquals(true);
+    }
+
+    @NonNull
+    public List<@Nonnull ProductCategory> getForShopFilters() {
+        return this.repo.findAllByShowInFilters(true);
+    }
+
+    @NonNull
+    public List<@Nonnull ProductCategory> getTopSixFeaturedCategories() {
+        List<ProductCategory> result = new ArrayList<>();
+        List<ProductCategory> featuredCat = this.repo.findAllByFeaturedEquals(true);
+        featuredCat.forEach(cat -> {
+            if (result.size() > 5) {
+                return;
+            }
+            result.add(cat);
+        });
+
+        return result;
+    }
+
 
     @NonNull
     public List<@Nonnull ProductCategory> getInMenuCategories() {

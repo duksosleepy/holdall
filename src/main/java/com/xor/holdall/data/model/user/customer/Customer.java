@@ -5,11 +5,13 @@ import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.validation.GWNoDuplication;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.springboot.rest.JsonDataView;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.user.customer.business.Business;
+import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Sort.Direction;
 
@@ -90,6 +92,14 @@ public class Customer extends AuditableEntity {
     @Transient
     @JsonProperty("fullName")
     private String fullName;
+
+    @Transient
+    @JsonProperty("loyaltyPoints")
+    private double loyaltyPoints;
+
+    @Transient
+    @JsonProperty("loyaltyPointsRounded")
+    private String loyaltyPointsRounded;
 
     @Nonnull
     public String getNameTitle() {
@@ -212,5 +222,21 @@ public class Customer extends AuditableEntity {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+
+    public double getLoyaltyPoints() {
+        return EComAppUtils.getLoyaltyPointsForCustomer(this);
+    }
+
+    public void setLoyaltyPoints(double loyaltyPoints) {
+        this.loyaltyPoints = loyaltyPoints;
+    }
+
+    public String getLoyaltyPointsRounded() {
+        return EComAppUtils.getRoundedLoyaltyPointsForCustomer(this);
+    }
+
+    public void setLoyaltyPointsRounded(String loyaltyPointsRounded) {
+        this.loyaltyPointsRounded = loyaltyPointsRounded;
     }
 }

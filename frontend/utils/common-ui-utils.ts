@@ -371,14 +371,7 @@ export class CommonUIUtils {
             (address.customerName && address.customerName?.length > 0 ? (address.customerName + ' - ') : '') +
             (address.addressPhoneNo && address.addressPhoneNo.length > 0 ? address.addressPhoneNo : '') +
             ', ' +
-            address.addressLine1;
-        if (address.addressLine2 && address.addressLine2.length > 0) {
-            result += ', ' + address.addressLine2;
-        }
-
-        if (address.landmark && address.landmark.length > 0) {
-            result += ', ' + address.landmark;
-        }
+            address.street;
 
         result +=
             ', ' +
@@ -386,13 +379,11 @@ export class CommonUIUtils {
             ' ' +
             address.ward.wardCode +
             ', ' +
-            address.ward.level?.level +
+            address.ward.district?.name +
             ', ' +
-            address.ward.level?.district?.name +
+            address.ward.district?.province?.name +
             ', ' +
-            address.ward.level?.district?.province?.name +
-            ', ' +
-            CommonUIUtils.upperCaseUnderscoreToHumanFriendly(address.ward.level?.district?.province?.country!);
+            CommonUIUtils.upperCaseUnderscoreToHumanFriendly(address.ward.district?.province?.country!);
 
         return result;
     }
@@ -400,17 +391,12 @@ export class CommonUIUtils {
     public static parsePostalAddressInStringHTML(address: PostalAddress): HTMLTemplateResult {
         return html`
             <div class="flex flex-col">
-                <span><strong>${address.customerName}</strong></span>
+                <span class="text-l"><strong>${address.customerName}</strong></span>
                 <span>${address.addressPhoneNo && address.addressPhoneNo.length > 0 ? address.addressPhoneNo : ''}</span>
-                <span>${address.addressLine1}</span>${address.addressLine2 && address.addressLine2.length > 0
-                    ? html`<span>${address.addressLine2}</span>`
-                    : html``}
-                ${address.landmark && address.landmark.length > 0 ? html`
-                    <span>${address.landmark}</span>` : html``}<span
-            >${address.ward.wardName + '-' + address.ward.wardCode + ', '}</span
-            >
-                <span>${address.ward.level?.level + ', ' + address.ward.level?.district?.name + ', ' + address.ward.level?.district?.province?.name}</span>
-                <span>${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(address.ward.level?.district?.province?.country!)}</span>
+                <span>${address.street}</span>
+                ${address.ward.wardName + '-' + address.ward.wardCode + ', '}</span>
+                <span>${address.ward.district?.name + ', ' + address.ward.district?.province?.name}</span>
+                <span>${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(address.ward.district?.province?.country!)}</span>
             </div>`;
     }
 
@@ -653,6 +639,40 @@ export class CommonUIUtils {
             }
 
             existingHead.appendChild(newTag);
+        }
+    }
+
+    public static getTodayInStr() {
+        return this.getDateInStr(new Date());
+    }
+
+    public static getYesterdayInStr() {
+        const today = new Date();
+        const yesterday = new Date(today.setDate(today.getDate() - 1));
+        return this.getDateInStr(yesterday);
+    }
+
+    public static getDateInStr(date: Date) {
+        const year = date.getFullYear();
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const day = date.getDate().toString().padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
+    public static formatNumberToK(number: number): string {
+        const numberString = number.toString();
+
+        if (number >= 1000) {
+            const firstDigit = numberString.charAt(0);
+            const remainingDigits = numberString.slice(1);
+            if (/^0*$/.test(remainingDigits)) {
+                return firstDigit + 'k';
+            } else {
+                return firstDigit + '.' + remainingDigits.charAt(0) + 'k';
+            }
+        } else {
+            return numberString;
         }
     }
 }

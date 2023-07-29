@@ -17,9 +17,10 @@ import java.util.List;
 @Repository
 public interface SalesOrderRepository extends GWPagingSortingAndSearchRepo<SalesOrder, Long> {
 
+    SalesOrder findByOrderNo(String orderNo);
     /* New Methods */
-    @Query("select count(salesOrder.id) from SalesOrder salesOrder where salesOrder.orderStatus in (?1) and salesOrder.orderDate between ?2 and ?3 and salesOrder.warehouse in (?4)")
-    public int getTotalOrdersForDate(List<SalesOrderStatus> orderStatus, LocalDate startDate, LocalDate endDate, List<Warehouse> warehouses);
+    @Query("select count(salesOrder) from SalesOrder salesOrder where salesOrder.orderStatus in (?1) and salesOrder.orderDate between ?2 and ?3 and salesOrder.warehouse in (?4)")
+    public int countOrdersByStatusWarehouseAndDateBetween(List<SalesOrderStatus> orderStatus, LocalDate startDate, LocalDate endDate, List<Warehouse> warehouses);
 
     /* End New Methods */
 
@@ -132,9 +133,5 @@ public interface SalesOrderRepository extends GWPagingSortingAndSearchRepo<Sales
     @Query("select sum(so.orderSubTotal - so.totalDiscount - ((select sum(totalRefundAmount) from SalesOrderRefund sorf where sorf.forOrder.id = so.id) + (select sum(totalReturnAmount) from SalesReturn sor where sor.forOrder.id = so.id))) from SalesOrder so where so.billingAddress.ward in (?1) and so.orderDate between ?2 and ?3 and so.orderStatus in (?4) and so.warehouse in (?5) order by so.creationDate DESC")
     public Double getTotalSubTotalByState(List<PostalWard> wards, LocalDate startDate, LocalDate endDate,
                                           List<SalesOrderStatus> status, List<Warehouse> warehouses);
-
-    @Query(value = "select so.customer as customer, sum(so.totalAmount - ((select sum(totalRefundAmount) from SalesOrderRefund sorf where sorf.forOrder.id = so.id) + (select sum(totalReturnAmount) from SalesReturn sor where sor.forOrder.id = so.id))) as total from SalesOrder so where so.orderDate between ?1 and ?2 and so.orderStatus in (?3) and so.warehouse in (?4) group by so.customer order by sum(so.totalAmount) desc")
-    public List<TopCustomerDataProjection> getTopCustomerIdsByDate(LocalDate startDate, LocalDate endDate,
-                                                                   List<SalesOrderStatus> status, List<Warehouse> warehouses, Pageable pageable);
 
 }

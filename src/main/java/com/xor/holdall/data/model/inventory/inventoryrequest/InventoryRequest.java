@@ -5,7 +5,7 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
-import com.xor.holdall.data.model.inventory.InventoryTypeAccessValueResolver;
+import com.xor.holdall.accessvalueresolvers.FromToWarehouseTypeAccessValueResolver;
 import com.xor.holdall.data.model.inventory.inventoryrequestshipment.InventoryRequestShipment;
 import com.xor.holdall.data.model.user.warehouse.WarehouseUser;
 import com.xor.holdall.data.model.warehouse.Warehouse;
@@ -24,7 +24,7 @@ import java.util.Set;
         "toWarehouse.code"}, defaultSortProperties = {
         "creationDate"}, defaultSortDirection = Sort.Direction.DESC,
         accessValidationProperty = {"fromWarehouse", "toWarehouse"},
-        accessorValueResolver = InventoryTypeAccessValueResolver.class)
+        accessorValueResolver = FromToWarehouseTypeAccessValueResolver.class)
 public class InventoryRequest extends AuditableEntity {
     @NotEmpty(message = "Please add request items")
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)

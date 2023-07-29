@@ -49,23 +49,19 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
         phoneNumber.setAllowedCharPattern("[0-9()+-]");
         phoneNumber.setPlaceholder("Enter Contact No");
 
-        TextField addressLine1 = new TextField("Address Line 1");
-        TextField addressLine2 = new TextField("Address Line 2");
-        TextField landMark = new TextField("City");
+        TextField addressLine1 = new TextField("Street");
 
         ComboBox<PostalWard> ward = new ComboBox<>("Select Ward");
         ward.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(wardRepository));
 
-        FormLayout form = new FormLayout(warehouseName, warehouseCode, phoneNumber, addressLine1, addressLine2, landMark, ward);
+        FormLayout form = new FormLayout(warehouseName, warehouseCode, phoneNumber, addressLine1, ward);
         BeanValidationBinder<Warehouse> binder = new BeanValidationBinder<>(Warehouse.class);
 
         binder.bind(warehouseName, "name");
         binder.bind(warehouseCode, "code");
         binder.bind(phoneNumber, "address.addressPhoneNo");
-        binder.bind(addressLine1, "address.addressLine1");
-        binder.bind(addressLine2, "address.addressLine2");
-        binder.bind(landMark, "address.landmark");
         binder.bind(ward, "address.ward");
+        binder.bind(addressLine1, "address.street");
 
         form.getElement().getStyle().set("padding", "20px");
 

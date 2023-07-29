@@ -264,9 +264,9 @@ export class ProductReviewsView extends View {
 
     private dateRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<ProductReview>) => {
         const review = model.item;
-        var difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(review.creationDate!));
+        var difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(review.creationDate!)!);
         if (difference < 1) {
-            var differenceInMins = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(review.creationDate!));
+            var differenceInMins = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(review.creationDate!)!);
             if (differenceInMins < 0) {
                 render(html`<span>Few Seconds ago</span>`, root);
             } else {

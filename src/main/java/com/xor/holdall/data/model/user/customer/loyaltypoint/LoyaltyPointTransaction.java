@@ -26,6 +26,10 @@ public class LoyaltyPointTransaction extends AbstractEntity {
     private LoyaltyPointTransactionType transactionType;
 
     @NotNull
+    @Enumerated(EnumType.STRING)
+    private LoyaltyPointReferenceType referenceType;
+
+    @NotNull
     private long referenceId;
 
     @Nullable
@@ -49,6 +53,14 @@ public class LoyaltyPointTransaction extends AbstractEntity {
 
     public void setTransactionType(LoyaltyPointTransactionType transactionType) {
         this.transactionType = transactionType;
+    }
+
+    public LoyaltyPointReferenceType getReferenceType() {
+        return referenceType;
+    }
+
+    public void setReferenceType(LoyaltyPointReferenceType referenceType) {
+        this.referenceType = referenceType;
     }
 
     public long getReferenceId() {

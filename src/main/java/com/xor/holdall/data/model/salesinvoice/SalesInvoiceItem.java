@@ -40,7 +40,9 @@ public class SalesInvoiceItem extends AbstractEntity {
 
     private Double tax;
 
-    private Double discount;
+    private double discount = 0;
+
+    private double loyaltyPointsDiscount = 0;
 
     private String couponCodeApplied;
 
@@ -101,12 +103,20 @@ public class SalesInvoiceItem extends AbstractEntity {
         this.tax = tax;
     }
 
-    public Double getDiscount() {
+    public double getDiscount() {
         return discount;
     }
 
-    public void setDiscount(Double discount) {
+    public void setDiscount(double discount) {
         this.discount = discount;
+    }
+
+    public double getLoyaltyPointsDiscount() {
+        return loyaltyPointsDiscount;
+    }
+
+    public void setLoyaltyPointsDiscount(double pointsDiscount) {
+        this.loyaltyPointsDiscount = pointsDiscount;
     }
 
     public String getCouponCodeApplied() {

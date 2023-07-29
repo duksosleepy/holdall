@@ -1,15 +1,19 @@
 import {html, LitElement} from 'lit';
-import {customElement, state} from 'lit/decorators.js';
+import {customElement, query, state} from 'lit/decorators.js';
 import {login} from './auth';
 import {AfterEnterObserver, Router, RouterLocation} from '@vaadin/router';
 import {LoginResult} from '@hilla/frontend';
 import '@vaadin/login';
 import {appStore} from 'Frontend/stores/app-store';
+import {LoginOverlay} from "@vaadin/login";
 
 @customElement('login-view')
 export class LoginView extends LitElement implements AfterEnterObserver {
     @state()
     private error = false;
+
+    @query('vaadin-login-overlay')
+    private loginOverlay!: LoginOverlay;
 
     // the url to redirect to after a successful login
     private returnUrl = '/secured/dashboard';
@@ -24,6 +28,7 @@ export class LoginView extends LitElement implements AfterEnterObserver {
                     description="Enter your details to login"
                     .error="${this.error}"
                     @login="${this.login}"
+                    no-forgot-password
             >
             </vaadin-login-overlay>
         `;
@@ -34,12 +39,18 @@ export class LoginView extends LitElement implements AfterEnterObserver {
         // use the login helper method from auth.ts, which in turn uses
         // Vaadin provided login helper method to obtain the LoginResult
         const result = await login(event.detail.username, event.detail.password);
-        this.error = result.error;
-
         if (!result.error) {
             this.onSuccess(result);
+        } else if (this.loginOverlay) {
+            this.loginOverlay.i18n = {
+                ...this.loginOverlay.i18n,
+                errorMessage: {
+                    title: result.errorTitle!,
+                    message: result.errorMessage!
+                }
+            };
         }
-
+        this.error = result.error;
         return result;
     }
 

@@ -49,11 +49,12 @@ export class LoginRegisterComponent extends View {
                     `
                     : ''}
             <div></div>
-            <div class="overlay" style="height: 100vh;">
-                <div class="flex shadow-l rounded-l login-box">
+            <div class="overlay flex justify-start items-start flex-1 m-xl shadow-s rounded-l p-xxxl">
+                <div class="flex shadow-l rounded-l login-box m-xl">
                     <div class="flex flex-col w-full">
-                        <div class="header p-xl border-b border-contrast-20 text-center">
-                            <img src="/images/app_small_logo.png" alt=""/>
+                        <div class="header p-xl border-b border-contrast-20 text-center flex flex-col gap-l justify-center items-center">
+                            <img src="/icons/logo-horizontal.png" alt=""/>
+                            <span>Catching Your Journey</span>
                         </div>
                         <div class="login-form flex flex-col bg-base p-l">
                             <div class="bg-error-10 rounded-m ${this.error ? '' : 'hidden'}">
@@ -65,7 +66,7 @@ export class LoginRegisterComponent extends View {
                             <input id="csrf" type="hidden"/>
                             <vaadin-text-field
                                     name="username"
-                                    label="Email ID"
+                                    placeholder="Email Address"
                                     id="email"
                                     @value-changed=${(evt: CustomEvent) => {
                                         this.email = evt.detail.value;
@@ -83,7 +84,7 @@ export class LoginRegisterComponent extends View {
                             </vaadin-text-field>
                             <vaadin-password-field
                                     name="password"
-                                    label="Password"
+                                    placeholder="Password"
                                     id="password"
                                     @value-changed=${(evt: CustomEvent) => {
                                         this.password = evt.detail.value;
@@ -109,18 +110,11 @@ export class LoginRegisterComponent extends View {
                             </vaadin-button
                             >
                         </div>
-                        <div class="text-center">
-                            <a href="/password-recovery-request"> Forgot Password </a>
-                        </div>
                         <hr class="m-m"/>
-
-                        <div class="p-l pt-0">
-                            <div class="flex flex-row gap-l justify-center align-center">
-                                <vaadin-button theme="large"
-                                               @click=${() => (window.location.href = '/account-registration')}
-                                >Create New Account
-                                </vaadin-button
-                                >
+                        <div class="p-l">
+                            <div class="flex gap-l justify-center align-center">
+                                <a class="text-secondary" href="/password-recovery-request"> Forgot Password </a>
+                                <a class="text-secondary" href="/account-registration"> Create New Account </a>
                             </div>
                         </div>
                     </div>
@@ -189,7 +183,8 @@ export class LoginRegisterComponent extends View {
 
     async connectedCallback() {
         super.connectedCallback();
-        var siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
+        this.classList.add("flex", "w-full", "h-full", "items-center", "justify-center");
+        let siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
         this.recaptcha = await load(siteKey);
     }
 

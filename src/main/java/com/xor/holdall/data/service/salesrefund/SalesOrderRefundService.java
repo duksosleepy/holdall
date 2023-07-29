@@ -4,6 +4,7 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.config.async.ASyncUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.salesrefund.SalesOrderRefund;
@@ -77,6 +78,7 @@ public class SalesOrderRefundService extends AbstractEntityFilterableCrudService
                 transaction.setTransactionType(transactionType);
                 transaction.setReferenceId(salesOrderRefund.getId());
                 transaction.setCreationDate(LocalDateTime.now());
+                transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
 
                 transactionRepository.save(transaction);
             });

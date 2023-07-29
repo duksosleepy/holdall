@@ -14,19 +14,27 @@ export class FAQs extends AnimationBase {
 
   render() {
     return html`
-      <bread-crumb-component .crumbText="${'FAQs'}"></bread-crumb-component>
-      ${this.faqs && this.faqs.length > 0
-        ? html`<div class="container">
-            <div class="flex flex-col pt-xl pb-xl">
-              ${this.faqs.map(
-                (faq) => html`<vaadin-details>
-                  <div slot="summary"><h4>${faq.question}</h4></div>
-                  <div class="pt-m pb-m">${unsafeHTML(faq.answer)}</div>
-                </vaadin-details>`
-              )}
+        <div class="px-xl" id="featured-categories-container-other">
+            <img class="object-fit-cover w-full rounded-l max-h-35vh" src="/images/page-headers/faq-header.jpg"
+                 alt="FAQ's">
+
+            <div class="p-xl flex justify-center items-center">
+
+                ${this.faqs && this.faqs.length > 0
+                        ? html`
+                            <div class="flex flex-col py-xl w-700">
+                                <h1 class="text-xxxl">FAQ?</h1>
+                                ${this.faqs.map(
+                                        (faq) => html`
+                                            <vaadin-details theme="reverse custom-faq" class="border-b border-contrast-30">
+                                                <div slot="summary"><span class="text-body text-xl">${faq.question}</span></div>
+                                                <div class="pt-m pb-m text-l">${unsafeHTML(faq.answer)}</div>
+                                            </vaadin-details>`
+                                )}
+                            </div>`
+                        : html``}
             </div>
-          </div>`
-        : html``}`;
+        </div>`;
   }
 
   async connectedCallback() {

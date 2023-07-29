@@ -10,4 +10,6 @@ public interface PromotionalCouponRepository extends GWPagingSortingAndSearchRep
     public List<PromotionalCoupon> findAllByProducts_idAndApprovalStatusIn(long productId, List<ApprovalStatus> approvalStatuses);
 
     public PromotionalCoupon findByCouponCodeIgnoreCaseAndApprovalStatusIn(String couponCode, List<ApprovalStatus> approvalStatuses);
+
+    List<PromotionalCoupon> findAllByIdNotInOrderByCreationDateDesc(List<Long> ids);
 }

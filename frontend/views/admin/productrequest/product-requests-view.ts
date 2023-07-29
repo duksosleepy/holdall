@@ -139,9 +139,9 @@ export class ProductRequestView extends View {
 
   private dateRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<ProductRequest>) => {
     const request = model.item;
-    var difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(request.creationDate!));
+    var difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(request.creationDate!)!);
     if (difference < 1) {
-      var differenceInMins = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(request.creationDate!));
+      var differenceInMins = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(request.creationDate!)!);
       if (differenceInMins < 0) {
         render(html`<span>Few Seconds ago</span>`, root);
       } else {

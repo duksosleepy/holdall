@@ -1,6 +1,7 @@
 @media (min-width: 851px) and (max-width: 1024px) {
   main-layout {
     --lumo-font-size-m: 0.9rem;
+    --lumo-font-size: 0.9rem;
   }
 
   h3 {
@@ -12,7 +13,7 @@
   }
 
   #main-layout-main-page {
-    margin-top: 169px;
+    margin-top: -47px;
   }
 
   main-menu {
@@ -74,10 +75,6 @@
   main-menu {
     .container {
       padding: 0;
-    }
-
-    .logo-container {
-      padding: 1rem;
     }
   }
 
@@ -172,6 +169,10 @@
 }
 
 @media (max-width: 500px) {
+  .hamburger-container {
+    display: block;
+  }
+
   .w-xs-70 {
     width: 70%;
   }
@@ -190,7 +191,7 @@
   }
 
   #main-layout-main-page {
-    margin-top: 152px;
+    margin-top: -47px;
   }
 
   main-menu {
@@ -208,14 +209,6 @@
 
     .container {
       padding: 0;
-    }
-
-    .logo-container {
-      padding: 0 1rem;
-
-      #logo {
-        margin-top: 1rem;
-      }
     }
 
     .cart-container ul li .sub-menu {

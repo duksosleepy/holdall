@@ -8,10 +8,8 @@ import com.xor.holdall.ui.views.customer.CustomerView;
 import com.xor.holdall.ui.views.homepage.*;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestShipmentView;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestView;
-import com.xor.holdall.ui.views.invoice.DeliverySalesInvoiceEditor;
-import com.xor.holdall.ui.views.invoice.ExchangeInvoiceEditor;
-import com.xor.holdall.ui.views.invoice.InvoicesView;
-import com.xor.holdall.ui.views.invoice.SalesInvoiceRefundView;
+import com.xor.holdall.ui.views.inventoryrequest.damagedtransferrequest.DamagedRequestsView;
+import com.xor.holdall.ui.views.invoice.*;
 import com.xor.holdall.ui.views.orders.ExchangeApprovalView;
 import com.xor.holdall.ui.views.orders.NewSalesOrderView;
 import com.xor.holdall.ui.views.orders.SalesOrdersView;
@@ -28,6 +26,7 @@ import com.xor.holdall.ui.views.salesrefund.SalesRefundReasonCrud;
 import com.xor.holdall.ui.views.salesreturn.SalesReturnReasonCrud;
 import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.settings.PaymentMethodCrudView;
+import com.xor.holdall.ui.views.testimonial.ClientTestimonialCrud;
 import com.xor.holdall.ui.views.user.AppUserManagementView;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
 import com.xor.holdall.ui.views.warehouse.WarehouseUserManagementView;
@@ -46,6 +45,7 @@ public enum AppNavigationSubMenus {
     HOME_PAGE_POPUP(HomepagePopupCrud.class, "Popup"),
     HOME_PAGE_PRODUCTS_SLIDER(HomepageProductsSliderCrud.class, "Products Slider"),
     FAQ(QuestionCrud.class, "FAQ's"),
+    CLIENT_TESTIMONIALS(ClientTestimonialCrud.class, "Testimonials"),
     NEWSLETTER_SUBSCRIBERS(NewsletterSubscriberCrud.class, "Newsletter Subscribers"),
     BLOG_MANAGEMENT(BlogDataCrud.class, "Blogs"),
     CHECKOUT_CONDITIONS(CheckoutPageConditionsCrud.class, "Checkout Conditions"),
@@ -58,6 +58,7 @@ public enum AppNavigationSubMenus {
     INVENTORY_REQUEST(InventoryRequestView.class, "Requests"),
     INVENTORY_REQUEST_SHIPMENT(InventoryRequestShipmentView.class, "Shipments"),
     VENDOR_MASTERS(VendorCrud.class, "Vendors"),
+    DAMAGED_TRANSFER_REQUEST(DamagedRequestsView.class, "Transfer Damaged"),
     WAREHOUSE_MASTERS(WarehouseCrud.class, "Stores"),
     WAREHOUSE_USERS(WarehouseUserManagementView.class, "Store Users"),
     PRODUCT_CATEGORY_MASTERS(ProductCategoryCrud.class, "Categories"),
@@ -72,9 +73,15 @@ public enum AppNavigationSubMenus {
     DELIVERY_SALES_INVOICE(DeliverySalesInvoiceEditor.class, "New Invoice"),
     REFUND_INVOICE(SalesInvoiceRefundView.class, "Refund"),
     EXCHANGE_INVOICE(ExchangeInvoiceEditor.class, "Exchange"),
+    INVOICE_VOUCHERS(SalesInvoiceVoucherCrud.class, "Vouchers"),
     SALES_REPORT(WarehouseTransactionsReport.class, "Transactions"),
     ORDERS_REPORT(OrdersReportView.class, "Order Report"),
+    INVOICE_REPORT(InvoiceReportView.class, "Invoice Report"),
     CUSTOMER_REPORT(CustomerReport.class, "Customer Report"),
+    VENDOR_REPORT(VendorReport.class, "Vendor Report"),
+    INWARD_REPORT(InventoryInwardReportView.class, "Inward Report"),
+    DAMAGED_STOCK_REPORT(DamagedStockTransactionsReportView.class, "Damaged Stock Report"),
+    MISSING_STOCK_REPORT(MissingStockTransactionsReportView.class, "Missing Stock Report"),
     CURRENT_STOCK_REPORT(CurrentStockReportView.class, "Current Stock Report"),
     STOCK_REPORT(StockReportView.class, "Stock Report");
 

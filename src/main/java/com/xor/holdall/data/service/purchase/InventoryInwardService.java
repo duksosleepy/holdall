@@ -7,9 +7,14 @@ import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudSe
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.purchase.InventoryInward;
+import com.xor.holdall.data.model.purchase.InventoryInwardItem;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
+import com.xor.holdall.data.model.salesinvoice.SalesInvoiceItem;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
+import com.xor.holdall.data.repository.product.ProductRepository;
 import com.xor.holdall.data.repository.purchase.InventoryInwardRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
+import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -30,11 +35,15 @@ public class InventoryInwardService extends AbstractEntityFilterableCrudService<
 
     private final WarehouseRepository warehouseRepository;
 
-    protected InventoryInwardService(InventoryInwardRepository repo, InventoryTransactionRepository transactionRepository, WarehouseRepository warehouseRepository) {
+    private final ProductRepository productRepository;
+
+    protected InventoryInwardService(InventoryInwardRepository repo, InventoryTransactionRepository transactionRepository,
+                                     WarehouseRepository warehouseRepository, ProductRepository productRepository) {
         super(repo);
         this._repo = repo;
         this.transactionRepository = transactionRepository;
         this.warehouseRepository = warehouseRepository;
+        this.productRepository = productRepository;
         addBeforeSaveNewCallback(this::beforeSaveNew);
         addAfterSaveNewCallback(this::afterSaveNew);
     }
@@ -64,6 +73,13 @@ public class InventoryInwardService extends AbstractEntityFilterableCrudService<
                     inward.getWarehouse().getId(), ApprovalStatus.getActiveCompatibleStatus());
             inward.setInwardNo(soPrefix + "-" + (ordersCount + 1));
         }
+
+        double subTotal = calculateSubTotal(inward);
+        double totalTax = calculateTax(inward);
+
+        inward.setSubtotal(subTotal);
+        inward.setTotalTax(totalTax);
+        inward.setTotal(subTotal + totalTax);
     }
 
     private void afterSaveNew(InventoryInward inward) {
@@ -75,9 +91,41 @@ public class InventoryInwardService extends AbstractEntityFilterableCrudService<
             transaction.setReferenceId(item.getId());
             transaction.setWarehouse(inward.getWarehouse());
             transaction.setCreationDate(LocalDateTime.now());
-
             transactionRepository.save(transaction);
+
+            var product = productRepository.findById(item.getProduct().getId()).orElse(null);
+            if (Objects.nonNull(product)) {
+                product.setLastPurchasePrice(item.getPrice());
+                productRepository.save(product);
+            }
         });
+    }
+
+
+    private double calculateSubTotal(InventoryInward inward) {
+        double subTotal = 0d;
+        for (InventoryInwardItem item : inward.getInventoryInwardItems()) {
+            subTotal += this.calculateSubTotal(item);
+        }
+
+        return subTotal;
+    }
+
+    private double calculateSubTotal(InventoryInwardItem inwardItem) {
+        return inwardItem.getPrice() * inwardItem.getQuantity();
+    }
+
+    private double calculateTax(InventoryInward inward) {
+        double totalTax = 0d;
+        for (InventoryInwardItem item : inward.getInventoryInwardItems()) {
+            totalTax += this.calculateTax(item);
+        }
+        return totalTax;
+    }
+
+    private double calculateTax(InventoryInwardItem inwardItem) {
+        return ((inwardItem.getPrice()) * (inwardItem.getTax() / 100))
+                * (inwardItem.getQuantity());
     }
 
 }

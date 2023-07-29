@@ -1,3 +1,16 @@
 :host {
   cursor: pointer;
 }
+
+:host([theme~='homepage-tabs'][selected]) {
+  color: #000;
+}
+
+:host([theme~='homepage-tabs'])::before, :host([theme~='homepage-tabs'])::after {
+  left: 6%;
+  width: 70%;
+}
+
+:host([theme~='homepage-tabs'][selected])::before, :host([theme~='homepage-tabs'][selected])::after {
+  transform: translateX(13%) scale(1);
+}

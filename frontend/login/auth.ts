@@ -1,7 +1,9 @@
-import {login as loginImpl, LoginResult, logout as logoutImpl} from '@hilla/frontend';
+import {LoginResult, logout as logoutImpl} from '@hilla/frontend';
 import AppUser from 'Frontend/generated/com/xor/groundwork/domain/model/user/AppUser';
 import {getCurrentUserInfo} from 'Frontend/generated/UserInfoEndpoint';
 import {appStore} from 'Frontend/stores/app-store';
+import {loginCustom} from "Frontend/login/helpers/authImplCustom";
+import {UserInfoEndpoint} from "Frontend/generated/endpoints";
 
 interface Authentication {
   user: AppUser;
@@ -44,18 +46,22 @@ export function setSessionExpired() {
  * Uses `localStorage` for offline support.
  */
 export async function login(username: string, password: string): Promise<LoginResult> {
-  const result = await loginImpl(username, password);
-
+  const result = await loginCustom(username, password);
   if (!result.error) {
     // Get user info from endpoint
-    const user = await getCurrentUserInfo();
-    authentication = {
-      user,
-      timestamp: new Date().getTime(),
-    };
-
-    localStorage.setItem(AUTHENTICATION_KEY, JSON.stringify(authentication));
-  } else {
+    const user = await UserInfoEndpoint.getCurrentUserInfo();
+    if (user) {
+      authentication = {
+        user,
+        timestamp: new Date().getTime(),
+      };
+      localStorage.setItem(AUTHENTICATION_KEY, JSON.stringify(authentication));
+    } else {
+      let res: LoginResult = {
+        error: true,
+        errorTitle: 'Unknown error occurred, please try again after some time'
+      }
+    }
   }
 
   return result;

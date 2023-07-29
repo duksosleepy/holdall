@@ -96,7 +96,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1439px) {
   .app-bar__container {
     padding: 0 var(--lumo-space-m);
   }
@@ -117,7 +117,7 @@
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1440px) {
   .app-bar__container {
     padding: 0 var(--lumo-space-l);
   }
@@ -340,7 +340,7 @@ vaadin-grid .list-item * {
 }
 
 .navi-drawer {
-  z-index: 300;
+  z-index: 199;
 }
 
 .navi-drawer[open] + * {
@@ -364,8 +364,8 @@ vaadin-grid .list-item * {
 .navi-drawer__content {
   /*   background-color: var(--lumo-base-color); */
   box-shadow: var(--lumo-box-shadow-xs);
-  //background-color: #043168;
-  background-color: #333333;
+  background-color: #043168;
+  //background-color: #333333;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -430,7 +430,7 @@ vaadin-grid .list-item * {
   padding-left: 0;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1439px) {
 
   /* Show scrim when drawer is open */
   .navi-drawer[open] .navi-drawer__scrim {
@@ -461,7 +461,7 @@ vaadin-grid .list-item * {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1440px) {
 
   .navi-drawer[rail]:not([open]):not(:hover) .navi-item__link iron-icon,
   .navi-drawer[rail]:not([open]):not(:hover) .account-switcher__avatar {
@@ -532,7 +532,7 @@ vaadin-grid .list-item * {
   height: 100%;
   overflow: hidden;
   padding: 0 var(--lumo-space-m);
-  color: #cae1fc;
+  color: #fff;
   gap: 1rem;
 }
 
@@ -640,7 +640,7 @@ vaadin-grid .list-item * {
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1439px) {
   .tab-bar {
     padding: 0 var(--lumo-space-m);
   }
@@ -650,7 +650,7 @@ vaadin-grid .list-item * {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1440px) {
   .tab-bar {
     padding: 0 var(--lumo-space-l);
   }

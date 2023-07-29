@@ -22,11 +22,15 @@ export class CustomerCart {
     }
 
     async refreshCart() {
-        let crt = await CustomerCartEndpoint.getCurrentUserCart();
-        if (!crt || !crt.items) {
-            this.setCart([]);
+        if (isLoggedIn()) {
+            let crt = await CustomerCartEndpoint.getCurrentUserCart();
+            if (!crt || !crt.items) {
+                this.setCart([]);
+            } else {
+                this.setCart(crt.items!);
+            }
         } else {
-            this.setCart(crt.items!);
+            this.setCart([]);
         }
     }
 
@@ -238,11 +242,27 @@ export class CustomerCart {
         return cartDiscount;
     }
 
+    calculateLoyaltyDiscount(): number {
+        let loyaltyDiscount = 0;
+        this.userCart.forEach((cartItem) => {
+            let discount = cartItem.loyaltyPointsDiscount ? cartItem.loyaltyPointsDiscount : 0;
+            if (discount > 0) {
+                loyaltyDiscount += discount * cartItem.quantity;
+            }
+        });
+
+        return loyaltyDiscount;
+    }
+
     calculateTotalTax(): number {
         let totalsMap: Map<number, number> = new Map();
         this.userCart.forEach((cartItem) => {
             let hasVariation = cartItem.variation != undefined;
             let salePrice = hasVariation ? cartItem.variation?.price.price! : cartItem.product.price.price!;
+            let discount = cartItem.discount ? cartItem.discount : 0;
+            let loyaltyDiscount = cartItem.loyaltyPointsDiscount ? cartItem.loyaltyPointsDiscount : 0;
+            salePrice = salePrice - discount - loyaltyDiscount;
+
             let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
 
             let taxWiseTotal = totalsMap.get(tax.tax);
@@ -275,6 +295,13 @@ export class CustomerCart {
     calculateShipping(): number {
         // return this.calculateCartSubtotal() - this.calculateCartDiscount() >= 2000 ? 0 : 169.49;
         return 0;
+    }
+
+    applyLoyaltyPointsToCurrentCart(loyaltyPoints: number) {
+        let singlePointDiscount = loyaltyPoints / (this.userCart.size);
+        this.userCart.forEach((cartItem) => {
+            cartItem.loyaltyPointsDiscount = singlePointDiscount;
+        });
     }
 
     applyCouponToCurrentCart(coupon: PromotionalCoupon) {
@@ -328,6 +355,9 @@ export class CustomerCart {
         let cItem = {} as CartItem;
         cItem.product = product;
         cItem.quantity = quantity;
+        cItem.loyaltyPointsDiscount = 0;
+        cItem.discount = 0;
+        cItem.couponCodeApplied = "";
 
         let found = false;
         this.userCart.forEach((cartItem) => {

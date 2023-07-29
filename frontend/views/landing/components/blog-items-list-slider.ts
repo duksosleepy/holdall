@@ -1,13 +1,14 @@
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
-import Swiper, {Autoplay} from 'swiper';
+import Swiper, {Autoplay, Navigation} from 'swiper';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import BlogData from "Frontend/generated/com/xor/holdall/data/model/blog/BlogData";
 import {BlogEndpoint} from "Frontend/generated/endpoints";
 import {DateFormatter} from "Frontend/utils/date-formatter";
+import {Router} from "@vaadin/router";
 
 @customElement('blog-item-list-slider')
 export class BlogItemListSlider extends AnimationBase {
@@ -16,8 +17,13 @@ export class BlogItemListSlider extends AnimationBase {
 
     @query('#slider-container')
     sliderContainer: any;
+
     @state()
     allBlogData: BlogData[] = [];
+
+    @state()
+    ignore: number = -1;
+
     private slider: any = undefined;
 
     render() {
@@ -34,30 +40,31 @@ export class BlogItemListSlider extends AnimationBase {
             <div id="slider-container" class="swiper">
                 <div class="swiper-wrapper">
                     ${this.allBlogData.map(blogData => {
+                        let bgImage = '/images/no-image.png';
+                        if (blogData.featuredImage) {
+                            bgImage = '/app_uploads/media/' + blogData.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')
+                        }
+
                         return html`
                             <div class="swiper-slide">
-                                <div class="flex flex-col blog-container gap-m px-s">
-                                    <a href="/blog-view/${blogData.id}">
-                                        ${blogData.featuredImage && blogData.featuredImage.mediaPath!.length > 0
-                                                ? html`<img
-                                                        src="${'app_uploads/media/' + blogData.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                                        alt="${blogData.title}"
-                                                />`
-                                                : html`<img src="/images/no-image.png"
-                                                            alt="${blogData.title}"/>`}
-                                    </a>
-                                    <div class="flex flex-col gap-xs cursor-pointer">
-                                        <h5 class="m-0"><a href="/blog-view/${blogData.id}">${blogData.title}</a></h5>
-                                        <span class="text-body">By: ${blogData.authorName}</span>
-                                        ${blogData.creationDate ? html`<span
-                                                class="text-secondary">${DateFormatter.formatDateFromStr(blogData.creationDate!)}</span>` : ''}
-
+                                <div class="flex flex-col relative rounded-l cursor-pointer w-240"
+                                     @click="${() => Router.go("/blog-view/" + blogData.id)}">
+                                    <img class="rounded-l object-fit-cover w-240 h-150"
+                                         src="${bgImage}" alt="${blogData.title}">
+                                    <div class="flex flex-col gap-xs py-l z-index-1 ">
+                                        <h1 class="m-0">${blogData.title}</h1>
+                                        <span class="text-secondary text-s">
+                                                    ${DateFormatter.formatDateFromStr(blogData.creationDate!)}
+                                                </span>
                                     </div>
                                 </div>
                             </div>`;
                     })}
                 </div>
-                <div class="swiper-scrollbar"></div>
+                <div class="swiper-button-prev">
+                </div>
+                <div class="swiper-button-next">
+                </div>
             </div>
         `;
     }
@@ -70,23 +77,24 @@ export class BlogItemListSlider extends AnimationBase {
         if (this.sliderContainer && !this.slider) {
             var container = this.sliderContainer as HTMLElement;
             this.slider = new Swiper(container, {
-                modules: [Autoplay],
+                modules: [Navigation, Autoplay],
                 loop: false,
-                slidesPerView: 3,
+                slidesPerView: 4,
                 autoplay: {
                     delay: 3000,
                     disableOnInteraction: false,
                     pauseOnMouseEnter: true,
                 },
-                scrollbar: {
-                    el: '.swiper-scrollbar',
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
                 },
                 breakpoints: {
                     1440: {
-                        slidesPerView: 3,
+                        slidesPerView: 4,
                     },
                     1024: {
-                        slidesPerView: 2,
+                        slidesPerView: 4,
                     },
                     768: {
                         slidesPerView: 2,
@@ -101,6 +109,10 @@ export class BlogItemListSlider extends AnimationBase {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.allBlogData = await BlogEndpoint.getAllBlogData();
+        if (this.ignore > 0) {
+            this.allBlogData = await BlogEndpoint.getAllBlogDataBut([this.ignore]);
+        } else {
+            this.allBlogData = await BlogEndpoint.getAllBlogData();
+        }
     }
 }

@@ -1,7 +1,7 @@
 package com.xor.holdall.endpoint.dashboard;
 
 import com.xor.groundwork.commons.utils.CommonUtils;
-import com.xor.groundwork.commons.utils.FormattingUtils;
+import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.holdall.data.model.dashboard.TopCustomerData;
 import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.product.Product;
@@ -9,11 +9,13 @@ import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.model.warehouse.WarehouseTransactionType;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesinvoice.SalesInvoiceRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
+import com.xor.holdall.data.repository.salesorder.TopCustomerOnlineDataProjection;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseTransactionRepository;
@@ -25,14 +27,12 @@ import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.data.domain.PageRequest;
 
 import javax.annotation.security.RolesAllowed;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.SortedSet;
+import java.util.*;
 
 @Endpoint
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
@@ -76,24 +76,16 @@ public class DashboardEndpoint {
         this.paymentMethodRepository = paymentMethodRepository;
     }
 
-    private static LocalDateTime getMonthBegin() {
-        return LocalDate.now().withDayOfMonth(1).atStartOfDay();
+    private WarehouseTransactionFilters getDefaultDateFilters(LocalDate startDate, LocalDate endDate) {
+        LocalDateTime startLocalDateTime = Objects.nonNull(startDate) ? startDate.atStartOfDay() : null;
+        LocalDateTime endLocalDateTime = Objects.nonNull(endDate) ? endDate.atTime(23, 59, 59): null;
+        return getDefaultDateFilters(startLocalDateTime, endLocalDateTime);
     }
 
-    private static LocalDateTime getMonthEnd() {
-        var mothEnd = LocalDateTime.now().plusMonths(1).withDayOfMonth(1).minusDays(1).withHour(23).withMinute(59).withSecond(59);
-        if (mothEnd.isAfter(LocalDateTime.now())) {
-            mothEnd = LocalDateTime.now();
-        }
-
-        return mothEnd;
-    }
-
-    private WarehouseTransactionFilters getDefaultDateFilters() {
+    private WarehouseTransactionFilters getDefaultDateFilters(LocalDateTime startDate, LocalDateTime endDate) {
         WarehouseTransactionFilters transactionFilters = new WarehouseTransactionFilters();
-        transactionFilters.setStartDate(getMonthBegin());
-        transactionFilters.setEndDate(getMonthEnd());
-
+        transactionFilters.setStartDate(Objects.isNull(startDate) ? CommonUtils.getMonthBegin() : startDate);
+        transactionFilters.setEndDate(Objects.isNull(endDate) ? CommonUtils.getMonthEnd() : endDate);
         return transactionFilters;
     }
 
@@ -104,33 +96,78 @@ public class DashboardEndpoint {
 
     @Nonnull
     public double getTotalCredits(@Nonnull List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate) {
-        var defaultFilters = getDefaultDateFilters();
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
         defaultFilters.setWarehouses(warehouses);
-
         return getTotalCredits(defaultFilters);
     }
 
     @Nonnull
     public double getTotalRefunds(@Nonnull List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate) {
-        var defaultFilters = getDefaultDateFilters();
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
         defaultFilters.setWarehouses(warehouses);
-
         return getTotalDebits(defaultFilters);
     }
 
-    @Nonnull
-    public List<@Nonnull DayWiseTransactionData> getDayWiseTransactionData(@Nonnull List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate) {
-        if (CollectionUtils.isEmpty(warehouses)) {
-            warehouses = EComAppUtils.getCurrentUserWarehouses(warehouseRepository);
-        }
+    private List<@Nonnull TopCustomerData> convertProjectionToTopCustomerData(List<TopCustomerOnlineDataProjection> projectionData) {
+        List<TopCustomerData> result = new ArrayList<>();
+        projectionData.forEach(data -> {
+            result.add(new TopCustomerData(data.getCustomer(), data.getTotal()));
+        });
 
-        startDate = getMonthBegin();
-        endDate = getMonthEnd();
+        return result;
+    }
+
+    @Nonnull
+    public List<@Nonnull TopCustomerData> getTopCustomers(@Nonnull List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouses);
+
+        var projectionData = customerRepo.getTopCustomers(defaultFilters.getStartDate().toLocalDate(), defaultFilters.getEndDate().toLocalDate(),
+                warehouses, Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING),
+                PageRequest.of(0, 10));
+
+        return convertProjectionToTopCustomerData(projectionData);
+    }
+
+    @Nonnull
+    public List<@Nonnull TopCustomerData> getTopCustomersOnline(@Nonnull List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouses);
+
+        var projectionData = customerRepo.getOnlineTopCustomers(defaultFilters.getStartDate().toLocalDate(), defaultFilters.getEndDate().toLocalDate(),
+                warehouses, Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING),
+                PageRequest.of(0, 10));
+
+        return convertProjectionToTopCustomerData(projectionData);
+    }
+
+    @Nonnull
+    public List<@Nonnull TopCustomerData> getTopCustomersOffline(@Nonnull List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouses);
+
+        var projectionData = customerRepo.getOfflineTopCustomers(defaultFilters.getStartDate().toLocalDate(), defaultFilters.getEndDate().toLocalDate(),
+                warehouses, Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING),
+                PageRequest.of(0, 10));
+
+        List<TopCustomerData> result = new ArrayList<>();
+        projectionData.forEach(data -> {
+            result.add(new TopCustomerData(data.getCustomer(), data.getTotal()));
+        });
+
+        return convertProjectionToTopCustomerData(projectionData);
+    }
+
+    @Nonnull
+    public List<@Nonnull DayWiseTransactionData> getDayWiseTransactionData(@Nonnull List<Warehouse> warehouses,
+                                                                           LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouses);
 
         List<DayWiseTransactionData> result = new ArrayList<>();
-        LocalDateTime currentDate = startDate;
-        while (!currentDate.isAfter(endDate)) {
-            currentDate = currentDate.plusDays(1);
+        LocalDateTime currentDate = defaultFilters.getStartDate();
+
+        while (!currentDate.isAfter(defaultFilters.getEndDate())) {
             WarehouseTransactionFilters transactionFilters = new WarehouseTransactionFilters();
             transactionFilters.setStartDate(currentDate.toLocalDate().atStartOfDay());
             transactionFilters.setEndDate(currentDate.withHour(23).withMinute(59).withSecond(59));
@@ -141,6 +178,7 @@ public class DashboardEndpoint {
 
             var transactionData = new DayWiseTransactionData(currentDate.toLocalDate(), totalCredits, totalDebits);
             result.add(transactionData);
+            currentDate = currentDate.plusDays(1);
         }
 
         return result;
@@ -148,74 +186,68 @@ public class DashboardEndpoint {
 
     private double getTotalCredits(WarehouseTransactionFilters filters) {
         List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
-        var total = transactionRepository.getTotalAmountWithRefID(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        var total = transactionRepository.getTotalAmountForWarehouses(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), List.of(WarehouseTransactionChannel.DAYBOOK_TRANSACTION, WarehouseTransactionChannel.DAYBOOK_OPENING), filters.getStartDate(), filters.getEndDate());
         return Objects.isNull(total) ? 0 : total;
     }
 
     private double getTotalDebits(WarehouseTransactionFilters filters) {
         List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
-        var total = transactionRepository.getTotalAmountWithRefID(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate());
+        var total = transactionRepository.getTotalAmountForWarehouses(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), List.of(WarehouseTransactionChannel.DAYBOOK_TRANSACTION, WarehouseTransactionChannel.DAYBOOK_OPENING), filters.getStartDate(), filters.getEndDate());
         return Objects.isNull(total) ? 0 : total;
     }
 
+    @Nonnull
+    public List<@Nonnull WarehouseRevenueData> getRevenueDataForWarehouses(@Nonnull List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate) {
+        List<WarehouseRevenueData> result = new ArrayList<>();
+        warehouses.forEach(warehouse -> {
+            var defaultFilters = getDefaultDateFilters(startDate, endDate);
+            defaultFilters.setWarehouses(List.of(warehouse));
+            double offlineRevenue = getTotalCreditsForChannel(defaultFilters, List.of(WarehouseTransactionChannel.OFFLINE_INVOICE)) - getTotalDebitsForChannel(defaultFilters, List.of(WarehouseTransactionChannel.OFFLINE_INVOICE));
+            double onlineRevenue = getTotalCreditsForChannel(defaultFilters, List.of(WarehouseTransactionChannel.ONLINE_ORDER)) - getTotalDebitsForChannel(defaultFilters, List.of(WarehouseTransactionChannel.ONLINE_ORDER));
 
+            int totalOrders = soRepo.countOrdersByStatusWarehouseAndDateBetween(SalesOrderStatus.getActiveCompatibleStatus(),
+                    defaultFilters.getStartDate().toLocalDate(), defaultFilters.getEndDate().toLocalDate(),
+                    defaultFilters.getWarehouses());
+            var totalInvoices = soInvoiceRepo.countTotalInvoicesForDate(defaultFilters.getStartDate().toLocalDate(),
+                    defaultFilters.getEndDate().toLocalDate(), ApprovalStatus.getActiveCompatibleStatus(), defaultFilters.getWarehouses());
+
+            WarehouseRevenueData revenueData = new WarehouseRevenueData();
+            revenueData.setWarehouse(warehouse);
+            revenueData.setOfflineRevenue(offlineRevenue);
+            revenueData.setOnlineRevenue(onlineRevenue);
+            revenueData.setTotalRevenue(offlineRevenue + onlineRevenue);
+            revenueData.setTotalInvoicesOffline(totalInvoices);
+            revenueData.setTotalOrdersOnline(totalOrders);
+
+            result.add(revenueData);
+        });
+
+        return result;
+    }
+
+    private double getTotalCreditsForChannel(WarehouseTransactionFilters filters, List<WarehouseTransactionChannel> channels) {
+        List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
+        var total = transactionRepository.getTotalAmountForWarehousesAndChannel(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), channels, filters.getStartDate(), filters.getEndDate());
+        return Objects.isNull(total) ? 0 : total;
+    }
+
+    private double getTotalDebitsForChannel(WarehouseTransactionFilters filters, List<WarehouseTransactionChannel> channels) {
+        List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
+        var total = transactionRepository.getTotalAmountForWarehousesAndChannel(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), channels, filters.getStartDate(), filters.getEndDate());
+        return Objects.isNull(total) ? 0 : total;
+    }
 
     @Nonnull
     public int getTotalOrdersAndInvoices(@Nonnull List<Warehouse> warehouses, LocalDate startDate, LocalDate endDate) {
-        if (CollectionUtils.isEmpty(warehouses)) {
-            warehouses = EComAppUtils.getCurrentUserWarehouses(warehouseRepository);
-        }
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouses);
 
-        startDate = getMonthBegin().toLocalDate();
-        endDate = getMonthEnd().toLocalDate();
-
-        var totalOrders = soRepo.getTotalOrdersForDate(List.of(SalesOrderStatus.PROCESSING, SalesOrderStatus.SHIPPED, SalesOrderStatus.DELIVERED),
+        var totalOrders = soRepo.countOrdersByStatusWarehouseAndDateBetween(List.of(SalesOrderStatus.PROCESSING, SalesOrderStatus.SHIPPED, SalesOrderStatus.DELIVERED),
                 startDate, endDate, warehouses);
-        var totalInvoices = soInvoiceRepo.getTotalInvoicesForDate(startDate, endDate, warehouses);
+        var totalInvoices = soInvoiceRepo.countTotalInvoicesForDate(startDate, endDate, ApprovalStatus.getActiveCompatibleStatus(), warehouses);
 
 
         return totalOrders + totalInvoices;
-    }
-
-    @Nonnull
-    public String getTotalCompanySalesCurrentMonth(@Nonnull List<Warehouse> warehouses) {
-        return FormattingUtils.formatAsCurrency(soService.getTotalDiscountCurrentMonth(warehouses));
-    }
-
-    @Nonnull
-    public String getTotalSalesCurrentMonthCustomers(@Nonnull List<Warehouse> warehouses) {
-        return FormattingUtils
-                .formatAsCurrency(soService.getTotalSalesCurrentMonth(warehouses));
-    }
-
-    @Nonnull
-    public Double getTotalSalesCurrentMonthD(@Nonnull List<Warehouse> warehouses) {
-        return soService.getTotalSalesCurrentMonth(warehouses);
-    }
-
-    @Nonnull
-    public Double getTotalSalesCurrentMonthCustomersD(@Nonnull List<Warehouse> warehouses) {
-        return soService.getTotalSalesCurrentMonth(warehouses);
-    }
-
-    @Nonnull
-    public Double getCustomersTotalSalesTillDate(@Nonnull List<Warehouse> warehouses) {
-        return soService.getTotalSalesTillDate(warehouses);
-    }
-
-    @Nonnull
-    public Double getMinOrderValue(@Nonnull List<Warehouse> warehouses) {
-        return soService.getMinOrderValue(warehouses);
-    }
-
-    @Nonnull
-    public Double getMaxOrderValue(@Nonnull List<Warehouse> warehouses) {
-        return soService.getMaxOrderValue(warehouses);
-    }
-
-    @Nonnull
-    public String getTotalStockValue(@Nonnull List<Warehouse> warehouses) {
-        return FormattingUtils.formatAsCurrency(getTotalStockValueD(warehouses));
     }
 
     @Nonnull
@@ -239,13 +271,35 @@ public class DashboardEndpoint {
     }
 
     @Nonnull
-    public List<@Nonnull Product> getTopSellingProducts() {
-        return productService.getTopSellingProducts(5);
+    public List<@Nonnull Product> getTopSellingProducts(List<Warehouse> warehouse, LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouse);
+
+        return productService.getTopSellingProducts(5, defaultFilters.getWarehouses(), defaultFilters.getStartDate(), defaultFilters.getEndDate());
     }
 
     @Nonnull
-    public List<@Nonnull Product> getTopSellingProductsWithLimit(@Nonnull int limit) {
-        return productService.getTopSellingProducts(limit);
+    public List<@Nonnull Product> getTopSellingProductsWithLimit(@Nonnull int limit, List<Warehouse> warehouse, LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouse);
+
+        return productService.getTopSellingProducts(limit, warehouse, defaultFilters.getStartDate(), defaultFilters.getEndDate());
+    }
+
+    @Nonnull
+    public List<@Nonnull Product> getOnlineTopSellingProductsWithLimit(@Nonnull int limit, List<Warehouse> warehouse, LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouse);
+
+        return productService.getOnlineTopSellingProducts(limit, warehouse, defaultFilters.getStartDate(), defaultFilters.getEndDate());
+    }
+
+    @Nonnull
+    public List<@Nonnull Product> getOfflineTopSellingProductsWithLimit(@Nonnull int limit, List<Warehouse> warehouse, LocalDateTime startDate, LocalDateTime endDate) {
+        var defaultFilters = getDefaultDateFilters(startDate, endDate);
+        defaultFilters.setWarehouses(warehouse);
+
+        return productService.getOfflineTopSellingProducts(limit, warehouse, defaultFilters.getStartDate(), defaultFilters.getEndDate());
     }
 
     @Nonnull
@@ -279,17 +333,5 @@ public class DashboardEndpoint {
         LocalDateTime monthBegin = LocalDateTime.now().withDayOfMonth(1);
         LocalDateTime monthEnd = LocalDateTime.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
         return customerRepo.countDistinctByRegDate(monthBegin, monthEnd);
-    }
-
-    @Nonnull
-    public List<@Nonnull TopCustomerData> getTopCustomersForCurrentMonth(@Nonnull List<Warehouse> warehouses) {
-        var projectionData = soService.getTopCustomersCurrentMonth(warehouses);
-
-        List<TopCustomerData> result = new ArrayList<>();
-        projectionData.forEach(data -> {
-            result.add(new TopCustomerData(data.getCustomer(), data.getTotal()));
-        });
-
-        return result;
     }
 }

@@ -1,9 +1,11 @@
 package com.xor.holdall.endpoint.warehouse;
 
 import com.xor.groundwork.result.OperationResult;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.model.warehouse.WarehouseTransaction;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.utils.EComAppUtils;
@@ -34,6 +36,8 @@ public class AdminWarehouseTransactionEndpoint {
         }
 
         transaction.setWarehouse(warehouse);
+        transaction.setCreatedBy(Objects.requireNonNull(GWSecurityUtils.getCurrentAppUser()));
+        transaction.setTransactionChannel(WarehouseTransactionChannel.DAYBOOK_TRANSACTION);
         var saved = warehouseTransactionService.save(transaction);
 
         if (Objects.nonNull(saved)) {

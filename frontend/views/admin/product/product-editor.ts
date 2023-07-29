@@ -961,8 +961,6 @@ export class ProductEditor extends View {
         toSaveGroup.approvalStatus = ApprovalStatus.APPROVED;
         toSaveGroup.seoDetails.metaKeywords = this.enteredKeywords;
 
-        console.warn(toSaveGroup.seoDetails);
-
         let saved = await ProductGroupEndpoint.updateGroup(toSaveGroup, this.selectedRelatedGroupsMin);
         if (saved.result) {
             if (this.editProductId > 0) {

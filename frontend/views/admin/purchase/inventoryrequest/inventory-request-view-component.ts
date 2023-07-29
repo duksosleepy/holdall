@@ -140,13 +140,13 @@ export class InventoryRequestViewComponent extends AppComponent {
                     }}"
                     @confirm="${() => {
                         this.approveDialogOpened = false;
-                        this.approveCurrentSelectedRequest();
+                        this.approveCurrentSelectedRequest().then();
                     }}"
             >
                 Do you really want to approve ${this.inventoryRequest?.inventoryRequestNo + "?"}
             </vaadin-confirm-dialog>
             <vaadin-dialog
-                    header-title="New employee"
+                    header-title="Reject"
                     .opened="${this.rejectionReasonDialogOpened}"
                     @opened-changed="${(event: DialogOpenedChangedEvent) => {
                         this.rejectionReasonDialogOpened = event.detail.value;

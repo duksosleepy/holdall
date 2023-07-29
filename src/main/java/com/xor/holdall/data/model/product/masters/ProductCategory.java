@@ -33,6 +33,11 @@ public class ProductCategory extends UIOrdredAuditableEntity {
     @JoinColumn(name = "cat_img_id")
     private AppMedia catImage;
 
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "cat_icon_id")
+    private AppMedia catIcon;
+
     @JsonIgnore
     @Nullable
     @OneToOne
@@ -45,7 +50,13 @@ public class ProductCategory extends UIOrdredAuditableEntity {
 
     private boolean featured = false;
 
+    private boolean forMen = false;
+
+    private boolean forWomen = false;
+
     private boolean showInMenu = false;
+
+    private boolean showInFilters = false;
 
     public String getCategory() {
         return this.category;
@@ -84,6 +95,31 @@ public class ProductCategory extends UIOrdredAuditableEntity {
         this.featured = featured;
     }
 
+    @Nullable
+    public AppMedia getCatIcon() {
+        return catIcon;
+    }
+
+    public void setCatIcon(@Nullable AppMedia catIcon) {
+        this.catIcon = catIcon;
+    }
+
+    public boolean isForMen() {
+        return forMen;
+    }
+
+    public void setForMen(boolean forMen) {
+        this.forMen = forMen;
+    }
+
+    public boolean isForWomen() {
+        return forWomen;
+    }
+
+    public void setForWomen(boolean forWomen) {
+        this.forWomen = forWomen;
+    }
+
     public boolean isShowInMenu() {
         return this.showInMenu;
     }
@@ -102,6 +138,14 @@ public class ProductCategory extends UIOrdredAuditableEntity {
 
     public void setSubCategories(SortedSet<ProductCategory> subCategories) {
         this.subCategories = subCategories;
+    }
+
+    public boolean isShowInFilters() {
+        return showInFilters;
+    }
+
+    public void setShowInFilters(boolean showInFilters) {
+        this.showInFilters = showInFilters;
     }
 
     @Override

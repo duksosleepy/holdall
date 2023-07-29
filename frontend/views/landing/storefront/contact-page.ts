@@ -97,27 +97,60 @@ export class ContactPage extends AnimationBase {
 
     render() {
         return html`
-            <bread-crumb-component .crumbText="${'Contact HoldAll'}"></bread-crumb-component>
-            <div class="container">
-                <div class="p-l m-l mb-6rem">
-                    <h3>Write to us</h3>
-                    <vaadin-form-layout>
-                        <vaadin-text-field label="Name" colSpan="2"
-                                           ${field(this.binder.model.name)}></vaadin-text-field>
-                        <vaadin-email-field label="Email" ${field(this.binder.model.email)}></vaadin-email-field>
-                        <vaadin-number-field label="Contact No" ${field(this.binder.model.phone)}></vaadin-number-field>
-                        <vaadin-text-field label="Subject" colSpan="2"
-                                           ${field(this.binder.model.subject)}></vaadin-text-field>
-                        <vaadin-text-area
-                                style=" min-height: 150px;"
-                                label="Description"
-                                colSpan="2"
-                                ${field(this.binder.model.description)}
-                        ></vaadin-text-area>
-                    </vaadin-form-layout>
-                    <vaadin-button class="mt-l" theme="primary large" @click=${() => this.sendContactRequest()}>
-                        Send Enquiry
-                    </vaadin-button>
+            <div class="px-xl" id="featured-categories-container-other">
+                <img class="object-fit-cover w-full rounded-l max-h-35vh" src="/images/page-headers/contact-header.jpg"
+                     alt="Contact Us">
+
+                <div class="p-xl flex flex-col justify-center items-center">
+                    <div class="flex flex-col py-xl w-700 border-b border-contrast">
+                        <h1 class="text-xxxl">Questions? Get in touch.</h1>
+                        <vaadin-form-layout>
+                            <vaadin-text-field label="Name" colSpan="2"
+                                               ${field(this.binder.model.name)}></vaadin-text-field>
+                            <vaadin-email-field label="Email" ${field(this.binder.model.email)}></vaadin-email-field>
+                            <vaadin-number-field label="Contact No"
+                                                 ${field(this.binder.model.phone)}></vaadin-number-field>
+                            <vaadin-text-field label="Subject" colSpan="2"
+                                               ${field(this.binder.model.subject)}></vaadin-text-field>
+                            <vaadin-text-area
+                                    style=" min-height: 150px;"
+                                    label="Description"
+                                    colSpan="2"
+                                    ${field(this.binder.model.description)}
+                            ></vaadin-text-area>
+                        </vaadin-form-layout>
+                        <div>
+                            <vaadin-button class="mt-l" theme="primary large" @click=${() => this.sendContactRequest()}>
+                                Send
+                            </vaadin-button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col py-xl w-700">
+                        <h1 class="text-xxxl">Contact info</h1>
+                        <div class="flex justify-between">
+                            <div class="flex flex-col gap-xl">
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Phone</span>
+                                    <span>+84 1335 334 635</span>
+                                </div>
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Addresss</span>
+                                    <span>268 4395 Benedum Drive, New York, NY, 90025</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-xl">
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Email</span>
+                                    <span>+84 1335 334 635</span>
+                                </div>
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Working hours</span>
+                                    <span>Mon - Sat 8:00 AM - 5:00 PM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>`;
     }

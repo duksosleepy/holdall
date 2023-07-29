@@ -1,3 +1,7 @@
+:host([theme~='no-header']) #header {
+  display: none;
+}
+
 :host([theme~='transperent']) {
   background-color: transparent;
 }

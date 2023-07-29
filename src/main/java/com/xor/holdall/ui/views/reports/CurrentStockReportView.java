@@ -1,18 +1,10 @@
 package com.xor.holdall.ui.views.reports;
 
 import ar.com.fdvs.dj.domain.AutoText;
-import ar.com.fdvs.dj.domain.Style;
 import ar.com.fdvs.dj.domain.builders.ColumnBuilder;
-import ar.com.fdvs.dj.domain.builders.StyleBuilder;
-import ar.com.fdvs.dj.domain.chart.builder.DJBarChartBuilder;
-import ar.com.fdvs.dj.domain.chart.builder.DJPieChartBuilder;
-import ar.com.fdvs.dj.domain.constants.Font;
-import ar.com.fdvs.dj.domain.entities.columns.AbstractColumn;
-import ar.com.fdvs.dj.domain.entities.columns.PropertyColumn;
 import com.vaadin.componentfactory.pdfviewer.PdfViewer;
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexLayout.FlexDirection;
@@ -30,7 +22,7 @@ import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.product.ProductFilters;
 import com.xor.holdall.data.service.product.ProductService;
-import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.DynamicJasperUtils;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
@@ -57,7 +49,6 @@ import java.util.Objects;
 public class CurrentStockReportView extends Div {
 
     private final ProductService service;
-    private final ProductFilters filters = new ProductFilters();
     private final ComboBox<Warehouse> warehouseComboBox = new ComboBox<>();
     private TextField searchField;
     private Div anchors;
@@ -73,7 +64,6 @@ public class CurrentStockReportView extends Div {
 
     private void setupLayout(WarehouseRepository warehouseRepository) {
         addClassNames("flex", "flex-col", "w-full", "h-full", "p-l", "box-border");
-        rebuildReport();
 
         Div content = new Div();
         content.addClassNames("flex", "flex-col");
@@ -82,8 +72,7 @@ public class CurrentStockReportView extends Div {
         topBar.setFlexDirection(FlexDirection.ROW);
 
         searchField = new TextField();
-        searchField.addValueChangeListener(event -> search());
-        searchField.setValueChangeMode(ValueChangeMode.EAGER);
+        searchField.setValueChangeMode(ValueChangeMode.LAZY);
         searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
         searchField.setPlaceholder("Search By SKU, Batch Type");
 
@@ -107,12 +96,8 @@ public class CurrentStockReportView extends Div {
             }
         }
 
-        warehouseComboBox.addValueChangeListener(evt -> search());
-
         anchors = new Div();
         anchors.addClassNames("flex", "gap-m", "pl-m", "pr-m");
-        initExportButtons();
-
         topBar.setSpacing(Right.M);
         topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
         topBar.add(searchField, warehouseComboBox, anchors);
@@ -121,23 +106,25 @@ public class CurrentStockReportView extends Div {
         content.add(topBar);
 
         reportPdfViewer = new PdfViewer();
-        reportPdfViewer.openThumbnailsView();
+//        reportPdfViewer.openThumbnailsView();
+        content.add(reportPdfViewer);
+        add(content);
+
+
+        rebuildReport();
+        EComAppUtils.initJasperExportButtons(anchors, true, report, itemsSupplier, "current-stock-report");
+        warehouseComboBox.addValueChangeListener(evt -> search());
+        searchField.addValueChangeListener(event -> search());
         StreamResource resource = report.getStreamResource("current-stock-report." + PrintPreviewReport.Format.PDF.name().toLowerCase(), itemsSupplier, PrintPreviewReport.Format.PDF);
         reportPdfViewer.setSrc(resource);
         reportPdfViewer.getStyle().set("height", "calc(100vh - calc(var(--app-bar-height) + 110px))");
-        content.add(reportPdfViewer);
-        add(content);
     }
 
     private void search() {
-        filters.setNameOrSKU("HA6679");
-        filters.setNameOrSKU(searchField.getValue());
-        filters.setWarehouse(warehouseComboBox.getValue());
         rebuildReport();
         StreamResource resource = report.getStreamResource("current-stock-report." + PrintPreviewReport.Format.PDF.name().toLowerCase(), itemsSupplier, PrintPreviewReport.Format.PDF);
         reportPdfViewer.setSrc(resource);
-
-        initExportButtons();
+        EComAppUtils.initJasperExportButtons(anchors, true, report, itemsSupplier, "current-stock-report");
     }
 
     private void rebuildReport() {
@@ -146,66 +133,68 @@ public class CurrentStockReportView extends Div {
                 .setMargins(20, 20, 40, 40)
                 .setTitle("Current Stock Report")
                 .addAutoText("Store Name: " + (Objects.isNull(warehouseComboBox.getValue()) ? "All Stores" : warehouseComboBox.getValue().getName()),
-                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, AppConstants.GLOBAL_HEADER_STYLE)
-                .setPrintBackgroundOnOddRows(true)
+                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
+                .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
+                .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
+                .setPrintBackgroundOnOddRows(false)
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("name", String.class)
                         .setTitle("Product Name")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_CENTER_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("sku", String.class)
                         .setTitle("SKU")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_CENTER_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("availableStock", Double.class)
                         .setTitle("Available")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("committedStock", Double.class)
                         .setTitle("Committed")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("stockDamaged", Double.class)
                         .setTitle("Damaged")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("stockMissing", Double.class)
                         .setTitle("Missing")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("stockInHand", Double.class)
                         .setTitle("In Hand")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("totalSold", Double.class)
                         .setTitle("Sold")
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
                         .build());
 
 
-        itemsSupplier = () -> service.getProductsByFilterList(filters);
+        itemsSupplier = () -> service.getProductsByFilterList(getCurrentFilters());
         report.setItems(itemsSupplier.get());
     }
 
-    private void initExportButtons() {
-        anchors.removeAll();
+    private ProductFilters getCurrentFilters() {
+        ProductFilters filters = new ProductFilters();
+        filters.setNameOrSKU("");
+        filters.setNameOrSKU(searchField.getValue());
+        filters.setWarehouse(warehouseComboBox.getValue());
 
-        for (PrintPreviewReport.Format format : PrintPreviewReport.Format.values()) {
-            if (format.equals(PrintPreviewReport.Format.ODT) ||
-                    format.equals(PrintPreviewReport.Format.RTF) ||
-                    format.equals(PrintPreviewReport.Format.DOCX) ||
-                    format.equals(PrintPreviewReport.Format.PPTX)) {
-                continue;
-            }
-            Anchor anchor = new Anchor(report.getStreamResource("current-stock-report." + format.name().toLowerCase(), itemsSupplier, format), format.name());
-            anchor.getElement().setAttribute("download", true);
-            anchor.addClassNames("bg-primary", "font-m", "px-l", "py-s", "text-primary-contrast", "rounded-s");
-            anchors.add(anchor);
-        }
-    }
-
-    public void setOpened(boolean opened) {
-
+        return filters;
     }
 }

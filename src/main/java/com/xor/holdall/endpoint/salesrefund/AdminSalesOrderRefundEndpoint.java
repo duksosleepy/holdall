@@ -8,6 +8,7 @@ import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.salesrefund.SalesOrderRefund;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderItemRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
@@ -109,7 +110,7 @@ public class AdminSalesOrderRefundEndpoint extends AbstractEntityFilterableCrudE
                         }
 
                         var savedRefund = refundRepository.save(refund);
-                        transactionService.saveTransactionFor(refund);
+                        transactionService.saveTransactionFor(refund, WarehouseTransactionChannel.ONLINE_ORDER);
 
                         loyaltyPointsTransactionService.saveTransactionFor(savedRefund);
 

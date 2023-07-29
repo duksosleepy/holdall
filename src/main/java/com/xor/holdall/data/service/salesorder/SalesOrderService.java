@@ -25,9 +25,10 @@ import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
-import com.xor.holdall.data.repository.salesorder.TopCustomerDataProjection;
+import com.xor.holdall.data.repository.salesorder.TopCustomerOnlineDataProjection;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.product.ProductService;
+import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.endpoint.dashboard.DayWiseSalesOrdersData;
 import com.xor.holdall.endpoint.dashboard.StateWiseSalesOrderData;
 import com.xor.holdall.utils.AppConstants;
@@ -59,13 +60,15 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
     private final AppSMSSenderHelper smsSender;
     private final WarehouseRepository warehouseRepository;
     private final InventoryTransactionRepository inventoryTransactionRepository;
+    private final LoyaltyPointsTransactionService loyaltyPointsTransactionService;
 
     @Autowired
     public SalesOrderService(SalesOrderRepository repo, ProductService productService,
                              CustomerRepository customerRepo, AppUserDataRepository appUserDataRepository,
                              AppMailSenderHelper mailSenderHelper, AppSMSSenderHelper smsSender,
                              WarehouseRepository warehouseRepository,
-                             InventoryTransactionRepository inventoryTransactionRepository) {
+                             InventoryTransactionRepository inventoryTransactionRepository,
+                             LoyaltyPointsTransactionService loyaltyPointsTransactionService) {
         super(repo);
         this._repo = repo;
         this.customerRepo = customerRepo;
@@ -74,19 +77,25 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         this.warehouseRepository = warehouseRepository;
         this.smsSender = smsSender;
         this.inventoryTransactionRepository = inventoryTransactionRepository;
+        this.loyaltyPointsTransactionService = loyaltyPointsTransactionService;
         addBeforeSaveNewCallback(this::beforeSaveNew);
         addBeforeSaveCallback(this::beforeSave);
         addAfterSaveNewCallback(this::afterSaveNew);
     }
 
     private void beforeSaveNew(SalesOrder order) {
-        AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
-        Objects.requireNonNull(currentAppUser);
+        order.setCreationDate(LocalDateTime.now());
+        order.setLastModifiedDate(LocalDateTime.now());
+
+        AppUser currentAppUser = null;
+        if (SecurityUtils.isUserLoggedIn()) {
+            currentAppUser = GWSecurityUtils.getCurrentAppUser();
+        } else {
+            currentAppUser = GWSecurityUtils.getSystemDaemon();
+        }
 
         order.setCreatedBy(currentAppUser);
         order.setLastModifiedBy(currentAppUser);
-        order.setCreationDate(LocalDateTime.now());
-        order.setLastModifiedDate(LocalDateTime.now());
 
         if (Objects.isNull(order.getCustomer())) {
             Customer currentUser = EComAppUtils.getCurrentCustomer(customerRepo);
@@ -124,6 +133,7 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         Double shipping = Math.round(calculateShipping(order) * 100) / 100d;
         Double tax = Math.round(calculateTax(order) * 100) / 100d;
         Double discount = Math.round(calculateDiscount(order) * 100) / 100d;
+        Double loyaltyDiscount = Math.round(calculateLoyaltyDiscount(order) * 100) / 100d;
 
         PostalAddress billingAddress = new PostalAddress(order.getCustomer().getParentBusiness() != null
                 ? order.getCustomer().getParentBusiness().getBillingAddress()
@@ -138,7 +148,8 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         order.setTotalShipping(shipping);
         order.setTotalTax(tax);
         order.setTotalDiscount(discount);
-        Double totalAmt = (subTotal - discount) + shipping + tax;
+        order.setLoyaltyPointsApplied(loyaltyDiscount);
+        Double totalAmt = (subTotal - discount - loyaltyDiscount) + shipping + tax;
         order.setTotalAmount(totalAmt);
 
         order.getLogEntries().add(new LogEntry("Order Placed", currentAppUser.getId(), currentAppUser.getUsername(),
@@ -249,8 +260,11 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
                 transaction.setTransactionType(InventoryTransactionType.INVENTORY_COMMITTED);
                 transaction.setReferenceId(item.getId());
                 transaction.setCreationDate(LocalDateTime.now());
+                transaction.setCreatedBy(Objects.nonNull(GWSecurityUtils.getCurrentAppUser()) ?
+                        GWSecurityUtils.getCurrentAppUser() : order.getCustomer().getUserAccount());
 
                 inventoryTransactionRepository.save(transaction);
+                loyaltyPointsTransactionService.saveTransactionForInvoiceRedemption(order);
             });
         }
     }
@@ -495,6 +509,21 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         return subTotal;
     }
 
+    private Double calculateLoyaltyDiscount(SalesOrder order) {
+        double subTotal = 0d;
+        for (SalesOrderItem item : order.getItems()) {
+            subTotal += this.calculateLoyaltyDiscount(item);
+        }
+
+        return subTotal;
+    }
+
+    private Double calculateLoyaltyDiscount(SalesOrderItem orderItem) {
+        var quantityFinal = orderItem.getQuantity();
+        return (quantityFinal > 0) ? orderItem.getLoyaltyPointsDiscount() : 0;
+    }
+
+
     private Double calculateSubTotal(SalesOrderItem orderItem) {
         return orderItem.getPrice() * orderItem.getQuantity();
     }
@@ -650,13 +679,13 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         return totalSalesByRM != null ? totalSalesByRM : 0;
     }
 
-    public List<TopCustomerDataProjection> getTopCustomersCurrentMonth(List<Warehouse> warehouses) {
+    public List<TopCustomerOnlineDataProjection> getTopCustomersCurrentMonth(List<Warehouse> warehouses) {
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1).minusDays(1);
-        var data = _repo.getTopCustomerIdsByDate(monthBegin, monthEnd,
-                Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
+        var data = customerRepo.getTopCustomers(monthBegin, monthEnd,
+                warehouses, Arrays.asList(SalesOrderStatus.DELIVERED, SalesOrderStatus.SHIPPED, SalesOrderStatus.PROCESSING,
                         SalesOrderStatus.READY_FOR_DISPATCH,
-                        SalesOrderStatus.PAYMENT_SUCCESS), warehouses,
+                        SalesOrderStatus.PAYMENT_SUCCESS),
                 PageRequest.of(0, 10));
         return data;
     }
@@ -752,5 +781,9 @@ public class SalesOrderService extends AbstractEntityFilterableCrudService<Sales
         LocalDate monthBegin = LocalDate.now().withDayOfMonth(1);
         LocalDate monthEnd = LocalDate.now().plusMonths(1).withDayOfMonth(1);
         return _repo.countOrdersByDateListAndStatusAndWarehouseIn(monthBegin, monthEnd, SalesOrderStatus.getActiveCompatibleStatus(), warehouses);
+    }
+
+    public SalesOrder findByOrderNo(String orderNo) {
+        return _repo.findByOrderNo(orderNo);
     }
 }

@@ -66,6 +66,8 @@ public class SalesOrderItem extends AbstractEntity {
 
     private Double discount;
 
+    private double loyaltyPointsDiscount = 0;
+
     private String couponCodeApplied;
 
     private String refundReason;
@@ -196,6 +198,14 @@ public class SalesOrderItem extends AbstractEntity {
         this.discount = discount;
     }
 
+    public double getLoyaltyPointsDiscount() {
+        return loyaltyPointsDiscount;
+    }
+
+    public void setLoyaltyPointsDiscount(double pointsDiscount) {
+        this.loyaltyPointsDiscount = pointsDiscount;
+    }
+
     public String getCouponCodeApplied() {
         return couponCodeApplied;
     }
@@ -214,7 +224,7 @@ public class SalesOrderItem extends AbstractEntity {
 
     public PostalDistrict getBillingState() {
         return Objects.nonNull(getOrder()) && Objects.nonNull(getOrder().getBillingAddress())
-                ? getOrder().getBillingAddress().getWard().getLevel().getDistrict()
+                ? getOrder().getBillingAddress().getWard().getDistrict()
                 : this.billingState;
     }
 

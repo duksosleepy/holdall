@@ -32,6 +32,7 @@ import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
+import org.vaadin.tinymce.TinyMce;
 
 import javax.annotation.security.RolesAllowed;
 import java.time.LocalDate;
@@ -136,7 +137,18 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
         promotionImageLabel.addClassNames("mt-l", "mb-m");
         promotionImageLabel.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        FormLayout form = new FormLayout(promotionName, couponCode, discount, maxDiscountAmount, maxUsage, newCustomerOnly, allCustomers, customers, allProducts, products, startDate, endDate, showOverlayText, promotionImageLabel, promotionImage);
+        TinyMce promotionContent = new TinyMce();
+        promotionContent.configure("menubar", "view format");
+        promotionContent.configure("plugins", "print preview importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor insertdatetime advlist lists wordcount textpattern noneditable help charmap quickbars emoticons");
+        promotionContent.configure("toolbar", "undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | quickimage media link table");
+        promotionContent.setMaxHeight("250px");
+        promotionContent.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
+        var contentLabel = new Div(UIUtils.createH3Label("Promotion Content"));
+        contentLabel.addClassNames("mt-l", "mb-m");
+        contentLabel.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
+        FormLayout form = new FormLayout(promotionName, couponCode, discount, maxDiscountAmount, maxUsage, newCustomerOnly, allCustomers, customers, allProducts, products, startDate, endDate, showOverlayText, promotionImageLabel, promotionImage, contentLabel, promotionContent);
 
         BeanValidationBinder<PromotionalCoupon> binder = new BeanValidationBinder<>(PromotionalCoupon.class);
 
@@ -154,6 +166,8 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
         binder.bind(endDate, "endDate");
         binder.bind(promotionImage, "promotionImage");
         binder.bind(showOverlayText, "showOverlayText");
+        binder.bind(promotionContent, "promotionContent");
+
 
         form.getElement().getStyle().set("padding", "20px");
 
@@ -207,5 +221,10 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
     public boolean haveDeleteAccess() {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR);
+    }
+
+    @Override
+    public boolean showEditorInDialog() {
+        return false;
     }
 }

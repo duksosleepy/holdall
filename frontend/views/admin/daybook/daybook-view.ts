@@ -30,6 +30,8 @@ import '@vaadin/dialog';
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
+import WarehouseTransactionChannel
+    from "Frontend/generated/com/xor/holdall/data/model/warehouse/WarehouseTransactionChannel";
 
 @customElement('daybook-view')
 export class DaybookView extends View {
@@ -154,11 +156,16 @@ export class DaybookView extends View {
                     <vaadin-grid-column path="transactionType" header="Type" auto-width></vaadin-grid-column>
                     <vaadin-grid-column ${columnBodyRenderer(this.amountRenderer, [])} header="Amount"
                                         auto-width></vaadin-grid-column>
-                    <vaadin-grid-column path="paymentMethod" header="Mode" auto-width></vaadin-grid-column>
+                    <vaadin-grid-column path="transactionMode.paymentMethod" header="Mode"
+                                        auto-width></vaadin-grid-column>
                     <vaadin-grid-column
                             path="notes" header="Notes"
                             ${columnBodyRenderer(this.notesRenderer, [])}
                             width="300px"></vaadin-grid-column>
+                    <vaadin-grid-column
+                            header="Action"
+                            ${columnBodyRenderer(this.printButtonRenderer, [])}
+                            auto-width></vaadin-grid-column>
                 </vaadin-grid>
             </div>
 
@@ -169,7 +176,7 @@ export class DaybookView extends View {
                     @opened-changed="${(event: DialogOpenedChangedEvent) => {
                         this.newTransactionOpened = event.detail.value;
                     }}"
-                    ${dialogRenderer(this.renderDialog, [])}
+                    ${dialogRenderer(this.renderDialog, [this.binder])}
                     ${dialogFooterRenderer(this.renderFooter, [])}
             ></vaadin-dialog>
         `;
@@ -195,6 +202,10 @@ export class DaybookView extends View {
 
     private renderDialog = () => html`
         <vaadin-form-layout>
+            <vaadin-text-field label="Bill No" ${field(this.binder.model.billNo)}></vaadin-text-field>
+            <vaadin-text-field label="Receiver/Payer Name"
+                               ${field(this.binder.model.nameOfReceiver)}></vaadin-text-field>
+            <vaadin-text-area label="Address" ${field(this.binder.model.address)}></vaadin-text-area>
             <vaadin-number-field label="Enter Amount" ${field(this.binder.model.amount)}></vaadin-number-field>
             <vaadin-combo-box
                     label="Transaction Type"
@@ -223,16 +234,21 @@ export class DaybookView extends View {
         </vaadin-button>
     `;
 
-    private notesRenderer: GridColumnBodyLitRenderer<WarehouseTransaction> = (transaction) => html`
-        <span class="whitespace-normal">${transaction.notes}</span>
-    `;
-
     private amountRenderer: GridColumnBodyLitRenderer<WarehouseTransaction> = (transaction) => html`
         <span class="whitespace-normal">${(transaction.transactionType == WarehouseTransactionType.CREDIT ? "" : "-") + CommonUIUtils.formatToCurrencyStandard(transaction.amount)}</span>
     `;
 
+    private notesRenderer: GridColumnBodyLitRenderer<WarehouseTransaction> = (transaction) => html`
+        <span class="whitespace-normal">${transaction.notes}</span>
+    `;
+
+    private printButtonRenderer: GridColumnBodyLitRenderer<WarehouseTransaction> = (transaction) => html`
+        <vaadin-button theme="small" @click="${() => this.printTransaction(transaction)}">
+            <vaadin-icon icon="vaadin:print"></vaadin-icon>
+        </vaadin-button>
+    `;
+
     itemSelected(e: MenuBarItemSelectedEvent) {
-        console.warn(e.detail.value.text);
         if (e.detail.value.text === this.menuItems[0].text) {
             this.showOpeningBalField = true;
             return;
@@ -290,7 +306,6 @@ export class DaybookView extends View {
 
     private async saveTransaction() {
         let valid = await this.binder.validate();
-        console.warn(valid);
         if (valid.length > 7) {
             return;
         }
@@ -303,15 +318,17 @@ export class DaybookView extends View {
         let transaction = this.binder.value;
         transaction.approvalStatus = ApprovalStatus.APPROVED;
         transaction.referenceId = -1;
+        transaction.transactionChannel = WarehouseTransactionChannel.DAYBOOK_TRANSACTION;
         transaction.warehouse = undefined;
 
-        console.warn(transaction);
         let result = await AdminWarehouseTransactionEndpoint.createNewTransaction(transaction);
         if (result.result) {
             AppNotification.showSuccess("Transaction successfully created");
+            this.binder.clear();
             await this.loadData();
             this.closeNewTransactionEditor();
         } else {
+            this.binder.clear();
             AppNotification.showError(result.message!);
         }
 
@@ -356,6 +373,11 @@ export class DaybookView extends View {
         }
 
         let warehouse = await WarehouseEndpoint.getCurrentUserWarehouses();
-        PdfUtils.printDaybook(warehouse, this.openingToday, totalSale, totalExpense, this.totalMap, this.paymentMethods);
+        PdfUtils.printDaybook(warehouse, this.openingToday, totalSale, totalExpense, this.totalMap, this.paymentMethods).then();
+    }
+
+    private printTransaction(transaction: WarehouseTransaction) {
+        PdfUtils.printTransaction(transaction);
+
     }
 }

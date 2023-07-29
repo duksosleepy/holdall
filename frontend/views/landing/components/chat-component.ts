@@ -54,9 +54,9 @@ export class ChatComponent extends AnimationBase {
 
 
             <div class="chat-icon">
-                <div class="bg-base p-m shadow-m rounded-l cursor-pointer relative"
+                <div class="p-s cursor-pointer relative"
                      @click="${() => this.showOrHideChat(true)}">
-                    <span class="fa fa-comment text-primary mt-xs" style="font-size: 2rem;"></span>
+                    <img src="/icons/chat-icon.png" alt="Chat Icon" style="width: 50px">
                 </div>
             </div>
         `;

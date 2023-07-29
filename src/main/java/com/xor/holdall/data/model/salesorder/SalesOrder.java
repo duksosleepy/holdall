@@ -5,11 +5,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.FormattingUtils;
 import com.xor.groundwork.config.AppTimeZoneConfig;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.utils.GWSecurityUtils;
+import com.xor.holdall.accessvalueresolvers.SalesAccessValueResolver;
 import com.xor.holdall.data.model.LogEntry;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderPackagingStatus;
@@ -38,7 +40,9 @@ import java.util.Set;
 @SoftDeleteAndFetch
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"id", "orderNo",
         "customer.name", "customer.mobileNo", "paymentInfo.razorPayPaymentId"}, defaultSortProperties = {
-        "creationDate"}, defaultSortDirection = Direction.DESC)
+        "creationDate"}, defaultSortDirection = Direction.DESC,
+        accessValidationProperty = {"warehouse"},
+        accessorValueResolver = SalesAccessValueResolver.class)
 @JsonIgnoreProperties({"createdBy", "lastModifiedBy"})
 public class SalesOrder extends ApprovableEntity {
 
@@ -96,6 +100,7 @@ public class SalesOrder extends ApprovableEntity {
     private Double totalShipping;
     private Double totalTax;
     private Double totalDiscount;
+    private double loyaltyPointsApplied;
     private Double totalAmount;
     @Nullable
     private String couponApplied = "";
@@ -135,6 +140,31 @@ public class SalesOrder extends ApprovableEntity {
     @Nonnull
     @JsonProperty("includeShipping")
     private boolean includeShipping = true;
+
+    @Transient
+    @JsonProperty("orderSubTotalFormatted")
+    private String orderSubTotalFormatted;
+
+    @Transient
+    @JsonProperty("totalShippingFormatted")
+    private String totalShippingFormatted;
+
+    @Transient
+    @JsonProperty("totalDiscountFormatted")
+    private String totalDiscountFormatted;
+
+    @Transient
+    @JsonProperty("loyaltyPointsAppliedFormatted")
+    private String loyaltyPointsAppliedFormatted;
+
+    @Transient
+    @JsonProperty("totalAmountFormatted")
+    private String totalAmountFormatted;
+
+    @Transient
+    @JsonProperty("totalRefundedAmountFormatted")
+    private String totalRefundedAmountFormatted;
+
 
     public String getOrderNo() {
         return this.orderNo;
@@ -188,22 +218,6 @@ public class SalesOrder extends ApprovableEntity {
         this.shippingAddress = shippingAddress;
     }
 
-    public String getShippingAddressLines() {
-        if (Objects.isNull(getShippingAddress())) {
-            return "-";
-        }
-
-        return (StringUtils.isNotBlank(this.shippingAddress.getAddressLine1())
-                ? (this.shippingAddress.getAddressLine1() + ",")
-                : "") +
-                (StringUtils.isNotBlank(this.shippingAddress.getAddressLine2())
-                        ? (this.shippingAddress.getAddressLine2() + ",")
-                        : "") +
-                (StringUtils.isNotBlank(this.shippingAddress.getLandmark())
-                        ? ("Landmark: " + this.shippingAddress.getLandmark())
-                        : "");
-    }
-
     public SalesOrderShippingMethod getShippingMethod() {
         return shippingMethod;
     }
@@ -232,20 +246,22 @@ public class SalesOrder extends ApprovableEntity {
         return Objects.nonNull(this.billingAddress) ? this.billingAddress.toString() : "NA";
     }
 
+    public String getShippingAddressLines() {
+        return getAddressLines(getShippingAddress());
+    }
+
     public String getBillingAddressLines() {
-        if (Objects.isNull(getBillingAddress())) {
+        return getAddressLines(getBillingAddress());
+    }
+
+    private String getAddressLines(PostalAddress address) {
+        if (Objects.isNull(address)) {
             return "-";
         }
 
-        return (StringUtils.isNotBlank(this.billingAddress.getAddressLine1())
-                ? (this.billingAddress.getAddressLine1() + ",")
-                : "") +
-                (StringUtils.isNotBlank(this.billingAddress.getAddressLine2())
-                        ? (this.billingAddress.getAddressLine2() + ",")
-                        : "") +
-                (StringUtils.isNotBlank(this.billingAddress.getLandmark())
-                        ? ("Landmark: " + this.billingAddress.getLandmark())
-                        : "");
+        return (StringUtils.isNotBlank(address.getStreet())
+                ? (address.getStreet() + ",")
+                : "");
     }
 
     public Double getTotalShipping() {
@@ -272,6 +288,14 @@ public class SalesOrder extends ApprovableEntity {
         this.totalDiscount = totalDiscount;
     }
 
+    public Double getLoyaltyPointsApplied() {
+        return loyaltyPointsApplied;
+    }
+
+    public void setLoyaltyPointsApplied(Double loyaltyPointsApplied) {
+        this.loyaltyPointsApplied = loyaltyPointsApplied;
+    }
+
     public Double getTotalAmount() {
         return this.totalAmount;
     }
@@ -282,7 +306,7 @@ public class SalesOrder extends ApprovableEntity {
 
     @Nullable
     public String getCouponApplied() {
-        return couponApplied;
+        return StringUtils.isNotBlank(couponApplied) ? couponApplied : "-";
     }
 
     public void setCouponApplied(@Nullable String couponApplied) {
@@ -473,4 +497,27 @@ public class SalesOrder extends ApprovableEntity {
         return SalesOrderUtils.getShippingStatusFromOrder(this);
     }
 
+    public String getOrderSubTotalFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(orderSubTotal));
+    }
+
+    public String getTotalShippingFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalShipping));
+    }
+
+    public String getTotalDiscountFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalDiscount));
+    }
+
+    public String getLoyaltyPointsAppliedFormatted() {
+        return CommonUtils.round(loyaltyPointsApplied, false);
+    }
+
+    public String getTotalAmountFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalAmount));
+    }
+
+    public String getTotalRefundedAmountFormatted() {
+        return " -" + CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(getTotalRefundedAmount()));
+    }
 }

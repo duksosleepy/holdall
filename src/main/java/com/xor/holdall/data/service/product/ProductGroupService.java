@@ -3,6 +3,7 @@ package com.xor.holdall.data.service.product;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.product.Product;
@@ -11,10 +12,12 @@ import com.xor.holdall.data.model.product.ProductVariation;
 import com.xor.holdall.data.model.product.WarehouseOpeningStock;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
+import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.repository.product.ProductRepository;
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
+import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
@@ -22,7 +25,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Nullable;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -34,15 +36,19 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
 
     private final InventoryTransactionRepository inventoryTransactionRepository;
 
+    private final WarehouseRepository warehouseRepository;
     private ProductCategory uncategorized;
 
+
     protected ProductGroupService(ProductGroupRepository repo, ProductCategoryRepository categoryRepo,
-                                  ProductRepository productRepo, InventoryTransactionRepository inventoryTransactionRepository) {
+                                  ProductRepository productRepo, InventoryTransactionRepository inventoryTransactionRepository,
+                                  WarehouseRepository warehouseRepository) {
         super(repo);
         this._repo = repo;
         this.catRepo = categoryRepo;
         this.productRepo = productRepo;
         this.inventoryTransactionRepository = inventoryTransactionRepository;
+        this.warehouseRepository = warehouseRepository;
         addBeforeSaveCallback(this::beforeSave);
         addAfterSaveCallback(this::afterSave);
     }
@@ -179,6 +185,7 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                 transaction.setReferenceId(product.getId());
                 transaction.setWarehouse(openingStock.getWarehouse());
                 transaction.setCreationDate(LocalDateTime.now());
+                transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
             }
             transaction.setQuantity(openingStock.getStock());
             inventoryTransactionRepository.save(transaction);
@@ -240,9 +247,19 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
     }
 
     public Set<ProductGroup> getTopSellingProducts(int limit, long warehouseId) {
+        List<Warehouse> warehouses = new ArrayList<>();
+        Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
+        if (Objects.isNull(warehouse)) {
+            warehouses = EComAppUtils.getCurrentUserWarehouses(warehouseRepository);
+        } else {
+            warehouses.add(warehouse);
+        }
+
+
         Set<ProductGroup> result = new HashSet<>();
-        List<Product> topSellingProducts = productRepo.findTopSelling(ApprovalStatus.getActiveCompatibleStatus(),
-                PageRequest.of(0, 10000));
+        List<Product> topSellingProducts = productRepo.findTopSelling(ApprovalStatus.getActiveCompatibleStatus(), warehouses,
+                InventoryTransactionType.getAllSoldTypes(), InventoryTransactionType.getAllNonSoldTypes(),
+                CommonUtils.getStartDateTimeFilter(), LocalDateTime.now(), PageRequest.of(0, 10000));
         for (Product product : topSellingProducts) {
             if (result.size() >= limit) {
                 break;

@@ -28,69 +28,62 @@ export class ProductHomepageSlidersTabs extends AnimationBase {
     render() {
         return html`
             ${this.homePageSliders && this.homePageSliders.length > 0 ? html`
-                <vaadin-tabsheet theme="minimal centered no-border-bg">
+                <div class="p-l flex gap-l items-end">
+                    <h1 class="m-0">The best choice</h1>
+                    <span class="text-secondary text-m pb-s">Great products bring interesting travel</span>
+                </div>
+                <vaadin-tabsheet theme="no-border-bg homepage-tabs">
                     <vaadin-tabs slot="tabs">
                         ${this.homePageSliders.map((slider) => {
                             return html`
-                                <vaadin-tab id="tab-${slider.id}">
+                                <vaadin-tab theme="homepage-tabs" id="tab-${slider.id}">
                                     <span class="cursor-pointer text-m">${slider.sliderName}</span>
                                 </vaadin-tab>`;
-                        })};
+                        })}
+
+                        ${this.applicationSettings && this.applicationSettings.showSystemGeneratedTopSellingProductSlider ? html`
+                            <vaadin-tab theme="homepage-tabs" id="tab-top-selling">
+                                <span class="cursor-pointer text-l">Best Seller</span>
+                            </vaadin-tab>` : html``}
+
+                        ${this.applicationSettings && this.applicationSettings.showFeaturedProductSlider ? html`
+                            <vaadin-tab theme="homepage-tabs" id="tab-featured">
+                                <span class="cursor-pointer text-l">Trending</span>
+                            </vaadin-tab>` : html``}
+
+
                     </vaadin-tabs>
 
                     ${this.homePageSliders.map((slider) => {
                         return html`
                             <div tab="tab-${slider.id}">
                                 <product-item-list-slider
+                                        .maxSlidesPerView1024="${4}"
                                         .type=${ProductItemListSlider.CATEGORIES_TYPE}
                                         .categories=${slider.categoriesToShow}
                                 ></product-item-list-slider>
                             </div>`;
-                    })};
-                </vaadin-tabsheet>
-            ` : html``}
-
-            <vaadin-tabsheet theme="minimal centered no-border-bg">
-                <vaadin-tabs slot="tabs">
-                    ${this.applicationSettings && this.applicationSettings.showSystemGeneratedNewArrivalsProductSlider ?
-                            html`
-                                <vaadin-tab id="tab-new-arrivals">
-                                    <span class="cursor-pointer text-l">New Arrivals</span>
-                                </vaadin-tab>` : html``}
+                    })}
 
                     ${this.applicationSettings && this.applicationSettings.showSystemGeneratedTopSellingProductSlider ? html`
-                        <vaadin-tab id="tab-top-selling">
-                            <span class="cursor-pointer text-l">Top Selling</span>
-                        </vaadin-tab>` : html``}
+                        <div tab="tab-top-selling">
+                            <product-item-list-slider
+                                    .maxSlidesPerView1024="${4}"
+                                    .items="${this.topSellingItems}"
+                                    .type=${ProductItemListSlider.NONE}
+                            ></product-item-list-slider>
+                        </div>` : html``}
 
                     ${this.applicationSettings && this.applicationSettings.showFeaturedProductSlider ? html`
-                        <vaadin-tab id="tab-featured">
-                            <span class="cursor-pointer text-l">Featured</span>
-                        </vaadin-tab>` : html``}
-                </vaadin-tabs>
-                ${this.applicationSettings && this.applicationSettings.showSystemGeneratedNewArrivalsProductSlider ?
-                        html`
-                            <div tab="tab-new-arrivals">
-                                <product-item-list-slider
-                                        .type=${ProductItemListSlider.NEW_ARRIVAL_TYPE}
-                                ></product-item-list-slider>
-                            </div>` : html``}
+                        <div tab="tab-featured">
+                            <product-item-list-slider
+                                    .maxSlidesPerView1024="${4}"
+                                    .type=${ProductItemListSlider.FEATURED_TYPE}
+                            ></product-item-list-slider>
+                        </div>` : html``}
 
-                ${this.applicationSettings && this.applicationSettings.showSystemGeneratedTopSellingProductSlider ? html`
-                    <div tab="tab-top-selling">
-                        <product-item-list-slider
-                                .items="${this.topSellingItems}"
-                                .type=${ProductItemListSlider.NONE}
-                        ></product-item-list-slider>
-                    </div>` : html``}
-
-                ${this.applicationSettings && this.applicationSettings.showFeaturedProductSlider ? html`
-                    <div tab="tab-featured">
-                        <product-item-list-slider
-                                .type=${ProductItemListSlider.FEATURED_TYPE}
-                        ></product-item-list-slider>
-                    </div>` : html``}
-            </vaadin-tabsheet>
+                </vaadin-tabsheet>
+            ` : html``}
         `;
     }
 

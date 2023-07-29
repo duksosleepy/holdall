@@ -1,5 +1,6 @@
 package com.xor.holdall.data.service.user.customer;
 
+import com.xor.holdall.data.model.product.Product;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDateTime;
@@ -7,6 +8,8 @@ import java.time.LocalDateTime;
 public class CustomerFilters {
     private String searchTerm;
     private LocalDateTime registrationDate;
+
+    private Product product;
 
     public CustomerFilters() {
     }
@@ -25,6 +28,14 @@ public class CustomerFilters {
 
     public void setRegistrationDate(LocalDateTime registrationDate) {
         this.registrationDate = registrationDate;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
     }
 
     @Override

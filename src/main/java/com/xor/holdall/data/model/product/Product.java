@@ -68,6 +68,10 @@ public class Product extends CommentableEntity {
     private ProductPrice price = new ProductPrice();
 
     @Nonnull
+    @NotNull
+    private double lastPurchasePrice = 0;
+
+    @Nonnull
     @NotNull(message = "Please select unit")
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "unit_id", nullable = false)
@@ -161,6 +165,14 @@ public class Product extends CommentableEntity {
     @JsonProperty("totalSold")
     private Double totalSold = 0d;
 
+    @Transient
+    @JsonProperty("totalSoldOnlineOrder")
+    private Double totalSoldOnlineOrder = 0d;
+
+    @Transient
+    @JsonProperty("totalSoldInvoice")
+    private Double totalSoldInvoice = 0d;
+
     public String getName() {
         return this.name;
     }
@@ -224,6 +236,14 @@ public class Product extends CommentableEntity {
 
     public void setPrice(ProductPrice price) {
         this.price = price;
+    }
+
+    public double getLastPurchasePrice() {
+        return lastPurchasePrice;
+    }
+
+    public void setLastPurchasePrice(double lastPurchasePrice) {
+        this.lastPurchasePrice = lastPurchasePrice;
     }
 
     public ProductUnit getProductUnit() {
@@ -456,5 +476,21 @@ public class Product extends CommentableEntity {
 
     public void setTotalSold(Double totalSold) {
         this.totalSold = totalSold;
+    }
+
+    public Double getTotalSoldOnlineOrder() {
+        return totalSoldOnlineOrder;
+    }
+
+    public void setTotalSoldOnlineOrder(Double totalSoldOnlineOrder) {
+        this.totalSoldOnlineOrder = totalSoldOnlineOrder;
+    }
+
+    public Double getTotalSoldInvoice() {
+        return totalSoldInvoice;
+    }
+
+    public void setTotalSoldInvoice(Double totalSoldInvoice) {
+        this.totalSoldInvoice = totalSoldInvoice;
     }
 }

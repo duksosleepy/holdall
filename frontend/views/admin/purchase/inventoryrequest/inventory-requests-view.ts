@@ -474,7 +474,6 @@ export class InventoryRequestsView extends View {
     `;
 
     private warehouseUserRenderer: ComboBoxLitRenderer<WarehouseUser> = (warehouseUser) => {
-        console.warn(warehouseUser);
         return html`
             <div style="display: flex;">
                 <div>

@@ -42,6 +42,8 @@ import {NumberField} from "@vaadin/number-field";
 import {Router} from "@vaadin/router";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 import {DataProviders} from "Frontend/utils/data-providers";
+import PostalDistrict from "Frontend/generated/com/xor/holdall/data/model/postal/PostalDistrict";
+import PostalProvince from "Frontend/generated/com/xor/holdall/data/model/postal/PostalProvince";
 
 @customElement('admin-new-order-view')
 export class AdminNewSalesOrderOrderView extends View {
@@ -54,14 +56,8 @@ export class AdminNewSalesOrderOrderView extends View {
     @query("#product-combo")
     productCombo: any;
 
-    @query('#ward-combo')
-    wardCombo: any;
-
     @query('#shipping-charges-field')
     shippingChargesField: any;
-
-    @state()
-    selectedPostalWard: PostalWard | null | undefined = undefined;
 
     @state()
     selectedShippingAddressId: number = -1;
@@ -95,6 +91,33 @@ export class AdminNewSalesOrderOrderView extends View {
     private customerBinder = new Binder<Customer, CustomerModel>(this, CustomerModel);
     private processingData = false;
     private paymentMethods: PaymentMethod[] = [];
+
+    @state()
+    selectedProvince: PostalProvince | null | undefined = undefined;
+
+    @state()
+    selectedDistrict: PostalDistrict | null | undefined = undefined;
+
+    @state()
+    selectedPostalWard: PostalWard | null | undefined = undefined;
+
+    @query("#province-district-combo")
+    provinceCombo: any;
+
+    @query("#postal-district-combo")
+    districtCombo: any;
+
+    @query("#postal-ward-combo")
+    wardCombo: any;
+
+    @state()
+    provinceData: PostalProvince[] = [];
+
+    @state()
+    districtData: PostalDistrict[] = [];
+
+    @state()
+    wardsData: PostalWard[] = [];
 
     private shippingDetailsBinder = new Binder<SOShippingDetails, SOShippingDetailsModel>(this, SOShippingDetailsModel);
 
@@ -399,26 +422,48 @@ export class AdminNewSalesOrderOrderView extends View {
                                                 error-message="Enter a valid email address"></vaadin-email-field>
                             <vaadin-text-field label="Phone No" colSpan="2"
                                                ${field(this.customerBinder.model.mobileNo)}></vaadin-text-field>
-                            <vaadin-text-field label="Address Line 1"
-                                               ${field(this.customerBinder.model.billingAddress.addressLine1)}></vaadin-text-field>
-                            <vaadin-text-field label="Address Line 2"
-                                               ${field(this.customerBinder.model.billingAddress.addressLine2)}></vaadin-text-field>
-                            <vaadin-text-field label="Landmark" colspan="2"
-                                               ${field(this.customerBinder.model.billingAddress.landmark)}></vaadin-text-field>
+
                             <vaadin-combo-box
                                     colspan="2"
-                                    id="ward-combo"
-                                    item-label-path="wardWithCode"
-                                    label="Ward"
+                                    label="Select Province"
+                                    id="province-district-combo"
+                                    .items="${this.provinceData}"
+                                    item-label-path="name"
+                                    placeholder="Select Province"
+                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalProvince>) => {
+                                        this.selectedProvince = evt.detail.value;
+                                        this.updateDistrictData().then();
+                                    }}"
+                            ></vaadin-combo-box>
+                            <vaadin-combo-box
+                                    colspan="2"
+                                    ?disabled="${!this.selectedProvince}"
+                                    id="postal-district-combo"
+                                    label="Select District"
+                                    .items="${this.districtData}"
+                                    item-label-path="name"
+                                    placeholder="Select District"
+                                    @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalDistrict>) => {
+                                        this.selectedDistrict = evt.detail.value;
+                                        this.updateWardData().then();
+                                    }}"
+                            ></vaadin-combo-box>
+                            <vaadin-combo-box
+                                    colspan="2"
+                                    ?disabled="${!this.selectedDistrict}"
+                                    id="postal-ward-combo"
+                                    label="Select Ward"
+                                    item-label-path="wardName"
                                     placeholder="Select Ward"
                                     .selectedItem=${null}
-                                    .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
+                                    .items="${this.wardsData}"
                                     ${field(this.customerBinder.model.billingAddress.ward)}
-                                    .renderer="${this.rendererWard}"
                                     @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
                                         this.selectedPostalWard = evt.detail.value;
                                     }}"
                             ></vaadin-combo-box>
+                            <vaadin-text-field label="Landmark" colspan="2"
+                                               ${field(this.customerBinder.model.billingAddress.street)}></vaadin-text-field>
                             <div colspan="2">
                                 ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
                             </div>
@@ -631,6 +676,7 @@ export class AdminNewSalesOrderOrderView extends View {
     async connectedCallback() {
         super.connectedCallback();
         this.classList.add('w-full', 'flex', 'gap-m', 'p-m');
+        this.provinceData = await PostalEndpoint.getProvinces();
         this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
         this.paymentMethods = await PaymentMethodEndpoint.getAllPaymentMethods();
     }
@@ -810,8 +856,21 @@ export class AdminNewSalesOrderOrderView extends View {
         return this.shippingCharges ? this.shippingCharges : 0;
     }
 
-    private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
-        render(html`
-            <div style="display: flex;">${(ward.wardName ? ward.wardName + " - "  : '') + (ward.wardCode ? ward.wardCode : '')}</div>`, root);
-    };
+    private async updateDistrictData() {
+        if (!this.selectedProvince) {
+            this.districtData = [];
+            return;
+        }
+
+        this.districtData = await PostalEndpoint.getDistricts(this.selectedProvince.id!);
+    }
+
+    private async updateWardData() {
+        if (!this.selectedDistrict) {
+            this.wardsData = [];
+            return;
+        }
+
+        this.wardsData = await PostalEndpoint.getWards(this.selectedDistrict.id!);
+    }
 }

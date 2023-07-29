@@ -13,13 +13,9 @@ export class BreadCrumbComponent extends AnimationBase {
 
     render() {
         return html`
-            <div class="bg-contrast-50">
-                <div class="container">
-                    <div class="p-m">
-                        <h3 class="m-0 text-primary-contrast uppercase"><a href="/" class="text-primary-contrast">
-                            Home </a> > ${this.crumbText}</h3>
-                    </div>
-                </div>
+            <div class="px-xl py-l text-m">
+                    <span class="m-0">
+                        <a href="/" class="text-secondary">Home </a>&nbsp;/&nbsp;${this.crumbText}</span>
             </div>
         `;
     }

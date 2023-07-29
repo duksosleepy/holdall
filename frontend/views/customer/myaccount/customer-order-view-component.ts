@@ -13,6 +13,8 @@ import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 import {format, parseISO} from "date-fns";
 import ShipmentStatus from "Frontend/generated/com/xor/holdall/data/model/salesorder/trackingdetails/ShipmentStatus";
 import SalesOrderStatus from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderStatus";
+import SalesOrderPaymentStatus
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPaymentStatus";
 
 @customElement('customer-order-view-component')
 export class CustomerOrderViewComponent extends View {
@@ -161,7 +163,7 @@ export class CustomerOrderViewComponent extends View {
                         </p>
                     </div>
 
-                    ${this.order.orderStatus === SalesOrderStatus.PENDING_PAYMENT
+                    ${this.order.paymentStatus === SalesOrderPaymentStatus.UNPAID
                             ? html`
                                 <div class="order-tracking flex-1 current-status">
                                     <span class="is-complete"></span>

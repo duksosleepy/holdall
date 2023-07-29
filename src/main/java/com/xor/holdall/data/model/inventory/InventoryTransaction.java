@@ -3,16 +3,15 @@ package com.xor.holdall.data.model.inventory;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
+import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import org.springframework.data.domain.Sort;
 
 import javax.annotation.Nonnull;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.ManyToOne;
+import javax.persistence.*;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -48,6 +47,14 @@ public class InventoryTransaction extends AbstractEntity {
 
     @NotNull
     private LocalDateTime creationDate = LocalDateTime.now();
+
+    @NotNull
+    @ManyToOne
+    @JoinColumn(name = "created_by_id", nullable = false)
+    private AppUser createdBy;
+
+    @Transient
+    private String transactionTypeFormatted;
 
     @Nonnull
     public Product getProduct() {
@@ -98,5 +105,17 @@ public class InventoryTransaction extends AbstractEntity {
 
     public void setCreationDate(LocalDateTime creationDate) {
         this.creationDate = creationDate;
+    }
+
+    public AppUser getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(AppUser createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getTransactionTypeFormatted() {
+        return transactionType.getFormatted();
     }
 }

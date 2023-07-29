@@ -7,6 +7,7 @@ import com.xor.holdall.data.model.salesorder.payments.CustomerPayment;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.settings.PaymentMethod;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentApplyRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRefundRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentRepository;
@@ -62,7 +63,7 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
         applyDetails.setOrderNo(order.getOrderNo());
 
         var appliedPayment = customerPaymentApplyRepository.save(applyDetails);
-        transactionService.saveTransactionFor(appliedPayment);
+        transactionService.saveTransactionFor(appliedPayment, WarehouseTransactionChannel.ONLINE_ORDER);
         loyaltyPointsTransactionService.saveTransactionFor(appliedPayment);
         return _repo.findById(payment.getId()).orElse(null);
     }
@@ -77,7 +78,7 @@ public class CustomerPaymentService extends AbstractEntityFilterableCrudService<
         refundDetails.setDescription(reason);
         refundDetails.setRefundMode(refundMode);
         refundDetails = customerPaymentRefundRepository.save(refundDetails);
-        transactionService.saveTransactionFor(refundDetails);
+        transactionService.saveTransactionFor(refundDetails, WarehouseTransactionChannel.ONLINE_ORDER);
         loyaltyPointsTransactionService.saveTransactionFor(refundDetails);
 
         return _repo.findById(payment.getId()).orElse(null);

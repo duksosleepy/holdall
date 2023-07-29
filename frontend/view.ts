@@ -99,16 +99,16 @@ export class AnimationBase extends MobxElement {
     }
 
     elements.forEach((node) => {
-      var element = node as Element;
-      var animationClass = element.getAttribute('data-animation-class');
+      let element = node as Element;
+      let animationClass = element.getAttribute('data-animation-class');
       if (animationClass && !element.classList.contains(animationClass)) {
         element.classList.add('hidden');
       }
 
-      var observer = new IntersectionObserver(
+      let observer = new IntersectionObserver(
         function (entries) {
-          if (entries[0].isIntersecting === true) {
-            var animationClass = element.getAttribute('data-animation-class');
+          if (entries[0].isIntersecting) {
+            let animationClass = element.getAttribute('data-animation-class');
             if (animationClass && !element.classList.contains(animationClass)) {
               element.classList.remove('hidden');
               element.classList.add(animationClass);

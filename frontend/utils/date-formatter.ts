@@ -67,9 +67,9 @@ export class DateFormatter {
     );
   }
 
-  public static getDateFromStr(datestr: string): Date | any {
-    if (!datestr) {
-      return null;
+  public static getDateFromStr(datestr: string): Date | undefined {
+    if (!datestr || datestr.length <= 0) {
+      return undefined;
     }
 
     return new Date(datestr.toUpperCase());

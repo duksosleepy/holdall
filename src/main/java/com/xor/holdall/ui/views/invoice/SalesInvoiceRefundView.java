@@ -13,7 +13,7 @@ import java.util.Objects;
 @Tag("sales-invoice-refund-editor")
 @Route(value = "sales-invoice-refund", layout = MainLayout.class)
 @PageTitle("Refund Invoice")
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER,
         SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
 @JsModule("./views/admin/invoice/refund/sales-invoice-refund-editor.ts")
 public class SalesInvoiceRefundView extends Div implements HasUrlParameter<Long> {

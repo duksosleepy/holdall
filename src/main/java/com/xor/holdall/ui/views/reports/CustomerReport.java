@@ -1,57 +1,59 @@
 package com.xor.holdall.ui.views.reports;
 
-import com.vaadin.flow.component.Component;
+import ar.com.fdvs.dj.domain.AutoText;
+import ar.com.fdvs.dj.domain.builders.ColumnBuilder;
+import com.vaadin.componentfactory.pdfviewer.PdfViewer;
 import com.vaadin.flow.component.Tag;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexLayout.FlexDirection;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.function.SerializableSupplier;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.xor.groundwork.result.OperationResult;
-import com.xor.holdall.data.excel.ReportExcelWriter;
+import com.vaadin.flow.server.StreamResource;
+import com.xor.groundwork.commons.utils.FormattingUtils;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.service.user.customer.CustomerFilters;
 import com.xor.holdall.data.service.user.customer.CustomerService;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.DynamicJasperUtils;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
-import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
-import com.xor.vaadinstarter.ui.utils.UIUtils;
-import com.xor.vaadinstarter.ui.utils.css.TextColor;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Bottom;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Right;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Top;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.vaadin.reports.PrintPreviewReport;
 
 import javax.annotation.security.RolesAllowed;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
-@Tag("course-view")
+@Tag("customer-report-view")
 @Route(value = AppConstants.PAGE_CUSTOMER_REPORT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_CUSTOMER_REPORT)
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class CustomerReport extends Div {
 
-    private final transient ReportExcelWriter excelWriter;
     private final CustomerService customerService;
-    private Grid<Customer> grid;
-    private Button exportButton;
-    private TextField searchField;
-    private AbstractEntityBackendDataProvider<Customer, CustomerFilters> dataProvider;
+    private final TextField searchField = new TextField();
+
+    private Div anchors;
+    private PrintPreviewReport<Customer> report;
+    private PdfViewer reportPdfViewer;
+    private SerializableSupplier<List<? extends Customer>> itemsSupplier;
 
     @Autowired
-    public CustomerReport(CustomerService customerService, ReportExcelWriter excelWriter) {
+    public CustomerReport(CustomerService customerService) {
         this.customerService = customerService;
-        dataProvider = AbstractEntityBackendDataProvider.createInstance(customerService);
-        this.excelWriter = excelWriter;
         setupLayout();
     }
 
@@ -65,67 +67,94 @@ public class CustomerReport extends Div {
         FlexBoxLayout topBar = new FlexBoxLayout();
         topBar.setFlexDirection(FlexDirection.ROW);
 
-        searchField = new TextField();
-        searchField.addValueChangeListener(event -> search());
-        searchField.setValueChangeMode(ValueChangeMode.EAGER);
+        searchField.setValueChangeMode(ValueChangeMode.LAZY);
         searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
-        searchField.setPlaceholder("Search By SKU, Batch Type");
+        searchField.setPlaceholder("Search By name, email, mobile Type");
 
-        exportButton = UIUtils.createPrimaryButton("Export", VaadinIcon.CLOUD_DOWNLOAD_O);
-        exportButton.addClickListener(evt -> {
-            this.export();
-        });
-
+        anchors = new Div();
+        anchors.addClassNames("flex", "gap-m", "pl-m", "pr-m");
         topBar.setSpacing(Right.M);
         topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
-        topBar.add(searchField, exportButton);
+        topBar.add(searchField, anchors);
         topBar.setFlexGrow(1, searchField);
 
         content.add(topBar);
 
-        grid = new Grid<>();
-        grid.setDataProvider(dataProvider);
-        grid.addColumn(Customer::getName).setHeader("Name");
-        grid.addColumn(Customer::getMobileNo).setHeader("Mobile No");
-//        grid.addColumn("CUSTOMER").setHeader("Role");
-        grid.addComponentColumn(customer -> {
-            if (customer.getParentBusiness() != null) {
-                return new Span("Business");
-            } else {
-                return new Span("Individual");
-            }
-        }).setHeader("Type");
-        content.add(grid);
-
+        reportPdfViewer = new PdfViewer();
+//        reportPdfViewer.openThumbnailsView();
+        content.add(reportPdfViewer);
         add(content);
+
+        rebuildReport();
+        searchField.addValueChangeListener(event -> search());
+        EComAppUtils.initJasperExportButtons(anchors, true,
+                report, itemsSupplier, "customer-report");
+        StreamResource resource = report.getStreamResource("customer-report." +
+                PrintPreviewReport.Format.PDF.name().toLowerCase(), itemsSupplier, PrintPreviewReport.Format.PDF);
+        reportPdfViewer.setSrc(resource);
+        reportPdfViewer.getStyle().set("height", "calc(100vh - calc(var(--app-bar-height) + 110px))");
     }
 
-    private void export() {
-        String filter = searchField.getValue();
-        CustomerFilters filters = new CustomerFilters();
-        filters.setSearchTerm(filter);
+    private void rebuildReport() {
+        report = new PrintPreviewReport<>();
+        var reportBuilder = report.getReportBuilder();
+        reportBuilder
+                .setMargins(20, 20, 40, 40)
+                .setTitle("Customer Report")
+                .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
+                .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
+                .setPrintBackgroundOnOddRows(false)
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("id", Long.class)
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_CENTER_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_CENTER_ALIGNED.build())
+                        .setTitle("ID")
+                        .setWidth(15)
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("fullName", String.class)
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_CENTER_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_CENTER_ALIGNED.build())
+                        .setTitle("Name")
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("mobileNo", String.class)
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_CENTER_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_CENTER_ALIGNED.build())
+                        .setTitle("Mobile No")
+                        .setWidth(30)
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("email", String.class)
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_CENTER_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_CENTER_ALIGNED.build())
+                        .setTitle("Email Id")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_CENTER_ALIGNED.build())
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("loyaltyPointsRounded", String.class)
+                        .setTitle("Loyalty Points")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .build());
 
-        excelWriter.customerReportExcelExport(filters, customerService);
-        excelWriter.setOnTaskCompleted((filePath, notification) -> {
-            if (filePath == null) {
-                return null;
-            }
-            Component downloadButton = UIUtils.createFileDownloadComponent(filePath.toString());
-            FlexBoxLayout downloadComponent = new FlexBoxLayout(
-                    UIUtils.createLabel(TextColor.SUCCESS, "Your download is ready!"), downloadButton);
-            downloadComponent.setFlexDirection(FlexDirection.COLUMN);
-            return OperationResult.ok(downloadComponent);
-        });
+
+        itemsSupplier = () -> customerService.findAnyMatching(Optional.of(getFilters()));
+        report.setItems(itemsSupplier.get());
     }
 
     private void search() {
+        rebuildReport();
+        StreamResource resource = report.getStreamResource("customer-report." + PrintPreviewReport.Format.PDF.name().toLowerCase(), itemsSupplier, PrintPreviewReport.Format.PDF);
+        reportPdfViewer.setSrc(resource);
+        EComAppUtils.initJasperExportButtons(anchors, true, report, itemsSupplier, "customer-report");
+    }
+
+    private CustomerFilters getFilters() {
         String filter = searchField.getValue();
         CustomerFilters filters = new CustomerFilters();
         filters.setSearchTerm(filter);
-        dataProvider.setFilter(filters);
-        dataProvider.refreshAll();
-    }
 
-    private void editCustomer(Customer data) {
+        return filters;
     }
 }

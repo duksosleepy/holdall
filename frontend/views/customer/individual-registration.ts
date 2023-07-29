@@ -2,9 +2,7 @@ import {Binder, field} from '@hilla/form';
 import '@vaadin/button';
 import '@vaadin/checkbox';
 import '@vaadin/combo-box';
-import {ComboBoxDataProvider, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
-import type {ComboBoxLitRenderer} from '@vaadin/combo-box/lit.js';
-import {comboBoxRenderer} from '@vaadin/combo-box/lit.js';
+import {ComboBox, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
 import '@vaadin/date-picker';
 import '@vaadin/dialog';
 import '@vaadin/email-field';
@@ -16,30 +14,28 @@ import '@vaadin/icons';
 import '@vaadin/number-field';
 import '@vaadin/password-field';
 import '@vaadin/radio-group';
-import {BeforeEnterObserver, PreventAndRedirectCommands, Router, RouterLocation} from '@vaadin/router';
+import {Router} from '@vaadin/router';
 import '@vaadin/text-field';
 import '@vaadin/vertical-layout';
+import '@vaadin/details';
 import {formatISO} from 'date-fns';
 import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/customer/Customer';
 import CustomerModel from 'Frontend/generated/com/xor/holdall/data/model/user/customer/CustomerModel';
 import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
-import {CustomerEndpoint, PostalEndpoint, UserInfoEndpoint} from 'Frontend/generated/endpoints';
+import {CustomerEndpoint, FAQEndpoint, PostalEndpoint, UserInfoEndpoint} from 'Frontend/generated/endpoints';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {AnimationBase} from 'Frontend/view';
-import {html, render} from 'lit';
-import {customElement, state} from 'lit/decorators.js';
-import {guard} from 'lit/directives/guard.js';
+import {html} from 'lit';
+import {customElement, query, state} from 'lit/decorators.js';
 import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
 import AppUser from "Frontend/generated/com/xor/groundwork/domain/model/user/AppUser";
-import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
-import {
-    ComboBoxDataProviderCallback,
-    ComboBoxDataProviderParams
-} from "@vaadin/combo-box/src/vaadin-combo-box-data-provider-mixin";
-import {DataProviders} from "Frontend/utils/data-providers";
+import PostalProvince from "Frontend/generated/com/xor/holdall/data/model/postal/PostalProvince";
+import PostalDistrict from "Frontend/generated/com/xor/holdall/data/model/postal/PostalDistrict";
+import Question from "Frontend/generated/com/xor/holdall/data/model/faq/Question";
+import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
 
 @customElement('individual-registration')
-export class IndividualRegistration extends AnimationBase implements BeforeEnterObserver {
+export class IndividualRegistration extends AnimationBase {
     @state()
     showPrimaryInfo: boolean = true;
 
@@ -48,9 +44,6 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
 
     @state()
     showBillingInfo: boolean = false;
-
-    @state()
-    showEmailUsedDialog: boolean = false;
 
     @state()
     enteredEmailId: string = '';
@@ -63,14 +56,42 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
     @state()
     sentOTP: string = '';
     @state()
-    selectedPostalWard: PostalWard | null | undefined = undefined;
-    @state()
     private today = '';
     private binder = new Binder<Customer, CustomerModel>(this, CustomerModel);
     private responsiveSteps: FormLayoutResponsiveStep[] = [
         {minWidth: 0, columns: 1},
         {minWidth: '500px', columns: 2},
     ];
+
+    @state()
+    selectedProvince: PostalProvince | null | undefined = undefined;
+
+    @state()
+    selectedDistrict: PostalDistrict | null | undefined = undefined;
+
+    @state()
+    selectedPostalWard: PostalWard | null | undefined = undefined;
+
+    @query("#province-district-combo")
+    provinceCombo: any;
+
+    @query("#postal-district-combo")
+    districtCombo: any;
+
+    @query("#postal-ward-combo")
+    wardCombo: any;
+
+    @state()
+    provinceData: PostalProvince[] = [];
+
+    @state()
+    districtData: PostalDistrict[] = [];
+
+    @state()
+    wardsData: PostalWard[] = [];
+
+    @state()
+    faqs: Question[] = [];
 
     constructor() {
         super();
@@ -97,7 +118,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
         this.binder.for(this.binder.model.firstName).addValidator({
             message: 'Please enter address (=,<,> not allowed)',
             validate: async (value: string) => {
-                var regex = /[=<>;`'~!@#$%^&*()-+=]/;
+                let regex = /[=<>;`'~!@#$%^&*()-+=]/;
                 const reg = new RegExp(regex);
                 return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
             },
@@ -107,7 +128,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
         this.binder.for(this.binder.model.lastName).addValidator({
             message: 'Please enter address (=,<,> not allowed)',
             validate: async (value: string) => {
-                var regex = /[=<>;`'~!@#$%^&*()-+=]/;
+                let regex = /[=<>;`'~!@#$%^&*()-+=]/;
                 const reg = new RegExp(regex);
                 return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
             },
@@ -137,34 +158,14 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
             impliesRequired: true,
         });
 
-        this.binder.for(this.binder.model.billingAddress.addressLine1).addValidator({
+        this.binder.for(this.binder.model.billingAddress.street).addValidator({
             message: 'Please enter address (=,<,> not allowed)',
             validate: async (value: string) => {
-                var regex = /[=<>;]/;
+                let regex = /[=<>;]/;
                 const reg = new RegExp(regex);
                 return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
             },
             impliesRequired: true,
-        });
-
-        this.binder.for(this.binder.model.billingAddress.addressLine2).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: false,
-        });
-
-        this.binder.for(this.binder.model.billingAddress.landmark).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: false,
         });
 
         this.binder.addValidator({
@@ -199,207 +200,242 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
 
     render() {
         return html`
-            <div
-                    class="${this.showPrimaryInfo ? '' : ' hidden'} p-l flex gap-l"
-                    style="height: 520px; margin: auto;"
-            >
-                <div class="flex flex-col">
-                    <h2 class="text-center mt-m">New Account</h2>
-                    <vaadin-form-layout>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="First Name"
-                                placeholder="e.g John"
-                                required
-                                ${field(this.binder.model.firstName)}
-                                @value-changed=${(evt: CustomEvent) => (this.enteredName = evt.detail.value)}
-                        >
-                        </vaadin-text-field>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="Last Name"
-                                placeholder="e.g Smith"
-                                required
-                                ${field(this.binder.model.lastName)}
-                        >
-                        </vaadin-text-field>
-                        <vaadin-email-field
-                                colspan="2"
-                                label="Email"
-                                placeholder="e.g abc@gmail.com"
-                                required
-                                ${field(this.binder.model.email)}
-                                @value-changed=${(evt: CustomEvent) => (this.enteredEmailId = evt.detail.value)}
-                        >
-                        </vaadin-email-field>
-                        <vaadin-password-field
-                                colspan="2"
-                                label="Password"
-                                required
-                                ${field(this.binder.model.userAccount.password)}
-                        ></vaadin-password-field>
-                        <vaadin-password-field
-                                colspan="2"
-                                label="Retype Password"
-                                required
-                                ${field(this.binder.model.userAccount.repeatPassword)}
-                                @keypress=${(evt: KeyboardEvent) => {
-                                    if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
-                                        this.validatePrimaryInfo();
-                                    }
-                                }}
-                        ></vaadin-password-field>
-                    </vaadin-form-layout>
-                    <div class="flex justify-center items-center w-full mt-xl">
-                        <vaadin-button class="w-full" theme="primary large" @click=${this.validatePrimaryInfo}>
-                            Next
-                            <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
-                        </vaadin-button>
-                    </div>
-                </div>
-            </div>
+            <div class="px-xl" id="featured-categories-container-other">
+                <img class="object-fit-cover w-full rounded-l max-h-35vh"
+                     src="/images/page-headers/new-account-header.jpg"
+                     alt="FAQ's">
 
-            <div
-                    class="${this.showEmailVerification ? '' : ' hidden'} p-l flex gap-l"
-                    style="height: 520px; margin: auto; max-width:700px;"
-            >
-                <div class="flex flex-col">
-                    <h2>Verify Email Address</h2>
-                    <p class="font-semibold">
-                        To verify your Email address, a One Time Password(OTP) has been sent to ${this.enteredEmailId}
-                    </p>
-                    <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
-                        <vaadin-number-field
-                                id="otp-field"
-                                colspan="2"
-                                label="Enter OTP"
-                                .max=${9999}
-                                @value-changed=${(evt: CustomEvent) => (this.enteredOTP = evt.detail.value)}
-                                @keypress=${(evt: KeyboardEvent) => {
-                                    if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
-                                        this.validateOTP();
-                                    }
-                                }}
-                        >
-                        </vaadin-number-field>
-                        <div>${this.validOtps ? this.validOtps : ""}</div>
-                    </vaadin-form-layout>
-                    <div class="flex flex-row justify-center items-center w-full mt-xl gap-l">
-                        <vaadin-button class="w-full" theme="primary large" @click=${this.goToPrimaryInfo}>
-                            Change Email Id
-                            <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
-                        </vaadin-button>
-                        <vaadin-button class="w-full" theme="primary success large" @click=${this.validateOTP}>
-                            Validate
-                            <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
-                        </vaadin-button>
-                    </div>
-                </div>
-            </div>
-
-            <div
-                    class="${this.showBillingInfo ? '' : ' hidden'} p-l flex gap-l"
-                    style="height: 100%; margin: auto; max-width:700px;"
-            >
-                <div class="flex flex-col">
-                    <h2>Billing Information</h2>
-                    <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
-                        <vaadin-number-field
-                                colspan="2"
-                                label="Mobile"
-                                ${field(this.binder.model.mobileNo)}
-                                helper-text="Please type your 10 digit mobile no here."
-                        >
-                        </vaadin-number-field>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="Address Line 1"
-                                ${field(this.binder.model.billingAddress.addressLine1)}
-                        ></vaadin-text-field>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="Address Line 2"
-                                ${field(this.binder.model.billingAddress.addressLine2)}
-                        ></vaadin-text-field>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="City"
-                                ${field(this.binder.model.billingAddress.landmark)}
-                        ></vaadin-text-field>
-                        <vaadin-combo-box
-                                id="ward-combo"
-                                colspan="2"
-                                label="Ward"
-                                item-label-path="wardWithCode"
-                                placeholder="Select Ward"
-                                .selectedItem=${null}
-                                .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
-                                ${field(this.binder.model.billingAddress.ward)}
-                                ${comboBoxRenderer(this.rendererWard, [])}
-                                @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
-                                    this.selectedPostalWard = evt.detail.value;
-                                }}"
-                        ></vaadin-combo-box>
-                        <div colspan="2">
-                            ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
+                <div class="p-xl flex flex-col justify-center items-center">
+                    <div class="flex flex-col py-xl w-700 border-b border-contrast">
+                        <h1 class="text-xxxl">Membership</h1>
+                        <div class="${this.showPrimaryInfo ? '' : ' hidden'} flex gap-l">
+                            <div class="flex flex-col">
+                                <vaadin-form-layout>
+                                    <vaadin-text-field
+                                            label="First Name"
+                                            placeholder="e.g John"
+                                            required
+                                            ${field(this.binder.model.firstName)}
+                                            @value-changed=${(evt: CustomEvent) => (this.enteredName = evt.detail.value)}
+                                    >
+                                    </vaadin-text-field>
+                                    <vaadin-text-field
+                                            label="Last Name"
+                                            placeholder="e.g Smith"
+                                            required
+                                            ${field(this.binder.model.lastName)}
+                                    >
+                                    </vaadin-text-field>
+                                    <vaadin-email-field
+                                            colspan="2"
+                                            label="Email"
+                                            placeholder="e.g abc@gmail.com"
+                                            required
+                                            ${field(this.binder.model.email)}
+                                            @value-changed=${(evt: CustomEvent) => (this.enteredEmailId = evt.detail.value)}
+                                    >
+                                    </vaadin-email-field>
+                                    <vaadin-password-field
+                                            label="Password"
+                                            required
+                                            ${field(this.binder.model.userAccount.password)}
+                                    ></vaadin-password-field>
+                                    <vaadin-password-field
+                                            label="Retype Password"
+                                            required
+                                            ${field(this.binder.model.userAccount.repeatPassword)}
+                                            @keypress=${(evt: KeyboardEvent) => {
+                                                if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
+                                                    this.validatePrimaryInfo();
+                                                }
+                                            }}
+                                    ></vaadin-password-field>
+                                </vaadin-form-layout>
+                                <div class="flex justify-center items-center w-full mt-xl">
+                                    <vaadin-button class="w-full" theme="primary large"
+                                                   @click=${this.validatePrimaryInfo}>
+                                        Next
+                                        <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
+                                    </vaadin-button>
+                                </div>
+                            </div>
                         </div>
-                    </vaadin-form-layout>
 
-                    <div class="flex justify-center items-center w-full mt-xl gap-l">
-                        <div class="flex flex-row justify-center items-center w-full mt-xl gap-l">
-                            <vaadin-button class="w-full" theme="primary large" @click=${() => this.saveCustomerData()}>
-                                Create Account
-                            </vaadin-button>
-                            <vaadin-button
-                                    class="w-full"
-                                    theme="error"
-                                    @click=${(evt: CustomEvent) => {
-                                        Router.go('/organization');
-                                    }}
-                            >Cancel
-                            </vaadin-button
-                            >
+                        <div class="${this.showEmailVerification ? '' : ' hidden'} flex gap-l">
+                            <div class="flex flex-col">
+                                <h1>Verify Email Address</h1>
+                                <p class="font-semibold">
+                                    To verify your Email address, a One Time Password(OTP) has been sent to
+                                    ${this.enteredEmailId}
+                                </p>
+                                <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
+                                    <vaadin-number-field
+                                            id="otp-field"
+                                            colspan="2"
+                                            label="Enter OTP"
+                                            .max=${9999}
+                                            @value-changed=${(evt: CustomEvent) => (this.enteredOTP = evt.detail.value)}
+                                            @keypress=${(evt: KeyboardEvent) => {
+                                                if (evt.code === 'Enter' || evt.code === 'NumpadEnter') {
+                                                    this.validateOTP();
+                                                }
+                                            }}
+                                    >
+                                    </vaadin-number-field>
+                                    <div>${this.validOtps ? this.validOtps : ""}</div>
+                                </vaadin-form-layout>
+                                <div class="flex flex-row justify-center items-center w-full mt-xl gap-l">
+                                    <vaadin-button class="w-full" theme="primary large" @click=${this.goToPrimaryInfo}>
+                                        Change Email Id
+                                        <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
+                                    </vaadin-button>
+                                    <vaadin-button class="w-full" theme="primary success large"
+                                                   @click=${this.validateOTP}>
+                                        Validate
+                                        <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
+                                    </vaadin-button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="${this.showBillingInfo ? '' : ' hidden'} flex gap-l">
+                            <div class="flex flex-col">
+                                <h2>Billing Information</h2>
+                                <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
+                                    <vaadin-number-field
+                                            colspan="2"
+                                            label="Mobile"
+                                            ${field(this.binder.model.mobileNo)}
+                                            helper-text="Please type your 10 digit mobile no here."
+                                    >
+                                    </vaadin-number-field>
+                                    <vaadin-combo-box
+                                            colspan="2"
+                                            label="Select Province"
+                                            id="province-district-combo"
+                                            .items="${this.provinceData}"
+                                            item-label-path="name"
+                                            placeholder="Select Province"
+                                            @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalProvince>) => {
+                                                this.selectedProvince = evt.detail.value;
+                                                this.updateDistrictData().then();
+                                            }}"
+                                    ></vaadin-combo-box>
+                                    <vaadin-combo-box
+                                            colspan="2"
+                                            ?disabled="${!this.selectedProvince}"
+                                            id="postal-district-combo"
+                                            label="Select District"
+                                            .items="${this.districtData}"
+                                            item-label-path="name"
+                                            placeholder="Select District"
+                                            @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalDistrict>) => {
+                                                this.selectedDistrict = evt.detail.value;
+                                                this.updateWardData().then();
+                                            }}"
+                                    ></vaadin-combo-box>
+                                    <vaadin-combo-box
+                                            colspan="2"
+                                            ?disabled="${!this.selectedDistrict}"
+                                            id="postal-ward-combo"
+                                            label="Select Ward"
+                                            item-label-path="wardName"
+                                            placeholder="Select Ward"
+                                            .selectedItem=${null}
+                                            .items="${this.wardsData}"
+                                            ${field(this.binder.model.billingAddress.ward)}
+                                            @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
+                                                this.selectedPostalWard = evt.detail.value;
+                                            }}"
+                                    ></vaadin-combo-box>
+                                    <div colspan="2">
+                                        ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
+                                    </div>
+                                    <vaadin-text-field
+                                            colSpan="2"
+                                            label="Street"
+                                            ${field(this.binder.model.billingAddress.street)}
+                                    ></vaadin-text-field>
+
+                                </vaadin-form-layout>
+
+                                <div class="flex justify-center items-center w-full mt-xl gap-l">
+                                    <div class="flex flex-row justify-center items-center w-full mt-xl gap-l">
+                                        <vaadin-button class="w-full" theme="primary large"
+                                                       @click=${() => this.saveCustomerData()}>
+                                            Create Account
+                                        </vaadin-button>
+                                        <vaadin-button
+                                                class="w-full"
+                                                theme="error"
+                                                @click=${(evt: CustomEvent) => {
+                                                    Router.go('/organization');
+                                                }}
+                                        >Cancel
+                                        </vaadin-button
+                                        >
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <vaadin-dialog
-                    aria-label="Create new employee"
-                    .opened="${this.showEmailUsedDialog}"
-                    .noCloseOnEsc=${true}
-                    .noCloseOnOutsideClick=${true}
-                    @opened-changed="${(e: CustomEvent) => (this.showEmailUsedDialog = e.detail.value)}"
-                    .renderer="${guard([], () => (root: HTMLElement) => {
-                        render(
-                                html`
-                                    <vaadin-vertical-layout theme="spacing" style="align-items: stretch;">
-                                        <h2 style="margin: var(--lumo-space-m) 0 0 0; font-size: 1.5em; font-weight: bold;">
-                                            Email address alreaady in use
-                                        </h2>
-                                        <p>
-                                            Account already exists with email ${this.enteredEmailId}.<br/>
-                                            Sign-in instead to continue with this email address
-                                        </p>
 
-                                        <vaadin-vertical-layout style="align-items: stretch;">
-                                            <vaadin-button>Sign-in</vaadin-button>
-                                            <vaadin-button theme="">Forgot password</vaadin-button>
-                                            <vaadin-button theme="primary success"
-                                                           @click="${() => (this.showEmailUsedDialog = false)}"
-                                            >Continue with different email address
-                                            </vaadin-button
-                                            >
-                                        </vaadin-vertical-layout>
-                                    </vaadin-vertical-layout>
-                                `,
-                                root
-                        );
-                    })}"
-            ></vaadin-dialog> `;
+            <div class="px-xl">
+                <div class="p-xl flex flex-col justify-center items-center">
+                    <div class="flex flex-col py-xl w-700">
+                        <h1 class="text-xxxl">Contact info</h1>
+                        <div class="flex justify-between">
+                            <div class="flex flex-col gap-xl">
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Phone</span>
+                                    <span>+84 1335 334 635</span>
+                                </div>
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Addresss</span>
+                                    <span>268 4395 Benedum Drive, New York, NY, 90025</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-xl">
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Email</span>
+                                    <span>+84 1335 334 635</span>
+                                </div>
+                                <div class="flex flex-col gap-m">
+                                    <span class="text-xl font-bold">Working hours</span>
+                                    <span>Mon - Sat 8:00 AM - 5:00 PM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-xl">
+                <div class="p-xl flex flex-col justify-center items-center">
+                    ${this.faqs && this.faqs.length > 0
+                            ? html`
+                                <div class="flex flex-col py-xl w-700">
+                                    <h1 class="text-xxxl">FAQ?</h1>
+                                    ${this.faqs.map(
+                                            (faq) => html`
+                                                <vaadin-details theme="reverse custom-faq"
+                                                                class="border-b border-contrast-30">
+                                                    <div slot="summary"><span
+                                                            class="text-body text-xl">${faq.question}</span></div>
+                                                    <div class="pt-m pb-m text-l">${unsafeHTML(faq.answer)}</div>
+                                                </vaadin-details>`
+                                    )}
+                                </div>`
+                            : html``}
+                </div>
+            </div>
+        `;
     }
 
     async saveCustomerData() {
         const valid = await this.binder.validate();
+        console.warn(valid);
         if (valid.length > 0) {
             AppNotification.showError('Please correct errors', 4000);
             return;
@@ -432,7 +468,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
 
     validateOTP() {
         if (this.validOtps.includes(this.enteredOTP + '')) {
-            var combo = document.querySelector('#ward-combo') as HTMLSelectElement;
+            let combo = document.querySelector('#ward-combo') as HTMLSelectElement;
             if (combo) {
                 combo.value = '';
             }
@@ -448,9 +484,8 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
             return;
         }
 
-        var isUnique = await UserInfoEndpoint.isUserNameUnique(this.enteredEmailId, undefined);
+        let isUnique = await UserInfoEndpoint.isUserNameUnique(this.enteredEmailId, undefined);
         if (!isUnique) {
-            this.showEmailUsedDialog = true;
             return;
         }
 
@@ -461,7 +496,7 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
         if (this.binder.model.lastName.toString().length <= 0) {
             return;
         }
-        var OTP = await UserInfoEndpoint.sendOTPMail(this.enteredName, this.enteredEmailId);
+        let OTP = await UserInfoEndpoint.sendOTPMail(this.enteredName, this.enteredEmailId);
         this.sentOTP = OTP;
         this.validOtps.push(OTP);
         this.nextClicked(false, true, false);
@@ -475,20 +510,39 @@ export class IndividualRegistration extends AnimationBase implements BeforeEnter
         this.showPrimaryInfo = showPrimaryInfo;
         this.showEmailVerification = showEmailVerification;
         this.showBillingInfo = showBillingInfo;
+
+        if (this.showBillingInfo && this.wardCombo) {
+            (this.wardCombo as ComboBox).clear();
+        }
     }
 
     async connectedCallback() {
         super.connectedCallback();
         this.classList.add('flex', 'flex-col', 'w-full', 'mt-20', 'p-l', 'box-border');
+        this.provinceData = await PostalEndpoint.getProvinces();
+        this.faqs = await FAQEndpoint.getFaqs();
     }
 
-    async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
-    }
     private clearForm() {
         (document.querySelector('#otp-field') as HTMLInputElement).value = '';
         this.binder.clear();
     }
 
-    private rendererWard: ComboBoxLitRenderer<PostalWard> = (ward) => html`
-        <div style="display: flex;">${ward.wardName + " - " + ward.wardCode}</div>`;
+    private async updateDistrictData() {
+        if (!this.selectedProvince) {
+            this.districtData = [];
+            return;
+        }
+
+        this.districtData = await PostalEndpoint.getDistricts(this.selectedProvince.id!);
+    }
+
+    private async updateWardData() {
+        if (!this.selectedDistrict) {
+            this.wardsData = [];
+            return;
+        }
+
+        this.wardsData = await PostalEndpoint.getWards(this.selectedDistrict.id!);
+    }
 }

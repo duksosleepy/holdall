@@ -4,7 +4,12 @@ import {html} from "lit";
 import ProductUnit from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductUnit";
 import TaxClass from "Frontend/generated/com/xor/holdall/data/model/product/masters/TaxClass";
 import {Binder, field} from "@hilla/form";
-import {ApplicationSettingsEndpoint, ProductUnitEndpoint, TaxClassEndpoint} from "Frontend/generated/endpoints";
+import {
+    AdminSalesOrderEndpoint,
+    ApplicationSettingsEndpoint,
+    ProductUnitEndpoint,
+    TaxClassEndpoint
+} from "Frontend/generated/endpoints";
 import {FormLayoutResponsiveStep} from "@vaadin/form-layout";
 import "@vaadin/text-field";
 import "@vaadin/combo-box";
@@ -13,6 +18,8 @@ import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettings";
 import ApplicationSettingsModel from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettingsModel";
+import DispatchCarrier from "Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier";
+import DispatchCarrierModel from "Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrierModel";
 
 @customElement('application-settings-editor')
 export class ApplicationSettingsEditor extends View {
@@ -21,6 +28,9 @@ export class ApplicationSettingsEditor extends View {
 
     @state()
     taxClasses: TaxClass[] = [];
+
+    @state()
+    dispatchCarriers: DispatchCarrier[] = [];
 
     private binder = new Binder<ApplicationSettings, ApplicationSettingsModel>(this, ApplicationSettingsModel);
 
@@ -33,9 +43,10 @@ export class ApplicationSettingsEditor extends View {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.classList.add("flex", "flex-col", "flex-1", "p-m", "gap-m");
+        this.classList.add("flex", "flex-col", "flex-1", "p-m", "gap-m", "overflow-auto");
         this.units = await ProductUnitEndpoint.list("");
         this.taxClasses = await TaxClassEndpoint.list("");
+        this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
 
         let settings = await ApplicationSettingsEndpoint.getApplicationSettings();
         if (settings) {
@@ -64,6 +75,8 @@ export class ApplicationSettingsEditor extends View {
                                       .items="${this.units}" label="Default Unit"></vaadin-combo-box>
                     <vaadin-combo-box ${field(this.binder.model.defaultTaxClass)} item-label-path="name"
                                       .items="${this.taxClasses}" label="Default Tax Class"></vaadin-combo-box>
+                    <vaadin-combo-box ${field(this.binder.model.defaultDispatchCarrier)} item-label-path="name"
+                                      .items="${this.dispatchCarriers}" label="Default Dispatch Carrier"></vaadin-combo-box>
                     <vaadin-text-field ${field(this.binder.model.defaultDescriptionTitle)}
                                        label="Default Product Description Title"></vaadin-text-field>
                     <vaadin-checkbox class="mt-m"
@@ -74,6 +87,9 @@ export class ApplicationSettingsEditor extends View {
                                      label="Display system generated 'Top Selling' slider on landing page"></vaadin-checkbox>
                     <vaadin-checkbox class="mt-xs" ${field(this.binder.model.showFeaturedProductSlider)}
                                      label="Display system generated 'Featured Products' slider on landing page"></vaadin-checkbox>
+
+                    <vaadin-number-field ${field(this.binder.model.lowStockThreshold)}
+                                         label="Product Low stock threshold"></vaadin-number-field>
                 </vaadin-form-layout>
             </div>
             <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
@@ -111,7 +127,6 @@ export class ApplicationSettingsEditor extends View {
                 }}">Update Settings
                 </vaadin-button>
             </div>
-
         `;
     }
 

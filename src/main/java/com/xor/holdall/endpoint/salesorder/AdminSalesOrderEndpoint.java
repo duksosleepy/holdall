@@ -24,6 +24,7 @@ import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.repository.carrier.DispatchCarrierRepository;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.postal.PostalAddressRepository;
@@ -535,7 +536,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             paymentApply.setOnOrder(salesOrder);
             paymentApply.setAmountApplied(payment.getAmount());
             var appliedPayment = customerPaymentApplyRepository.save(paymentApply);
-            transactionService.saveTransactionFor(appliedPayment);
+            transactionService.saveTransactionFor(appliedPayment, WarehouseTransactionChannel.ONLINE_ORDER);
             loyaltyPointsTransactionService.saveTransactionFor(paymentApply);
             salesOrder.addLogEntry("Order Payment of Rs." + CommonUtils.formatToCurrency(payment.getAmount(), true) + " received");
         }

@@ -87,6 +87,7 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
         grid.addColumn(Brand::getBrandName).setHeader("Brand Name");
         grid.addColumn(Brand::getUiOrder).setHeader("UI Order");
         grid.addColumn(createFeaturedColumnRenderer()).setHeader("Featured Brand");
+        grid.addColumn(createInShopFiltersColumnRenderer()).setHeader("Shop Filters");
     }
 
     private ComponentRenderer<Checkbox, Brand> createFeaturedColumnRenderer() {
@@ -98,6 +99,23 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
                 if (evt.isFromClient()) {
                     Boolean value = evt.getValue();
                     brand.setFeatured(value);
+                    _repo.save(brand);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
+    }
+
+    private ComponentRenderer<Checkbox, Brand> createInShopFiltersColumnRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       brand) -> {
+
+            check.setValue(brand.isShowInFilters());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    brand.setShowInFilters(value);
                     _repo.save(brand);
                     getGrid().getDataProvider().refreshAll();
                 }

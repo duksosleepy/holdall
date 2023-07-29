@@ -15,6 +15,7 @@ import BlogData from "Frontend/generated/com/xor/holdall/data/model/blog/BlogDat
 import {BlogEndpoint} from "Frontend/generated/endpoints";
 import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
+import {DateFormatter} from "Frontend/utils/date-formatter";
 
 @customElement('blog-page')
 export class BlogView extends AnimationBase implements AfterEnterObserver, BeforeEnterObserver {
@@ -41,7 +42,6 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
 
         if (!this.foundBlog) {
             return html`
-                <bread-crumb-component .crumbText="${'Blog'}"></bread-crumb-component>
                 <div class="container flex gap-l">
                     <div class="flex flex-col mt-xl p-xl gap-l flex-1">
                         <div class="bg-error-10 border border-error-50 rounded-l p-l">
@@ -53,53 +53,28 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
         }
 
         return html`
-            <bread-crumb-component .crumbText="${'Blog'}"></bread-crumb-component>
-            <div class="container flex gap-l ${smallLaptop ? 'flex-col' : ''}">
-                <div class="flex flex-col mt-xl p-xl gap-l flex-1">
+            <div class="container flex gap-l flex-col p-xxxl pt-xl">
+                <div class="flex flex-col gap-m flex-1 px-xl mx-xl">
+                    <span class="text-m text-secondary">${DateFormatter.formatDateFromStr(this.foundBlog.creationDate!)}</span>
+                    <h1 class="text-xxxl mb-0">${this.foundBlog.title}</h1>
+                    <span><strong>Author:</strong> ${this.foundBlog.authorName}</span>
                     ${this.foundBlog.featuredImage && this.foundBlog.featuredImage.mediaPath!.length > 0
-                            ? html`<img
-                                    src="${'app_uploads/media/' + this.foundBlog.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                    alt="${this.foundBlog.title}" height="500px"
+                            ? html`<img class="object-fit-cover rounded-l"
+                                        src="${'app_uploads/media/' + this.foundBlog.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                        alt="${this.foundBlog.title}" height="500px"
                             />`
                             : html`<img src="/images/no-image.png"
                                         alt="${this.foundBlog.title}" height="500px"/>`}
-                    <div class="flex flex-col">
-                        <h3>${this.foundBlog.title}</h3>
-                        <span><strong>Author:</strong> ${this.foundBlog.authorName}</span>
-                    </div>
-                    <div>
+                    <div class="pt-l">
                         ${unsafeHTML(this.foundBlog.content)}
                     </div>
                 </div>
-                ${this.otherBlogs.length > 0 ? html`
-                    <div class="flex flex-col ${smallLaptop ? 'p-xl flex-1 pt-0' : 'pt-xl mt-xl w-30'}">
-                        <h2>More Blogs</h2>
-                        <ul class="list-none p-0">
-                            ${this.otherBlogs.map(oBlogData => {
-                                return html`
-                                    <li class="cursor-pointer"
-                                        @click="${(evt: CustomEvent) => Router.go("/blog-view/" + oBlogData.id)}">
-                                        <div class="flex gap-s border-contrast-30 border-b py-m">
-                                            ${oBlogData.featuredImage && oBlogData.featuredImage.mediaPath!.length > 0
-                                                    ? html`<img
-                                                            src="${'app_uploads/media/' + oBlogData.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                                            alt="${oBlogData.title}" height="70px"
-                                                    />`
-                                                    : html`<img src="/images/no-image.png"
-                                                                alt="${oBlogData.title}" height="70px"/>`}
-                                            <div>
-                                                <h3>
-                                                    ${oBlogData.title}
-                                                </h3>
-                                                <span>By: ${oBlogData.authorName}</span>
-                                            </div>
-                                        </div>
-                                    </li>
-                                `;
-                            })}
-                        </ul>
-                    </div>` : ''}
-
+                <div class="p-xl my-xl">
+                    <h1>Other blog</h1>
+                    ${this.otherBlogs.length > 0 ? html`
+                        <blog-item-list-slider .ignore="${this.foundBlog.id}"></blog-item-list-slider>
+                    ` : ''}
+                </div>
             </div>
         `;
     }

@@ -12,7 +12,7 @@ import {AppNotification} from 'Frontend/utils/messages/show-notifications';
 import {ProductUtils} from 'Frontend/utils/product-utils';
 import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
-import {customElement, query, state} from 'lit/decorators';
+import {customElement, query, state} from 'lit/decorators.js';
 import ProductAttributeItemType
     from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItemType";
 import ProductGroupAttributeInformation

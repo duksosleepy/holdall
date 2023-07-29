@@ -176,6 +176,8 @@ export class SalesInvoiceEditor extends View {
                                         let maxRefundQuantity = this.calculateMaxRefundQuantity(item);
                                         let alreadyRefundedQuantity = this.calculateAlreadyRefundedQuantity(item);
                                         let alreadyExchangedQuantity = this.calculateAlreadyExchangedQuantity(item);
+                                        let itemDiscount = item.price! * (item.discount / 100);
+                                        
                                         return html`
                                             <li class="flex flex-row gap-s p-m border-b border-contrast-10 items-center">
                                                 <div class="flex-1 flex-col flex items-top gap-s">
@@ -232,16 +234,8 @@ export class SalesInvoiceEditor extends View {
                                                             readonly
                                                             label="Price"
                                                             class="mr-m"
-                                                            value="${item.price}"
+                                                            .value="${item.price! - itemDiscount - item.loyaltyPointsDiscount}"
                                                             min="0"
-                                                            @value-changed=${(evt: CustomEvent) => {
-                                                                if (+evt.detail.value != item.quantity) {
-                                                                    item.price = +evt.detail.value;
-                                                                }
-                                                                this.updateLayoutC();
-                                                            }}
-
-                                                            .value="${item.product.price.price}"
                                                     ></vaadin-number-field>
                                                 </div>
                                             </li>
@@ -337,7 +331,6 @@ export class SalesInvoiceEditor extends View {
         this.processingData = true;
 
         let validPayment = await this.paymentRefundBinder.validate();
-        console.warn(validPayment);
         if (validPayment.length > 0) {
             AppNotification.showError("Please add payment details");
             this.processingData = false;
@@ -403,7 +396,9 @@ export class SalesInvoiceEditor extends View {
         if (this.refundItems && this.refundItems.length > 0) {
             for (let i = this.refundItems.length - 1; i >= 0; i--) {
                 let qty = this.refundItems[i].refundedQuantity;
-                let price = this.refundItems[i].price;
+                let itemDiscount = this.refundItems[i].price! * (this.refundItems[i].discount / 100);
+                let loyaltyDiscount = this.refundItems[i].loyaltyPointsDiscount;
+                let price = this.refundItems[i].price! - itemDiscount - loyaltyDiscount;
 
                 subTotal += (qty * (price ? price : 0));
             }
@@ -415,11 +410,7 @@ export class SalesInvoiceEditor extends View {
         let totalTax = 0;
         if (this.refundItems && this.refundItems.length > 0) {
             for (let i = this.refundItems.length - 1; i >= 0; i--) {
-                let qty = this.refundItems[i].refundedQuantity;
-                let price = this.refundItems[i].price;
-
-                let total = (qty * (price ? price : 0));
-                totalTax += total * ((this.refundItems[i].tax ? this.refundItems[i].tax! : 0) / 100);
+                totalTax += this.refundItems[i].tax!;
             }
         }
         return totalTax;

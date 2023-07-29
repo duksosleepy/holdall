@@ -74,121 +74,145 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                 <div class="xorapp-page-loading-indicator"></div>`;
         }
 
+
         return html`
+            <div class="px-xl" id="featured-categories-container-other">
+                <img class="object-fit-cover w-full rounded-l max-h-35vh"
+                     src="/images/page-headers/shop-page-header.png"
+                     alt="Shop">
+            </div>
+
             <bread-crumb-component .crumbText="${'Shop'}"></bread-crumb-component>
-            <section class="container">
-                <section class="flex gap-m pt-l pb-l mt-l">
-                    <div class="flex flex-col gap-m w-25">
-                        ${this.allCategoryData && this.allCategoryData.length > 0 ? html`
-                            <vaadin-details opened theme="filled reverse" class="p-s">
-                                <h6 class="uppercase mb-0" slot="summary">
-                                    Categories (${this.allCategoryData.length})
-                                </h6>
-                                <vaadin-checkbox-group
-                                        @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
-                                            this.selectedCategories = event.detail.value;
-                                            this.applyFilters();
-                                        }}"
-                                        theme="vertical">
-                                    ${this.allCategoryData.map(category => {
-                                        if (category.category.toLowerCase() === "uncategorized") {
-                                            return '';
-                                        }
+            <section class="px-xl flex gap-m py-l">
+                <div class="flex flex-col gap-m w-25 mw-25">
+                    ${this.allCategoryData && this.allCategoryData.length > 0 ? html`
+                        <vaadin-details opened theme="reverse" class="p-s border-b border-contrast-20">
+                            <h1 class="uppercase mb-0" slot="summary">
+                                Categories (${this.allCategoryData.length})
+                            </h1>
+                            <vaadin-checkbox-group
+                                    @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
+                                        this.selectedCategories = event.detail.value;
+                                        this.applyFilters();
+                                    }}"
+                                    theme="vertical">
+                                ${this.allCategoryData.map(category => {
+                                    if (category.category.toLowerCase() === "uncategorized") {
+                                        return '';
+                                    }
 
-                                        if (this.categoryId && this.categoryId === category.id) {
-                                            return html`
-                                                <vaadin-checkbox value="${category.id}"
-                                                                 label="${category.category}"
-                                                                 checked
-                                                ></vaadin-checkbox>`;
-                                        }
-
+                                    if (this.categoryId && this.categoryId === category.id) {
                                         return html`
                                             <vaadin-checkbox value="${category.id}"
-                                                             label="${category.category}"></vaadin-checkbox>`;
-                                    })}
-                                </vaadin-checkbox-group>
-                            </vaadin-details>` : html``}
-
-                        ${this.allBrandsData && this.allBrandsData.length > 0 ? html`
-                            <vaadin-details opened theme="filled reverse" class="p-s">
-                                <h6 class="uppercase mb-0" slot="summary">Brands (${this.allBrandsData.length})</h6>
-                                <vaadin-checkbox-group
-                                        @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
-                                            this.selectedBrands = event.detail.value;
-                                            this.applyFilters();
-                                        }}"
-                                        theme="vertical">
-                                    ${this.allBrandsData.map(brand => html`
-                                        <vaadin-checkbox value="${brand.id}"
-                                                         label="${brand.brandName}"></vaadin-checkbox>`)}
-                                </vaadin-checkbox-group>
-                            </vaadin-details>` : html``}
-                        ${this.allAttributesData && this.allAttributesData.length > 0 ?
-                                this.allAttributesData.map(attribute => {
-                                    if (attribute.items && attribute.items.length > 0) {
-                                        return html`
-                                            <vaadin-details opened theme="filled reverse" class="p-s">
-                                                <h6 class="uppercase mb-0" slot="summary">${attribute.name}
-                                                        (${attribute.items.length})</h6>
-                                                <vaadin-checkbox-group
-                                                        @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
-                                                            this.selectedAttributeItems = event.detail.value;
-                                                            this.applyFilters();
-                                                        }}"
-                                                        theme="${attribute.name.toLowerCase() === "color" ? '' : 'vertical'}">
-                                                    ${attribute.items.map(attrItem => {
-                                                        if (!attrItem) {
-                                                            return html``;
-                                                        }
-
-                                                        if (attrItem.attributeItemType === ProductAttributeItemType.COLOR) {
-                                                            return html`
-                                                                <vaadin-checkbox theme="color-check-box"
-                                                                                 value="${attrItem!.id}">
-                                                                    <div slot="label"
-                                                                         class="rounded-50 p-m color-display"
-                                                                         style="background: ${attrItem.typeValue}">
-                                                                    </div>
-                                                                </vaadin-checkbox>`
-                                                        } else {
-                                                            return html`
-                                                                <vaadin-checkbox value="${attrItem!.id}"
-                                                                                 label="${attrItem!.name}"></vaadin-checkbox>`
-                                                        }
-
-                                                    })}
-
-                                                </vaadin-checkbox-group>
-                                            </vaadin-details>`
-                                    } else {
-                                        return html``;
+                                                             theme="simple-underline"
+                                                             checked>
+                                                <div slot="label">
+                                                    <span>${category.category}</span>
+                                                </div>
+                                            </vaadin-checkbox>`;
                                     }
-                                }) : html``}
 
-                        <vaadin-button theme="primary outlined" @click="${() => this.resetFilters()}">
-                            Reset Filters
-                        </vaadin-button>
-                    </div>
-                    ${this.loadingProductsData ? html`
-                        <div class="pt-xl"></div>
-                        <div class="xorapp-page-loading-indicator"></div>` : this.items && this.items.length > 0
-                            ? html`
-                                <product-item-list .items=${this.items}></product-item-list>`
-                            : html`
+                                    return html`
+                                        <vaadin-checkbox theme="simple-underline"
+                                                         value="${category.id}">
+                                            <div slot="label" class="pt-s">
+                                                <span class="text-l">${category.category}</span>
+                                            </div>
+                                        </vaadin-checkbox>`;
+                                })}
+                            </vaadin-checkbox-group>
+                        </vaadin-details>` : html``}
+
+                    ${this.allBrandsData && this.allBrandsData.length > 0 ? html`
+                        <vaadin-details opened theme="reverse" class="p-s border-b border-contrast-20">
+                            <h1 class="uppercase mb-0" slot="summary">Brands (${this.allBrandsData.length})</h1>
+                            <vaadin-checkbox-group
+                                    @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
+                                        this.selectedBrands = event.detail.value;
+                                        this.applyFilters();
+                                    }}"
+                                    theme="vertical">
+                                ${this.allBrandsData.map(brand => html`
+                                    <vaadin-checkbox value="${brand.id}"
+                                                     label="${brand.brandName}"></vaadin-checkbox>`)}
+                            </vaadin-checkbox-group>
+                        </vaadin-details>` : html``}
+                    ${this.allAttributesData && this.allAttributesData.length > 0 ?
+                            this.allAttributesData.map(attribute => {
+                                if (attribute.items && attribute.items.length > 0) {
+                                    return html`
+                                        <vaadin-details opened theme="reverse" class="p-s border-b border-contrast-20">
+                                            <h1 class="uppercase mb-0" slot="summary">${attribute.name}
+                                                    (${attribute.items.length})</h1>
+                                            <vaadin-checkbox-group
+                                                    @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
+                                                        this.selectedAttributeItems = event.detail.value;
+                                                        this.applyFilters();
+                                                    }}"
+                                                    theme="${attribute.name.toLowerCase() === "color" ? '' : ''}">
+                                                ${attribute.items.map(attrItem => {
+                                                    if (!attrItem) {
+                                                        return html``;
+                                                    }
+
+                                                    if (attrItem.attributeItemType === ProductAttributeItemType.COLOR) {
+                                                        return html`
+                                                            <vaadin-checkbox theme="color-check-box"
+                                                                             class="mr-m"
+                                                                             value="${attrItem!.id}">
+                                                                <div slot="label">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="33" height="32" viewBox="0 0 33 32" fill="none">
+                                                                        <path d="M32.5 16C32.5 24.8366 25.3366 32 16.5 32C7.66344 32 0.5 24.8366 0.5 16C0.5 7.16344 7.66344 0 16.5 0C23.9583 0 32.5 0 32.5 0C32.5 0 32.5 7.45833 32.5 16Z"
+                                                                              fill="${attrItem.typeValue}"/>
+                                                                    </svg>
+                                                                    <span>${attrItem.name}</span>
+                                                                </div>
+                                                            </vaadin-checkbox>`
+                                                    } else {
+                                                        return html`
+                                                            <vaadin-checkbox theme="boxed-check" value="${attrItem!.id}">
+                                                                <div slot="label" class="mb-s px-m py-s border border-radius-s border-contrast-30">
+                                                                    <span>${attrItem.name}</span>
+                                                                </div>
+                                                                
+                                                            </vaadin-checkbox>`
+                                                    }
+
+                                                })}
+
+                                            </vaadin-checkbox-group>
+                                        </vaadin-details>`
+                                } else {
+                                    return html``;
+                                }
+                            }) : html``}
+
+                    <vaadin-button theme="primary outlined" @click="${() => this.resetFilters()}">
+                        Reset Filters
+                    </vaadin-button>
+                </div>
+                ${this.loadingProductsData ? html`
+                    <div class="pt-xl"></div>
+                    <div class="xorapp-page-loading-indicator"></div>` : this.items && this.items.length > 0
+                        ? html`
+                            <product-item-list .items=${this.items}></product-item-list>`
+                        : html`
+                            <div class="flex-1">
                                 <div class="m-xl mt-0 p-l bg-error-10">
                                     <h2 class="text-error">No products found for this filters</h2>
                                     <h4>Try searching with different filters</h4>
-                                </div>`}
-                </section>
-            </section>`;
+                                </div>
+                            </div>
+                        `}
+            </section>
+        `;
     }
 
     async connectedCallback() {
         super.connectedCallback();
         this.loadingPage = true;
-        this.allCategoryData = await ProductCategoryEndpoint.list("");
-        this.allBrandsData = await BrandEndpoint.list("");
+        this.allCategoryData = await ProductCategoryEndpoint.getForShopFilters();
+        this.allBrandsData = await BrandEndpoint.getAllForShopFilters("");
         this.allAttributesData = await ProductAttributeEndpoint.findAllUIProductAttributes();
         this.loadingPage = false;
     }

@@ -313,9 +313,9 @@ export class ExchangeOrdersApprovalView extends View {
         </vaadin-vertical-layout>`;
 
     private dateRenderer: GridColumnBodyLitRenderer<SalesOrderMinimalData> = (salesOrder) => {
-        var difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(salesOrder.creationDate!));
+        var difference = differenceInHours(Date.now(), DateFormatter.getDateFromStr(salesOrder.creationDate!)!);
         if (difference < 1) {
-            var differenceInMins = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(salesOrder.creationDate!));
+            var differenceInMins = differenceInMinutes(Date.now(), DateFormatter.getDateFromStr(salesOrder.creationDate!)!);
             if (differenceInMins < 0) {
                 return html`<span>Few Seconds ago</span>`;
             } else {

@@ -1,5 +1,6 @@
 package com.xor.holdall.data.model.salesrefund;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
@@ -27,12 +28,12 @@ public class SalesOrderRefund extends ApprovableEntity {
     private String salesRefundNo;
 
     @NotNull
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "for_order_id")
     private SalesOrder forOrder;
 
     @NotEmpty(message = "Please add refund items")
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_refund_id")
     private Set<SalesOrderRefundItem> items;
 
@@ -52,7 +53,8 @@ public class SalesOrderRefund extends ApprovableEntity {
 
     private String refundNotes = "";
 
-    @OneToMany
+    @JsonIgnore
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_refund_id", nullable = true)
     private List<CustomerPaymentRefund> associatedRefunds;
 

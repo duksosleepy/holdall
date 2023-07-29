@@ -8,11 +8,11 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface PostalWardRepository extends GWPagingSortingAndSearchRepo<PostalWard, Long> {
-    public PostalWard findByWardCodeAndLevelId(String code, long levelId);
+    public PostalWard findByWardCodeAndDistrictId(String code, long districtId);
 
-    public PostalWard findByWardNameAndLevelId(String name, long levelId);
+    public PostalWard findByWardNameAndDistrictId(String name, long districtId);
 
-    public Page<PostalWard> findByLevelId(Long postalLevelId, Pageable page);
+    public Page<PostalWard> findByDistrictId(Long districtId, Pageable page);
 
-    public List<PostalWard> findByLevelId(Long postalLevelId);
+    public List<PostalWard> findByDistrictId(Long districtId);
 }

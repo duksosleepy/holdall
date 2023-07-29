@@ -1,0 +1,6 @@
+:host([theme~='checkout-field']) [part='input-field'] {
+    border-radius: 8px;
+    background-color: transparent;
+    padding: 0.7rem 1rem !important;
+    border: 1px solid var(--lumo-contrast-30pct);
+}

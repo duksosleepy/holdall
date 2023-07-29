@@ -15,6 +15,9 @@ public interface ProductReviewsRepository extends GWPagingSortingAndSearchRepo<P
     public List<ProductReview> findAllByForProductAndApprovalStatusIn(Product product,
             List<ApprovalStatus> approvalStatus);
 
+    public List<ProductReview> findAllByForProductIdAndApprovalStatusIn(long productId,
+            List<ApprovalStatus> approvalStatus);
+
     public Page<ProductReview> findAllByApprovalStatusInOrderByCreationDateDesc(List<ApprovalStatus> approvalStatus,
             Pageable page);
 

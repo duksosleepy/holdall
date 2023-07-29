@@ -4,7 +4,7 @@ import ar.com.fdvs.dj.domain.AutoText;
 import ar.com.fdvs.dj.domain.builders.ColumnBuilder;
 import ar.com.fdvs.dj.domain.builders.StyleBuilder;
 import ar.com.fdvs.dj.domain.constants.Font;
-import ar.com.fdvs.dj.domain.entities.columns.AbstractColumn;
+import ar.com.fdvs.dj.domain.constants.HorizontalAlign;
 import com.vaadin.componentfactory.pdfviewer.PdfViewer;
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -21,15 +21,14 @@ import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.model.warehouse.WarehouseTransaction;
-import com.xor.holdall.data.model.warehouse.WarehouseTransactionType;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionFilters;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
-import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.DynamicJasperUtils;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
-import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Bottom;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
@@ -43,6 +42,7 @@ import javax.annotation.security.RolesAllowed;
 import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 
@@ -58,7 +58,8 @@ public class WarehouseTransactionsReport extends Div {
 
     private final PaymentMethodRepository paymentMethodRepository;
     private final ComboBox<Warehouse> warehouseComboBox = new ComboBox<>();
-    private final ComboBox<WarehouseTransactionType> transactionTypeComboBox = new ComboBox<>();
+    //    private final ComboBox<WarehouseTransactionType> transactionTypeComboBox = new ComboBox<>();
+    private final ComboBox<WarehouseTransactionChannel> transactionChannelComboBox = new ComboBox<>();
     private final ComboBox<PaymentMethod> transactionModeComboBox = new ComboBox<>();
     SerializableSupplier<List<? extends WarehouseTransaction>> itemsSupplier;
     private DatePicker startDateField;
@@ -75,7 +76,6 @@ public class WarehouseTransactionsReport extends Div {
 
     private void setupLayout(WarehouseRepository warehouseRepository) {
         addClassNames("flex", "flex-col", "w-full", "h-full", "p-l", "box-border");
-        rebuildReport();
 
         FlexBoxLayout content = new FlexBoxLayout();
         content.setFlexDirection(FlexLayout.FlexDirection.COLUMN);
@@ -84,25 +84,29 @@ public class WarehouseTransactionsReport extends Div {
         FlexBoxLayout topBar = new FlexBoxLayout();
         topBar.setFlexDirection(FlexLayout.FlexDirection.ROW);
 
-        transactionTypeComboBox.setItems(WarehouseTransactionType.values());
-        transactionTypeComboBox.setPlaceholder("Select transaction type filter");
-        transactionTypeComboBox.setItemLabelGenerator(type -> CommonUtils.upperCaseUnderscoreToHumanFriendly(type.name()));
-        transactionTypeComboBox.addValueChangeListener(event -> search());
-        transactionTypeComboBox.setClearButtonVisible(true);
+        transactionChannelComboBox.setItems(WarehouseTransactionChannel.values());
+        transactionChannelComboBox.setPlaceholder("Select transaction channel filter");
+        transactionChannelComboBox.setItemLabelGenerator(type -> CommonUtils.upperCaseUnderscoreToHumanFriendly(type.name()));
+        transactionChannelComboBox.setClearButtonVisible(true);
 
-        transactionModeComboBox.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(paymentMethodRepository));
+        List<PaymentMethod> dataProvider = new ArrayList<>();
+        List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
+        for (PaymentMethod paymentMethod : paymentMethods) {
+            if (!paymentMethod.isCashOnDelivery()) {
+                dataProvider.add(paymentMethod);
+            }
+        }
+
+        transactionModeComboBox.setItems(dataProvider);
         transactionModeComboBox.setPlaceholder("Select transaction mode filter");
         transactionModeComboBox.setItemLabelGenerator(PaymentMethod::getPaymentMethod);
-        transactionModeComboBox.addValueChangeListener(event -> search());
         transactionModeComboBox.setClearButtonVisible(true);
 
         startDateField = new DatePicker();
-        startDateField.addValueChangeListener(event -> search());
         startDateField.setPlaceholder("Start Date");
         startDateField.setClearButtonVisible(true);
 
         endDateField = new DatePicker();
-        endDateField.addValueChangeListener(event -> search());
         endDateField.setPlaceholder("End Date");
         endDateField.setClearButtonVisible(true);
 
@@ -121,114 +125,143 @@ public class WarehouseTransactionsReport extends Div {
             }
         }
 
-        warehouseComboBox.addValueChangeListener(evt -> search());
-
         anchors = new Div();
         anchors.addClassNames("flex", "gap-m", "pl-m", "pr-m", "justify-end");
-        EComAppUtils.initJasperExportButtons(anchors, true, report, () -> {
-            return warehouseTransactionService.getTransactionsByFilters(getCurrentFilters());
-        });
 
         topBar.setSpacing(Right.M);
         topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
-        topBar.add(transactionTypeComboBox, transactionModeComboBox, warehouseComboBox, startDateField, endDateField, anchors);
-        topBar.setFlexGrow(1, transactionTypeComboBox, transactionModeComboBox, warehouseComboBox, startDateField, endDateField);
+        topBar.add(transactionChannelComboBox, transactionModeComboBox, warehouseComboBox, startDateField, endDateField, anchors);
+        topBar.setFlexGrow(1, transactionChannelComboBox, transactionModeComboBox, warehouseComboBox, startDateField, endDateField);
+
+
+        reportPdfViewer = new PdfViewer();
+//        reportPdfViewer.openThumbnailsView();
+        reportPdfViewer.getStyle().set("height", "calc(100vh - calc(var(--app-bar-height) + 110px))");
 
         content.add(topBar);
-        reportPdfViewer = new PdfViewer();
-        reportPdfViewer.openThumbnailsView();
-        StreamResource resource = report.getStreamResource("orders-report." + PrintPreviewReport.Format.PDF.name().toLowerCase(),
+        content.add(reportPdfViewer);
+        add(content);
+
+        rebuildReport();
+
+        startDateField.addValueChangeListener(event -> search());
+        transactionChannelComboBox.addValueChangeListener(event -> search());
+        transactionModeComboBox.addValueChangeListener(event -> search());
+        endDateField.addValueChangeListener(event -> search());
+        warehouseComboBox.addValueChangeListener(evt -> search());
+
+        EComAppUtils.initJasperExportButtons(anchors, true, report, () -> warehouseTransactionService.getTransactionsByFilters(getCurrentFilters()), "transactions-report");
+
+        StreamResource resource = report.getStreamResource("transactions-report." + PrintPreviewReport.Format.PDF.name().toLowerCase(),
                 itemsSupplier, PrintPreviewReport.Format.PDF);
         reportPdfViewer.setSrc(resource);
-        reportPdfViewer.getStyle().set("height", "calc(100vh - calc(var(--app-bar-height) + 110px))");
-        content.add(reportPdfViewer);
 
-        add(content);
     }
 
     private void rebuildReport() {
-        Double totalIncome = warehouseTransactionService.getTotalCreditForFilters(getCurrentFilters());
-        Double totalExpense = warehouseTransactionService.getTotalDebitForFilters(getCurrentFilters());
+        double totalIncome = warehouseTransactionService.getTotalCreditForFilters(getCurrentFilters());
+        double totalExpense = warehouseTransactionService.getTotalDebitForFilters(getCurrentFilters());
 
+        StringBuilder totalsIncomeDetails = new StringBuilder("(");
+        StringBuilder totalsExpenseDetails = new StringBuilder("(");
+        WarehouseTransactionFilters filtersForTotals = getCurrentFilters();
+        if (Objects.nonNull(filtersForTotals.getTransactionMode())) {
+            totalsIncomeDetails.append(filtersForTotals.getTransactionMode().getPaymentMethod()).append(": ")
+                    .append(CommonUtils.formatToCurrency(totalIncome));
+            totalsExpenseDetails.append(filtersForTotals.getTransactionMode().getPaymentMethod()).append(": ")
+                    .append(CommonUtils.formatToCurrency(totalExpense));
+        } else {
+            List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
+            Iterator<PaymentMethod> iterator = paymentMethods.iterator();
+            while (iterator.hasNext()) {
+                var paymentMethod = iterator.next();
+                if (paymentMethod.isCashOnDelivery()) {
+                    continue;
+                }
+
+                filtersForTotals.setTransactionMode(paymentMethod);
+                double totalPaymentIncome = warehouseTransactionService.getTotalCreditForFilters(filtersForTotals);
+                double totalPaymentExpense = warehouseTransactionService.getTotalDebitForFilters(filtersForTotals);
+
+                totalsIncomeDetails.append(paymentMethod.getPaymentMethod()).append(": ")
+                        .append(CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalPaymentIncome)));
+                totalsExpenseDetails.append(paymentMethod.getPaymentMethod()).append(": ")
+                        .append(CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(totalPaymentExpense)));
+
+                if (iterator.hasNext()) {
+                    totalsIncomeDetails.append(", ");
+                    totalsExpenseDetails.append(", ");
+                }
+            }
+        }
+
+        totalsIncomeDetails.append(")");
+        totalsExpenseDetails.append(")");
         Double balance = totalIncome - totalExpense;
 
-        AbstractColumn transactionModeColumn = ColumnBuilder.getNew()
-                .setColumnProperty("transactionMode.paymentMethod", String.class)
-                .setTitle("Mode")
-                .build();
-        AbstractColumn creditColumn;
-        AbstractColumn debitColumn;
-
         report = new PrintPreviewReport<>();
-        report.getReportBuilder()
-                .setMargins(20, 20, 40, 40)
-                .setTitle("Orders Report")
+        var reportBuilder = report.getReportBuilder();
+
+        reportBuilder.setMargins(20, 20, 40, 40)
+                .setTitle("Transactions Report")
+                .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
+                .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText("Store Name: " + (Objects.isNull(warehouseComboBox.getValue()) ? "All Stores" : warehouseComboBox.getValue().getName()),
-                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText("Total Income: " + (CommonUtils.formatToCurrency(totalIncome)),
-                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText("Total Expense: " + (CommonUtils.formatToCurrency(totalExpense)),
-                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).build())
+                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
+                .addAutoText("Total Income: " + (CommonUtils.formatToCurrency(totalIncome)) + totalsIncomeDetails,
+                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 550, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
+                .addAutoText("Total Expense: " + (CommonUtils.formatToCurrency(totalExpense)) + totalsExpenseDetails,
+                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 550, new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).build())
                 .addAutoText("Total Balance: " + (CommonUtils.formatToCurrency(balance)),
-                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, AppConstants.GLOBAL_HEADER_STYLE)
-                .setPrintBackgroundOnOddRows(true)
-                .addColumn(transactionModeColumn)
+                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
+                .setPrintBackgroundOnOddRows(false)
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("transactionMode.paymentMethod", String.class)
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
+                        .setTitle("Method")
+                        .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("creationDate", LocalDateTime.class)
-                        .setTextFormatter(FormattingUtils.FULL_DATE_FORMATTER.toFormat())
+                        .setTextFormatter(FormattingUtils.FULL_DATE_TIME_FORMATTER.toFormat())
+                        .setWidth(80)
                         .setTitle("Date")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
-                        .setColumnProperty("warehouse.name", String.class)
-                        .setTitle("Warehouse")
-                        .build())
-                .addColumn(creditColumn = ColumnBuilder.getNew()
-                        .setColumnProperty("creditFormatted", String.class)
-                        .setTitle("Credit")
-                        .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.BLUE).build())
-                        .build())
-                .addColumn(debitColumn = ColumnBuilder.getNew()
-                        .setColumnProperty("debitFormatted", String.class)
-                        .setTitle("Debit")
-                        .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).build())
+                        .setColumnProperty("createdBy.name", String.class)
+                        .setTitle("Created By")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
+                        .build()).
+                addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("billNo", String.class)
+                        .setTitle("Ref. No")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .build());
 
-        /*DJChart djChart = new DJPieChartBuilder()
-                .setX(20)
-                .setY(10)
-                .setWidth(500)
-                .setHeight(250)
-                .setCentered(false)
-                .setBackColor(Color.LIGHT_GRAY)
-                .setShowLegend(true)
-                .setPosition(DJChartOptions.POSITION_FOOTER)
-                .setTitle(new StringExpression() {
-                    public Object evaluate(Map fields, Map variables, Map parameters) {
-                        return variables.get("group_state_name");
-                    }
-                })
-                .setTitleColor(Color.DARK_GRAY)
-                .setTitleFont(Font.ARIAL_BIG_BOLD)
-                .setSubtitle("subtitle")
-                .setSubtitleColor(Color.DARK_GRAY)
-                .setSubtitleFont(Font.COURIER_NEW_BIG_BOLD)
-                .setLegendColor(Color.DARK_GRAY)
-                .setLegendFont(Font.COURIER_NEW_MEDIUM_BOLD)
-                .setLegendBackgroundColor(Color.WHITE)
-                .setLegendPosition(DJChartOptions.EDGE_BOTTOM)
-                .setTitlePosition(DJChartOptions.EDGE_TOP)
-                .setLineStyle(DJChartOptions.LINE_STYLE_DOTTED)
-                .setLineWidth(1)
-                .setLineColor(Color.DARK_GRAY)
-                .setPadding(5)
-                .setKey((PropertyColumn) transactionModeColumn)
-                .addSerie(creditColumn)
-                .setCircular(true)
-                .build();
+        if (!SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE)) {
+            reportBuilder.addColumn(ColumnBuilder.getNew()
+                    .setColumnProperty("warehouse.name", String.class)
+                    .setTitle("Warehouse")
+                    .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                    .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
+                    .build());
+        }
 
-        report.getReportBuilder().addChart(djChart);*/
+        reportBuilder.addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("creditFormatted", String.class)
+                        .setTitle("Credit")
+                        .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.BLUE).setHorizontalAlign(HorizontalAlign.RIGHT).setPaddingRight(5).build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("debitFormatted", String.class)
+                        .setTitle("Debit")
+                        .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).setHorizontalAlign(HorizontalAlign.RIGHT).setPaddingRight(5).build())                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .build());
 
         itemsSupplier = () -> warehouseTransactionService.getTransactionsByFilters(getCurrentFilters());
         report.setItems(itemsSupplier.get());
@@ -236,8 +269,9 @@ public class WarehouseTransactionsReport extends Div {
 
     private WarehouseTransactionFilters getCurrentFilters() {
         WarehouseTransactionFilters filter = new WarehouseTransactionFilters();
-        if (Objects.nonNull(transactionTypeComboBox)) {
-            filter.setTransactionType(transactionTypeComboBox.getValue());
+
+        if (Objects.nonNull(transactionChannelComboBox)) {
+            filter.setTransactionChannel(transactionChannelComboBox.getValue());
         }
 
         if (Objects.nonNull(transactionModeComboBox)) {
@@ -274,6 +308,6 @@ public class WarehouseTransactionsReport extends Div {
                 itemsSupplier, PrintPreviewReport.Format.PDF);
         reportPdfViewer.setSrc(resource);
 
-        EComAppUtils.initJasperExportButtons(anchors, true, report, itemsSupplier);
+        EComAppUtils.initJasperExportButtons(anchors, true, report, itemsSupplier, "transactions-report");
     }
 }

@@ -6,10 +6,12 @@ import com.xor.holdall.data.model.homepage.CheckoutPageConditions;
 import com.xor.holdall.data.model.homepage.HomepageBannerMedia;
 import com.xor.holdall.data.model.homepage.HomepagePopup;
 import com.xor.holdall.data.model.homepage.HomepageProductsSlider;
+import com.xor.holdall.data.model.testimonial.ClientTestimonial;
 import com.xor.holdall.data.repository.homepage.CheckoutPageConditionsRepository;
 import com.xor.holdall.data.repository.homepage.HomepageBannerMediaRepository;
 import com.xor.holdall.data.repository.homepage.HomepagePopupRepository;
 import com.xor.holdall.data.repository.homepage.HomepageProductsSliderRepository;
+import com.xor.holdall.data.repository.testimonial.ClientTestimonialRepository;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 
@@ -26,14 +28,17 @@ public class HomePageEndpoint {
     private final HomepageProductsSliderRepository productsSliderRepository;
 
     private final CheckoutPageConditionsRepository checkoutPageConditionsRepository;
+    private final ClientTestimonialRepository testimonialRepository;
 
     public HomePageEndpoint(HomepagePopupRepository popupRepository, HomepageBannerMediaRepository bannerMediaRepository,
                             HomepageProductsSliderRepository productsSliderRepository,
-                            CheckoutPageConditionsRepository checkoutPageConditionsRepository) {
+                            CheckoutPageConditionsRepository checkoutPageConditionsRepository,
+                            ClientTestimonialRepository testimonialRepository) {
         this.popupRepository = popupRepository;
         this.bannerMediaRepository = bannerMediaRepository;
         this.productsSliderRepository = productsSliderRepository;
         this.checkoutPageConditionsRepository = checkoutPageConditionsRepository;
+        this.testimonialRepository = testimonialRepository;
     }
 
     @Nonnull
@@ -55,4 +60,10 @@ public class HomePageEndpoint {
     public List<@Nonnull CheckoutPageConditions> getCheckoutPageConditions() {
         return CommonUtils.iterableToList(this.checkoutPageConditionsRepository.findAll());
     }
+
+    @Nonnull
+    public List<@Nonnull ClientTestimonial> getTestimonials() {
+        return CommonUtils.iterableToList(this.testimonialRepository.findAll());
+    }
+
 }

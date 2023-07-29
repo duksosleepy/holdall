@@ -307,7 +307,6 @@ export class SalesRefundEditor extends View {
 
         this.loadingData = true;
         this.order = await AdminSalesOrderEndpoint.get(this.orderId);
-        console.warn(this.order);
         this.loadingData = false;
     }
 
@@ -391,7 +390,6 @@ export class SalesRefundEditor extends View {
 
         let result = await AdminSalesOrderRefundEndpoint.createNewSalesRefund(salesOrderRefund, paymentDetails);
         this.savingData = false;
-        console.warn("Returned >> " + result);
         if (result.result) {
             AppNotification.showSuccess("Items successfully refunded.")
             this.dispatchEvent(new Event(CommonUIUtils.ON_SAVED_EVENT, {bubbles: true, cancelable: false}));

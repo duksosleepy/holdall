@@ -1,9 +1,8 @@
 import {customElement, state} from "lit/decorators.js";
 import {AppComponent} from "Frontend/view";
-import {html, render} from "lit";
+import {html} from "lit";
 import {DateFormatter} from "Frontend/utils/date-formatter";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
-import {GridItemModel} from "@vaadin/grid";
 import '@vaadin/confirm-dialog';
 import '@vaadin/button';
 import '@vaadin/icon';
@@ -16,6 +15,9 @@ import InventoryRequestShipment
     from "Frontend/generated/com/xor/holdall/data/model/inventory/inventoryrequestshipment/InventoryRequestShipment";
 import InventoryRequestShipmentStatus
     from "Frontend/generated/com/xor/holdall/data/model/inventory/inventoryrequestshipment/InventoryRequestShipmentStatus";
+import InventoryRequestReceiveItem
+    from "Frontend/generated/com/xor/holdall/data/model/inventory/inventoryrequestshipment/InventoryRequestReceiveItem";
+import {columnBodyRenderer, GridColumnBodyLitRenderer} from "@vaadin/grid/lit.js";
 
 @customElement('inventory-request-shipment-view-component')
 export class InventoryRequestShipmentViewComponent extends AppComponent {
@@ -40,10 +42,11 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
         }
 
         return html`
-            <div class="bg-base flex flex-col">
+            <div class="bg-base flex flex-col h-full overflow-scroll">
                 <div class="flex flex-col p-m gap-m pt-l">
                     <div><span
-                            theme="badge ${this.shipment.shipmentStatus == InventoryRequestShipmentStatus.IN_TRANSIT ? '' : 'success'}">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.shipment.shipmentStatus)}</span></div>
+                            theme="badge ${this.shipment.shipmentStatus == InventoryRequestShipmentStatus.IN_TRANSIT ? '' : 'success'}">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.shipment.shipmentStatus)}</span>
+                    </div>
                     <span class="text-l">Request No: ${this.shipment.inventoryRequestShipmentNo}</span>
                     <span class="text-l">Date: ${DateFormatter.formatDateFromStr(this.shipment.creationDate!)}</span>
                     <span class="text-l">Notes: ${CommonUIUtils.getStringSafeNA(this.shipment.notes)}</span>
@@ -51,15 +54,9 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
                         <vaadin-grid .items="${this.shipment.requestShipmentItems}" all-rows-visible>
                             <vaadin-grid-column
                                     header="Product"
-                                    .renderer="${this.productRenderer}"
+                                    ${columnBodyRenderer(this.requestProductRenderer)}
                                     auto-width
                                     flex-grow="1"
-                            ></vaadin-grid-column>
-                            <vaadin-grid-column
-                                    header="SKU"
-                                    .path="${"product.sku"}"
-                                    flex-grow="1"
-                                    auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     header="Quantity"
@@ -104,8 +101,6 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
                                                 return;
                                             }
 
-                                            console.warn(receive.createdBy);
-
                                             return html`
                                                 <div tab="${"receive-tab-" + receive.id}"
                                                      class="flex flex-col mt-m">
@@ -113,12 +108,12 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
                                                     <span class="text-l">Receive At: ${receive.receivedAt.name}</span>
                                                     <span class="text-l">Received By: ${receive.createdBy?.firstName + " " + receive.createdBy?.lastName}</span>
                                                     <span class="text-l mb-l">Notes: ${CommonUIUtils.getStringSafeNA(receive.notes)}</span>
-                                                    
+
                                                     <vaadin-grid .items="${receive.itemsReceived}" all-rows-visible>
-                                                        <vaadin-grid-column header="Product Name"
-                                                                            path="product.name"></vaadin-grid-column>
-                                                        <vaadin-grid-column header="Product SKU"
-                                                                            path="product.sku"></vaadin-grid-column>
+                                                        <vaadin-grid-column header="Product"
+                                                                            ${columnBodyRenderer(this.receiveProductRenderer)}
+                                                                            auto-width
+                                                                            flex-grow="1"></vaadin-grid-column>
                                                         <vaadin-grid-column header="Received"
                                                                             path="quantityReceived"></vaadin-grid-column>
                                                         <vaadin-grid-column header="Damaged"
@@ -167,24 +162,53 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
         `;
     }
 
-    private productRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<InventoryRequestItem>) => {
-        const inventoryRequestItem = model.item;
-        let featuredImage =
-            inventoryRequestItem.product.featuredImage && inventoryRequestItem.product.featuredImage.mediaPath!.length > 0
-                ? 'app_uploads/media/' + inventoryRequestItem.product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')
-                : '/images/no-image.png';
+    private requestProductRenderer: GridColumnBodyLitRenderer<InventoryRequestItem> =
+        (item) => {
+            console.warn(item);
+            if (!item.product) {
+                return html``;
+            }
+            let featuredImage =
+                item.product.featuredImage && item.product.featuredImage.mediaPath!.length > 0
+                    ? 'app_uploads/media/' + item.product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')
+                    : '/images/no-image.png';
 
-        render(html`
-                    <div class="whitespace-normal flex gap-m items-center">
-                        <vaadin-avatar img="${featuredImage}" name="${inventoryRequestItem.product.name}"
-                                       alt="Product Image"></vaadin-avatar>
-                        <vaadin-vertical-layout style="line-height: var(--lumo-line-height-m);">
-                            <span> ${inventoryRequestItem.product.name}</span>
-                        </vaadin-vertical-layout>
+            return html`
+                <div class="whitespace-normal flex gap-m items-center">
+                    <vaadin-avatar img="${featuredImage}" name="${item.product.name}"
+                                   alt="${item.product.name}"></vaadin-avatar>
+                    <div class="flex flex-col">
+                        <span> ${item.product.name}</span>
+                        <span class="text-secondary"> ${item.product.sku}</span>
                     </div>
-            `,
-            root);
-    };
+                </div>
+            `;
+
+        };
+
+    private receiveProductRenderer: GridColumnBodyLitRenderer<InventoryRequestReceiveItem> =
+        (item) => {
+            if (!item.product) {
+                return html``;
+            }
+
+            let featuredImage =
+                item.product.featuredImage && item.product.featuredImage.mediaPath!.length > 0
+                    ? 'app_uploads/media/' + item.product.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')
+                    : '/images/no-image.png';
+
+            return html`
+                <div class="whitespace-normal flex gap-m items-center">
+                    <vaadin-avatar img="${featuredImage}" name="${item.product.name}"
+                                   alt="${item.product.name}"></vaadin-avatar>
+                    <div class="flex flex-col">
+                        <span> ${item.product.name}</span>
+                        <span class="text-secondary"> ${item.product.sku}</span>
+                    </div>
+                </div>
+            `;
+
+        };
 
     closeView() {
         this.dispatchEvent(new Event(CommonUIUtils.ON_CLOSE_EVENT, {bubbles: true, cancelable: false}));

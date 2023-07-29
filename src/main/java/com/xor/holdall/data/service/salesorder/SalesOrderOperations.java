@@ -7,6 +7,7 @@ import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.domain.model.user.service.AppUserService;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.LogEntry;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
@@ -26,6 +27,7 @@ import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.repository.customer.CartItemRepository;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
@@ -258,7 +260,7 @@ public class SalesOrderOperations implements HasLogger {
         var appliedPayment = customerPaymentService.getCustomerPaymentApplyRepository().save(applyPayment);
         customerPayment = customerPaymentService.save(customerPayment);
 
-        transactionService.saveTransactionFor(appliedPayment);
+        transactionService.saveTransactionFor(appliedPayment, WarehouseTransactionChannel.ONLINE_ORDER);
         loyaltyPointsTransactionService.saveTransactionFor(appliedPayment);
 
         if (order.isExchangeOrder()) {
@@ -592,6 +594,8 @@ public class SalesOrderOperations implements HasLogger {
 
                         try {
                             creditNoteRefund = creditNoteService.getCreditNoteRefundRepository().save(creditNoteRefund);
+                            transactionService.saveTransactionFor(creditNoteRefund, WarehouseTransactionChannel.ONLINE_ORDER);
+                            loyaltyPointsTransactionService.saveTransactionFor(creditNoteRefund);
 
                             // TODO Refund extra amount
 
@@ -621,6 +625,7 @@ public class SalesOrderOperations implements HasLogger {
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN);
                     transaction.setReferenceId(soReturnItem.getId());
                     transaction.setCreationDate(LocalDateTime.now());
+                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
                     inventoryTransactionRepository.save(transaction);
                 });
             }

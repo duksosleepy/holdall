@@ -2,6 +2,11 @@
 @import './login-register';
 
 landing-page {
+
+  h1 {
+    font-size: 40px;
+  }
+
   --three-tile-max-width: 458px;
   --three-tile-min-height: 300px;
 
@@ -20,7 +25,8 @@ landing-page {
 
   .slider-container {
     img {
-      max-height: 100%;
+      max-width: 100%;
+      width: 100%;
     }
   }
 
@@ -68,4 +74,10 @@ landing-page {
       height: 100%;
     }
   }
+
+  .landing-cat-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
 }

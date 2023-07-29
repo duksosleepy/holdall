@@ -23,4 +23,9 @@ public class PaymentMethodEndpoint {
     public List<@Nonnull PaymentMethod> getAllPaymentMethods() {
         return CommonUtils.iterableToList(paymentMethodRepository.findAll());
     }
+
+    @Nonnull
+    public List<@Nonnull PaymentMethod> getAllCheckoutPaymentMethods() {
+        return paymentMethodRepository.findByShowOnCheckout(true);
+    }
 }

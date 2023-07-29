@@ -4,6 +4,7 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.CurrentFinancialYearData;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.salesinvoice.SalesInvoice;
@@ -14,6 +15,7 @@ import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
 import com.xor.holdall.data.model.settings.PaymentMethod;
+import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesinvoice.SalesInvoiceRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentApplyRepository;
@@ -43,7 +45,6 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
     private final CustomerPaymentService customerPaymentService;
     private final CustomerPaymentRefundRepository refundRepository;
     private final CustomerPaymentApplyRepository paymentApplyRepository;
-    private final CreditNoteService creditNoteService;
 
     protected SalesInvoiceService(SalesInvoiceRepository repo,
                                   InventoryTransactionRepository inventoryTransactionRepository,
@@ -51,8 +52,7 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
                                   LoyaltyPointsTransactionService loyaltyPointsTransactionService,
                                   CustomerPaymentService customerPaymentService,
                                   CustomerPaymentRefundRepository refundRepository,
-                                  CustomerPaymentApplyRepository paymentApplyRepository,
-                                  CreditNoteService creditNoteService) {
+                                  CustomerPaymentApplyRepository paymentApplyRepository) {
         super(repo);
         this._repo = repo;
         this.transactionService = transactionService;
@@ -61,7 +61,6 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
         this.customerPaymentService = customerPaymentService;
         this.refundRepository = refundRepository;
         this.paymentApplyRepository = paymentApplyRepository;
-        this.creditNoteService = creditNoteService;
         addBeforeSaveNewCallback(this::beforeSaveNew);
         addBeforeSaveCallback(this::beforeSave);
         addAfterSaveNewCallback(this::afterSaveNew);
@@ -77,7 +76,7 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
         loadedInvoice.getItems().forEach(item -> {
             InventoryTransaction transaction = inventoryTransactionRepository.findByProductIdAndTransactionTypeAndReferenceIdAndWarehouseId(item.getProduct().getId(), InventoryTransactionType.INVENTORY_OUTWARD_INVOICED, item.getId(), loadedInvoice.getWarehouse().getId());
             if (Objects.nonNull(transaction)) {
-                transaction.setTransactionType(InventoryTransactionType.INVENTORY_RETURN_CANCELLED);
+                transaction.setTransactionType(InventoryTransactionType.INVENTORY_RETURN_INVOICE_CANCELLED);
                 inventoryTransactionRepository.save(transaction);
             }
         });
@@ -108,13 +107,14 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
                         transaction.setQuantity(refundItem.getRefundedQuantity());
                         transaction.setWarehouse(loadedInvoice.getWarehouse());
                         if (returnReason.isDamagedInventoryReason()) {
-                            transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN_DAMAGED);
+                            transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_INVOICE_RETURN_DAMAGED);
                         } else {
-                            transaction.setTransactionType(InventoryTransactionType.INVENTORY_RETURN_REFUND);
+                            transaction.setTransactionType(InventoryTransactionType.INVENTORY_INVOICE_RETURN_REFUND);
                         }
 
                         transaction.setReferenceId(item.getId());
                         transaction.setCreationDate(LocalDateTime.now());
+                        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
 
                         inventoryTransactionRepository.save(transaction);
                     }
@@ -161,12 +161,13 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
                         transaction.setQuantity(exchangeItem.getQuantityExchanged());
                         transaction.setWarehouse(originalInvoice.getWarehouse());
                         if (refundReason.isDamagedInventoryReason()) {
-                            transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_RETURN_DAMAGED);
+                            transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_INVOICE_RETURN_DAMAGED);
                         } else {
                             transaction.setTransactionType(InventoryTransactionType.INVENTORY_RETURN_EXCHANGE);
                         }
                         transaction.setReferenceId(item.getId());
                         transaction.setCreationDate(LocalDateTime.now());
+                        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
                         inventoryTransactionRepository.save(transaction);
                     }
                 }
@@ -188,7 +189,7 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
             paymentApply.setAmountApplied(amountPaid);
             paymentApply.setPayment(payment);
             paymentApply = paymentApplyRepository.save(paymentApply);
-            transactionService.saveTransactionFor(paymentApply);
+            transactionService.saveTransactionFor(paymentApply, WarehouseTransactionChannel.OFFLINE_INVOICE);
             loyaltyPointsTransactionService.saveTransactionFor(paymentApply);
         } else if (extraAmountToRefund > 0) {
             createRefund(originalInvoice, refundReason, paymentMethod, cashPaid, cashReturned, extraAmountToRefund);
@@ -232,7 +233,7 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
                     }
 
                     refund = refundRepository.save(refund);
-                    transactionService.saveTransactionFor(refund);
+                    transactionService.saveTransactionFor(refund, WarehouseTransactionChannel.OFFLINE_INVOICE);
                     loyaltyPointsTransactionService.saveTransactionFor(refund);
                     if (amountToRefund <= 0) {
                         break;
@@ -277,6 +278,7 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_OUTWARD_INVOICED);
                     transaction.setReferenceId(item.getId());
                     transaction.setCreationDate(LocalDateTime.now());
+                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
 
                     inventoryTransactionRepository.save(transaction);
                 }
@@ -306,6 +308,7 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_OUTWARD_INVOICED);
                     transaction.setReferenceId(item.getId());
                     transaction.setCreationDate(LocalDateTime.now());
+                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
 
                     inventoryTransactionRepository.save(transaction);
                 }
@@ -317,12 +320,14 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
         Double subTotal = Math.round(calculateSubTotal(invoice) * 100) / 100d;
         Double tax = Math.round(calculateTax(invoice) * 100) / 100d;
         Double discount = Math.round(calculateDiscount(invoice) * 100) / 100d;
-        Double totalAmt = (subTotal - discount) + invoice.getTotalShipping() + tax;
+        Double loyaltyDiscount = Math.round(calculateLoyaltyDiscount(invoice) * 100) / 100d;
+        Double totalAmt = (subTotal - discount - loyaltyDiscount) + invoice.getTotalShipping() + tax;
 
         invoice.setOrderSubTotal(subTotal);
         invoice.setTotalTax(tax);
         invoice.setTotalDiscount(discount);
         invoice.setTotalAmount(totalAmt);
+        invoice.setLoyaltyPointsApplied(loyaltyDiscount);
     }
 
     private Double calculateSubTotal(SalesInvoice invoice) {
@@ -349,7 +354,8 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
     }
 
     private Double calculateTax(SalesInvoiceItem invoiceItem) {
-        return ((invoiceItem.getPrice() - calculateDiscount(invoiceItem)) * (invoiceItem.getTax() / 100))
+        var totalItemDiscount = calculateDiscount(invoiceItem) - invoiceItem.getLoyaltyPointsDiscount();
+        return ((invoiceItem.getPrice() - totalItemDiscount) * (invoiceItem.getTax() / 100))
                 * (invoiceItem.getQuantity() - invoiceItem.getExchangedQuantity());
     }
 
@@ -362,8 +368,22 @@ public class SalesInvoiceService extends AbstractEntityFilterableCrudService<Sal
         return subTotal;
     }
 
+    private Double calculateLoyaltyDiscount(SalesInvoice invoice) {
+        double subTotal = 0d;
+        for (SalesInvoiceItem item : invoice.getItems()) {
+            subTotal += this.calculateLoyaltyDiscount(item);
+        }
+
+        return subTotal;
+    }
+
     private Double calculateDiscount(SalesInvoiceItem invoiceItem) {
         return (invoiceItem.getPrice() * (invoiceItem.getDiscount() / 100)) *
                 (invoiceItem.getQuantity() - invoiceItem.getExchangedQuantity() - invoiceItem.getRefundedQuantity());
+    }
+
+    private Double calculateLoyaltyDiscount(SalesInvoiceItem invoiceItem) {
+        var quantityFinal = invoiceItem.getQuantity() - invoiceItem.getExchangedQuantity() - invoiceItem.getRefundedQuantity();
+        return (quantityFinal > 0) ? invoiceItem.getLoyaltyPointsDiscount() : 0;
     }
 }

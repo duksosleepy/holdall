@@ -75,7 +75,7 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
         TextField mobileNo = new TextField("Mobile No");
         mobileNo.setPlaceholder("Enter Mobile No");
 
-        FormLayout form = new FormLayout(firstName, lastName, warehouse, role, username, mobileNo, password,
+        FormLayout form = new FormLayout(firstName, lastName, warehouse, role, mobileNo, username, password,
                 repeatPasswrd);
         BeanValidationBinder<WarehouseUser> binder = new BeanValidationBinder<>(WarehouseUser.class);
 

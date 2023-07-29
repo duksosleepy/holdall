@@ -4,6 +4,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.result.OperationResult;
+import com.xor.holdall.data.model.blog.BlogData;
 import com.xor.holdall.data.model.promotions.PromotionalCoupon;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.promotions.PromotionalCouponRepository;
@@ -32,6 +33,17 @@ public class PromotionsEndpoint {
         this.customerRepository = customerRepository;
         this.salesOrderRepository = salesOrderRepository;
     }
+
+    @Nullable
+    public PromotionalCoupon getById(long id) {
+        return promotionalCouponRepository.findById(id).orElse(null);
+    }
+
+    @Nonnull
+    public List<@Nonnull PromotionalCoupon> getAllPromotionsDataBut(@Nonnull List<@Nonnull Long> ids) {
+        return promotionalCouponRepository.findAllByIdNotInOrderByCreationDateDesc(ids);
+    }
+
 
     @Nonnull
     public List<@Nonnull PromotionalCoupon> getAllCoupons() {

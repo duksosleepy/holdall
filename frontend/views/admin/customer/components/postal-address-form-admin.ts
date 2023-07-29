@@ -1,7 +1,7 @@
 import {Binder, field} from '@hilla/form';
 import '@vaadin/button';
 import '@vaadin/combo-box';
-import {ComboBoxDataProvider, ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
+import {ComboBox, ComboBoxDataProvider, ComboBoxRenderer, ComboBoxSelectedItemChangedEvent} from '@vaadin/combo-box';
 import '@vaadin/number-field';
 import '@vaadin/scroller';
 import '@vaadin/text-field';
@@ -22,6 +22,8 @@ import {
 import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 import {isLoggedIn} from "Frontend/login/auth";
 import {DataProviders} from "Frontend/utils/data-providers";
+import PostalProvince from "Frontend/generated/com/xor/holdall/data/model/postal/PostalProvince";
+import PostalDistrict from "Frontend/generated/com/xor/holdall/data/model/postal/PostalDistrict";
 
 @customElement('postal-address-form-admin')
 export class PostalAddressFormAdmin extends AppComponent {
@@ -39,11 +41,32 @@ export class PostalAddressFormAdmin extends AppComponent {
     @state()
     editMode: boolean = false;
 
-    @query('#ward-combo')
-    wardCombo: any;
+    @state()
+    selectedProvince: PostalProvince | null | undefined = undefined;
+
+    @state()
+    selectedDistrict: PostalDistrict | null | undefined = undefined;
 
     @state()
     selectedPostalWard: PostalWard | null | undefined = undefined;
+
+    @query("#province-district-combo")
+    provinceCombo: any;
+
+    @query("#postal-district-combo")
+    districtCombo: any;
+
+    @query("#postal-ward-combo")
+    wardCombo: any;
+
+    @state()
+    provinceData: PostalProvince[] = [];
+
+    @state()
+    districtData: PostalDistrict[] = [];
+
+    @state()
+    wardsData: PostalWard[] = [];
 
     savingAddress: boolean = false;
 
@@ -73,25 +96,7 @@ export class PostalAddressFormAdmin extends AppComponent {
             impliesRequired: true,
         });
 
-        this.binder.for(this.binder.model.addressLine1).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: true,
-        });
-
-        this.binder.for(this.binder.model.addressLine1).addValidator({
-            message: 'Address line should be between 3 and 100 characters',
-            validate: async (value: string) => {
-                return value != undefined && value.length > 3 && value.length < 100;
-            },
-            impliesRequired: true,
-        });
-
-        this.binder.for(this.binder.model.addressLine2).addValidator({
+        this.binder.for(this.binder.model.street).addValidator({
             message: 'Please enter address (=,<,> not allowed)',
             validate: async (value: string) => {
                 var regex = /[=<>;]/;
@@ -101,26 +106,8 @@ export class PostalAddressFormAdmin extends AppComponent {
             impliesRequired: false,
         });
 
-        this.binder.for(this.binder.model.addressLine2).addValidator({
+        this.binder.for(this.binder.model.street).addValidator({
             message: 'Address line should be less than 100 characters',
-            validate: async (value: string) => {
-                return value ? value.length < 100 : true;
-            },
-            impliesRequired: true,
-        });
-
-        this.binder.for(this.binder.model.landmark).addValidator({
-            message: 'Please enter address (=,<,> not allowed)',
-            validate: async (value: string) => {
-                var regex = /[=<>;]/;
-                const reg = new RegExp(regex);
-                return value ? (value.length <= 0 ? true : !reg.test(value)) : true;
-            },
-            impliesRequired: false,
-        });
-
-        this.binder.for(this.binder.model.landmark).addValidator({
-            message: 'Landmark line should be less than 100 characters',
             validate: async (value: string) => {
                 return value ? value.length < 100 : true;
             },
@@ -171,35 +158,54 @@ export class PostalAddressFormAdmin extends AppComponent {
                         >
                             <div slot="prefix">+84</div>
                         </vaadin-number-field>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="Address Line 1"
-                                ${field(this.binder.model.addressLine1)}
-                        ></vaadin-text-field>
-                        <vaadin-text-field
-                                colspan="2"
-                                label="Address Line 2"
-                                ${field(this.binder.model.addressLine2)}
-                        ></vaadin-text-field>
-                        <vaadin-text-field colspan="2" label="City"
-                                           ${field(this.binder.model.landmark)}></vaadin-text-field>
+
                         <vaadin-combo-box
-                                id="ward-combo"
                                 colspan="2"
-                                item-label-path="wardWithCode"
-                                label="Ward"
+                                label="Select Province"
+                                id="province-district-combo"
+                                .items="${this.provinceData}"
+                                item-label-path="name"
+                                placeholder="Select Province"
+                                @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalProvince>) => {
+                                    this.selectedProvince = evt.detail.value;
+                                    this.updateDistrictData().then();
+                                }}"
+                        ></vaadin-combo-box>
+                        <vaadin-combo-box
+                                colspan="2"
+                                ?disabled="${!this.selectedProvince}"
+                                id="postal-district-combo"
+                                label="Select District"
+                                .items="${this.districtData}"
+                                item-label-path="name"
+                                placeholder="Select District"
+                                @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalDistrict>) => {
+                                    this.selectedDistrict = evt.detail.value;
+                                    this.updateWardData().then();
+                                }}"
+                        ></vaadin-combo-box>
+                        <vaadin-combo-box
+                                colspan="2"
+                                ?disabled="${!this.selectedDistrict}"
+                                id="postal-ward-combo"
+                                label="Select Ward"
+                                item-label-path="wardName"
                                 placeholder="Select Ward"
                                 .selectedItem=${null}
-                                .dataProvider="${DataProviders.WARD_DATA_PROVIDER}"
+                                .items="${this.wardsData}"
                                 ${field(this.binder.model.ward)}
-                                .renderer="${this.rendererWard}"
                                 @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
                                     this.selectedPostalWard = evt.detail.value;
                                 }}"
                         ></vaadin-combo-box>
+
                         <div colspan="2">
                             ${this.selectedPostalWard ? this.selectedPostalWard.stringValue : ''}
                         </div>
+
+                        <vaadin-text-field colspan="2" label="Street"
+                                           ${field(this.binder.model.street)}></vaadin-text-field>
+
                     </vaadin-vertical-layout>
                 </vaadin-scroller>
                 <footer
@@ -266,7 +272,6 @@ export class PostalAddressFormAdmin extends AppComponent {
             }
         } catch (e) {
             this.dispatchEvent(new Event(PostalAddressFormAdmin.ON_ERROR_EVENT, {bubbles: true, cancelable: false}));
-            console.warn(e);
             AppNotification.showError('Please correct errors.');
             return;
         }
@@ -276,6 +281,13 @@ export class PostalAddressFormAdmin extends AppComponent {
     }
 
     public setEditData(address: PostalAddress) {
+        let ward = address.ward;
+        if (this.provinceCombo) {
+            (this.provinceCombo as ComboBox<PostalProvince>).selectedItem = ward?.district?.province;
+        }
+        if (this.districtCombo) {
+            (this.districtCombo as ComboBox<PostalDistrict>).selectedItem = ward?.district;
+        }
         this.binder.read(address);
         this.editMode = true;
     }
@@ -290,6 +302,7 @@ export class PostalAddressFormAdmin extends AppComponent {
 
     async connectedCallback() {
         super.connectedCallback();
+        this.provinceData = await PostalEndpoint.getProvinces();
         this.clearForm();
         if (this.toEditAddress && this.toEditAddress.id && this.toEditAddress.id > 0) {
             this.setEditData(this.toEditAddress);
@@ -297,8 +310,20 @@ export class PostalAddressFormAdmin extends AppComponent {
             this.editMode = false;
         }
     }
-    private rendererWard: ComboBoxRenderer<PostalWard> = (root, _, {item: ward}) => {
-        render(html`
-            <div style="display: flex;">${ward.wardName + " - " + ward.wardCode}</div>`, root);
-    };
-}
+    private async updateDistrictData() {
+        if (!this.selectedProvince) {
+            this.districtData = [];
+            return;
+        }
+
+        this.districtData = await PostalEndpoint.getDistricts(this.selectedProvince.id!);
+    }
+
+    private async updateWardData() {
+        if (!this.selectedDistrict) {
+            this.wardsData = [];
+            return;
+        }
+
+        this.wardsData = await PostalEndpoint.getWards(this.selectedDistrict.id!);
+    }}

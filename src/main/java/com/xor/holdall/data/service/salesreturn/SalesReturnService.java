@@ -76,7 +76,6 @@ public class SalesReturnService extends AbstractEntityFilterableCrudService<Sale
 
         aSyncUtils.executeOperation(() -> {
             salesReturn.getItems().forEach(salesReturnItem -> {
-
                 InventoryTransaction transaction = new InventoryTransaction();
                 transaction.setProduct(salesReturnItem.getProduct());
                 transaction.setQuantity(salesReturnItem.getQuantity());

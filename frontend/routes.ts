@@ -6,7 +6,6 @@ import {AppNotification} from './utils/messages/show-notifications';
 import './views/customer/individual-registration';
 import './views/landing/landing-page';
 import './views/main-layout';
-import {appStore} from "Frontend/stores/app-store";
 
 const {serverSideRoutes} = new Flow({
     imports: () => import('../target/frontend/generated-flow-imports'),
@@ -172,11 +171,43 @@ export const views: ViewRoute[] = [
         },
     },
     {
+        title: 'Order Tracking',
+        path: '/track_order',
+        component: 'track-order',
+        action: async () => {
+            await import('./views/landing/storefront/track-order');
+        },
+    },
+    {
         title: 'About Us',
         path: 'about-us',
         component: 'about-us',
         action: async () => {
             await import('./views/landing/storefront/about-us');
+        },
+    },
+    {
+        title: 'Promotions',
+        path: 'promotions',
+        component: 'promotions-page',
+        action: async () => {
+            await import('./views/landing/storefront/promotions');
+        },
+    },
+    {
+        title: 'Promotion',
+        path: 'promotion-view/:promotionId',
+        component: 'promotion-view-page',
+        action: async () => {
+            await import('./views/landing/storefront/promotion-view');
+        },
+    },
+    {
+        title: 'Blogs',
+        path: 'blogs',
+        component: 'blogs-page',
+        action: async () => {
+            await import('./views/landing/storefront/all-blogs');
         },
     },
     {
@@ -236,10 +267,26 @@ export const views: ViewRoute[] = [
                 await logout();
                 AppNotification.showSuccess('Successfully logged out!');
                 Router.go('/');
+                window.location.reload();
             }
             await import('./views/landing/landing-page');
         },
+
     },
+    {
+        title: 'Logged Out',
+        path: '/logoutbu',
+        component: 'landing-page',
+        action: async () => {
+            if (isLoggedIn()) {
+                await logout();
+                Router.go('/app_login');
+                AppNotification.showSuccess('Successfully logged out!');
+            }
+            await import('./views/landing/landing-page');
+        },
+
+    }
 ];
 
 export const routes: ViewRoute[] = [

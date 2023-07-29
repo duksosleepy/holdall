@@ -23,6 +23,18 @@ export class ProductItemListSlider extends AnimationBase {
     type: string = '';
 
     @state()
+    maxSlidesPerView300: number = 2;
+
+    @state()
+    maxSlidesPerView768: number = 4;
+
+    @state()
+    maxSlidesPerView1024: number = 5;
+
+    @state()
+    maxSlidesPerView1440: number = 6;
+
+    @state()
     loadingData: boolean = false;
 
     @state()
@@ -56,8 +68,10 @@ export class ProductItemListSlider extends AnimationBase {
                             )
                             : html``}
                 </div>
-                <div class="swiper-button-prev"></div>
-                <div class="swiper-button-next"></div>
+                <div class="swiper-button-prev">
+                </div>
+                <div class="swiper-button-next">
+                </div>
                 <div class="swiper-scrollbar"></div>
             </div>
         `;
@@ -105,16 +119,16 @@ export class ProductItemListSlider extends AnimationBase {
                 },
                 breakpoints: {
                     300: {
-                        slidesPerView: 2,
+                        slidesPerView: this.maxSlidesPerView300,
                     },
                     768: {
-                        slidesPerView: 4,
+                        slidesPerView: this.maxSlidesPerView768,
                     },
                     1024: {
-                        slidesPerView: 5,
+                        slidesPerView: this.maxSlidesPerView1024,
                     },
                     1440: {
-                        slidesPerView: 6,
+                        slidesPerView: this.maxSlidesPerView1440,
                     },
                 },
             });

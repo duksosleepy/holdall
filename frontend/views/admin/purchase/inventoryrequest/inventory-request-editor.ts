@@ -13,7 +13,7 @@ import {
 import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 import {
     AdminWarehouseEndpoint,
-    InventoryInwardEndpoint, InventoryRequestEndpoint,
+    InventoryRequestEndpoint,
     ProductEndpoint,
     WarehouseUserEndpoint
 } from "Frontend/generated/endpoints";
@@ -335,7 +335,6 @@ export class InventoryRequestEditor extends View {
     `;
 
     private warehouseUserRenderer: ComboBoxLitRenderer<WarehouseUser> = (warehouseUser) => {
-        console.warn(warehouseUser);
         return html`
             <div style="display: flex;">
                 <div>

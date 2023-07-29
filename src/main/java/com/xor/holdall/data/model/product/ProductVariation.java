@@ -6,14 +6,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.holdall.data.model.product.attribute.ProductAttribute;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import dev.hilla.Nonnull;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @SoftDeleteAndFetch
@@ -40,6 +39,10 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
     @Transient
     @JsonProperty("tempId")
     private String tempId = "";
+
+    @Nonnull
+    @Transient
+    private Map<@Nonnull String, @Nonnull String> itemAttrMap = new HashMap<>();
 
     public ProductVariation() {
     }
@@ -98,6 +101,18 @@ public class ProductVariation extends Product implements Comparable<ProductVaria
 
     public void setTempId(String tempId) {
         this.tempId = tempId;
+    }
+
+    public Map<@Nonnull String, @Nonnull String> getItemAttrMap() {
+        Map<String, String> dataMap = new HashMap<>();
+        for (ProductAttributeItem attributeItem : getAttributeItems()) {
+            dataMap.put(attributeItem.getAttribute().getName(), attributeItem.getName());
+        }
+        return dataMap;
+    }
+
+    public void setItemAttrMap(Map<String, String> itemAttrMap) {
+        this.itemAttrMap = itemAttrMap;
     }
 
     @Override

@@ -132,14 +132,30 @@ public class CrudFormBuilder {
 
         AppMediaSingleSelectorField catImage = new AppMediaSingleSelectorField(mediaService);
 
+        AppMediaSingleSelectorField catIcon = new AppMediaSingleSelectorField(mediaService);
+
         var categoryImageLabel = UIUtils.createH3Label("Category Image");
         categoryImageLabel.addClassNames("mt-m", "mb-m");
-        FormLayout form = new FormLayout(category, uiOrder, parentCategory, new Div(categoryImageLabel, catImage));
+
+        var categoryIconLabel = UIUtils.createH3Label("Category Icon");
+        categoryIconLabel.addClassNames("mt-m", "mb-m");
+
+        Checkbox featured = new Checkbox("Featured");
+        Checkbox forMen = new Checkbox("For Men");
+        Checkbox forWomen = new Checkbox("For Women");
+
+        FormLayout form = new FormLayout(category, uiOrder, parentCategory, new Div(categoryImageLabel, catImage),
+                new Div(categoryIconLabel, catIcon), featured, forMen, forWomen);
         BeanValidationBinder<ProductCategory> binder = new BeanValidationBinder<>(ProductCategory.class);
 
         binder.bind(category, "category");
         binder.bind(uiOrder, "uiOrder");
         binder.bind(parentCategory, "parentCategory");
+        binder.bind(catIcon, "catIcon");
+        binder.bind(featured, "featured");
+        binder.bind(forMen, "forMen");
+        binder.bind(forWomen, "forWomen");
+
         binder.forMemberField(parentCategory).withValidator((productCategory, context) -> {
             var parentCat = parentCategory.getValue();
             if (Objects.nonNull(parentCat) && Objects.nonNull(productCategory) && Objects.equals(parentCat.getId(), productCategory.getId())) {

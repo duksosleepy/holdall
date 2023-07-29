@@ -234,7 +234,6 @@ export class InventoryRequestShipmentEditor extends View {
 
         this.loadingData = true;
         this.inventoryRequest = await InventoryRequestEndpoint.get(this.orderId);
-        console.warn(this.inventoryRequest);
         this.loadingData = false;
     }
 
@@ -287,8 +286,6 @@ export class InventoryRequestShipmentEditor extends View {
                 maxShipmentQuantity = shipmentItem.requestItem!.currentAvailableStock;
             }
 
-            console.warn(maxShipmentQuantity);
-
             if (shipmentItem.quantity > maxShipmentQuantity) {
                 AppNotification.showError("Please add valid quantity for " + (shipmentItem.product.name + "(" + shipmentItem.product.sku) + ")");
                 return;
@@ -307,7 +304,6 @@ export class InventoryRequestShipmentEditor extends View {
         inventoryRequestShipment.requestShipmentItems = inventoryRequestShipmentItems;
         inventoryRequestShipment.shipmentStatus = InventoryRequestShipmentStatus.IN_TRANSIT;
 
-        console.warn(inventoryRequestShipment);
         let result = await InventoryRequestShipmentEndpoint.createShipment(inventoryRequestShipment, this.inventoryRequest?.id!);
         if (result.result) {
             this.binder.clear();

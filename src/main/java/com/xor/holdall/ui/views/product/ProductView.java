@@ -6,6 +6,8 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
+import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.AnchorTarget;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -31,6 +33,7 @@ import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.service.product.ProductFilters;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
@@ -186,6 +189,14 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
 
             return product.getPrice().getPrice();
         }).setHeader("Price").setAutoWidth(true);
+        grid.addColumn(product -> {
+            if (product instanceof ProductGroup
+                    && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
+                return "";
+            }
+
+            return CommonUtils.formatToCurrency(product.getLastPurchasePrice());
+        }).setHeader("Last Purchase").setAutoWidth(true);
         grid.addColumn(product -> product.getProductCategoriesStr()).setHeader("Category");
         grid.addColumn(product -> {
             if (ApprovalStatus.getActiveCompatibleStatus().contains(product.getApprovalStatus())) {
@@ -244,6 +255,9 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                 Icon menuIcon = VaadinIcon.ELLIPSIS_DOTS_H.create();
                 ContextMenu contextMenu = new ContextMenu(menuIcon);
                 contextMenu.setOpenOnClick(true);
+                Anchor qrLink = new Anchor("/secured/qrcode/" + data.getId(),
+                        "View QR Code", AnchorTarget.BLANK);
+                contextMenu.addItem(qrLink);
                 contextMenu.addItem("Edit Product", e -> this.editProduct(data));
                 if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                         SystemUserDefaultRoles.STR_ROLE_EDITOR)) {
@@ -279,7 +293,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         List<Product> result = new ArrayList<>(5);
         if (product instanceof ProductGroup && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
             ((ProductGroup) product).getVariations().forEach(variation -> {
-                if (outOfStock && variation.getAvailableStock() <= 10) {
+                if (outOfStock && variation.getAvailableStock() <= EComAppUtils.getLowStockThresholdFromAppSettings()) {
                     result.add(variation);
                 } else {
                     result.add(variation);

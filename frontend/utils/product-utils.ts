@@ -11,8 +11,8 @@ export class ProductUtils {
 
         if (!hasVariations) {
             return product.price.oldPrice ?
-                CommonUIUtils.formatToCurrency(product.price.oldPrice) :
-                CommonUIUtils.formatToCurrency(product.price.price);
+                CommonUIUtils.formatToCurrencyStandard(product.price.oldPrice) :
+                CommonUIUtils.formatToCurrencyStandard(product.price.price);
         }
 
         let minPrice: number = 0;
@@ -41,17 +41,17 @@ export class ProductUtils {
         }
 
         if (minPrice == maxPrice) {
-            return CommonUIUtils.formatToCurrency(maxPrice);
+            return CommonUIUtils.formatToCurrencyStandard(maxPrice);
         }
 
-        return CommonUIUtils.formatToCurrency(minPrice) + ' - ' + CommonUIUtils.formatToCurrency(maxPrice);
+        return CommonUIUtils.formatToCurrencyStandard(minPrice) + ' - ' + CommonUIUtils.formatToCurrencyStandard(maxPrice);
     }
 
     public static calculatePriceRange(product: ProductGroup): string {
         let hasVariations = product.variations.length > 0;
 
         if (!hasVariations) {
-            return CommonUIUtils.formatToCurrency(product.price.price);
+            return CommonUIUtils.formatToCurrencyStandard(product.price.price);
         }
 
         let minPrice: number = 0;
@@ -70,30 +70,30 @@ export class ProductUtils {
         }
 
         if (minPrice == maxPrice) {
-            return CommonUIUtils.formatToCurrency(maxPrice);
+            return CommonUIUtils.formatToCurrencyStandard(maxPrice);
         }
 
-        return CommonUIUtils.formatToCurrency(minPrice) + ' - ' + CommonUIUtils.formatToCurrency(maxPrice);
+        return CommonUIUtils.formatToCurrencyStandard(minPrice) + ' - ' + CommonUIUtils.formatToCurrencyStandard(maxPrice);
     }
 
     public static calculateOldRangeOfMinData(product: ProductGroupMinimalData): string {
         if (!product.hasVariations) {
-            return CommonUIUtils.formatToCurrency(product.minOldPrice);
+            return CommonUIUtils.formatToCurrencyStandard(product.minOldPrice);
         }
 
         return product.minOldPrice === product.maxOldPrice
-            ? CommonUIUtils.formatToCurrency(product.minOldPrice)
-            : CommonUIUtils.formatToCurrency(product.minOldPrice) + ' - ' + CommonUIUtils.formatToCurrency(product.minOldPrice);
+            ? CommonUIUtils.formatToCurrencyStandard(product.minOldPrice)
+            : CommonUIUtils.formatToCurrencyStandard(product.minOldPrice) + ' - ' + CommonUIUtils.formatToCurrencyStandard(product.minOldPrice);
     }
 
     public static calculateSalePriceRangeOfMinData(product: ProductGroupMinimalData): string {
         if (!product.hasVariations) {
-            return CommonUIUtils.formatToCurrency(product.minSalePrice);
+            return CommonUIUtils.formatToCurrencyStandard(product.minSalePrice);
         }
 
         return product.minSalePrice === product.maxSalePrice
-            ? CommonUIUtils.formatToCurrency(product.minSalePrice)
-            : CommonUIUtils.formatToCurrency(product.minSalePrice) + ' - ' + CommonUIUtils.formatToCurrency(product.maxSalePrice);
+            ? CommonUIUtils.formatToCurrencyStandard(product.minSalePrice)
+            : CommonUIUtils.formatToCurrencyStandard(product.minSalePrice) + ' - ' + CommonUIUtils.formatToCurrencyStandard(product.maxSalePrice);
     }
 
     public static hasStock(product: ProductGroup) {

@@ -6,6 +6,7 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.annotations.validation.GWNoDuplication;
 import com.xor.groundwork.domain.model.entities.ApprovableEntity;
+import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.holdall.data.model.media.AppMedia;
 import com.xor.holdall.data.model.product.Product;
 import com.xor.holdall.data.model.user.customer.Customer;
@@ -26,7 +27,7 @@ import java.util.Set;
 @SoftDeleteAndFetch
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"couponCode"}, defaultSortProperties = {
         "id"}, defaultSortDirection = Sort.Direction.ASC)
-public class PromotionalCoupon extends ApprovableEntity {
+public class PromotionalCoupon extends AuditableEntity {
 
     @NotNull
     private String promotionName;
@@ -77,6 +78,10 @@ public class PromotionalCoupon extends ApprovableEntity {
     @ManyToOne
     @JoinColumn(name = "promotion_img_id")
     private AppMedia promotionImage;
+
+    @Column(columnDefinition = "text default ''")
+    private String promotionContent;
+
 
     public String getPromotionName() {
         return promotionName;
@@ -197,5 +202,13 @@ public class PromotionalCoupon extends ApprovableEntity {
 
     public void setShowOverlayText(boolean showOverlayText) {
         this.showOverlayText = showOverlayText;
+    }
+
+    public String getPromotionContent() {
+        return promotionContent;
+    }
+
+    public void setPromotionContent(String promotionContent) {
+        this.promotionContent = promotionContent;
     }
 }

@@ -31,11 +31,11 @@ import java.util.Objects;
 public class DispatchCarrierCrud extends AbstractEntityCrud<DispatchCarrier> {
 
     public DispatchCarrierCrud(DispatchCarrierRepository repo) {
-        super(DispatchCarrier.class, new Grid<>(), DispatchCarrierCrud.buildCrudEditor(repo),
+        super(DispatchCarrier.class, new Grid<>(), DispatchCarrierCrud.buildCrudEditor(),
                 FilterableCrudService.createService(repo));
     }
 
-    public static CrudEntityEditor<DispatchCarrier> buildCrudEditor(DispatchCarrierRepository repo) {
+    public static CrudEntityEditor<DispatchCarrier> buildCrudEditor() {
         TextField carrierName = new TextField("Name");
         carrierName.setPlaceholder("Enter Carrier Name");
         carrierName.getElement().setAttribute("colspan", "2");

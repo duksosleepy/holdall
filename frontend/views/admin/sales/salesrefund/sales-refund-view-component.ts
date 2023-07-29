@@ -55,6 +55,7 @@ export class SalesRefundViewComponent extends View {
                             ></vaadin-grid-column>
                         </vaadin-grid>
                     </div>
+                    <span class="text-l font-bold">Refunded Amount: ${CommonUIUtils.formatToCurrencyStandard(this.salesRefund.totalRefundAmount!)}</span>
                     <span class="text-l">Notes: ${CommonUIUtils.getStringSafeNA(this.salesRefund.refundNotes!)}</span>
                     <div class="flex justify-end gap-m">
                         ${appStore.isWarehouseManager || appStore.isSystemAdmin ? html`

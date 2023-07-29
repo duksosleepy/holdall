@@ -1,13 +1,16 @@
 package com.xor.holdall.data.model.dashboard;
 
 import com.xor.holdall.data.model.user.customer.Customer;
+import dev.hilla.Nonnull;
 
 public class TopCustomerData {
+
+    @Nonnull
     private Customer customer;
 
-    private Double total;
+    private double total;
 
-    public TopCustomerData(Customer customer, Double total) {
+    public TopCustomerData(Customer customer, double total) {
         this.customer = customer;
         this.total = total;
     }
@@ -20,11 +23,11 @@ public class TopCustomerData {
         this.customer = customer;
     }
 
-    public Double getTotal() {
+    public double getTotal() {
         return this.total;
     }
 
-    public void setTotal(Double total) {
+    public void setTotal(double total) {
         this.total = total;
     }
 }

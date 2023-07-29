@@ -6,6 +6,7 @@ import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.UIOrdredAuditableEntity;
 
 import javax.annotation.Nonnull;
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.validation.constraints.NotBlank;
 
@@ -20,6 +21,11 @@ public class PaymentMethod extends UIOrdredAuditableEntity {
 
     private boolean isCash = false;
     private boolean isCashOnDelivery = false;
+    private boolean showOnCheckout = false;
+    private boolean bankTransfer = false;
+    @Nonnull
+    @Column(columnDefinition = "text default ''")
+    private String bankTransferDetails = "";
 
     @Nonnull
     public String getPaymentMethod() {
@@ -42,7 +48,32 @@ public class PaymentMethod extends UIOrdredAuditableEntity {
         return isCashOnDelivery;
     }
 
+    public boolean isShowOnCheckout() {
+        return showOnCheckout;
+    }
+
+    public void setShowOnCheckout(boolean showOnCheckout) {
+        this.showOnCheckout = showOnCheckout;
+    }
+
     public void setCashOnDelivery(boolean cashOnDelivery) {
         isCashOnDelivery = cashOnDelivery;
+    }
+
+    public boolean isBankTransfer() {
+        return bankTransfer;
+    }
+
+    public void setBankTransfer(boolean bankTransfer) {
+        this.bankTransfer = bankTransfer;
+    }
+
+    @Nonnull
+    public String getBankTransferDetails() {
+        return bankTransferDetails;
+    }
+
+    public void setBankTransferDetails(@Nonnull String bankTransferDetails) {
+        this.bankTransferDetails = bankTransferDetails;
     }
 }

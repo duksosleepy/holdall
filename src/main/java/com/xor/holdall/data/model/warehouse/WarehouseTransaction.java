@@ -6,12 +6,14 @@ import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
+import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.holdall.data.model.settings.PaymentMethod;
 import org.springframework.data.domain.Sort;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.persistence.*;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -22,12 +24,28 @@ import java.util.Objects;
         "creationDate"}, defaultSortDirection = Sort.Direction.DESC)
 public class WarehouseTransaction extends AbstractEntity {
 
+    @Nonnull
+    private String billNo;
+
+    @Nonnull
+    @Column(columnDefinition = "text default ''")
+    private String nameOfReceiver;
+
+    @Nonnull
+    @Column(columnDefinition = "text default ''")
+    private String address;
+
     @NotNull
+    @Min(value = 1, message = "Please enter valid transaction amount")
     private double amount;
 
     @NotNull
     @Enumerated(EnumType.STRING)
     private WarehouseTransactionType transactionType;
+
+    @Nullable
+    @Enumerated(EnumType.STRING)
+    private WarehouseTransactionChannel transactionChannel;
 
     @NotNull
     @ManyToOne
@@ -45,6 +63,13 @@ public class WarehouseTransaction extends AbstractEntity {
     @Column(columnDefinition = "text default ''", nullable = false)
     private String notes = "";
 
+    private LocalDateTime creationDate = LocalDateTime.now();
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "created_by_id", nullable = false)
+    private AppUser createdBy;
+
     @Transient
     @JsonProperty("credit")
     private Double credit;
@@ -57,7 +82,32 @@ public class WarehouseTransaction extends AbstractEntity {
     @JsonProperty("debitFormatted")
     private String debitFormatted;
 
-    private LocalDateTime creationDate = LocalDateTime.now();
+    @Nonnull
+    public String getBillNo() {
+        return billNo;
+    }
+
+    public void setBillNo(@Nonnull String billNo) {
+        this.billNo = billNo;
+    }
+
+    @Nonnull
+    public String getNameOfReceiver() {
+        return nameOfReceiver;
+    }
+
+    public void setNameOfReceiver(@Nonnull String nameOfReceiver) {
+        this.nameOfReceiver = nameOfReceiver;
+    }
+
+    @Nonnull
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(@Nonnull String address) {
+        this.address = address;
+    }
 
     public double getAmount() {
         return amount;
@@ -75,6 +125,15 @@ public class WarehouseTransaction extends AbstractEntity {
         this.transactionType = transactionType;
     }
 
+    @Nullable
+    public WarehouseTransactionChannel getTransactionChannel() {
+        return transactionChannel;
+    }
+
+    public void setTransactionChannel(@Nullable WarehouseTransactionChannel transactionChannel) {
+        this.transactionChannel = transactionChannel;
+    }
+
     public PaymentMethod getTransactionMode() {
         return transactionMode;
     }
@@ -83,11 +142,12 @@ public class WarehouseTransaction extends AbstractEntity {
         this.transactionMode = transactionMode;
     }
 
+    @Nullable
     public Warehouse getWarehouse() {
         return warehouse;
     }
 
-    public void setWarehouse(Warehouse warehouse) {
+    public void setWarehouse(@Nullable Warehouse warehouse) {
         this.warehouse = warehouse;
     }
 
@@ -99,11 +159,12 @@ public class WarehouseTransaction extends AbstractEntity {
         this.referenceId = referenceId;
     }
 
+    @Nonnull
     public String getNotes() {
         return notes;
     }
 
-    public void setNotes(String notes) {
+    public void setNotes(@Nonnull String notes) {
         this.notes = notes;
     }
 
@@ -115,8 +176,17 @@ public class WarehouseTransaction extends AbstractEntity {
         this.creationDate = creationDate;
     }
 
+    @Nonnull
+    public AppUser getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(@Nonnull AppUser createdBy) {
+        this.createdBy = createdBy;
+    }
+
     public Double getCredit() {
-        return (Objects.equals(getTransactionType(), WarehouseTransactionType.CREDIT) ? getAmount() : 0d) ;
+        return (Objects.equals(getTransactionType(), WarehouseTransactionType.CREDIT) ? getAmount() : 0d);
     }
 
     public void setCredit(Double credit) {
@@ -124,7 +194,7 @@ public class WarehouseTransaction extends AbstractEntity {
     }
 
     public String getCreditFormatted() {
-        return (Objects.equals(getTransactionType(), WarehouseTransactionType.CREDIT) ? CommonUtils.formatToCurrency(getAmount()) : "0") ;
+        return (Objects.equals(getTransactionType(), WarehouseTransactionType.CREDIT) ? CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(getAmount())) : "0");
     }
 
     public void setCreditFormatted(String creditFormatted) {
@@ -132,7 +202,7 @@ public class WarehouseTransaction extends AbstractEntity {
     }
 
     public String getDebitFormatted() {
-        return (Objects.equals(getTransactionType(), WarehouseTransactionType.DEBIT) ? ("-" + CommonUtils.formatToCurrency(getAmount())) : "0") ;
+        return (Objects.equals(getTransactionType(), WarehouseTransactionType.DEBIT) ? ("-" + CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(getAmount()))) : "0");
     }
 
     public void setDebitFormatted(String debitFormatted) {

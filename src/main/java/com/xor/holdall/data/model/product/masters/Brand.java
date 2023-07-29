@@ -33,6 +33,8 @@ public class Brand extends UIOrdredAuditableEntity {
 
     private boolean featured = false;
 
+    private boolean showInFilters = false;
+
     @Nonnull
     public String getBrandName() {
         return brandName;
@@ -57,5 +59,13 @@ public class Brand extends UIOrdredAuditableEntity {
 
     public void setFeatured(boolean featured) {
         this.featured = featured;
+    }
+
+    public boolean isShowInFilters() {
+        return showInFilters;
+    }
+
+    public void setShowInFilters(boolean showInFilters) {
+        this.showInFilters = showInFilters;
     }
 }

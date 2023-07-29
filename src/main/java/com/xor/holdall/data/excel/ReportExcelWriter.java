@@ -266,20 +266,20 @@ public class ReportExcelWriter extends VSWorker {
                     writeValue(wb, salesOrder.getCustomer().getEmail(), currentRow, cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getBillingAddressLines(), currentRow, cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getBillingAddress().getWard().getWardName(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getBillingAddress().getWard().getLevel().getDistrict().getName(), currentRow,
+                    writeValue(wb, salesOrder.getBillingAddress().getWard().getDistrict().getName(), currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getBillingAddress().getWard().getWardCode(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getBillingAddress().getWard().getLevel().getDistrict().getProvince().getCountry().getDisplayName(),
+                    writeValue(wb, salesOrder.getBillingAddress().getWard().getDistrict().getProvince().getCountry().getDisplayName(),
                             currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getBillingAddress().getAddressPhoneNoSafe(), currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getShippingAddressLines(), currentRow, cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getShippingAddress().getWard().getWardName(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getShippingAddress().getWard().getLevel().getDistrict().getName(), currentRow,
+                    writeValue(wb, salesOrder.getShippingAddress().getWard().getDistrict().getName(), currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getShippingAddress().getWard().getWardCode(), currentRow, cellIndex++, cellStyle);
-                    writeValue(wb, salesOrder.getShippingAddress().getWard().getLevel().getDistrict().getProvince().getCountry().getDisplayName(),
+                    writeValue(wb, salesOrder.getShippingAddress().getWard().getDistrict().getProvince().getCountry().getDisplayName(),
                             currentRow,
                             cellIndex++, cellStyle);
                     writeValue(wb, salesOrder.getShippingAddress().getAddressPhoneNoSafe(), currentRow,
@@ -433,15 +433,11 @@ public class ReportExcelWriter extends VSWorker {
                         cellStyle);
                 writeValue(wb, getSafeString(billingAddress.getAddressPhoneNo(), "-"), currentRow, cellIndex++,
                         cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getAddressLine1(), "-"), currentRow, cellIndex++,
-                        cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getAddressLine2(), "-"), currentRow, cellIndex++,
-                        cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getLandmark(), "-"), currentRow, cellIndex++,
+                writeValue(wb, getSafeString(billingAddress.getStreet(), "-"), currentRow, cellIndex++,
                         cellStyle);
                 writeValue(wb, getSafeString(billingAddress.getWard().getWardName(), "-"), currentRow, cellIndex++,
                         cellStyle);
-                writeValue(wb, getSafeString(billingAddress.getWard().getLevel().getDistrict().getName(), "-"), currentRow, cellIndex++,
+                writeValue(wb, getSafeString(billingAddress.getWard().getDistrict().getName(), "-"), currentRow, cellIndex++,
                         cellStyle);
                 writeValue(wb, getSafeString(billingAddress.getWard().getWardCode(), "-"), currentRow, cellIndex++,
                         cellStyle);
@@ -464,9 +460,7 @@ public class ReportExcelWriter extends VSWorker {
             writeValue(wb, getHeaderFont(wb, 16), "Mobile No", headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), "Address Attention", headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), "Address Phone No", headerRow3, cellIndex++, cellStyle);
-            writeValue(wb, getHeaderFont(wb, 16), "Address Line 1", headerRow3, cellIndex++, cellStyle);
-            writeValue(wb, getHeaderFont(wb, 16), "Address Line 2", headerRow3, cellIndex++, cellStyle);
-            writeValue(wb, getHeaderFont(wb, 16), "Landmark", headerRow3, cellIndex++, cellStyle);
+            writeValue(wb, getHeaderFont(wb, 16), "Street", headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), "City", headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), "State", headerRow3, cellIndex++, cellStyle);
             writeValue(wb, getHeaderFont(wb, 16), "Pin Code", headerRow3, cellIndex++, cellStyle);

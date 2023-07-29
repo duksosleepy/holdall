@@ -172,7 +172,7 @@ public class NewSimpleProductView extends Div implements HasNotifications, HasCo
 
         productCategory = new MultiSelectComboBox<>("Product Category");
         productCategory.setPlaceholder("Select Product Category");
-        productCategory.setDataProvider(AbstractEntityBackendDataProvider.createInstanceStringFilter(categoryRepo));
+        productCategory.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(categoryRepo));
 
         openingStock = new OpeningStockField(warehouseRepository);
 

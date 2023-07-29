@@ -3,12 +3,16 @@ package com.xor.holdall.data.service.product.report;
 import java.io.Serializable;
 
 public class StockReportLineItem implements Serializable {
+    double opening;
     double totalSold;
     double totalStockInHand;
+    double totalCommitted;
     double totalStockDamaged;
     double totalStockMissing;
     double totalReturned;
-    double opening;
+    double totalTransferred;
+
+    private Long productId;
     private String productName;
     private String productSku;
     private double totalAvailableForSale;
@@ -27,6 +31,14 @@ public class StockReportLineItem implements Serializable {
 
     public void setTotalStockInHand(double totalStockInHand) {
         this.totalStockInHand = totalStockInHand;
+    }
+
+    public double getTotalCommitted() {
+        return totalCommitted;
+    }
+
+    public void setTotalCommitted(double totalCommitted) {
+        this.totalCommitted = totalCommitted;
     }
 
     public double getTotalStockDamaged() {
@@ -51,6 +63,14 @@ public class StockReportLineItem implements Serializable {
 
     public void setOpening(double opening) {
         this.opening = opening;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
     }
 
     public String getProductName() {
@@ -83,5 +103,13 @@ public class StockReportLineItem implements Serializable {
 
     public void setTotalReturned(double totalReturned) {
         this.totalReturned = totalReturned;
+    }
+
+    public double getTotalTransferred() {
+        return totalTransferred;
+    }
+
+    public void setTotalTransferred(double totalTransferred) {
+        this.totalTransferred = totalTransferred;
     }
 }

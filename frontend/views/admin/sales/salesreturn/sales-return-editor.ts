@@ -283,7 +283,6 @@ export class SalesReturnEditor extends View {
 
         this.loadingData = true;
         this.order = await AdminSalesOrderEndpoint.get(this.orderId);
-        console.warn(this.order);
         this.loadingData = false;
     }
 

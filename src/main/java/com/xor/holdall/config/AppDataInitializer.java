@@ -37,7 +37,7 @@ public class AppDataInitializer implements HasLogger {
     private final ApplicationSettingsRepository settingsRepository;
     private final PaymentMethodRepository paymentMethodRepository;
     private final DispatchCarrierRepository carrierRepository;
-    private boolean updateProducts = true;
+    private boolean updateProducts = false;
     private boolean updateDescriptions = true;
     private boolean updatePermaLinks = true;
 
@@ -103,13 +103,33 @@ public class AppDataInitializer implements HasLogger {
             throw new RuntimeException(e);
         }
 
+        DispatchCarrier selfPickup = new DispatchCarrier();
         if (CollectionUtils.isEmpty((dispatchCarriers))) {
-            DispatchCarrier selfPickup = new DispatchCarrier();
             selfPickup.setHasTracking(false);
             selfPickup.setDefaultShippingAmount(0d);
             selfPickup.setName(CommonUtils.upperCaseUnderscoreToHumanFriendly(SalesOrderShippingMethod.SELF_PICKUP.name()));
             selfPickup.setTrackingPageURL("");
             carrierRepository.save(selfPickup);
+        } else {
+            selfPickup = dispatchCarriers.get(0);
+        }
+
+        List<ApplicationSettings> applicationSettings = CommonUtils.iterableToList(settingsRepository.findAll());
+        for (ApplicationSettings applicationSetting : applicationSettings) {
+            boolean saveSettings = false;
+            if (applicationSetting.getLowStockThreshold() <= 0) {
+                applicationSetting.setLowStockThreshold(20);
+                saveSettings = true;
+            }
+
+            if (Objects.isNull(applicationSetting.getDefaultDispatchCarrier())) {
+                applicationSetting.setDefaultDispatchCarrier(selfPickup);
+                saveSettings = true;
+            }
+
+            if (saveSettings) {
+                settingsRepository.save(applicationSetting);
+            }
         }
 
         List<PaymentMethod> cahsMethods = new ArrayList<>();

@@ -151,6 +151,24 @@ public abstract class SalesOrderUtils {
         return allPackagesShipped ? SalesOrderShippingStatus.SHIPPED : partiallyShipped ? SalesOrderShippingStatus.PARTIALLY_SHIPPED : SalesOrderShippingStatus.NOT_SHIPPED;
     }
 
+    public static SalesOrderShippingStatus getDeliveredStatusFromOrder(SalesOrder order) {
+        var repo = ApplicationContextProvider.getApplicationContext().getBean(SalesOrderPackageRepository.class);
+        var packages = repo.findAllByForOrderId(order.getId());
+        boolean allPackagesDelivered = true;
+
+        if (CollectionUtils.isEmpty(packages)) {
+            return SalesOrderShippingStatus.NOT_SHIPPED;
+        }
+
+        for (SalesOrderPackage salesOrderPackage : packages) {
+            if (!Objects.equals(salesOrderPackage.getStatus(), SalesOrderPackageStatus.DELIVERED)) {
+                allPackagesDelivered = false;
+            }
+        }
+
+        return allPackagesDelivered ? SalesOrderShippingStatus.DELIVERED : SalesOrderShippingStatus.SHIPPED;
+    }
+
     public static SalesOrderPaymentStatus getPaymentStatusForOrder(SalesOrder order) {
         SalesOrderPaymentStatus paymentStatus = SalesOrderPaymentStatus.UNPAID;
         var paymentsApplied = SalesOrderUtils.getPaymentsForOrder(order);

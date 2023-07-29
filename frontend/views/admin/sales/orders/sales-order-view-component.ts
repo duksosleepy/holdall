@@ -230,7 +230,9 @@ export class SingleSalesOrderViewComponent extends View {
                             <div class="flex flex-col text-right">
                                 <span>Order Subtotal:</span>
                                 <span>Shipping:</span>
-                                <span>Tax:</span>
+                                <span>Discount ${this.order.couponApplied && this.order.couponApplied.length > 0 ? ("(" + this.order.couponApplied + ")") : ""}
+                                    :</span>
+                                <span>Loyalty Points:</span>
                                 <span>Order Total:</span>
                                 ${this.order.totalRefundedAmount > 0 ? html`
                                     <span class="text-error">Total Refunded</span>
@@ -240,7 +242,8 @@ export class SingleSalesOrderViewComponent extends View {
                             <div class="flex flex-col text-right ml-xl pl-xl font-bold">
                                 <span>${CommonUIUtils.formatToCurrencyStandard((this.order.orderSubTotal! - this.order.totalDiscount!))}</span>
                                 <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalShipping!)}</span>
-                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalTax!)} </span>
+                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalDiscount!)} </span>
+                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.loyaltyPointsApplied!)} </span>
                                 <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount!)}</span>
                                 ${this.order.totalRefundedAmount > 0 ? html`
                                     <span class="text-error">${CommonUIUtils.formatToCurrencyStandard(this.order.totalRefundedAmount!)}</span>

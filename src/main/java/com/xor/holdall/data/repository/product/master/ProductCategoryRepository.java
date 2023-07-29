@@ -16,6 +16,9 @@ public interface ProductCategoryRepository extends GWPagingSortingAndSearchRepo<
     public ProductCategory findByCategory(String category);
 
     public List<ProductCategory> findAllByFeaturedEquals(boolean featured);
+    public List<ProductCategory> findAllByForMenEquals(boolean forMen);
+    public List<ProductCategory> findAllByForWomenEquals(boolean forWomen);
+    public List<ProductCategory> findAllByShowInFilters(boolean showInFilters);
 
     public List<ProductCategory> findAllByShowInMenuEquals(boolean showInMenu);
 

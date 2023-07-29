@@ -1,22 +1,25 @@
 package com.xor.holdall.data.excel;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xor.groundwork.commons.utils.HasLogger;
-import com.xor.holdall.data.model.postal.*;
+import com.xor.holdall.data.excel.postal.AllPostalDataFromJSON;
+import com.xor.holdall.data.excel.postal.JSONCommune;
+import com.xor.holdall.data.excel.postal.JSONDistrict;
+import com.xor.holdall.data.excel.postal.JSONProvince;
+import com.xor.holdall.data.model.postal.PostalCountry;
+import com.xor.holdall.data.model.postal.PostalDistrict;
+import com.xor.holdall.data.model.postal.PostalProvince;
+import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.repository.postal.PostalDistrictRepository;
-import com.xor.holdall.data.repository.postal.PostalLevelRepository;
 import com.xor.holdall.data.repository.postal.PostalProvinceRepository;
 import com.xor.holdall.data.repository.postal.PostalWardRepository;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.io.InputStream;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -25,17 +28,13 @@ public class ExcelDataImporter implements HasLogger {
 
     private final PostalDistrictRepository postalDistrictRepository;
 
-    private final PostalLevelRepository postalLevelRepository;
-
     private final PostalProvinceRepository provinceRepository;
 
     private final PostalWardRepository postalWardRepository;
 
-    public ExcelDataImporter(PostalDistrictRepository postalDistrictRepository,
-                             PostalLevelRepository postalLevelRepository, PostalProvinceRepository provinceRepository,
+    public ExcelDataImporter(PostalDistrictRepository postalDistrictRepository, PostalProvinceRepository provinceRepository,
                              PostalWardRepository postalWardRepository) {
         this.postalDistrictRepository = postalDistrictRepository;
-        this.postalLevelRepository = postalLevelRepository;
         this.provinceRepository = provinceRepository;
         this.postalWardRepository = postalWardRepository;
     }
@@ -48,81 +47,67 @@ public class ExcelDataImporter implements HasLogger {
     }
 
     public void importData() {
-        logInfo("Reading excel Sheet");
+        ObjectMapper objectMapper = new ObjectMapper();
 
-        try (InputStream file = getClass().getResourceAsStream("/postal_data_vietnam.xlsx");
-             XSSFWorkbook workbook = new XSSFWorkbook(file)) {
-            XSSFSheet sheet = workbook.getSheetAt(0);
-            Iterator<Row> rowIterator = sheet.iterator();
-            boolean ignoreFirst = true;
-            var rowNo = 1;
-            while (rowIterator.hasNext()) {
-                Row row = rowIterator.next();
-                if (ignoreFirst) {
-                    ignoreFirst = false;
-                    continue;
-                }
-
-                String wardCode = row.getCell(0).getStringCellValue();
-                String wardName = row.getCell(1).getStringCellValue();
-
-                if (StringUtils.isBlank(wardCode) || StringUtils.isBlank(wardName)) {
-                    logInfo("Ignoring: " + rowNo);
-                    continue;
-                }
-
-
-                String provinceCode = row.getCell(4).getStringCellValue();
-                String provinceName = row.getCell(5).getStringCellValue();
-                var province = provinceRepository.findByCode(provinceCode);
+        try (InputStream file = getClass().getResourceAsStream("/postal_data_vietnam.json")) {
+            AllPostalDataFromJSON allPostalDataFromJson = objectMapper.readValue(file, AllPostalDataFromJSON.class);
+            List<JSONProvince> allProvince = allPostalDataFromJson.getProvince();
+            for (JSONProvince jsonProvince : allProvince) {
+                var province = provinceRepository.findByCode(jsonProvince.getIDProvince());
                 if (Objects.isNull(province)) {
-                    province = provinceRepository.findByName(provinceName);
+                    province = provinceRepository.findByName(jsonProvince.getName());
                 }
 
                 if (Objects.isNull(province)) {
-                    province = new PostalProvince(provinceName, provinceCode, PostalCountry.VIETNAM);
-                    province = provinceRepository.save(province);
+                    province = new PostalProvince(jsonProvince.getName(), jsonProvince.getIDProvince(), PostalCountry.VIETNAM);
+                    provinceRepository.save(province);
+                    logInfo("Saved Province: " + province.getName());
+                }
+            }
+
+            List<JSONDistrict> allDistricts = allPostalDataFromJson.getDistrict();
+            for (JSONDistrict jsonDistrict : allDistricts) {
+                PostalProvince postalProvince = provinceRepository.findByCode(jsonDistrict.getIDProvince());
+                if (Objects.isNull(postalProvince)) {
+                    logWarning(jsonDistrict.getIDProvince() + " Not found ignoring district : " + jsonDistrict.getName());
+                    continue;
                 }
 
-                String district = row.getCell(3).getStringCellValue();
-                var postalDistrict = postalDistrictRepository.findByNameAndProvinceId(district, province.getId());
+                var postalDistrict = postalDistrictRepository.findByNameAndProvinceId(jsonDistrict.getName(),
+                        postalProvince.getId());
                 if (Objects.isNull(postalDistrict)) {
                     postalDistrict = new PostalDistrict();
-                    postalDistrict.setName(district);
-                    postalDistrict.setProvince(province);
-                    postalDistrict = postalDistrictRepository.save(postalDistrict);
+                    postalDistrict.setName(jsonDistrict.getName());
+                    postalDistrict.setCode(jsonDistrict.getIDDistrict());
+                    postalDistrict.setProvince(postalProvince);
+                    postalDistrictRepository.save(postalDistrict);
+                    logInfo("Saved District: " + postalDistrict.getName());
                 }
-
-                String level = row.getCell(2).getStringCellValue();
-                var postalLevel = postalLevelRepository.findByLevelAndDistrictId(level, postalDistrict.getId());
-                if (Objects.isNull(postalLevel)) {
-                    postalLevel = new PostalLevel();
-                    postalLevel.setLevel(level);
-                    postalLevel.setDistrict(postalDistrict);
-                    postalLevel = postalLevelRepository.save(postalLevel);
-                }
-
-                var postalWard = postalWardRepository.findByWardCodeAndLevelId(wardCode, postalLevel.getId());
-                if (Objects.nonNull(postalWard)) {
-                    continue;
-                }
-
-                postalWard = postalWardRepository.findByWardNameAndLevelId(wardName, postalLevel.getId());
-                if (Objects.nonNull(postalWard)) {
-                    continue;
-                }
-
-                postalWard = new PostalWard(wardName, wardCode, postalLevel);
-                postalWard = postalWardRepository.save(postalWard);
-
-//                logInfo("Processed Row: " + rowNo);
-                rowNo++;
             }
-            logInfo("Processed " + rowNo + " rows");
-            file.close();
+
+            List<JSONCommune> allCommunes = allPostalDataFromJson.getCommune();
+            for (JSONCommune jsonCommune : allCommunes) {
+                var postalDistrict = postalDistrictRepository.findByCode(jsonCommune.getIDDistrict());
+                if (Objects.isNull(postalDistrict)) {
+                    logWarning(jsonCommune.getIDDistrict() + " Not found ignoring commune : " + jsonCommune.getName());
+                    continue;
+                }
+                var postalWard = postalWardRepository.findByWardCodeAndDistrictId(jsonCommune.getIDCommune(), postalDistrict.getId());
+                if (Objects.nonNull(postalWard)) {
+                    continue;
+                }
+
+                postalWard = postalWardRepository.findByWardNameAndDistrictId(jsonCommune.getName(), postalDistrict.getId());
+                if (Objects.nonNull(postalWard)) {
+                    continue;
+                }
+
+                postalWard = new PostalWard(jsonCommune.getName(), jsonCommune.getIDCommune(), postalDistrict);
+                postalWardRepository.save(postalWard);
+                logInfo("Saved Ward: " + postalWard.getWardName());
+            }
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
         }
     }
 

@@ -27,7 +27,7 @@ public class PostalWard extends AbstractEntity {
 
     @NotNull
     @ManyToOne
-    private PostalLevel level;
+    private PostalDistrict district;
 
     @Transient
     @JsonProperty("wardWithCode")
@@ -41,10 +41,10 @@ public class PostalWard extends AbstractEntity {
     public PostalWard() {
     }
 
-    public PostalWard(String wardName, String wardCode, PostalLevel level) {
+    public PostalWard(String wardName, String wardCode, PostalDistrict district) {
         this.wardName = wardName;
         this.wardCode = wardCode;
-        this.level = level;
+        this.district = district;
     }
 
     public String getWardName() {
@@ -63,12 +63,12 @@ public class PostalWard extends AbstractEntity {
         this.wardCode = wardCode;
     }
 
-    public PostalLevel getLevel() {
-        return level;
+    public PostalDistrict getDistrict() {
+        return district;
     }
 
-    public void setLevel(PostalLevel level) {
-        this.level = level;
+    public void setDistrict(PostalDistrict district) {
+        this.district = district;
     }
 
     public String getWardWithCode() {
@@ -91,11 +91,11 @@ public class PostalWard extends AbstractEntity {
         StringBuilder result = new StringBuilder();
 
         if (StringUtils.isNotBlank(getWardName())) {
-            result.append(getWardName()).append(StringUtils.isNotBlank(getWardCode()) ? " (" + getWardCode() + ")" : "");
+            result.append(getWardName());
         }
 
-        if (Objects.nonNull(getLevel())) {
-            result.append(", ").append(getLevel().toString());
+        if (Objects.nonNull(getDistrict())) {
+            result.append(", ").append(getDistrict().toString());
         }
 
         return result.toString();

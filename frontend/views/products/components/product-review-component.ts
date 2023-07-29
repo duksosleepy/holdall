@@ -38,32 +38,30 @@ export class ProductNewReview extends AnimationBase {
     }
 
     return html` ${isLoggedIn() && appStore.currentCustomer
-      ? html` <vaadin-details>
-          <div slot="summary">Write a review</div>
-          <div class="flex flex-col p-l bg-base shadow-xs rounded-l mb-m">
-            <span class="text-s">Rating</span>
-            <rating-input
-              id="rating-field"
-              @on-value-change=${(evt: CustomEvent) => {
-                this.rating = evt.detail.value;
-              }}
-            ></rating-input>
-            <label for="review-field" class="font-s text-body mt-m">Your Review</label>
-            <tinymce-editor id="review-field" colSpan="4"
-                            menubar="false"
-                            plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
-                            toolbar="undo redo | bold italic underline strikethrough | fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
-                            api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"></tinymce-editor>
-            <div class="flex gap-l pt-l items-center">
-              <vaadin-button theme="primary" @click="${() => this.submitReview()}">Submit your review</vaadin-button>
-              <!-- <div class="flex items-center gap-s">
+      ? html`
+                <div class="flex flex-col p-l bg-base mb-m">
+                    <rating-input
+                            id="rating-field"
+                            @on-value-change=${(evt: CustomEvent) => {
+                                this.rating = evt.detail.value;
+                            }}
+                    ></rating-input>
+                    <label for="review-field" class="font-s text-body mt-m">Your Comment</label>
+                    <tinymce-editor id="review-field" colSpan="4"
+                                    menubar="false"
+                                    plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
+                                    toolbar="undo redo | bold italic underline strikethrough | fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
+                                    api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"></tinymce-editor>
+                    <div class="flex gap-l pt-l items-center">
+                        <vaadin-button theme="primary" @click="${() => this.submitReview()}">Submit your review
+                        </vaadin-button>
+                            <!-- <div class="flex items-center gap-s">
                 <vaadin-avatar .name="${`${appStore.currentCustomer.firstName} ${appStore.currentCustomer.lastName}`}">
                 </vaadin-avatar>
                 <h5>${appStore.currentCustomer.firstName} ${appStore.currentCustomer.lastName}</h5>
               </div> -->
-            </div>
-          </div>
-        </vaadin-details>`
+                    </div>
+                </div>`
       : html`<h3 class="mt-xl">Please login to submit your review</h3>`}`;
   }
 

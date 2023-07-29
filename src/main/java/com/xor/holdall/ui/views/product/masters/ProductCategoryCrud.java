@@ -62,6 +62,9 @@ public class ProductCategoryCrud extends AbstractEntityCrudTreeGrid<ProductCateg
         }).setHeader("Parent");
         grid.addColumn(createFeaturedColumnRenderer()).setHeader("Featured");
         grid.addColumn(createInMenuColumnRenderer()).setHeader("In Menu");
+        grid.addColumn(createForMenColumnRenderer()).setHeader("For Men");
+        grid.addColumn(createForWomenColumnRenderer()).setHeader("For Women");
+        grid.addColumn(createForShowInShopFiltersRenderer()).setHeader("Shop Filters");
 
         grid.setDropMode(GridDropMode.ON_TOP_OR_BETWEEN);
         grid.setRowsDraggable(true);
@@ -155,6 +158,58 @@ public class ProductCategoryCrud extends AbstractEntityCrudTreeGrid<ProductCateg
             });
         });
     }
+
+    private ComponentRenderer<Checkbox, ProductCategory> createForMenColumnRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       category) -> {
+
+            check.setValue(category.isForMen());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    category.setForMen(value);
+                    _repo.save(category);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
+    }
+
+
+    private ComponentRenderer<Checkbox, ProductCategory> createForWomenColumnRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       category) -> {
+            check.setValue(category.isForWomen());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    category.setForWomen(value);
+                    _repo.save(category);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
+    }
+
+    private ComponentRenderer<Checkbox, ProductCategory> createForShowInShopFiltersRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       category) -> {
+
+            check.setValue(category.isShowInFilters());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    category.setShowInFilters(value);
+                    _repo.save(category);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
+    }
+
 
     @Override
     public boolean haveEditAccess() {

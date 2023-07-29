@@ -3,8 +3,11 @@ package com.xor.holdall.ui.views.reports;
 import ar.com.fdvs.dj.domain.AutoText;
 import ar.com.fdvs.dj.domain.Style;
 import ar.com.fdvs.dj.domain.builders.ColumnBuilder;
+import ar.com.fdvs.dj.domain.builders.DynamicReportBuilder;
 import ar.com.fdvs.dj.domain.builders.StyleBuilder;
 import ar.com.fdvs.dj.domain.constants.Font;
+import ar.com.fdvs.dj.domain.constants.HorizontalAlign;
+import ar.com.fdvs.dj.domain.constants.Page;
 import com.vaadin.componentfactory.pdfviewer.PdfViewer;
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -28,6 +31,7 @@ import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.salesorder.SalesOrderFilters;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.DynamicJasperUtils;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
@@ -36,23 +40,26 @@ import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Right;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Top;
 import com.xor.vaadinstarter.utils.SecurityUtils;
-import com.xor.vaadinstarter.utils.StarterConstants;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.vaadin.reports.PrintPreviewReport;
 
 import javax.annotation.security.RolesAllowed;
+import java.awt.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.*;
 
-@Tag("course-view")
+@Tag("orders-report-view")
 @Route(value = AppConstants.PAGE_ORDER_REPORT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_ORDER_REPORT)
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class OrdersReportView extends Div {
+    public static Font GENTIUM_BOOK_PLUS_FONT;
+    public static Style UNICODE_FONT_STYLE;
     private final SalesOrderService soService;
     private final ComboBox<Warehouse> warehouseComboBox = new ComboBox<>();
     SerializableSupplier<List<? extends SalesOrder>> itemsSupplier;
@@ -63,17 +70,13 @@ public class OrdersReportView extends Div {
     private PrintPreviewReport<SalesOrder> report;
     private PdfViewer reportPdfViewer;
 
-    public static Font GENTIUM_BOOK_PLUS_FONT;
-    public static Style UNICODE_FONT_STYLE;
-
-
 
     @Autowired
     public OrdersReportView(SalesOrderService soService, WarehouseRepository warehouseRepository) {
         this.soService = soService;
-        GENTIUM_BOOK_PLUS_FONT = new Font(14, "Gentium Book Plus", StarterConstants.UNICODE_FONT_PATH,
+        GENTIUM_BOOK_PLUS_FONT = new Font(14, "Gentium Book Plus", EComAppUtils.UNICODE_FONT_PATH,
                 Font.PDF_ENCODING_Identity_H_Unicode_with_horizontal_writing, true);
-        UNICODE_FONT_STYLE =  new StyleBuilder(false).setFont(GENTIUM_BOOK_PLUS_FONT).build();
+        UNICODE_FONT_STYLE = new StyleBuilder(false).setFont(GENTIUM_BOOK_PLUS_FONT).build();
 
         setupLayout(warehouseRepository);
 //        search();
@@ -99,10 +102,12 @@ public class OrdersReportView extends Div {
         startDateField = new DatePicker();
         startDateField.addValueChangeListener(event -> search());
         startDateField.setPlaceholder("Start Date");
+        startDateField.setClearButtonVisible(true);
 
         endDateField = new DatePicker();
         endDateField.addValueChangeListener(event -> search());
         endDateField.setPlaceholder("End Date");
+        endDateField.setClearButtonVisible(true);
 
         warehouseComboBox.setClearButtonVisible(true);
         warehouseComboBox.setPlaceholder("Select warehouse filter");
@@ -125,7 +130,7 @@ public class OrdersReportView extends Div {
         anchors.addClassNames("flex", "gap-m", "pl-m", "pr-m", "justify-end");
         EComAppUtils.initJasperExportButtons(anchors, true, report, () -> {
             return soService.findAnyMatchingByFilter(Optional.of(getCurrentFilters()));
-        });
+        }, "orders-report");
 
         topBar.setSpacing(Right.M);
         topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
@@ -134,7 +139,7 @@ public class OrdersReportView extends Div {
 
         content.add(topBar);
         reportPdfViewer = new PdfViewer();
-        reportPdfViewer.openThumbnailsView();
+//        reportPdfViewer.openThumbnailsView();
         StreamResource resource = report.getStreamResource("orders-report." + PrintPreviewReport.Format.PDF.name().toLowerCase(),
                 itemsSupplier, PrintPreviewReport.Format.PDF);
         reportPdfViewer.setSrc(resource);
@@ -145,46 +150,101 @@ public class OrdersReportView extends Div {
     }
 
     private void rebuildReport() {
+        boolean noStoreFilterApplied = Objects.isNull(warehouseComboBox.getValue());
+        itemsSupplier = () -> soService.findAnyMatchingByFilter(Optional.of(getCurrentFilters()));
+        var noOfOrders = soService.countAnyMatchingByFilter(Optional.of(getCurrentFilters()));
+
         report = new PrintPreviewReport<>();
-        report.getReportBuilder()
-                .setMargins(20, 20, 40, 40)
+        DynamicReportBuilder reportBuilder = report.getReportBuilder();
+        reportBuilder.setMargins(20, 20, 40, 40)
+                .setPageSizeAndOrientation(Page.Page_A4_Landscape())
                 .setTitle("Orders Report")
-                .addAutoText("Store Name: " + (Objects.isNull(warehouseComboBox.getValue()) ? "All Stores" : warehouseComboBox.getValue().getName()),
-                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, AppConstants.GLOBAL_HEADER_STYLE)
-                .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, AppConstants.GLOBAL_HEADER_STYLE)
-                .setPrintBackgroundOnOddRows(true)
+                .addAutoText("Store Name: " + (noStoreFilterApplied ? "All Stores" : warehouseComboBox.getValue().getName()),
+                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
+                .addAutoText("No of orders: " + noOfOrders,
+                        AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
+                .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
+                .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
+                .setPrintBackgroundOnOddRows(false)
                 .addColumn(ColumnBuilder.getNew()
-                        .setColumnProperty("orderStatus", SalesOrderStatus.class)
-                        .setTitle("Order Status")
-                        .build())
-                .addColumn(ColumnBuilder.getNew()
-                        .setColumnProperty("orderDate", LocalDate.class)
-                        .setTextFormatter(FormattingUtils.FULL_DATE_FORMATTER.toFormat())
-                        .setTitle("Order Date")
+                        .setColumnProperty("orderNo", String.class)
+                        .setTitle("Order No")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("customer.name", String.class)
                         .setTitle("Customer")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
-                        .setColumnProperty("subTotalFormatted", String.class)
+                        .setColumnProperty("orderStatus", SalesOrderStatus.class)
+                        .setTitle("Order Status")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("orderDate", LocalDate.class)
+                        .setTextFormatter(FormattingUtils.FULL_DATE_FORMATTER.toFormat())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
+                        .setTitle("Order Date")
+                        .build());
+
+        if (noStoreFilterApplied) {
+            reportBuilder.addColumn(ColumnBuilder.getNew()
+                    .setColumnProperty("warehouse.name", String.class)
+                    .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
+                    .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
+                    .setTitle("Store")
+                    .build());
+        }
+
+        reportBuilder.addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("orderSubTotalFormatted", String.class)
                         .setTitle("Sub Total")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("totalShippingFormatted", String.class)
+                        .setTitle("Shipping")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("totalDiscountFormatted", String.class)
-                        .setTitle("Total Discount")
+                        .setTitle("Discount")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
-                        .setColumnProperty("totalTaxFormatted", String.class)
-                        .setTitle("TotalTax")
+                        .setColumnProperty("loyaltyPointsAppliedFormatted", String.class)
+                        .setTitle("Loyalty")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("totalAmountFormatted", String.class)
-                        .setTitle("Order Total")
+                        .setTitle("Total")
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("totalRefundedAmountFormatted", String.class)
+                        .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).setHorizontalAlign(HorizontalAlign.RIGHT).build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).setHorizontalAlign(HorizontalAlign.RIGHT).setPaddingRight(5).build())
+                        .setTitle("Refunded")
+                        .build())
+                .addColumn(ColumnBuilder.getNew()
+                        .setColumnProperty("couponApplied", String.class)
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setTitle("Coupon")
                         .build());
 
-        itemsSupplier = () -> soService.findAnyMatchingByFilter(Optional.of(getCurrentFilters()));
         report.setItems(itemsSupplier.get());
     }
 
@@ -220,6 +280,6 @@ public class OrdersReportView extends Div {
                 itemsSupplier, PrintPreviewReport.Format.PDF);
         reportPdfViewer.setSrc(resource);
 
-        EComAppUtils.initJasperExportButtons(anchors, true, report, itemsSupplier);
+        EComAppUtils.initJasperExportButtons(anchors, true, report, itemsSupplier, "orders-report");
     }
 }

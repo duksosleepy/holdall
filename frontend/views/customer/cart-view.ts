@@ -45,7 +45,7 @@ export class CartView extends View implements BeforeEnterObserver {
         let invalidMessage = Array.from(this.invalidCartMessage.values());
 
         return html`
-            <bread-crumb-component .crumbText="${'Your Cart'}"></bread-crumb-component>
+            <bread-crumb-component .crumbText="${'View Cart'}"></bread-crumb-component>
             <div class="container featured-products ${this.cartValid ? 'hidden' : ''}">
                 <div class="flex flex-col p-l bg-error-10 mt-xl text-error border border-error-50">
                     <h4 class="text-error m-0">
@@ -59,129 +59,132 @@ export class CartView extends View implements BeforeEnterObserver {
                     </ul>
                 </div>
             </div>
-            <div class="container">
-                <div class="flex flex-row p-l gap-xl">
-                    <div class="cart-items-container flex-1">
-                        <ul class="list-none">
-                            ${userCart.map((cartItem) => {
-                                let hasVariation = cartItem.variation != undefined;
-                                let salePrice = 0;
-                                salePrice =
-                                        cartItem.variation != undefined ? cartItem.variation?.price.price! : cartItem.product.price.price!;
-                                let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
+            <section class="flex items-center justify-center p-xl">
+                <div class="w-700">
+                    <div class="flex flex-col p-l gap-m">
+                        <h1 class="text-40 font-normal m-0">Product Info</h1>
+                        <div class="cart-items-container flex-1">
+                            <ul class="list-none p-0">
+                                ${userCart.map((cartItem) => {
+                                    let hasVariation = cartItem.variation != undefined;
+                                    let salePrice = 0;
+                                    salePrice =
+                                            cartItem.variation != undefined ? cartItem.variation?.price.price! : cartItem.product.price.price!;
+                                    let oldPrice: number | undefined = 0;
+                                    oldPrice =
+                                            cartItem.variation != undefined ? cartItem.variation?.price.oldPrice : cartItem.product.price.oldPrice;
 
-                                return html`
-                                    <li class="flex flex-row cart-item-container gap-l p-m border-b border-contrast-10">
-                                        <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink} target="_blank"
-                                           rel="noopener noreferrer">
-                                            <img
-                                                    src="${
-                                                            (cartItem.product.featuredImage
-                                                                    ? 'app_uploads/media/' + cartItem.product.featuredImage!.mediaPath!.replace(/^.*[\\\/]/, '')
-                                                                    : '/images/no-image.png')}"
-                                                    alt=""
-                                            />
-                                        </a>
-                                        <div class="cart-item-details flex-1">
-                                            <h5>
-                                                <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink} target="_blank"
-                                                   rel="noopener noreferrer"
-                                                >${hasVariation
-                                                        ? cartItem.variation?.name
-                                                        : cartItem.product.name}</a
-                                                >
-                                            </h5>
-                                            <vaadin-integer-field
-                                                    class="mr-m"
-                                                    value="${cartItem.quantity}"
-                                                    has-controls
-                                                    min="0"
-                                                    @value-changed=${(evt: CustomEvent) => {
-                                                        if (+evt.detail.value != cartItem.quantity) {
-                                                            customerCart.updateCartItem(cartItem, +evt.detail.value);
-                                                            this.checkIfCartValid();
-                                                        }
-                                                    }}
-                                            ></vaadin-integer-field>
-                                            <div>
-                                                <vaadin-button
-                                                        theme="tertiary-inline error"
-                                                        class="mt-s cursor-pointer"
-                                                        @click=${() => customerCart.removeItemFromCart(cartItem)}
-                                                >Delete Item
-                                                </vaadin-button
-                                                >
+                                    let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
+
+                                    return html`
+                                        <li class="flex justify-between cart-item-container gap-l py-m border-b border-contrast-10">
+                                            <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink}
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                <img
+                                                        src="${
+                                                                (cartItem.product.featuredImage
+                                                                        ? 'app_uploads/media/' + cartItem.product.featuredImage!.mediaPath!.replace(/^.*[\\\/]/, '')
+                                                                        : '/images/no-image.png')}"
+                                                        alt=""
+                                                />
+                                            </a>
+                                            <div class="cart-item-details flex-1 flex flex-col gap-s">
+                                                <span class="text-xl">
+                                                    <a class="text-body"
+                                                       href=${'/product-view/' + cartItem.product.seoDetails.permanentLink}
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                    >${hasVariation
+                                                            ? cartItem.variation?.name
+                                                            : cartItem.product.name}</a
+                                                    >
+                                                </span>
+                                                <div class="flex gap-m">
+                                                    ${hasVariation ?
+                                                            Object.keys(cartItem.variation?.itemAttrMap!).map((key) => {
+                                                                const value = cartItem.variation?.itemAttrMap[key];
+                                                                return html`
+                                                                    <div class="flex">
+                                                                        <span class="text-l text-body mr-xs text-secondary">${key}
+                                                                            :</span>
+                                                                        <span class="text-l text-body mr-xs">${value}</span>
+                                                                    </div>`;
+                                                            }) : html``}
+                                                    <div class="flex">
+                                                        <span class="text-l text-body mr-xs text-secondary">Quantity:</span>
+                                                        <span class="text-l text-body mr-xs">${cartItem.quantity}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="flex gap-s">
+                                                    <span class="text-l ml-xs">${CommonUIUtils.formatToCurrencyStandard(salePrice)}</span>
+                                                    ${oldPrice && oldPrice > 0 ? html`<span
+                                                            class="text-l ml-xs text-line-through text-secondary">
+                                                        ${CommonUIUtils.formatToCurrencyStandard(oldPrice)}</span>` : html``}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-l text-primary mr-xs">${cartItem.quantity}</span><span
-                                                class="text-xs">x</span
-                                        ><span class="text-l ml-xs">${CommonUIUtils.formatToCurrency(salePrice)}</span>
-                                            =
-                                            <span class="text-l ml-xs">${CommonUIUtils.formatToCurrency((salePrice * cartItem.quantity))}</span>
-                                            <br/>
-                                                <!-- <span class="text-s ml-xs text-secondary"
-                      >Including GST at ${tax.tax}% =
-                      ₫${salePrice * cartItem.quantity + salePrice * cartItem.quantity * (tax.tax / 100)}</span
-                    > -->
-                                        </div>
-                                    </li>`;
-                            })}
-                        </ul>
-                    </div>
-                    <div class="cart-totals-container shadow-xs p-l">
-                        <h3>CART TOTALS</h3>
-                        <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                            <h5 class="flex-1">Subtotal</h5>
-                            <span class="text-m text-secondary">${CommonUIUtils.formatToCurrency(subTotal)}</span>
+                                            <div class="text-right">
+                                                <div>
+                                                    <vaadin-button
+                                                            theme="tertiary-inline"
+                                                            class="mt-s cursor-pointer"
+                                                            @click=${() => customerCart.removeItemFromCart(cartItem)}
+                                                    >
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                             viewBox="0 0 24 24" fill="none">
+                                                            <path d="M4 4L20 20" stroke="#4B4B4B"
+                                                                  stroke-linecap="round"/>
+                                                            <path d="M4 20L20 4" stroke="#4B4B4B"
+                                                                  stroke-linecap="round"/>
+                                                        </svg>
+                                                    </vaadin-button
+                                                    >
+                                                </div>
+                                            </div>
+                                        </li>`;
+                                })}
+                            </ul>
                         </div>
-                            <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-              <h5 class="flex-1">Discount</h5>
-              <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(discount)}</span>
-            </div> -->
-                            <!-- <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-              <h5 class="flex-1">Your Total</h5>
-              <span class="text-m text-secondary"
-                >₫${CommonUIUtils.createTrimmedDisplayAmount(subTotal - discount)}</span
-              >
-            </div> -->
-                        <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                            <h5 class="flex-1">Shipping</h5>
-                            <span class="text-m text-secondary">
-                                ${shipping <= 0 ? ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0)) : ('Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping))}
-                            </span>
+                        <div class="cart-totals-container pb-l">
+                            <div class="flex justify-between items-center gap-m">
+                                <span class="text-xxl">Subtotal</span>
+                                <span class="text-xxl">${CommonUIUtils.formatToCurrencyStandard(subTotal)}</span>
+                            </div>
+                            <vaadin-button
+                                    class="w-full mt-l rounded-l"
+                                    theme="primary"
+                                    .disabled="${!this.cartValid}"
+                                    @click=${() => (Router.go('/checkout'))}
+                            >PROCEED TO CHECKOUT
+                            </vaadin-button
+                            >
                         </div>
-                            <!--<div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
-                            <h5 class="flex-1">Total Tax</h5>
-                            <span class="text-m text-secondary">₫${CommonUIUtils.createTrimmedDisplayAmount(totalTax)}</span>
-                        </div>-->
-                        <div class="flex flex-row mt-l pb-s">
-                            <h3 class="flex-1">Total</h3>
-                            <span class="text-m text-primary">${CommonUIUtils.formatToCurrency(total)}
-                                </span>
+                        <div class="py-xl flex flex-col">
+                            <span class="text-xl">We Accept</span>
+                            <div class="flex items-center">
+                                <ul class="list-none flex gap-s p-0">
+                                    <li><img class="w-s" src="/icons/pm_visa.png" alt="VISA"></li>
+                                    <li><img class="w-s" src="/icons/pm_master_card.png" alt="Master Card"></li>
+                                    <li><img class="w-s" src="/icons/pm_paypal.png" alt="PayPal"></li>
+                                    <li><img class="w-s" src="/icons/pm_apple_pay.png" alt="ApplePay"></li>
+                                    <li><img class="w-s" src="/icons/pm_discover.png" alt="Discover"></li>
+                                </ul>
+                            </div>
+
                         </div>
-                        <vaadin-button
-                                class="w-full mt-l rounded-l"
-                                theme="primary outlined"
-                                .disabled="${!this.cartValid}"
-                                @click=${() => (Router.go('/checkout'))}
-                        >PROCEED TO CHECKOUT
-                        </vaadin-button
-                        >
                     </div>
                 </div>
-                <div class="min-h-20vh"></div>
-                    <!-- <div class="container featured-products mt-xl">
-          <div class="flex flex-col">
-            <h4 class="border-b border-success-50 pb-m">You may be intrested in...</h4>
-            <product-item-list .type=${'FEATURED_TYPE'}></product-item-list>
-          </div>
-        </div> -->
-            </div>`;
+            </section>
+        `;
     }
 
     async checkIfCartValid() {
         let userCart = Array.from(customerCart.userCart.values());
+        for (let cartItem of userCart) {
+            if (cartItem.variation) {
+                cartItem.variation.itemAttrMap = await ProductEndpoint.getAttrItemMap(cartItem.variation.id!);
+            }
+        }
         let valid = true;
         this.invalidCartMessage = [];
 

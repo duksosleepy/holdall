@@ -4,11 +4,9 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.holdall.data.model.postal.PostalDistrict;
-import com.xor.holdall.data.model.postal.PostalLevel;
 import com.xor.holdall.data.model.postal.PostalProvince;
 import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.repository.postal.PostalDistrictRepository;
-import com.xor.holdall.data.repository.postal.PostalLevelRepository;
 import com.xor.holdall.data.repository.postal.PostalProvinceRepository;
 import com.xor.holdall.data.repository.postal.PostalWardRepository;
 import dev.hilla.Endpoint;
@@ -25,18 +23,14 @@ public class PostalEndpoint {
 
     private final PostalWardRepository postalWardRepository;
 
-    private final PostalLevelRepository postalLevelRepository;
-
     private final PostalDistrictRepository postalDistrictRepository;
 
     private final PostalProvinceRepository postalProvinceRepository;
 
     public PostalEndpoint(PostalWardRepository postalWardRepository,
-                          PostalLevelRepository postalLevelRepository,
                           PostalDistrictRepository postalDistrictRepository,
                           PostalProvinceRepository postalProvinceRepository) {
         this.postalWardRepository = postalWardRepository;
-        this.postalLevelRepository = postalLevelRepository;
         this.postalDistrictRepository = postalDistrictRepository;
         this.postalProvinceRepository = postalProvinceRepository;
     }
@@ -86,19 +80,11 @@ public class PostalEndpoint {
     @AnonymousAllowed
     public List<@Nonnull PostalDistrict> getDistricts(long provinceId) {
         return postalDistrictRepository.findAllByProvinceId(provinceId);
-
     }
 
     @Nonnull
     @AnonymousAllowed
-    public List<@Nonnull PostalLevel> getLevels(long districtId) {
-        return postalLevelRepository.findAllByDistrictId(districtId);
-
-    }
-
-    @Nonnull
-    @AnonymousAllowed
-    public List<@Nonnull PostalWard> getWards(long levelId) {
-        return postalWardRepository.findByLevelId(levelId);
+    public List<@Nonnull PostalWard> getWards(long districtId) {
+        return postalWardRepository.findByDistrictId(districtId);
     }
 }

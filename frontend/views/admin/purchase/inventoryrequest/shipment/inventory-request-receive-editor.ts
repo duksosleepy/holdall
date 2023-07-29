@@ -239,7 +239,6 @@ export class InventoryRequestReceiveEditor extends View {
 
         this.loadingData = true;
         this.shipment = await InventoryRequestShipmentEndpoint.get(this.shipmentId);
-        console.warn(this.shipment);
         this.loadingData = false;
     }
 
@@ -280,7 +279,6 @@ export class InventoryRequestReceiveEditor extends View {
         }
 
         let valid = await this.binder.validate();
-        console.warn(valid);
         if (valid.length > 8) {
             return;
         }
@@ -313,8 +311,6 @@ export class InventoryRequestReceiveEditor extends View {
         inventoryRequestReceive.fromWarehouse = this.shipment?.fromWarehouse;
         inventoryRequestReceive.receivedAt = this.shipment?.toWarehouse!;
         inventoryRequestReceive.itemsReceived = inventoryRequestShipmentItems;
-        console.warn(inventoryRequestReceive);
-
         let result = await InventoryRequestReceiveEndpoint.createShipmentReceive(inventoryRequestReceive, this.shipment?.id!);
         if (result.result) {
             this.binder.clear();

@@ -16,13 +16,17 @@ import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.holdall.data.model.user.customer.Customer;
+import com.xor.holdall.data.model.user.customer.loyaltypoint.LoyaltyPointTransactionType;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
+import com.xor.holdall.data.repository.customer.loyaltypoints.LoyaltyPointsTransactionRepository;
 import com.xor.holdall.data.service.user.customer.CustomerFilters;
 import com.xor.holdall.data.service.user.customer.CustomerService;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.utils.UIUtils;
@@ -114,15 +118,12 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
             return service.findAnyMatching(getCurrentFilters(), PageRequest.of(query.getPage(),
                     query.getPageSize())).stream();
         });
+        grid.addColumn(Customer::getId).setHeader("ID");
         grid.addColumn(Customer::getName).setHeader("Name");
         grid.addColumn(Customer::getMobileNo).setHeader("Mobile No");
-        grid.addColumn(customer -> {
-            if (customer.getParentBusiness() != null) {
-                return "Business";
-            } else {
-                return "Individual";
-            }
-        }).setHeader("Type");
+        grid.addColumn(Customer::getEmail).setHeader("Email Id");
+        grid.addColumn(EComAppUtils::getRoundedLoyaltyPointsForCustomer).setHeader("Loyalty Points");
+
         grid.addColumn(new ComponentRenderer<>(data -> {
             if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                     SystemUserDefaultRoles.STR_ROLE_EDITOR)) {

@@ -36,6 +36,9 @@ public class CartItem extends AbstractEntity {
 
     private String couponCodeApplied;
 
+    private double loyaltyPointsDiscount = 0;
+
+
     public ProductGroup getProduct() {
         return this.product;
     }
@@ -66,6 +69,14 @@ public class CartItem extends AbstractEntity {
 
     public void setDiscount(Double discount) {
         this.discount = discount;
+    }
+
+    public double getLoyaltyPointsDiscount() {
+        return loyaltyPointsDiscount;
+    }
+
+    public void setLoyaltyPointsDiscount(double pointsDiscount) {
+        this.loyaltyPointsDiscount = pointsDiscount;
     }
 
     public String getCouponCodeApplied() {

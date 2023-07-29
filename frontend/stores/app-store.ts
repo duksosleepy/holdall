@@ -17,6 +17,7 @@ export class AppStore {
     applicationName = 'Holdall | Online Shop';
     location = '';
     currentViewTitle = '';
+    isHomePage = false;
     popupDisplayed: PopupDisplayed | undefined = undefined;
     isSystemAdmin = false;
     isContributor = false;

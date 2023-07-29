@@ -10,6 +10,8 @@ import java.util.List;
 public interface PostalDistrictRepository extends GWPagingSortingAndSearchRepo<PostalDistrict, Long> {
     public PostalDistrict findByNameAndProvinceId(String name, long provinceId);
 
+    public PostalDistrict findByCode(String code);
+
     public Page<PostalDistrict> findAllByProvinceId(Long id, Pageable pageable);
 
     public List<PostalDistrict> findAllByProvinceId(Long id);

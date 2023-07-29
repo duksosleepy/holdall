@@ -49,6 +49,8 @@ public class ProductGroupMinimalData {
     private boolean hotProduct = false;
     @Nonnull
     private String categoryStr = "";
+    @Nonnull
+    private String brandStr = "";
 
     private Double averageRating = 0d;
 
@@ -76,7 +78,11 @@ public class ProductGroupMinimalData {
         this.featured = fromGroup.isFeatured();
         this.hotProduct = fromGroup.isHotProduct();
         this.categoryStr = fromGroup.getCategoryStr();
+        this.brandStr = Objects.nonNull(fromGroup.getBrand()) ? fromGroup.getBrand().getBrandName() : "NA";
         this.permanentLink = fromGroup.getSeoDetails().getPermanentLink();
+        var ratingData = EComAppUtils.getProductAverageRating(fromGroup.getId());
+        this.averageRating = ratingData[0];
+        this.totalReviews = ratingData[1];
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
             this.variationColors = Collections.emptyList();
@@ -107,6 +113,8 @@ public class ProductGroupMinimalData {
                 }
             });
         }
+
+
     }
 
     public ProductGroupMinimalData(ProductGroup fromGroup, long warehouseId, InventoryTransactionRepository transactionRepository) {
@@ -129,7 +137,11 @@ public class ProductGroupMinimalData {
         this.featured = fromGroup.isFeatured();
         this.hotProduct = fromGroup.isHotProduct();
         this.categoryStr = fromGroup.getCategoryStr();
+        this.brandStr = Objects.nonNull(fromGroup.getBrand()) ? fromGroup.getBrand().getBrandName() : "NA";
         this.permanentLink = fromGroup.getSeoDetails().getPermanentLink();
+        var ratingData = EComAppUtils.getProductAverageRating(fromGroup.getId());
+        this.averageRating = ratingData[0];
+        this.totalReviews = ratingData[1];
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
             this.variationColors = Collections.emptyList();
@@ -454,6 +466,14 @@ public class ProductGroupMinimalData {
 
     public void setCategoryStr(String categoryStr) {
         this.categoryStr = categoryStr;
+    }
+
+    public String getBrandStr() {
+        return brandStr;
+    }
+
+    public void setBrandStr(String brandStr) {
+        this.brandStr = brandStr;
     }
 
     public Double getAverageRating() {

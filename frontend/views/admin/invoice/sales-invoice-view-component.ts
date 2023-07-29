@@ -152,7 +152,7 @@ export class SalesInvoiceViewComponent extends View {
                                         header="Product"
                                         .renderer="${this.productRenderer}"
                                         flex-grow="1"
-                                        width="300px"
+                                        width="250px"
                                 ></vaadin-grid-column>
                                 <vaadin-grid-column
                                         header="Quantity"
@@ -181,8 +181,30 @@ export class SalesInvoiceViewComponent extends View {
                             </vaadin-grid>
                         </div>
 
-                        <div class="flex gap-m p-m border-b border-contrast-30 ${transactions.length > 0 ? 'justify-between' : 'justify-end'}">
-                            <div class="flex gap-m">
+                        <div class="flex flex-col gap-m p-m border-b border-contrast-30 ${transactions.length > 0 ? 'justify-between' : 'justify-end'}">
+                            <div class="flex flex justify-end p-l">
+                                <div class="flex flex-col text-right">
+                                    <span>Subtotal:</span>
+                                    ${this.invoice.voucherApplied ? html`
+                                        <span>Discount (Voucher: ${this.invoice.voucherApplied.voucherCode}
+                                            ):</span>` : html`
+                                        <span>Discount:</span>`}
+                                    <span>Points Redeemed:</span>
+                                    <span>Shipping:</span>
+                                    <span>Tax:</span>
+                                    <span>Invoice Total:</span>
+                                </div>
+                                <div class="flex flex-col text-right ml-xl pl-xl font-bold">
+                                    <span>${CommonUIUtils.formatToCurrencyStandard((this.invoice.orderSubTotal!))}</span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard((this.invoice.totalDiscount!))}</span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard((this.invoice.loyaltyPointsApplied ? this.invoice.loyaltyPointsApplied : 0))}</span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.invoice.totalShipping!)}</span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.invoice.totalTax!)} </span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.invoice.totalAmount! > 0 ? this.invoice.totalAmount! : 0)}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-m flex-1 flex-wrap">
                                 <vaadin-grid .items="${transactions}" all-rows-visible>
                                     <vaadin-grid-column
                                             header="Amount"
@@ -213,22 +235,6 @@ export class SalesInvoiceViewComponent extends View {
                                             auto-width
                                     ></vaadin-grid-column>
                                 </vaadin-grid>
-                            </div>
-
-
-                            <div class="flex flex justify-end p-l">
-                                <div class="flex flex-col text-right">
-                                    <span>Subtotal:</span>
-                                    <span>Shipping:</span>
-                                    <span>Tax:</span>
-                                    <span>Invoice Total:</span>
-                                </div>
-                                <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                    <span>${CommonUIUtils.formatToCurrencyStandard((this.invoice.orderSubTotal! - this.invoice.totalDiscount!))}</span>
-                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.invoice.totalShipping!)}</span>
-                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.invoice.totalTax!)} </span>
-                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.invoice.totalAmount!)}</span>
-                                </div>
                             </div>
                         </div>
 
@@ -312,13 +318,12 @@ export class SalesInvoiceViewComponent extends View {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.classList.add('w-full');
         this.isRefundAccess = appStore.isSystemAdmin || appStore.isWarehouseManager || appStore.isWarehouseEmployee;
     }
 
     private totalRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesInvoiceItem>) => {
         const invoiceItem = model.item;
-        const itemPrice = invoiceItem.price! - invoiceItem.price! * (invoiceItem.discount! / 100);
+        const itemPrice = invoiceItem.price! - (invoiceItem.price! * (invoiceItem.discount! / 100)) - invoiceItem.loyaltyPointsDiscount;
         const taxAmt = itemPrice * (invoiceItem.tax! / 100) * (invoiceItem.quantity - invoiceItem.refundedQuantity - invoiceItem.exchangedQuantity);
         const total = CommonUIUtils.roundUpTwoDecimals(itemPrice * (invoiceItem.quantity - invoiceItem.refundedQuantity - invoiceItem.exchangedQuantity) + taxAmt);
 
@@ -389,7 +394,7 @@ export class SalesInvoiceViewComponent extends View {
 
     private priceRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesInvoiceItem>) => {
         const soItem = model.item;
-        const itemPrice = soItem.price! - soItem.price! * (soItem.discount! / 100);
+        const itemPrice = soItem.price! - (soItem.price! * (soItem.discount! / 100)) - soItem.loyaltyPointsDiscount;
         render(
             html`
                 <div class="flex flex-col">
@@ -443,16 +448,6 @@ export class SalesInvoiceViewComponent extends View {
         );
     };
 
-    private refundQuantityRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesInvoiceItem>) => {
-        const soItem = model.item;
-        const maxRefundQty = soItem.quantity - soItem.refundedQuantity;
-        render(
-            html`
-                <div>₫${soItem.quantity}</div>`,
-            root
-        );
-    };
-
     private productRenderer = (root: HTMLElement, _: HTMLElement, model: GridItemModel<SalesInvoiceItem>) => {
         const soItem = model.item;
         let featuredImage =
@@ -465,14 +460,14 @@ export class SalesInvoiceViewComponent extends View {
 
         render(
             html`
-                <vaadin-horizontal-layout style="align-items: center;" theme="spacing">
+                <div class="flex gap-m pr-m">
                     <vaadin-avatar img="${featuredImage}" name="${soItem.product.name}"
                                    alt="Product Image"></vaadin-avatar>
-                    <vaadin-vertical-layout style="line-height: var(--lumo-line-height-m);">
-                        <span> ${productName}</span>
-                        <span> ${productSku} </span>
-                    </vaadin-vertical-layout>
-                </vaadin-horizontal-layout>
+                    <div class="flex flex-col">
+                        <span class="whitespace-normal"> ${productName}</span>
+                        <span class="whitespace-normal"> ${productSku} </span>
+                    </div>
+                </div>
             `,
             root
         );

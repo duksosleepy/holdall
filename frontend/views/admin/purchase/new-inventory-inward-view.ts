@@ -156,33 +156,33 @@ export class InventoryInwardView extends View {
                                                             }}
                                                     ></vaadin-integer-field>
                                                 </div>
-                                                    <!--<div class="text-right">
+                                                <div class="text-right">
                                                     <vaadin-number-field
                                                             label="Price"
                                                             class="mr-m"
                                                             value="${item.price}"
                                                             min="0"
                                                             @value-changed=${(evt: CustomEvent) => {
-                                                    if (+evt.detail.value != item.quantity) {
-                                                        item.price = +evt.detail.value;
-                                                    }
-                                                    this.updateLayoutC();
-                                                }}
+                                                                if (+evt.detail.value != item.quantity) {
+                                                                    item.price = +evt.detail.value;
+                                                                }
+                                                                this.updateLayoutC();
+                                                            }}
                                                     ></vaadin-number-field>
                                                 </div>
-                                                    <div class="text-right">
+                                                <div class="text-right">
                                                     <vaadin-number-field
                                                             label="Tax"
                                                             class="mr-m"
                                                             value="${item.tax}"
                                                             min="0"
                                                             @value-changed=${(evt: CustomEvent) => {
-                                                    if (+evt.detail.value != item.quantity) {
-                                                        item.tax = +evt.detail.value;
-                                                    }
-                                                }}
+                                                                if (+evt.detail.value != item.quantity) {
+                                                                    item.tax = +evt.detail.value;
+                                                                }
+                                                            }}
                                                     ></vaadin-number-field>
-                                                </div>-->
+                                                </div>
                                                 <div>
                                                     <vaadin-button
                                                             theme="tertiary-inline error"
@@ -210,12 +210,12 @@ export class InventoryInwardView extends View {
                                 </div>
                             `}
                 </div>
-                <!--<div class="order-summary flex flex-col rounded-m bg-base p-l shadow-s">
+                <div class="order-summary flex flex-col rounded-m bg-base p-l shadow-s">
                     <h3>Order Summary</h3>
-                    <h4>Sub Total: ${CommonUIUtils.formatToCurrency(subTotal)}</h4>
-                    <h4>Total Tax: ${CommonUIUtils.formatToCurrency(totalTax)}</h4>
-                    <h4>Total: ${CommonUIUtils.formatToCurrency(total)}</h4>
-                </div>-->
+                    <h4>Sub Total: ${CommonUIUtils.formatToCurrencyStandard(subTotal)}</h4>
+                    <!--<h4>Total Tax: ${CommonUIUtils.formatToCurrencyStandard(totalTax)}</h4>-->
+                    <h4>Total: ${CommonUIUtils.formatToCurrencyStandard(total)}</h4>
+                </div>
             </div>
             <div class="flex flex-col w-30 gap-m">
                 <div class="customer-information flex flex-col rounded-m bg-base p-l shadow-s overflow-scroll">

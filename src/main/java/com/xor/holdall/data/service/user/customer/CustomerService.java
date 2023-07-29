@@ -3,6 +3,8 @@ package com.xor.holdall.data.service.user.customer;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.commons.utils.CalendarConverter;
 import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.commons.utils.PasswordGenerator;
+import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.domain.model.user.role.AppUserRole;
 import com.xor.groundwork.domain.model.user.service.AppUserService;
 import com.xor.groundwork.springboot.data.repository.GWFilter;
@@ -100,19 +102,17 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
     }
 
     private void beforeCreateNew(Customer data) {
-        if (Objects.nonNull(data.getUserAccount())) {
-            var user = EComAppUtils.setupAppUserFromCustomer(data);
-            user.setAccountNonExpired(true);
-            user.setCredentialsNonExpired(true);
-            user = appUserService.save(user);
-
-            data.setUserAccount(user);
-
-            Set<AppUserRole<?>> roles = new HashSet<>();
-            roles.add(new CustomerRole());
-
-            data.getUserAccount().setRole(roles);
+        AppUser userAcc = data.getUserAccount();
+        if (Objects.isNull(userAcc)) {
+            userAcc = new AppUser();
+            userAcc.setPassword(PasswordGenerator.PasswordGeneratorBuilder.getBuilder().useDigits(true).useUpper(true).useLower(true).usePunctuation(true).build().generate(8));
         }
+
+        data.setUserAccount(userAcc);
+        var user = EComAppUtils.setupAppUserFromCustomer(data);
+        user = appUserService.save(user);
+
+        data.setUserAccount(user);
 
         if (data.getParentBusiness() != null && data.getParentBusiness().getDateOfIncorporation() == null) {
             data.getParentBusiness().setDateOfIncorporation(LocalDate.now());

@@ -38,26 +38,14 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
 
     @Nonnull
     @Column(nullable = false)
-    @Size(min = 0, max = 1500, message = "Please enter address title")
+    @Size(min = 0, max = 12, message = "Please enter address title")
     private String addressPhoneNo = "";
 
-    @Nonnull
-    @NotBlank(message = "Please enter address line 1")
-    @JsonView(JsonDataView.Public.class)
-    @Column(nullable = true)
-    @Size(min = 0, max = 1500, message = "Invalid Address Line 1: minLength 0 maxLength 1500")
-    private String addressLine1 = "";
-
-    @Nonnull
-    @JsonView(JsonDataView.Public.class)
-    @Column(nullable = true)
-    @Size(min = 0, max = 1500, message = "Invalid Address Line 2: minLength 0 maxLength 1500")
-    private String addressLine2 = "";
-
     @Nullable
+    @NotBlank(message = "Please enter street")
     @JsonView(JsonDataView.Public.class)
     @Column(nullable = true)
-    private String landmark = "";
+    private String street = "";
 
     @Nonnull
     @NotNull(message = "Please select ward")
@@ -75,11 +63,9 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
     public PostalAddress(PostalAddress toCopy) {
         this.customerName = toCopy.getCustomerName();
         this.addressPhoneNo = toCopy.getAddressPhoneNo();
-        this.addressLine1 = toCopy.getAddressLine1();
-        this.addressLine2 = toCopy.getAddressLine2();
         this.ward = toCopy.getWard();
-        this.landmark = toCopy.getLandmark();
         this.addressTitle = toCopy.getAddressTitle();
+        this.street = toCopy.getStreet();
         if (StringUtils.isBlank(addressTitle)) {
             addressTitle = "Other";
         }
@@ -124,30 +110,13 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
         return this.addressPhoneNo;
     }
 
-    public String getAddressLine1() {
-        return addressLine1;
-    }
-
-    public void setAddressLine1(@Nonnull String addressLine1) {
-        this.addressLine1 = addressLine1;
-    }
-
-    @Nonnull
-    public String getAddressLine2() {
-        return addressLine2;
-    }
-
-    public void setAddressLine2(@Nonnull String addressLine2) {
-        this.addressLine2 = addressLine2;
-    }
-
     @Nullable
-    public String getLandmark() {
-        return this.landmark;
+    public String getStreet() {
+        return street;
     }
 
-    public void setLandmark(@Nullable String landmark) {
-        this.landmark = landmark;
+    public void setStreet(@Nullable String street) {
+        this.street = street;
     }
 
     @Nonnull
@@ -160,25 +129,13 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
     }
 
     public boolean isEmptyAddress() {
-        if (StringUtils.isNotBlank(addressLine1)) {
-            return false;
-        }
-
-        if (StringUtils.isNotBlank(addressLine2)) {
-            return false;
-        }
-
-        return false;
+        return StringUtils.isBlank(street);
     }
 
     public String getAddressLinesSafe() {
         String address = "";
-        if (StringUtils.isNotBlank(addressLine1)) {
-            address += addressLine1 + ", ";
-        }
-
-        if (StringUtils.isNotBlank(addressLine2)) {
-            address += addressLine2;
+        if (StringUtils.isNotBlank(street)) {
+            address += street + ", ";
         }
 
         return address;
@@ -192,32 +149,18 @@ public class PostalAddress extends AbstractEntity implements Comparable<PostalAd
 
         String address = "";
 
-        if (StringUtils.isNotBlank(addressLine1)) {
-            address += addressLine1 + ", ";
-        }
-
-        if (StringUtils.isNotBlank(addressLine2)) {
-            address += addressLine2 + ", ";
-        }
-
-        if (StringUtils.isNotBlank(landmark)) {
-            address += landmark + ", ";
+        if (StringUtils.isNotBlank(street)) {
+            address += street + ", ";
         }
 
         address += ward.toString();
-
-//        if (StringUtils.isNotBlank(addressPhoneNo)) {
-//            address += ", \n" + addressPhoneNo;
-//        }
 
         return address;
     }
 
     @Override
     public int compareTo(PostalAddress o) {
-        if (StringUtils.equalsIgnoreCase(getAddressLine1(), o.getAddressLine1())
-                && StringUtils.equalsIgnoreCase(getAddressLine2(), o.getAddressLine2())
-                && StringUtils.equalsIgnoreCase(getLandmark(), o.getLandmark())
+        if (StringUtils.equalsIgnoreCase(getStreet(), o.getStreet())
                 && Objects.equals(getWard().getId(), o.getWard().getId())) {
             return 0;
         }

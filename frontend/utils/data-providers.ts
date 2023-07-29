@@ -50,9 +50,9 @@ export class DataProviders {
             },
         };
 
-        let gridData = await ProductEndpoint.getMinProductsPaged(params.filter, page);
+        let productMinimalData = await ProductEndpoint.getMinProductsPaged(params.filter, page);
         let itemCount = await ProductEndpoint.countProductsPaged(params.filter);
-        callback(gridData, itemCount);
+        callback(productMinimalData, itemCount);
     };
 
     public static INVOICE_MINIMAL_DATA_PROVIDER: ComboBoxDataProvider<SalesInvoiceMinimalData> = async (

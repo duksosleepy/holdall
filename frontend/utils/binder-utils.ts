@@ -53,7 +53,7 @@ export class BinderUtils {
         });
 
         binder.for(binder.model.email).addValidator({
-            message: 'Oops, this email id is already registered!!',
+            message: 'Oops, this email id is already registered!! Sign in instead',
             validate: async (emailId: string) => {
                 return await UserInfoEndpoint.isUserNameUnique(emailId, binder.value.id!);
             },

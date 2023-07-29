@@ -1,0 +1,57 @@
+import {AnimationBase} from 'Frontend/view';
+import {html} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
+import {ProductCategoryEndpoint} from "Frontend/generated/endpoints";
+import ProductCategory from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory";
+import {Router} from "@vaadin/router";
+
+@customElement('landing-featured-categories-component')
+export class LandingFeaturedCategoriesComponent extends AnimationBase {
+    @state()
+    loadingData: boolean = false;
+
+    @state()
+    featuredCategories: ProductCategory[] = [];
+    private slider: any = undefined;
+
+    render() {
+        if (this.loadingData) {
+            return html`
+                <div class="xorapp-page-loading-indicator"></div>`;
+        }
+
+        if (!this.featuredCategories || this.featuredCategories.length <= 0) {
+            return html``;
+        }
+
+        return html`
+            <div id="featured-categories-container" class="p-xl">
+                <div class="flex px-xl gap-m">
+                    <h1>Categories</h1>
+                    <span class="text-secondary pt-m text-s">Accompanying famous brands to have the<br/> best products</span>
+                </div>
+                <div class="p-xl gap-l grid grid-cols-3">
+                    ${this.featuredCategories.map((cat, index) => {
+                        return html`
+                            <div @click="${() => {
+                                Router.go("/shop/" + cat.id);
+                            }}"
+                                 class="flex-1 flex bg-grey rounded-l p-l items-center gap-l cursor-pointer">
+                                <div class="icon-container">
+                                    <img src="${'app_uploads/media/' + cat.catIcon?.mediaPath!.replace(/^.*[\\\/]/, '')}"
+                                         alt="${cat.category}">
+                                </div>
+                                <span class="text-l font-semibold">${cat.category}</span>
+                            </div>`;
+                    })}
+                </div>
+
+            </div>
+        `;
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        this.featuredCategories = await ProductCategoryEndpoint.getTopSixFeaturedCategories();
+    }
+}

@@ -187,6 +187,8 @@ export class SalesInvoiceExchangeEditor extends View {
                                         let canExchange = maxRefundQuantity > 0 && !item.salesInvoiceItem?.product.nonExchangeable;
                                         let alreadyRefundedQuantity = this.calculateAlreadyRefundedQuantity(item);
                                         let alreadyExchangedQuantity = this.calculateAlreadyExchangedQuantity(item);
+                                        let itemDiscount = item.salesInvoiceItem?.price! * (item.salesInvoiceItem!.discount / 100);
+
                                         return html`
                                             <li class="flex flex-row gap-s p-m py-l border-b border-contrast-10 items-center">
                                                 <div class="flex-1 flex-col flex items-top gap-s">
@@ -255,9 +257,8 @@ export class SalesInvoiceExchangeEditor extends View {
                                                             readonly
                                                             label="Price"
                                                             class="mr-m"
-                                                            value="${item.salesInvoiceItem?.price}"
                                                             min="0"
-                                                            .value="${item.exchangeProduct ? item.exchangeProduct!.price.price : 0}"
+                                                            .value="${item.salesInvoiceItem?.price! - itemDiscount - item.salesInvoiceItem!.loyaltyPointsDiscount}"
                                                     ></vaadin-number-field>
                                                 </div>
                                             </li>
@@ -412,7 +413,6 @@ export class SalesInvoiceExchangeEditor extends View {
 
         if (this.totalAmount != 0) {
             let validPayment = await this.paymentDetailsBinder.validate();
-            console.warn(validPayment);
             if (validPayment.length > 0) {
                 AppNotification.showError("Please add payment details");
                 this.processingData = false;
@@ -478,9 +478,14 @@ export class SalesInvoiceExchangeEditor extends View {
             for (let i = this.salesInvoiceExchangeItems.length - 1; i >= 0; i--) {
                 let qty = this.salesInvoiceExchangeItems[i].quantityExchanged!;
                 let price = this.salesInvoiceExchangeItems[i].salesInvoiceItem!.price!;
+                price = price ? price : 0;
                 let tax = this.salesInvoiceExchangeItems[i].salesInvoiceItem!.tax!;
+                tax = tax ? tax : 0;
+                let itemDiscount = this.salesInvoiceExchangeItems[i].salesInvoiceItem?.price! * (this.salesInvoiceExchangeItems[i].salesInvoiceItem!.discount / 100);
+                let loyaltyDiscount = this.salesInvoiceExchangeItems[i].salesInvoiceItem?.loyaltyPointsDiscount;
+                loyaltyDiscount = loyaltyDiscount ? loyaltyDiscount : 0;
 
-                subTotal += (qty * ((price ? price : 0) + (tax ? tax : 0)));
+                subTotal += (qty * ((price - itemDiscount - loyaltyDiscount) + tax));
             }
         }
         return subTotal;

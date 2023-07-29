@@ -71,8 +71,7 @@ public class AdminCustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<
         if (toUpdate.getParentBusiness() == null) {
             toUpdate.getBillingAddress().setCustomerName(billingAddress.getCustomerName());
             toUpdate.getBillingAddress().setAddressPhoneNo(billingAddress.getAddressPhoneNo());
-            toUpdate.getBillingAddress().setAddressLine1(billingAddress.getAddressLine1());
-            toUpdate.getBillingAddress().setAddressLine2(billingAddress.getAddressLine2());
+            toUpdate.getBillingAddress().setStreet(billingAddress.getStreet());
             toUpdate.getBillingAddress().setWard(billingAddress.getWard());
         }
 

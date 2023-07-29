@@ -1,13 +1,16 @@
 import {Router} from '@vaadin/router';
 import {routes} from './routes';
 import {appStore} from './stores/app-store';
+import { register } from 'swiper/element/bundle';
 
+register();
 export const router = new Router(document.querySelector('#outlet'));
 
 router.setRoutes(routes);
 
 window.addEventListener('vaadin-router-location-changed', (e) => {
   appStore.setLocation((e as CustomEvent).detail.location);
+  appStore.isHomePage = (e as CustomEvent).detail.location.pathname === "/";
   const title = appStore.currentViewTitle;
   if (title) {
     document.title = title + ' | ' + appStore.applicationName;

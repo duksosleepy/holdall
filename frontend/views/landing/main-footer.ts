@@ -1,5 +1,5 @@
 import {html} from 'lit';
-import {customElement} from 'lit/decorators.js';
+import {customElement, state} from 'lit/decorators.js';
 import '@vaadin/icon';
 import '@vaadin/icons';
 import {AnimationBase} from 'Frontend/view';
@@ -7,77 +7,130 @@ import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import {Binder, field} from "@hilla/form";
 import NewsletterSubscriber from "Frontend/generated/com/xor/holdall/data/model/contact/NewsletterSubscriber";
 import NewsletterSubscriberModel from "Frontend/generated/com/xor/holdall/data/model/contact/NewsletterSubscriberModel";
-import {ContactPageEndpoint} from "Frontend/generated/endpoints";
+import {ContactPageEndpoint, ProductCategoryEndpoint} from "Frontend/generated/endpoints";
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
+import ProductCategory from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory";
 
 @customElement('main-footer')
 export class MainFooter extends AnimationBase {
 
     private binder = new Binder<NewsletterSubscriber, NewsletterSubscriberModel>(this, NewsletterSubscriberModel);
 
+    @state()
+    private featuredCats: ProductCategory[] = [];
+
     render() {
         return html`
-            <footer class="pt-xl px-m pb-s border-t border-contrast-30">
-                <div class="container text-body p-m flex gap-s justify-between">
-                    <div class="flex flex-col items-center flex-1">
-                        <div class="flex flex-col gap-l">
-                            <img style="max-width: 150px" src="/icons/logo.png" alt="">
-                        </div>
+            <footer class="text-primary-contrast">
+                <div class="flex justify-between flex-1 gap-m footer-padding">
+                    <div class="flex flex-1 items-center">
+                        <h2 style="  line-height: 42px; font-size: 40px; font-style: normal;">
+                            Sign up for enewsletter<br/> and get 10% off</h2>
                     </div>
-                    <div class="flex flex-col justify-start flex-1 pl-xl">
-                        <h5 class="mb-s">Address</h5>
-                        <span>Công Ty TNHH Sáng Tâm, MST: 0306131754 do sở KHĐT TPHCM cấp ngày 8/04/2022,</span>
-                        <span>Đc: 32-34 Đường 74 phường 10 quận 6 TPHCM</span>
-                    </div>
-                    <div class="flex flex-col justify-start flex-1 pl-xl">
-                        <h5>Quick Links</h5>
-                        <ul class="list-none p-0 mt-s">
-                            <li><a class="text-body" href="/about-us">About Us</a></li>
-                            <li><a class="text-body" href="/terms-and-conditions">Terms & Conditions</a>
-                            </li>
-                            <li><a class="text-body" href="/disclaimer">Disclaimer</a></li>
-                            <li><a class="text-body" href="/eula">EULA</a></li>
-                            <li><a class="text-body" href="/privacy-policy">Privacy Policy</a></li>
-                        </ul>
-                    </div>
-                    <div class="flex flex-col justify-start flex-1">
-                        <h5>Contact</h5>
-                        <ul class="list-none p-0 mt-s mb-l">
-                            <li><a class="text-body" href="/contact">Contact HoldAll</a></li>
-                            <li><a class="text-body" href="/faqs">FAQ</a></li>
-                        </ul>
-
-                        <h5>Email Address</h5>
-                        <a class="text-body" href="mailto:dnhutnhut@gmail.com">dnhutnhut@gmail.com</a>
-
-                    </div>
-                    <div class="flex flex-col justify-start flex-1 gap-m">
-                        <h5>Subscribe for updates</h5>
-                        <div class="flex flex-col gap-s">
-                            <vaadin-email-field error-message="Pleas enter valid email id"
+                    <div class="flex-1 items-start justify-center flex pr-xl">
+                        <div class="flex flex-1 gap-s">
+                            <vaadin-email-field class="flex-1" theme="footer-mail-field"
+                                                placeholder="Email"
+                                                error-message="Pleas enter valid email id"
                                                 ${field(this.binder.model.mailId)}
                             ></vaadin-email-field>
-                            <vaadin-button theme="primary" class="bg-blue" @click="${() => {
+                            <vaadin-button theme="outlined rounded primary footer-button" @click="${() => {
                                 this.subNewsletter().then();
-                            }}">Subscribe
+                            }}">Sign up
                             </vaadin-button>
-                            <div class="mt-m flex gap-m items-center justify-end">
-                                <span class="fa-brands fa-cc-mastercard text-xxl text-blue" style="font-size: 2rem;"></span>
-                                <span class="fa-brands fa-cc-visa text-xxl text-blue" style="font-size: 2rem;"></span>
-                                <span class="fa-brands fa-cc-paypal text-xxl text-blue" style="font-size: 2rem;"></span>
-                                <span class="fa-brands fa-cc-stripe text-xxl text-blue" style="font-size: 2rem;"></span>
-                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="container flex flex-col">
-                    
-                    <div class="border-t border-contrast-30 mt-xl"></div>
-                    <div class="flex flex-col pt-m items-center justify-center pb-l">
-                        <div class="text-body">© Copyright 2023. All Rights Reserved.</div>
+
+                <div class="footer-inner footer-padding">
+                    <div class="flex gap-s justify-between text-primary-contrast">
+                        <div class="flex flex-col flex-1 gap-m">
+                            <div class="flex flex-col gap-l">
+                                <img id="footer-logo" src="/icons/logo-footer-white.png" alt="">
+                            </div>
+                            <div>
+                                <span>
+                                    Holdall is a fashion brand providing high-quality products made from superior materials.
+                                </span>
+                            </div>
+                            <div class="flex flex-col justify-start flex-1 gap-m">
+                                <span>A. 268 4395 Benedum Drive, New York, NY, 90025</span>
+                                <span>E. Support@holdall.com</span>
+                                <span>T. +84 1335 334 635</span>
+                                <span>Mon - Sat 8:00 AM - 5:00 PM</span>
+                                <ul class="list-none flex gap-l p-0">
+                                    <li><a href="/"><img class="footer-social-icon" src="/icons/social/instagram.png"
+                                                         alt="Facebook"></a></li>
+                                    <li><a href="/"><img class="footer-social-icon" src="/icons/social/facebook.png"
+                                                         alt="Facebook"></a></li>
+                                    <li><a href="/"><img class="footer-social-icon" src="/icons/social/youtube_icon.png"
+                                                         alt="Facebook"></a></li>
+                                    <li><a href="/"><img class="footer-social-icon" src="/icons/social/Tiktok.png"
+                                                         alt="Facebook"></a></li>
+                                    <li><a href="/"><img class="footer-social-icon" src="/icons/social/Linkedin.png"
+                                                         alt="Facebook"></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="flex flex-col justify-start flex-1 pl-xl text-primary-contrast">
+                            <ul class="list-none p-0 mt-s flex flex-col gap-m">
+                                <li><span class="footer-header text-primary-contrast"
+                                          style="font-size: 20px">Categories</span></li>
+                                ${this.featuredCats.map(category => {
+                                    return html`
+                                        <li><a class="text-primary-contrast"
+                                               href="/shop/${category.id}">${category.category}</a></li>`;
+                                })}
+                            </ul>
+                        </div>
+                        <div class="flex flex-col justify-start flex-1 pl-xl text-primary-contrast">
+                            <ul class="list-none p-0 mt-s flex flex-col gap-m">
+                                <li><span class="footer-header text-primary-contrast"
+                                          style="font-size: 20px">Company</span></li>
+                                <li><a class="text-primary-contrast" href="/about-us">About Us</a></li>
+                                <li><a class="text-primary-contrast" href="/blog-view/117">Blog</a></li>
+                                <li><a class="text-primary-contrast" href="/contact-us">Contact Us</a></li>
+                                <li><a class="text-primary-contrast" href="/account-registration">Membership</a></li>
+                                <li><a class="text-primary-contrast" href="/terms-and-conditions">Terms & Conditions</a>
+                                </li>
+                                <li><a class="text-primary-contrast" href="/privacy-policy">Privacy Policy</a></li>
+                            </ul>
+                        </div>
+                        <div class="flex flex-col justify-start flex-1 pl-xl text-primary-contrast">
+                            <ul class="list-none p-0 mt-s flex flex-col gap-m">
+                                <li><span class="footer-header text-primary-contrast"
+                                          style="font-size: 20px">More info</span></li>
+                                <li><a class="text-primary-contrast" href="/privacy-policy">Shipping info</a></li>
+                                <li><a class="text-primary-contrast" href="/terms-and-conditions">Warranty Policy</a>
+                                </li>
+                                <li><a class="text-primary-contrast" href="/privacy-policy">Payment Policy</a></li>
+                                <li><a class="text-primary-contrast" href="/terms-and-conditions">Term & Conditions</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="flex justify-between border-t border-color-white">
+                        <div class="flex flex-col pt-m items-center justify-center pb-l">
+                            <div>© Copyright 2023. All Rights Reserved.</div>
+                        </div>
+                        <div class="flex items-center justify-end">
+                            <ul class="list-none flex gap-s p-0">
+                                <li><img class="w-s" src="/icons/pm_visa.png" alt="VISA"></li>
+                                <li><img class="w-s" src="/icons/pm_master_card.png" alt="Master Card"></li>
+                                <li><img class="w-s" src="/icons/pm_paypal.png" alt="PayPal"></li>
+                                <li><img class="w-s" src="/icons/pm_apple_pay.png" alt="ApplePay"></li>
+                                <li><img class="w-s" src="/icons/pm_discover.png" alt="Discover"></li>
+                            </ul>
+                        </div>
+
                     </div>
                 </div>
             </footer>`;
+    }
+
+    async connectedCallback() {
+        super.connectedCallback();
+        this.featuredCats = await ProductCategoryEndpoint.getFeaturedCategories();
     }
 
     async subNewsletter() {
@@ -89,7 +142,6 @@ export class MainFooter extends AnimationBase {
         let subData = this.binder.value;
         subData.unSubscribed = false;
         subData.approvalStatus = ApprovalStatus.APPROVED;
-
         let result = await ContactPageEndpoint.subscribeNewsLetter(subData);
         if (result?.result) {
             AppNotification.showSuccess("Than you for subscribing for News Letter, We will send you updates on registered email address");

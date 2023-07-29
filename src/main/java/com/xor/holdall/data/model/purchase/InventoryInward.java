@@ -1,9 +1,11 @@
 package com.xor.holdall.data.model.purchase;
 
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import org.springframework.data.domain.Sort;
@@ -39,6 +41,20 @@ public class InventoryInward extends AuditableEntity {
 
     @NotNull
     private LocalDate inwardDate;
+
+    private double subtotal;
+    private double totalTax;
+
+    private double total;
+
+    @Transient
+    @JsonProperty("orderSubTotalFormatted")
+    private String orderSubTotalFormatted;
+
+    @Transient
+    @JsonProperty("totalAmountFormatted")
+    private String totalAmountFormatted;
+
 
     public String getInwardNo() {
         return inwardNo;
@@ -78,5 +94,37 @@ public class InventoryInward extends AuditableEntity {
 
     public void setInwardDate(LocalDate inwardDate) {
         this.inwardDate = inwardDate;
+    }
+
+    public double getSubtotal() {
+        return subtotal;
+    }
+
+    public void setSubtotal(double subtotal) {
+        this.subtotal = subtotal;
+    }
+
+    public double getTotalTax() {
+        return totalTax;
+    }
+
+    public void setTotalTax(double totalTax) {
+        this.totalTax = totalTax;
+    }
+
+    public double getTotal() {
+        return total;
+    }
+
+    public void setTotal(double total) {
+        this.total = total;
+    }
+
+    public String getOrderSubTotalFormatted() {
+        return CommonUtils.formatToCurrency(subtotal);
+    }
+
+    public String getTotalAmountFormatted() {
+        return CommonUtils.formatToCurrency(total);
     }
 }

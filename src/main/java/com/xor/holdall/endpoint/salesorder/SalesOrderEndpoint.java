@@ -1,5 +1,6 @@
 package com.xor.holdall.endpoint.salesorder;
 
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.result.OperationResult;
@@ -10,7 +11,9 @@ import com.xor.holdall.data.model.saleexchange.ExchangeCartItem;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
 import com.xor.holdall.data.model.salesorder.*;
+import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.settings.PaymentMethod;
+import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
@@ -22,6 +25,7 @@ import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
+import com.xor.holdall.data.service.user.customer.CustomerService;
 import com.xor.holdall.restdataoperations.instamojo.InstamojoRestDataOperations;
 import com.xor.holdall.restdataoperations.instamojo.model.InstamojoPaymentRequest;
 import com.xor.holdall.utils.EComAppUtils;
@@ -49,6 +53,7 @@ public class SalesOrderEndpoint {
     private final CustomerCartRepo cartRepo;
     private final PostalAddressRepository postalAddressRepository;
     private final CustomerRepository customerRepository;
+    private final CustomerService customerService;
     private final InstamojoRestDataOperations instamojoClient;
 
     @Autowired
@@ -56,7 +61,7 @@ public class SalesOrderEndpoint {
                               SalesExchangeReturnService salesReturnService, WarehouseRepository warehouseRepository,
                               CustomerCartRepo cartRepo, PostalAddressRepository postalAddressRepository,
                               CustomerRepository customerRepository,
-                              InstamojoRestDataOperations instamojoClient) {
+                              CustomerService customerService, InstamojoRestDataOperations instamojoClient) {
         this.service = service;
         this.operations = operations;
         this.salesReturnService = salesReturnService;
@@ -64,6 +69,7 @@ public class SalesOrderEndpoint {
         this.cartRepo = cartRepo;
         this.postalAddressRepository = postalAddressRepository;
         this.customerRepository = customerRepository;
+        this.customerService = customerService;
         this.instamojoClient = instamojoClient;
     }
 
@@ -118,7 +124,8 @@ public class SalesOrderEndpoint {
                                                                 @Nonnull String couponApplied,
                                                                 SalesOrderShippingMethod shippingMethod,
                                                                 String deliveryNotes,
-                                                                String redInvoiceDetails) {
+                                                                String redInvoiceDetails,
+                                                                double loyaltyPointsRedeemed) {
         AppUser currentAppUser = SecurityUtils.getCurrentAppUser();
         if (Objects.isNull(currentAppUser)) {
             return OperationResult.error("Not logged in");
@@ -143,8 +150,8 @@ public class SalesOrderEndpoint {
                     shippingAddress = postalAddressRepository.findById(shippingAddressId)
                             .orElse(null);
                 }
-                SalesOrder placedOrder = createSalesOrder(warehouse, items, shippingAddress, paymentMethod,
-                        couponApplied, shippingMethod, deliveryNotes, redInvoiceDetails);
+                SalesOrder placedOrder = createSalesOrder(null, warehouse, items, shippingAddress, paymentMethod,
+                        couponApplied, shippingMethod, deliveryNotes, redInvoiceDetails, loyaltyPointsRedeemed);
                 return OperationResult.ok(placedOrder);
             } else {
                 return OperationResult.error("No items in cart");
@@ -154,21 +161,56 @@ public class SalesOrderEndpoint {
         }
     }
 
-    private SalesOrder createSalesOrder(Warehouse warehouse, Set<CartItem> items,
+
+    @Nonnull
+    @AnonymousAllowed
+    public OperationResult<SalesOrder> placeOrderGuest(@Nonnull Customer customer,
+                                                       Set<@Nonnull  CartItem> cartItems,
+                                                       long warehouseId,
+                                                       @Nonnull PaymentMethod paymentMethod,
+                                                       @Nonnull String couponApplied,
+                                                       String deliveryNotes,
+                                                       String redInvoiceDetails) {
+
+        Warehouse warehouse = EComAppUtils.getWarehouseByIdSafe(warehouseRepository, warehouseId);
+        if (Objects.isNull(warehouse)) {
+            return OperationResult.error("Please select warehouse");
+        }
+
+        if (CollectionUtils.isEmpty(cartItems)) {
+            return OperationResult.error("Please add items to cart");
+        }
+
+        Customer savedCustomer = customerService.save(customer);
+        PostalAddress customerShippingAddress = savedCustomer.getShippingAddresses().stream().findFirst().orElse(null);
+        SalesOrder placedOrder = createSalesOrder(savedCustomer, warehouse, cartItems, customerShippingAddress, paymentMethod,
+                couponApplied, SalesOrderShippingMethod.DELIVER_TO_ADDRESS,
+                deliveryNotes, redInvoiceDetails, 0);
+
+        return OperationResult.ok(placedOrder);
+    }
+
+    private SalesOrder createSalesOrder(Customer customer, Warehouse warehouse, Set<CartItem> items,
                                         PostalAddress shippingAddress, PaymentMethod paymentMethod,
                                         String couponApplied, SalesOrderShippingMethod shippingMethod,
-                                        String deliveryNotes, String redInvoiceDetails) {
+                                        String deliveryNotes, String redInvoiceDetails, double loyaltyPointsRedeemed) {
         Objects.requireNonNull(warehouse);
 
         SalesOrder order = new SalesOrder();
+        if (Objects.nonNull(customer)) {
+            order.setCustomer(customer);
+        }
+
         order.setOrderDate(LocalDate.now());
         order.setShippingAddress(shippingAddress);
         order.setWarehouse(warehouse);
         order.setOrderType(SalesOrderType.ONLINE_ORDER);
         order.setCouponApplied(couponApplied);
         order.setShippingMethod(shippingMethod);
+        order.setLoyaltyPointsApplied(loyaltyPointsRedeemed);
 
         Set<SalesOrderItem> soItems = new HashSet<>();
+        var singleItemPoints = loyaltyPointsRedeemed / items.size();
         items.forEach(item -> {
             SalesOrderItem soItem = new SalesOrderItem();
             soItem.setProduct(item.getProduct());
@@ -177,6 +219,7 @@ public class SalesOrderEndpoint {
             soItem.setQuantity(item.getQuantity());
             soItem.setDiscount(item.getDiscount());
             soItem.setCouponCodeApplied(item.getCouponCodeApplied());
+            soItem.setLoyaltyPointsDiscount(singleItemPoints);
 
             Product prod = Objects.isNull(item.getVariation()) ? item.getProduct() : item.getVariation();
             soItem.setPrice(prod.getPrice().getPrice());
@@ -361,4 +404,25 @@ public class SalesOrderEndpoint {
         return Objects.isNull(salesReturn);
     }
 
+    @Nonnull
+    @AnonymousAllowed
+    public OperationResult<SalesOrderMinimalData> findOrderTrackingInfo(String orderNo) {
+        SalesOrder foundOrder = service.findByOrderNo(orderNo);
+        if (Objects.isNull(foundOrder)) {
+            return OperationResult.error("Unable to find order no");
+        }
+
+        return OperationResult.ok(EComAppUtils.convertSalesOrderToMinData(foundOrder));
+    }
+
+    @Nonnull
+    @AnonymousAllowed
+    public Set<@Nonnull  SalesOrderItem> findOrderItems(String orderNo) {
+        SalesOrder foundOrder = service.findByOrderNo(orderNo);
+        if (Objects.isNull(foundOrder)) {
+            return Collections.emptySet();
+        }
+
+        return foundOrder.getItems();
+    }
 }

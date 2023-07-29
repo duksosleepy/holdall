@@ -80,7 +80,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
 
         Customer saved = service.save(toUpdate);
         if (saved != null) {
-            return OperationResult.ok(saved != null);
+            return OperationResult.ok(true);
         }
 
         return OperationResult.error("Unknown error occured");
@@ -99,14 +99,13 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
         if (toUpdate.getParentBusiness() == null) {
             toUpdate.getBillingAddress().setCustomerName(billingAddress.getCustomerName());
             toUpdate.getBillingAddress().setAddressPhoneNo(billingAddress.getAddressPhoneNo());
-            toUpdate.getBillingAddress().setAddressLine1(billingAddress.getAddressLine1());
-            toUpdate.getBillingAddress().setAddressLine2(billingAddress.getAddressLine2());
+            toUpdate.getBillingAddress().setStreet(billingAddress.getStreet());
             toUpdate.getBillingAddress().setWard(billingAddress.getWard());
         }
 
         Customer saved = service.save(toUpdate);
         if (saved != null) {
-            return OperationResult.ok(saved != null);
+            return OperationResult.ok(true);
         }
 
         return OperationResult.error("Unknown error occured");

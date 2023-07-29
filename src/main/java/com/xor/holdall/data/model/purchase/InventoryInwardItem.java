@@ -2,14 +2,12 @@ package com.xor.holdall.data.model.purchase;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.AbstractEntity;
 import com.xor.holdall.data.model.product.Product;
 import dev.hilla.Nonnull;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @Entity
@@ -35,6 +33,15 @@ public class InventoryInwardItem extends AbstractEntity {
 
     @NotNull
     private Double tax = 0d;
+
+    @Transient
+    private double total;
+
+    @Transient
+    private String totalFormatted;
+
+    @Transient
+    private String priceFormatted;
 
     public Product getProduct() {
         return product;
@@ -74,5 +81,31 @@ public class InventoryInwardItem extends AbstractEntity {
 
     public void setTax(Double tax) {
         this.tax = tax;
+    }
+
+    public double getTotal() {
+        var subTotal = getPrice() * getQuantity();
+        var tax = subTotal * getTax() / 100;
+        return subTotal + tax;
+    }
+
+    public void setTotal(double total) {
+        this.total = total;
+    }
+
+    public String getTotalFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(getTotal()));
+    }
+
+    public void setTotalFormatted(String totalFormatted) {
+        this.totalFormatted = totalFormatted;
+    }
+
+    public String getPriceFormatted() {
+        return CommonUtils.removeLastTwoChar(CommonUtils.formatToCurrency(getPrice()));
+    }
+
+    public void setPriceFormatted(String priceFormatted) {
+        this.priceFormatted = priceFormatted;
     }
 }

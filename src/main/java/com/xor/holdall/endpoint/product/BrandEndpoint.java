@@ -30,4 +30,9 @@ public class BrandEndpoint extends AbstractEntityFilterableCrudEndpoint<Brand, S
     public @Nonnull List<@Nonnull Brand> getAllFeatured(String s) {
         return repo.findAllByFeatured(true);
     }
+
+    @AnonymousAllowed
+    public @Nonnull List<@Nonnull Brand> getAllForShopFilters(String s) {
+        return repo.findAllByShowInFilters(true);
+    }
 }

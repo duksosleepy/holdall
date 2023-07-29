@@ -5,6 +5,7 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.AuditableEntity;
+import com.xor.holdall.data.model.carrier.DispatchCarrier;
 import com.xor.holdall.data.model.product.masters.ProductUnit;
 import com.xor.holdall.data.model.product.masters.TaxClass;
 import org.springframework.data.domain.Sort;
@@ -12,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import javax.annotation.Nullable;
 import javax.persistence.Entity;
 import javax.persistence.OneToOne;
+import javax.validation.constraints.Min;
 
 @Entity
 @SoftDeleteAndFetch
@@ -26,11 +28,18 @@ public class ApplicationSettings extends AuditableEntity {
     @OneToOne
     private TaxClass defaultTaxClass;
 
+    @Nullable
+    @OneToOne
+    private DispatchCarrier defaultDispatchCarrier;
+
     private String defaultDescriptionTitle = "Product Description";
 
     private boolean showSystemGeneratedNewArrivalsProductSlider = false;
     private boolean showSystemGeneratedTopSellingProductSlider = false;
     private boolean showFeaturedProductSlider = false;
+
+    @Min(value = 1, message = "Please enter valid value for Low stock threshold (minimum 1)")
+    private int lowStockThreshold = 20;
 
     private boolean enableLoyaltyProgram = false;
 
@@ -63,6 +72,15 @@ public class ApplicationSettings extends AuditableEntity {
         this.defaultTaxClass = defaultTaxClass;
     }
 
+    @Nullable
+    public DispatchCarrier getDefaultDispatchCarrier() {
+        return defaultDispatchCarrier;
+    }
+
+    public void setDefaultDispatchCarrier(@Nullable DispatchCarrier defaultDispatchCarrier) {
+        this.defaultDispatchCarrier = defaultDispatchCarrier;
+    }
+
     public String getDefaultDescriptionTitle() {
         return defaultDescriptionTitle;
     }
@@ -93,6 +111,14 @@ public class ApplicationSettings extends AuditableEntity {
 
     public void setShowFeaturedProductSlider(boolean showFeaturedProductSlider) {
         this.showFeaturedProductSlider = showFeaturedProductSlider;
+    }
+
+    public int getLowStockThreshold() {
+        return lowStockThreshold;
+    }
+
+    public void setLowStockThreshold(int lowStockThreshold) {
+        this.lowStockThreshold = lowStockThreshold;
     }
 
     public boolean isEnableLoyaltyProgram() {

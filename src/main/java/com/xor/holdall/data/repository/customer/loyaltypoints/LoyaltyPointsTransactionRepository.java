@@ -16,6 +16,10 @@ public interface LoyaltyPointsTransactionRepository extends GWPagingSortingAndSe
 
     public List<LoyaltyPointTransaction> findAllByTransactionTypeAndCustomerIdAndCreationDateBetween(LoyaltyPointTransactionType transactionType, long customerId, LocalDateTime startDate, LocalDateTime endDate);
 
-    @Query("select sum(trn.points) from LoyaltyPointTransaction trn where trn.transactionType = ?1 and trn.customer.id = ?2")
-    public Double findSumByTransactionTypeForCustomer(LoyaltyPointTransactionType transactionType, long customerId);
+    @Query("select COALESCE(sum(trn.points), 0) from LoyaltyPointTransaction trn where trn.transactionType = ?1 and trn.customer.id = ?2")
+    public double findSumByTransactionTypeForCustomer(LoyaltyPointTransactionType transactionType, long customerId);
+
+    @Query("select COALESCE(sum(trn.points), 0) from LoyaltyPointTransaction trn where trn.transactionType = ?1 and trn.creationDate between ?2 and ?3")
+    public double findSumByTransactionTypeForDate(LoyaltyPointTransactionType transactionType, LocalDateTime startDateTime, LocalDateTime endDateTime);
+
 }
