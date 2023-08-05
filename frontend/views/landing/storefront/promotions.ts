@@ -51,7 +51,7 @@ export class Promotions extends AnimationBase {
 
             </div>
             <div class="flex flex-col gap-xl p-l my-xl">
-                <div class="p-l flex gap-l items-end">
+                <div class="p-l flex gap-l items-end flex-col-xs gap-0-xs items-start-xs">
                     <h1 class="m-0">New Arrival</h1>
                     <span class="text-secondary text-m pt-s">The perfect choice for a wonderful trip</span>
                 </div>

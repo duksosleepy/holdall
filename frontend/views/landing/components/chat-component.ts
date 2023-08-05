@@ -44,7 +44,7 @@ export class ChatComponent extends AnimationBase {
                             this.showOrHideChat(false);
                         }}"></vaadin-icon>
                     </div>
-                    <div>
+                    <div style="height: calc(100vh - 90px);">
                         <vaadin-message-list .items="${this.items}"></vaadin-message-list>
 
                     </div>

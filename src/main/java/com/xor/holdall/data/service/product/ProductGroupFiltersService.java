@@ -98,8 +98,11 @@ public class ProductGroupFiltersService extends AbstractEntityFilterableCrudServ
 
             List<GWFilter> categoriesFilter = new ArrayList<>();
             if (CollectionUtils.isNotEmpty(categories)) {
-                for (ProductCategory category : categories) {
-                    GWFilter filter = GWFilter.build(category, GWSearchFilterType.MEMBER_OF, GWSearchBinding.AND, "productCategory");
+                var iterator = categories.iterator();
+                while (iterator.hasNext()) {
+                    var category = iterator.next();
+                    GWFilter filter = GWFilter.build(category, GWSearchFilterType.MEMBER_OF,
+                            iterator.hasNext() ? GWSearchBinding.OR : GWSearchBinding.AND, "productCategory");
                     categoriesFilter.add(filter);
                 }
             }

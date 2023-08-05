@@ -23,7 +23,10 @@ export class ProductItemListSlider extends AnimationBase {
     type: string = '';
 
     @state()
-    maxSlidesPerView300: number = 2;
+    maxSlidesPerView300: number = 1;
+
+    @state()
+    maxSlidesPerView425: number = 2;
 
     @state()
     maxSlidesPerView768: number = 4;
@@ -120,6 +123,9 @@ export class ProductItemListSlider extends AnimationBase {
                 breakpoints: {
                     300: {
                         slidesPerView: this.maxSlidesPerView300,
+                    },
+                    425: {
+                        slidesPerView: this.maxSlidesPerView425,
                     },
                     768: {
                         slidesPerView: this.maxSlidesPerView768,

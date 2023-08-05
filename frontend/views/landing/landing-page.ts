@@ -98,7 +98,7 @@ export class LandingPage extends AnimationBase {
                 </brand-logo-slider>
             </section>
 
-            <section class="flex gap-l p-xxxl bg-grey">
+            <section class="flex gap-l flex-col-reverse-xs p-xxxl bg-grey">
                 <div class="flex flex-col gap-m">
                     <h1 class="mb-0">About us</h1>
                     <span>Accompanying famous brands to have the <br/>best products</span>

@@ -28,7 +28,7 @@ export class ProductHomepageSlidersTabs extends AnimationBase {
     render() {
         return html`
             ${this.homePageSliders && this.homePageSliders.length > 0 ? html`
-                <div class="p-l flex gap-l items-end">
+                <div class="p-l flex gap-l items-end flex-col-xs gap-0-xs items-start-xs">
                     <h1 class="m-0">The best choice</h1>
                     <span class="text-secondary text-m pb-s">Great products bring interesting travel</span>
                 </div>

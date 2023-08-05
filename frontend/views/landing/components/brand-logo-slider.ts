@@ -24,11 +24,11 @@ export class BrandLogoSlider extends AnimationBase {
 
         return html`
             <div class="">
-                <div class="flex gap-m">
-                    <h1>Brands</h1>
-                    <span class="text-secondary pt-m text-s">Accompanying famous brands to have the<br/>best products</span>
+                <div class="flex gap-m flex-col-xs gap-0-xs items-start-xs">
+                    <h1 class="m-0">Brands</h1>
+                    <span class="text-secondary pt-m text-m pt-0-xs">Accompanying famous brands to have the<br/>best products</span>
                 </div>
-                <div class="pt-xl grid grid-cols-5 gap-m">
+                <div class="pt-xl grid grid-cols-5 grid-cols-2-xs gap-m">
                     ${this.allBrandData.map(brandData => {
                         return html`${brandData.brandImage && brandData.brandImage.mediaPath!.length > 0
                                 ? html`

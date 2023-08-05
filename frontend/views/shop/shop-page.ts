@@ -65,7 +65,9 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
     @state()
     private selectedBrands: string[] = [];
     @state()
-    private selectedAttributeItems: string[] = [];
+    private selectedAttributeItems: Map<number, string[]> = new Map<number, string[]>();
+
+    filters: ProductFilters | undefined = undefined;
 
     render() {
         if (this.loadingPage) {
@@ -146,7 +148,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                     (${attribute.items.length})</h1>
                                             <vaadin-checkbox-group
                                                     @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
-                                                        this.selectedAttributeItems = event.detail.value;
+                                                        this.selectedAttributeItems.set(attribute.id!, event.detail.value);
                                                         this.applyFilters();
                                                     }}"
                                                     theme="${attribute.name.toLowerCase() === "color" ? '' : ''}">
@@ -161,7 +163,8 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                                              class="mr-m"
                                                                              value="${attrItem!.id}">
                                                                 <div slot="label">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="33" height="32" viewBox="0 0 33 32" fill="none">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="33"
+                                                                         height="32" viewBox="0 0 33 32" fill="none">
                                                                         <path d="M32.5 16C32.5 24.8366 25.3366 32 16.5 32C7.66344 32 0.5 24.8366 0.5 16C0.5 7.16344 7.66344 0 16.5 0C23.9583 0 32.5 0 32.5 0C32.5 0 32.5 7.45833 32.5 16Z"
                                                                               fill="${attrItem.typeValue}"/>
                                                                     </svg>
@@ -170,11 +173,13 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                             </vaadin-checkbox>`
                                                     } else {
                                                         return html`
-                                                            <vaadin-checkbox theme="boxed-check" value="${attrItem!.id}">
-                                                                <div slot="label" class="mb-s px-m py-s border border-radius-s border-contrast-30">
+                                                            <vaadin-checkbox theme="boxed-check"
+                                                                             value="${attrItem!.id}">
+                                                                <div slot="label"
+                                                                     class="mb-s px-m py-s border border-radius-s border-contrast-30">
                                                                     <span>${attrItem.name}</span>
                                                                 </div>
-                                                                
+
                                                             </vaadin-checkbox>`
                                                     }
 
@@ -191,19 +196,72 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                         Reset Filters
                     </vaadin-button>
                 </div>
-                ${this.loadingProductsData ? html`
-                    <div class="pt-xl"></div>
-                    <div class="xorapp-page-loading-indicator"></div>` : this.items && this.items.length > 0
-                        ? html`
-                            <product-item-list .items=${this.items}></product-item-list>`
-                        : html`
-                            <div class="flex-1">
-                                <div class="m-xl mt-0 p-l bg-error-10">
-                                    <h2 class="text-error">No products found for this filters</h2>
-                                    <h4>Try searching with different filters</h4>
+                <div class="flex flex-col gap-l">
+                    ${this.filters ? html`
+                        <div class="px-xl py-m flex flex-wrap gap-m border-b border-contrast-20">
+                            <span class="text-m text-secondary">Showing ${this.items.length} products</span>
+
+                            ${this.filters.categories && this.filters.categories.length > 0 ?
+                                    this.filters.categories.map(cat => {
+                                        return html`
+                                            <span theme="badge contrast" class="cursor-pointer"
+                                                  @click="${() => {
+                                                      this.selectedCategories = [...this.selectedCategories.filter(category => (category !== cat!.id + ""))];
+                                                      this.applyFilters().then();
+                                                  }}">
+                                            ${cat?.category}
+                                            <vaadin-icon class="pl-s" icon="vaadin:close-small"></vaadin-icon>
+                                        </span>`;
+                                    }) : ''}
+
+                            ${this.filters.attributeItems && this.filters.attributeItems.length > 0 ?
+                                    this.filters.attributeItems.map(attrItem => {
+                                        return html`
+                                            <span theme="badge contrast" class="cursor-pointer"
+                                                  @click="${() => {
+                                                      if (!attrItem) {
+                                                          return;
+                                                      }
+
+                                                      let newValues: string[] = []
+                                                      let foundKey = -1;
+                                                      for (const [key, value] of this.selectedAttributeItems) {
+                                                          for (let idStr of value) {
+                                                              if (idStr === (attrItem.id + "")) {
+                                                                  foundKey = key;
+                                                              } else {
+                                                                  newValues.push(idStr);
+                                                              }
+                                                          }
+                                                      }
+
+                                                      if (foundKey > 0) {
+                                                          this.selectedAttributeItems.set(foundKey, newValues);
+                                                          console.warn(this.selectedAttributeItems);
+                                                          this.applyFilters().then();
+                                                      }
+                                                  }}">
+                                            ${attrItem?.name}
+                                            <vaadin-icon class="pl-s" icon="vaadin:close-small"></vaadin-icon>
+                                        </span>`;
+                                    }) : ''}
+
+                        </div>` : ''}
+                    ${this.loadingProductsData ? html`
+                        <div class="pt-xl"></div>
+                        <div class="xorapp-page-loading-indicator"></div>` : this.items && this.items.length > 0
+                            ? html`
+                                <product-item-list .items=${this.items}></product-item-list>`
+                            : html`
+                                <div class="flex-1">
+                                    <div class="m-xl mt-0 p-l bg-error-10">
+                                        <h2 class="text-error">No products found for this filters</h2>
+                                        <h4>Try searching with different filters</h4>
+                                    </div>
                                 </div>
-                            </div>
-                        `}
+                            `}
+                </div>
+
             </section>
         `;
     }
@@ -240,8 +298,9 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             return;
         }
         this.loadingProductsData = true;
+        this.filters = undefined;
 
-        if ((!this.selectedCategories || this.selectedCategories.length <= 0) && (!this.selectedBrands || this.selectedBrands.length <= 0) && (!this.selectedAttributeItems || this.selectedAttributeItems.length <= 0)) {
+        if ((!this.selectedCategories || this.selectedCategories.length <= 0) && (!this.selectedBrands || this.selectedBrands.length <= 0) && (!this.selectedAttributeItems || this.selectedAttributeItems.size <= 0)) {
             this.items = await ProductGroupEndpoint.findAllByName(this.searchTerm, warehouseStore.warehouseId);
         }
 
@@ -252,6 +311,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
         let attributeItems: ProductAttributeItem[] = [];
 
         if (this.selectedCategories && this.selectedCategories.length > 0) {
+            this.filters = !this.filters ? {} as ProductFilters : this.filters;
             for (let i = this.selectedCategories.length - 1; i >= 0; i--) {
                 let id = Number(this.selectedCategories[i]);
                 this.allCategoryData.map(cat => {
@@ -264,6 +324,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
 
 
         if (this.selectedBrands && this.selectedBrands.length > 0) {
+            this.filters = !this.filters ? {} as ProductFilters : this.filters;
             for (let i = this.selectedBrands.length - 1; i >= 0; i--) {
                 let id = Number(this.selectedBrands[i]);
                 this.allBrandsData.map(brand => {
@@ -274,18 +335,23 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             }
         }
 
-        if (this.selectedAttributeItems && this.selectedAttributeItems.length > 0) {
-            for (let i = this.selectedAttributeItems.length - 1; i >= 0; i--) {
-                let id = Number(this.selectedAttributeItems[i]);
-
-                this.allAttributesData.map(attribute => {
-                    let attrItems = attribute.items;
-                    attrItems?.map(attrItem => {
-                        if (attrItem!.id === id) {
-                            attributeItems.push(attrItem!);
+        if (this.selectedAttributeItems && this.selectedAttributeItems.size > 0) {
+            for (const [key, value] of this.selectedAttributeItems) {
+                for (let i = value.length - 1; i >= 0; i--) {
+                    this.filters = !this.filters ? {} as ProductFilters : this.filters;
+                    let id = Number(value[i]);
+                    this.allAttributesData.map(attribute => {
+                        if (attribute.id != key) {
+                            return;
                         }
+                        let attrItems = attribute.items;
+                        attrItems?.map(attrItem => {
+                            if (attrItem!.id === id) {
+                                attributeItems.push(attrItem!);
+                            }
+                        });
                     });
-                });
+                }
             }
         }
 
@@ -308,7 +374,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
     private resetFilters() {
         this.selectedCategories = [];
         this.selectedBrands = [];
-        this.selectedAttributeItems = [];
+        this.selectedAttributeItems.clear();
         this.applyFilters().then();
     }
 }

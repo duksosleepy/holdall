@@ -10886,38 +10886,49 @@ main-menu .desktop-menu .main-menu-container .categories .categories-container v
 main-menu .desktop-menu .main-menu-container nav {
   flex: 1;
 }
-main-menu .desktop-menu .toggler {
+main-menu .mobile-menu {
+  opacity: 0;
+  display: none;
+  background: rgb(248, 248, 248);
+  min-height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+}
+@media (max-width: 850px) {
+  main-menu .mobile-menu {
+    opacity: 1;
+    display: block;
+  }
+}
+main-menu .menu-wrapper .toggler {
   position: absolute;
-  top: 0px;
-  left: 10px;
+  top: 0;
+  left: 0;
   z-index: 5;
   cursor: pointer;
-  width: 40px;
-  height: 70px;
+  width: 70px;
+  height: 60px;
   opacity: 0;
   outline: none;
 }
-main-menu .desktop-menu .toggler, main-menu .desktop-menu .hamburger, main-menu .desktop-menu .hamburger-container {
-  width: 50px;
-  position: relative;
-  display: none;
+main-menu .menu-wrapper .toggler,
+main-menu .menu-wrapper .hamburger,
+main-menu .menu-wrapper .hamburger-container {
+  width: 80px;
+  display: block;
 }
-main-menu .desktop-menu .hamburger-container .hamburger {
-  position: absolute;
-  top: 10px;
-  left: 10px;
+main-menu .hamburger-container .hamburger {
   z-index: 4;
   width: 50px;
-  height: 42px;
+  height: 40px;
   padding: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Hamburger Line */
-  /* Hamburger Lines - Top & Bottom */
-  /* Moves Line Down */
 }
-main-menu .desktop-menu .hamburger-container .hamburger > div {
+main-menu .hamburger-container .hamburger > div {
   position: relative;
   flex: none;
   width: 100%;
@@ -10928,8 +10939,8 @@ main-menu .desktop-menu .hamburger-container .hamburger > div {
   justify-content: center;
   transition: all 0.4s ease;
 }
-main-menu .desktop-menu .hamburger-container .hamburger > div::before,
-main-menu .desktop-menu .hamburger-container .hamburger > div::after {
+main-menu .hamburger-container .hamburger > div::before,
+main-menu .hamburger-container .hamburger > div::after {
   content: "";
   position: absolute;
   z-index: 1;
@@ -10938,7 +10949,7 @@ main-menu .desktop-menu .hamburger-container .hamburger > div::after {
   height: 2px;
   background: inherit;
 }
-main-menu .desktop-menu .hamburger-container .hamburger > div::after {
+main-menu .hamburger-container .hamburger > div::after {
   top: 7px;
 }
 main-menu .mt-01 {
@@ -11157,7 +11168,6 @@ product-item-small {
 product-item-small .image-container {
   position: relative;
   width: 100%;
-  height: 235px;
 }
 product-item-small .image-container .product-labels {
   position: absolute;
@@ -11798,6 +11808,14 @@ footer .footer-inner .footer-social-icon {
   bottom: 0;
 }
 
+.top-5 {
+  top: 5px;
+}
+
+.right-5 {
+  right: 5px;
+}
+
 .xorapp-page-loading-indicator {
   border: 16px solid #f3f3f3;
   border-radius: 50%;
@@ -12330,9 +12348,6 @@ dashboard-view .card .amount {
   shop-page product-item-small .image-container {
     height: 170px;
   }
-  product-item-small .image-container {
-    height: 185px;
-  }
   product-item-list ul {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -12346,8 +12361,8 @@ dashboard-view .card .amount {
     width: 0px;
   }
   landing-page .slider-container {
-    padding: 0rem !important;
-    margin-bottom: 1rem;
+    padding: 0 !important;
+    margin-bottom: -20px;
   }
   landing-page .slider-container img {
     width: 100%;
@@ -12380,35 +12395,79 @@ dashboard-view .card .amount {
     margin-bottom: 0px;
   }
 }
-@media (min-width: 321px) and (max-width: 375px) {
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
-    top: -85px !important;
-    left: 210px !important;
-  }
-  .menu-wrapper .toggler:checked {
-    top: -84px !important;
-    left: 210px !important;
-  }
-}
-@media (max-width: 320px) {
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
-    top: -85px !important;
-    left: 170px !important;
-  }
-  .menu-wrapper .toggler:checked {
-    top: -84px !important;
-    left: 170px !important;
-  }
-}
 @media (max-width: 500px) {
+  main-layout {
+    --lumo-space-xl: 1.1rem;
+    --lumo-space-l: 0.9rem;
+    --lumo-font-size-s: 0.5rem;
+  }
+  #main-layout-main-page {
+    margin-top: 0;
+  }
+  landing-page .slider-container {
+    padding: 0 !important;
+    margin-bottom: -20px;
+  }
+  landing-page .slider-container img {
+    width: 100%;
+  }
+  landing-page h1 {
+    font-size: 30px;
+  }
+  landing-page .landing-new-arrival-slider {
+    height: 500px;
+  }
+  landing-page .landing-new-arrival-slider .landing-new-arrival-slider-inner {
+    width: 92%;
+    border-top-right-radius: 20px;
+  }
+  landing-page promotions-item-list-slider img {
+    width: 100%;
+  }
+  footer .footer-inner-top {
+    margin-bottom: -170px;
+  }
+  footer .footer-padding {
+    padding: 20px;
+  }
+  footer .footer-inner {
+    padding-top: 300px;
+  }
+  .gap-0-xs {
+    gap: 0;
+  }
+  .items-start-xs {
+    align-items: start;
+  }
+  .text-40 {
+    font-size: 30px;
+  }
+  .pb-0-xs {
+    padding-bottom: 0;
+  }
+  .pt-0-xs {
+    padding-top: 0;
+  }
+  .pl-0-xs {
+    padding-left: 0;
+  }
+  .grid-cols-2-xs {
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+  }
   .hamburger-container {
     display: block;
+  }
+  .p-xxxl {
+    padding: 2.2rem;
   }
   .w-xs-70 {
     width: 70%;
   }
   .flex-col-xs {
     flex-direction: column;
+  }
+  .flex-col-reverse-xs {
+    flex-direction: column-reverse;
   }
   .py-s-xs {
     padding-top: 1rem;
@@ -12417,14 +12476,8 @@ dashboard-view .card .amount {
   .justify-center-xs {
     justify-content: center;
   }
-  #main-layout-main-page {
-    margin-top: -47px;
-  }
   main-menu #mobile-main-menu {
     display: block;
-  }
-  main-menu .menu-wrapper .hamburger-container .hamburger {
-    top: 6px;
   }
   main-menu .menu-wrapper .toggle {
     top: 6px;
@@ -12434,14 +12487,6 @@ dashboard-view .card .amount {
   }
   main-menu .cart-container ul li .sub-menu {
     left: -184px;
-  }
-  main-menu .menu-wrapper .toggler:checked {
-    top: -84px;
-    left: 240px;
-  }
-  main-menu .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
-    top: -85px;
-    left: 240px;
   }
   product-item-list ul {
     grid-template-columns: repeat(2, 1fr);
@@ -12585,40 +12630,22 @@ dashboard-view .card .amount {
   }
 }
 @media (max-width: 850px) {
-  .menu-wrapper .toggler {
-    position: absolute;
-    top: 0px;
-    left: 10px;
-    z-index: 5;
-    cursor: pointer;
-    width: 40px;
-    height: 70px;
-    opacity: 0;
-    outline: none;
+  main-layout {
+    --lumo-space-xl: 1.1rem;
+    --lumo-space-l: 0.9rem;
   }
-  .menu-wrapper .toggler,
-  .menu-wrapper .hamburger,
-  .menu-wrapper .hamburger-container {
-    width: 50px;
-    display: block;
+  .p-xxxl {
+    padding: 2.2rem;
   }
-  .menu-wrapper .hamburger-container .hamburger {
-    position: absolute;
-    top: 25px;
-    left: 10px;
-    z-index: 4;
-    width: 50px;
-    height: 42px;
-    padding: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* Hamburger Line */
-    /* Hamburger Lines - Top & Bottom */
-    /* Moves Line Down */
+  #main-layout-main-page {
+    margin-top: 0;
   }
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
-    background: #f5c31a;
+  #main-layout-main-page-plus-mt {
+    margin-top: 20px;
+  }
+  landing-page #testimonial-bg {
+    background-repeat: no-repeat;
+    background-size: cover;
   }
   .menu-wrapper .hamburger-container .hamburger > div {
     position: relative;
@@ -12719,28 +12746,6 @@ dashboard-view .card .amount {
   }
   .menu-wrapper #mobile-menu ul > ul > li > a:hover {
     color: var(--secondary-color);
-  }
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div {
-    transform: rotate(135deg);
-  }
-  .menu-wrapper .toggler:checked {
-    top: -84px;
-    left: 480px;
-  }
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger {
-    top: -85px;
-    left: 480px;
-  }
-  /* Turns Lines Into X */
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div:before,
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div:after {
-    top: 0;
-    transform: rotate(90deg);
-  }
-  /* Rotate On Hover When Checked */
-  .menu-wrapper .toggler:checked ~ .hamburger-container .hamburger > div {
-    transform: rotate(225deg);
-    background: #231f20;
   }
   /* Show Menu */
   .menu-wrapper .toggler:checked ~ #mobile-menu {

@@ -20,11 +20,19 @@ export class MainFooter extends AnimationBase {
     private featuredCats: ProductCategory[] = [];
 
     render() {
+        let isXSScreen = false;
+        let isSmallScreen = false;
+        if (window.screen) {
+            isXSScreen = window.screen.availWidth < 500;
+            isSmallScreen = window.screen.availWidth < 1025;
+        }
+
+
         return html`
             <footer class="text-primary-contrast">
-                <div class="flex justify-between flex-1 gap-m footer-padding">
+                <div class="footer-inner-top flex flex-col-xs justify-between flex-1 gap-m footer-padding">
                     <div class="flex flex-1 items-center">
-                        <h2 style="  line-height: 42px; font-size: 40px; font-style: normal;">
+                        <h2 class="text-40 leading-s">
                             Sign up for enewsletter<br/> and get 10% off</h2>
                     </div>
                     <div class="flex-1 items-start justify-center flex pr-xl">
@@ -43,7 +51,7 @@ export class MainFooter extends AnimationBase {
                 </div>
 
                 <div class="footer-inner footer-padding">
-                    <div class="flex gap-s justify-between text-primary-contrast">
+                    <div class="flex flex-col-xs gap-s justify-between text-primary-contrast">
                         <div class="flex flex-col flex-1 gap-m">
                             <div class="flex flex-col gap-l">
                                 <img id="footer-logo" src="/icons/logo-footer-white.png" alt="">
@@ -72,8 +80,8 @@ export class MainFooter extends AnimationBase {
                                 </ul>
                             </div>
                         </div>
-                        <div class="flex flex-col justify-start flex-1 pl-xl text-primary-contrast">
-                            <ul class="list-none p-0 mt-s flex flex-col gap-m">
+                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast">
+                            <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">Categories</span></li>
                                 ${this.featuredCats.map(category => {
@@ -83,8 +91,8 @@ export class MainFooter extends AnimationBase {
                                 })}
                             </ul>
                         </div>
-                        <div class="flex flex-col justify-start flex-1 pl-xl text-primary-contrast">
-                            <ul class="list-none p-0 mt-s flex flex-col gap-m">
+                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast">
+                            <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">Company</span></li>
                                 <li><a class="text-primary-contrast" href="/about-us">About Us</a></li>
@@ -96,8 +104,8 @@ export class MainFooter extends AnimationBase {
                                 <li><a class="text-primary-contrast" href="/privacy-policy">Privacy Policy</a></li>
                             </ul>
                         </div>
-                        <div class="flex flex-col justify-start flex-1 pl-xl text-primary-contrast">
-                            <ul class="list-none p-0 mt-s flex flex-col gap-m">
+                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs pb-xl text-primary-contrast">
+                            <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">More info</span></li>
                                 <li><a class="text-primary-contrast" href="/privacy-policy">Shipping info</a></li>

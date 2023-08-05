@@ -3,6 +3,7 @@ package com.xor.holdall.data.service.product;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
+import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
 import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
@@ -99,6 +100,7 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
             permanentLink.append("_").append(result.size()).append(1);
         }
 
+        save.getSeoDetails().setPermanentLink(permanentLink.toString());
         save.setMaxPrice(maxPrice);
         save.setMinPrice(minPrice);
         save.setFullTextIndex(createFullTextIndex(save));
@@ -175,20 +177,29 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
     }
 
     private void createOpeningTransactionFor(Product product, WarehouseOpeningStock openingStock) {
-        if (Objects.nonNull(openingStock.getStock()) && openingStock.getStock() > 0) {
+        if (Objects.nonNull(openingStock.getStock()) && openingStock.getStock() >= 0) {
             InventoryTransaction transaction = inventoryTransactionRepository.findByProductIdAndTransactionTypeAndReferenceIdAndWarehouseId(product.getId(), InventoryTransactionType.INVENTORY_INWARD_OPENING,
                     product.getId(), openingStock.getWarehouse().getId());
-            if (Objects.isNull(transaction)) {
-                transaction = new InventoryTransaction();
-                transaction.setProduct(product);
-                transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_OPENING);
-                transaction.setReferenceId(product.getId());
-                transaction.setWarehouse(openingStock.getWarehouse());
-                transaction.setCreationDate(LocalDateTime.now());
-                transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
+
+            if (openingStock.getStock() <= 0) {
+                if (Objects.nonNull(transaction)) {
+                    inventoryTransactionRepository.setOperationSettings(GWPagingAndSortingRepoSettings.HARD_DELETE_SETTINGS);
+                    inventoryTransactionRepository.delete(transaction);
+                    inventoryTransactionRepository.setOperationSettings(GWPagingAndSortingRepoSettings.DEFAULT_SETTINGS);
+                }
+            } else {
+                if (Objects.isNull(transaction)) {
+                    transaction = new InventoryTransaction();
+                    transaction.setProduct(product);
+                    transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_OPENING);
+                    transaction.setReferenceId(product.getId());
+                    transaction.setWarehouse(openingStock.getWarehouse());
+                    transaction.setCreationDate(LocalDateTime.now());
+                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
+                }
+                transaction.setQuantity(openingStock.getStock());
+                inventoryTransactionRepository.save(transaction);
             }
-            transaction.setQuantity(openingStock.getStock());
-            inventoryTransactionRepository.save(transaction);
         }
     }
 

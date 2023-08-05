@@ -26,22 +26,22 @@ export class LandingFeaturedCategoriesComponent extends AnimationBase {
 
         return html`
             <div id="featured-categories-container" class="p-xl">
-                <div class="flex px-xl gap-m">
-                    <h1>Categories</h1>
-                    <span class="text-secondary pt-m text-s">Accompanying famous brands to have the<br/> best products</span>
+                <div class="flex px-xl gap-m gap-0-xs flex-col-xs">
+                    <h1 class="m-0">Categories</h1>
+                    <span class="text-secondary pt-m pt-0-xs text-m">Accompanying famous brands to have the<br/> best products</span>
                 </div>
-                <div class="p-xl gap-l grid grid-cols-3">
+                <div class="p-xl gap-l grid grid-cols-3 grid-cols-2-xs">
                     ${this.featuredCategories.map((cat, index) => {
                         return html`
                             <div @click="${() => {
                                 Router.go("/shop/" + cat.id);
                             }}"
-                                 class="flex-1 flex bg-grey rounded-l p-l items-center gap-l cursor-pointer">
+                                 class="flex-1 flex flex-col-xs bg-grey rounded-l p-l items-center gap-l cursor-pointer">
                                 <div class="icon-container">
                                     <img src="${'app_uploads/media/' + cat.catIcon?.mediaPath!.replace(/^.*[\\\/]/, '')}"
                                          alt="${cat.category}">
                                 </div>
-                                <span class="text-l font-semibold">${cat.category}</span>
+                                <span class="text-l font-semibold text-center-xs">${cat.category}</span>
                             </div>`;
                     })}
                 </div>
