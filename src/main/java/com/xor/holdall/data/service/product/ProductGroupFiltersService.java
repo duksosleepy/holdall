@@ -6,6 +6,7 @@ import com.xor.groundwork.springboot.data.repository.GWFilter;
 import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.holdall.data.model.product.ProductGroup;
+import com.xor.holdall.data.model.product.attribute.ProductAttribute;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
@@ -80,19 +81,22 @@ public class ProductGroupFiltersService extends AbstractEntityFilterableCrudServ
             String nameOrSKU = Objects.nonNull(filters.getNameOrSKU()) ? filters.getNameOrSKU() : "";
             Set<ProductCategory> categories = Objects.nonNull(filters.getCategories()) ? filters.getCategories() : Collections.emptySet();
             Set<Brand> brands = Objects.nonNull(filters.getBrands()) ? filters.getBrands() : Collections.emptySet();
-            Set<ProductAttributeItem> attributeItems = Objects.nonNull(filters.getAttributeItems()) ? filters.getAttributeItems() : Collections.emptySet();
+            Map<ProductAttribute, List<ProductAttributeItem>> attributeItems = Objects.nonNull(filters.getAttributeItems()) ? filters.getAttributeItems() : Collections.emptyMap();
 
             GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.AND, "name", "sku", "barcode");
             GWFilter brandsFilter = GWFilter.build(brands, GWSearchFilterType.IN, GWSearchBinding.AND, "brand");
             List<GWFilter> attrItemsFilters = new ArrayList<>();
-            if (CollectionUtils.isNotEmpty(attributeItems)) {
-                var iterator = filters.getAttributeItems().iterator();
-                while (iterator.hasNext()) {
-                    var attrItem = iterator.next();
-                    GWFilter filter = GWFilter.build(attrItem.getId().toString(),
-                            GWSearchFilterType.LIKE, iterator.hasNext() ? GWSearchBinding.OR : GWSearchBinding.AND,
-                            "fullTextIndex");
-                    attrItemsFilters.add(filter);
+            if (!attributeItems.isEmpty()) {
+                Set<Map.Entry<ProductAttribute, List<ProductAttributeItem>>> entries = filters.getAttributeItems().entrySet();
+                for (Map.Entry<ProductAttribute, List<ProductAttributeItem>> entry : entries) {
+                    var iterator = entry.getValue().iterator();
+                    while (iterator.hasNext()) {
+                        var attrItem = iterator.next();
+                        GWFilter filter = GWFilter.build(attrItem.getId().toString(),
+                                GWSearchFilterType.LIKE, iterator.hasNext() ? GWSearchBinding.OR : GWSearchBinding.AND,
+                                "fullTextIndex");
+                        attrItemsFilters.add(filter);
+                    }
                 }
             }
 
@@ -108,46 +112,46 @@ public class ProductGroupFiltersService extends AbstractEntityFilterableCrudServ
             }
 
 
-            if (StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && CollectionUtils.isNotEmpty(attributeItems)) {
+            if (StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && !attributeItems.isEmpty()) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
                 applicableFilters.addAll(categoriesFilter);
                 applicableFilters.add(brandsFilter);
                 applicableFilters.addAll(attrItemsFilters);
-            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && CollectionUtils.isEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
                 applicableFilters.addAll(categoriesFilter);
                 applicableFilters.add(brandsFilter);
-            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands) && CollectionUtils.isNotEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
                 applicableFilters.addAll(categoriesFilter);
                 applicableFilters.addAll(attrItemsFilters);
-            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands) && CollectionUtils.isNotEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
                 applicableFilters.add(brandsFilter);
                 applicableFilters.addAll(attrItemsFilters);
-            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && CollectionUtils.isNotEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.addAll(categoriesFilter);
                 applicableFilters.add(brandsFilter);
                 applicableFilters.addAll(attrItemsFilters);
-            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands) && CollectionUtils.isEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
                 applicableFilters.addAll(categoriesFilter);
-            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isEmpty(brands) && CollectionUtils.isNotEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
                 applicableFilters.addAll(attrItemsFilters);
-            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands) && CollectionUtils.isNotEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(brandsFilter);
                 applicableFilters.addAll(attrItemsFilters);
-            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && CollectionUtils.isEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isNotEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.addAll(categoriesFilter);
                 applicableFilters.add(brandsFilter);
-            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isEmpty(brands) && CollectionUtils.isEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isNotBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
-            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands) && CollectionUtils.isEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isNotEmpty(categories) && CollectionUtils.isEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.addAll(categoriesFilter);
-            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands) && CollectionUtils.isEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isNotEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.add(brandsFilter);
-            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isEmpty(brands) && CollectionUtils.isNotEmpty(filters.getAttributeItems()))) {
+            } else if ((StringUtils.isBlank(nameOrSKU) && CollectionUtils.isEmpty(categories) && CollectionUtils.isEmpty(brands) && !attributeItems.isEmpty())) {
                 applicableFilters.addAll(attrItemsFilters);
             }
         }

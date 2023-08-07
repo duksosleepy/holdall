@@ -18,6 +18,9 @@ export class ProductItemSmall extends AnimationBase {
     @state()
     variationImagePath = "";
 
+    @state()
+    showNewLabel = false;
+
     private hasVariations: boolean = false;
     private stockAvailable: boolean = false;
     private discount: number = 0;
@@ -54,21 +57,33 @@ export class ProductItemSmall extends AnimationBase {
 
 
                 ${this.stockAvailable
-                        ? html`${this.discount > 0
-                                ? html`
+                        ? html`${
+                                this.showNewLabel ? html`
                                     <div class="product-labels labels-rounded">
                                         <div>
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="41" height="40"
-                                                 viewBox="0 0 41 40" fill="none">
-                                                <path d="M17.079 0.243221L0.308715 16.9003C0.151573 17.0568 0.063451 17.2689 0.0638441 17.49L0.0638441 39.1442C0.063058 39.6041 0.437794 39.9777 0.900887 39.9785C1.12414 39.9789 1.33835 39.8908 1.49605 39.7338L40.0676 1.42255C40.2247 1.26608 40.3128 1.05392 40.3124 0.832882C40.3123 0.723724 40.2907 0.615585 40.2487 0.514706C40.119 0.203243 39.8133 8.39233e-05 39.4739 3.8147e-06L17.6726 3.8147e-06C17.4501 -0.000385284 17.2365 0.087059 17.079 0.243221Z"
-                                                      fill="#F0506E"/>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="41" height="40" viewBox="0 0 41 40" fill="none">
+                                                <path d="M17.079 0.243221L0.308715 16.9003C0.151573 17.0568 0.063451 17.2689 0.0638441 17.49L0.0638441 39.1442C0.063058 39.6041 0.437794 39.9777 0.900887 39.9785C1.12414 39.9789 1.33835 39.8908 1.49605 39.7338L40.0676 1.42255C40.2247 1.26608 40.3128 1.05392 40.3124 0.832882C40.3123 0.723724 40.2907 0.615585 40.2487 0.514706C40.119 0.203243 39.8133 8.39233e-05 39.4739 3.8147e-06L17.6726 3.8147e-06C17.4501 -0.000385284 17.2365 0.087059 17.079 0.243221Z" fill="#4FADE9"/>
                                             </svg>
                                             <div class="label-content text-white">
-                                                ${this.hasVariations ? '-' + this.discount : '-' + this.discount}%
+                                                New
                                             </div>
                                         </div>
-                                    </div>`
-                                : ''}`
+                                    </div>` : this.discount > 0
+                                        ? html`
+                                            <div class="product-labels labels-rounded">
+                                                <div>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="41" height="40"
+                                                         viewBox="0 0 41 40" fill="none">
+                                                        <path d="M17.079 0.243221L0.308715 16.9003C0.151573 17.0568 0.063451 17.2689 0.0638441 17.49L0.0638441 39.1442C0.063058 39.6041 0.437794 39.9777 0.900887 39.9785C1.12414 39.9789 1.33835 39.8908 1.49605 39.7338L40.0676 1.42255C40.2247 1.26608 40.3128 1.05392 40.3124 0.832882C40.3123 0.723724 40.2907 0.615585 40.2487 0.514706C40.119 0.203243 39.8133 8.39233e-05 39.4739 3.8147e-06L17.6726 3.8147e-06C17.4501 -0.000385284 17.2365 0.087059 17.079 0.243221Z"
+                                                              fill="#F0506E"/>
+                                                    </svg>
+                                                    <div class="label-content text-white">
+                                                        ${this.hasVariations ? '-' + this.discount : '-' + this.discount}
+                                                            %
+                                                    </div>
+                                                </div>
+                                            </div>`
+                                        : ''}`
                         : html`
                             <div class="product-labels labels-rounded">
                                 <span class="out-of-stock product-label">Out Of Stock</span>
@@ -78,8 +93,10 @@ export class ProductItemSmall extends AnimationBase {
                     <vaadin-button theme="contrast round"
                                    @click=${() => Router.go('product-view/' + this.product.permanentLink)}>
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <path d="M12.8492 18.5005C12.2183 18.6634 11.5568 18.75 10.875 18.75C6.52576 18.75 3 15.2242 3 10.875C3 6.52576 6.52576 3 10.875 3C15.2242 3 18.75 6.52576 18.75 10.875C18.75 11.6115 18.6489 12.3244 18.4598 13.0005C18.2605 13.7131 17.9636 14.3849 17.5842 15.0005C17.3163 15.4352 17.0074 15.8419 16.6628 16.2152" stroke="#010626" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M16.4431 16.4434L20.9994 20.9997" stroke="#010626" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12.8492 18.5005C12.2183 18.6634 11.5568 18.75 10.875 18.75C6.52576 18.75 3 15.2242 3 10.875C3 6.52576 6.52576 3 10.875 3C15.2242 3 18.75 6.52576 18.75 10.875C18.75 11.6115 18.6489 12.3244 18.4598 13.0005C18.2605 13.7131 17.9636 14.3849 17.5842 15.0005C17.3163 15.4352 17.0074 15.8419 16.6628 16.2152"
+                                  stroke="#010626" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16.4431 16.4434L20.9994 20.9997" stroke="#010626" stroke-linecap="round"
+                                  stroke-linejoin="round"/>
                         </svg>
                     </vaadin-button>
                     <vaadin-button theme="contrast round"

@@ -20,7 +20,7 @@ export class ProductItemListSlider extends AnimationBase {
     public static NONE = 'NONE';
 
     @property()
-    type: string = '';
+    type: 'NEW_ARRIVALS' | 'FEATURED_TYPE' | 'CATEGORIES_TYPE' | 'NONE' = 'NONE';
 
     @state()
     maxSlidesPerView300: number = 1;
@@ -65,7 +65,7 @@ export class ProductItemListSlider extends AnimationBase {
                                     (item) =>
                                             html`
                                                 <div class="swiper-slide">
-                                                    <product-item-small class="pl-s pr-s"
+                                                    <product-item-small .showNewLabel="${this.type === "NEW_ARRIVALS"}" class="pl-s pr-s"
                                                                         .product=${item}></product-item-small>
                                                 </div>`
                             )

@@ -76,7 +76,6 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                 <div class="xorapp-page-loading-indicator"></div>`;
         }
 
-
         return html`
             <div class="px-xl" id="featured-categories-container-other">
                 <img class="object-fit-cover w-full rounded-l max-h-35vh"
@@ -86,13 +85,14 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
 
             <bread-crumb-component .crumbText="${'Shop'}"></bread-crumb-component>
             <section class="px-xl flex gap-m py-l">
-                <div class="flex flex-col gap-m w-25 mw-25">
+                <div class="flex flex-col gap-m w-25 mw-25 product-filters-container">
                     ${this.allCategoryData && this.allCategoryData.length > 0 ? html`
                         <vaadin-details opened theme="reverse" class="p-s border-b border-contrast-20">
                             <h1 class="uppercase mb-0" slot="summary">
                                 Categories (${this.allCategoryData.length})
                             </h1>
                             <vaadin-checkbox-group
+                                    .value="${this.selectedCategories}"
                                     @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
                                         this.selectedCategories = event.detail.value;
                                         this.applyFilters();
@@ -129,14 +129,19 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                         <vaadin-details opened theme="reverse" class="p-s border-b border-contrast-20">
                             <h1 class="uppercase mb-0" slot="summary">Brands (${this.allBrandsData.length})</h1>
                             <vaadin-checkbox-group
+                                    .value="${this.selectedBrands}"
                                     @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
                                         this.selectedBrands = event.detail.value;
                                         this.applyFilters();
                                     }}"
                                     theme="vertical">
                                 ${this.allBrandsData.map(brand => html`
-                                    <vaadin-checkbox value="${brand.id}"
-                                                     label="${brand.brandName}"></vaadin-checkbox>`)}
+                                    <vaadin-checkbox value="${brand.id}" theme="simple-underline">
+                                        <div slot="label">
+                                            <span class="text-l">${brand.brandName}</span>
+                                        </div>
+                                        
+                                    </vaadin-checkbox>`)}
                             </vaadin-checkbox-group>
                         </vaadin-details>` : html``}
                     ${this.allAttributesData && this.allAttributesData.length > 0 ?
@@ -214,7 +219,20 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                         </span>`;
                                     }) : ''}
 
-                            ${this.filters.attributeItems && this.filters.attributeItems.length > 0 ?
+                            ${this.filters.brands && this.filters.brands.length > 0 ?
+                                    this.filters.brands.map(brand => {
+                                        return html`
+                                            <span theme="badge contrast" class="cursor-pointer"
+                                                  @click="${() => {
+                                            this.selectedBrands = [...this.selectedBrands.filter(brandStr => (brandStr !== brand!.id + ""))];
+                                            this.applyFilters().then();
+                                        }}">
+                                            ${brand?.brandName}
+                                            <vaadin-icon class="pl-s" icon="vaadin:close-small"></vaadin-icon>
+                                        </span>`;
+                                    }) : ''}
+
+                            ${this.filters.attributeItems && Object.keys(this.filters.attributeItems).length === 0 ?
                                     this.filters.attributeItems.map(attrItem => {
                                         return html`
                                             <span theme="badge contrast" class="cursor-pointer"
@@ -300,11 +318,9 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
         this.loadingProductsData = true;
         this.filters = undefined;
 
-        if ((!this.selectedCategories || this.selectedCategories.length <= 0) && (!this.selectedBrands || this.selectedBrands.length <= 0) && (!this.selectedAttributeItems || this.selectedAttributeItems.size <= 0)) {
+        if ((!this.selectedCategories || this.selectedCategories.length <= 0) && (!this.selectedBrands || this.selectedBrands.length <= 0) && (this.isEmptyAttributeItems(this.selectedAttributeItems))) {
             this.items = await ProductGroupEndpoint.findAllByName(this.searchTerm, warehouseStore.warehouseId);
         }
-
-        let filters: ProductFilters = {} as ProductFilters;
 
         let categories: ProductCategory[] = [];
         let brands: Brand[] = [];
@@ -355,11 +371,12 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             }
         }
 
-        filters.categories = categories;
-        filters.brands = brands;
-        filters.attributeItems = attributeItems;
-        this.loadingProductsData = false;
-        this.items = await ProductGroupEndpoint.getProductGroupsByFilter(filters, warehouseStore.warehouseId);
+        if (this.filters) {
+            this.filters.categories = categories;
+            this.filters.brands = brands;
+            this.filters.attributeItems = attributeItems;
+            this.items = await ProductGroupEndpoint.getProductGroupsByFilter(this.filters, warehouseStore.warehouseId);
+        }
 
         this.loadingProductsData = false;
     }
@@ -376,5 +393,20 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
         this.selectedBrands = [];
         this.selectedAttributeItems.clear();
         this.applyFilters().then();
+    }
+
+    private isEmptyAttributeItems(selectedAttributeItems: Map<number, string[]>) {
+        if (!selectedAttributeItems || selectedAttributeItems.size <= 0) {
+            return true;
+        }
+
+        for (const [key, value] of selectedAttributeItems) {
+            if (value && value.length > 0) {
+                return false;
+            }
+        }
+
+
+        return true;
     }
 }

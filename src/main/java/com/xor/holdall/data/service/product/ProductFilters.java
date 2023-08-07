@@ -1,11 +1,15 @@
 package com.xor.holdall.data.service.product;
 
+import com.xor.holdall.data.model.product.attribute.ProductAttribute;
 import com.xor.holdall.data.model.product.attribute.ProductAttributeItem;
 import com.xor.holdall.data.model.product.masters.Brand;
 import com.xor.holdall.data.model.product.masters.ProductCategory;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import dev.hilla.Nonnull;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class ProductFilters {
@@ -15,11 +19,11 @@ public class ProductFilters {
 
     private Double maxPrice;
 
-    private Set<ProductCategory> categories;
+    private Set<@Nonnull ProductCategory> categories;
 
-    private Set<Brand> brands;
+    private Set<@Nonnull Brand> brands;
 
-    private Set<ProductAttributeItem> attributeItems;
+    private Map<@Nonnull ProductAttribute, @Nonnull List<@Nonnull ProductAttributeItem>> attributeItems;
 
     private Warehouse warehouse;
 
@@ -66,11 +70,11 @@ public class ProductFilters {
         this.brands = brands;
     }
 
-    public Set<ProductAttributeItem> getAttributeItems() {
+    public Map<ProductAttribute, List<ProductAttributeItem>> getAttributeItems() {
         return attributeItems;
     }
 
-    public void setAttributeItems(Set<ProductAttributeItem> attributeItems) {
+    public void setAttributeItems(Map<ProductAttribute, List<ProductAttributeItem>> attributeItems) {
         this.attributeItems = attributeItems;
     }
 
