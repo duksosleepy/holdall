@@ -21,6 +21,11 @@ public class ClientTestimonial extends AuditableEntity {
     private String testimonialText;
 
     @Nonnull
+    @NotBlank(message = "Please enter testimonial VN")
+    @Column(columnDefinition = "text default ''")
+    private String testimonialTextVN;
+
+    @Nonnull
     @NotBlank(message = "Please enter testimonial")
     private String clientName;
 
@@ -31,6 +36,15 @@ public class ClientTestimonial extends AuditableEntity {
 
     public void setTestimonialText(@Nonnull String testimonialText) {
         this.testimonialText = testimonialText;
+    }
+
+    @Nonnull
+    public String getTestimonialTextVN() {
+        return testimonialTextVN;
+    }
+
+    public void setTestimonialTextVN(@Nonnull String testimonialTextVN) {
+        this.testimonialTextVN = testimonialTextVN;
     }
 
     @Nonnull

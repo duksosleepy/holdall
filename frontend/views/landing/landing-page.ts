@@ -26,6 +26,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import {Router} from "@vaadin/router";
 import {warehouseStore} from "Frontend/stores/warehouse-store";
+import {translate} from "lit-translate";
 
 @customElement('landing-page')
 export class LandingPage extends AnimationBase {
@@ -73,7 +74,6 @@ export class LandingPage extends AnimationBase {
                             : html``}
                 </div>
             </section>
-
             <section class="pt-l pb-l pr-s">
                 <landing-featured-categories-component></landing-featured-categories-component>
             </section>
@@ -100,10 +100,10 @@ export class LandingPage extends AnimationBase {
 
             <section class="flex gap-l flex-col-reverse-xs p-xxxl bg-grey">
                 <div class="flex flex-col gap-m">
-                    <h1 class="mb-0">About us</h1>
-                    <span>Accompanying famous brands to have the <br/>best products</span>
+                    <h1 class="mb-0">${translate("menus.about-us")}</h1>
+                    <span>${translate("landing.brands.subtitle")}<br/>${translate("global.best-products")}</span>
                     <div>
-                        <vaadin-button theme="primary" @click="${() => Router.go("/about-us/")}">About us</vaadin-button>
+                        <vaadin-button theme="primary" @click="${() => Router.go("/about-us/")}">${translate("menus.about-us")}</vaadin-button>
                     </div>
                 </div>
                 <div class="flex items-center justify-center flex-1">

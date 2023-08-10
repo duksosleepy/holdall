@@ -6,3 +6,4 @@
 :host([theme~='homepage-tabs'])::before, :host([theme~='homepage-tabs'])::after {
     transform: translateX(-20%) scale(1);
 }
+

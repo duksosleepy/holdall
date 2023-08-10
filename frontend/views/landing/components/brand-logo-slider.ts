@@ -3,6 +3,7 @@ import {html} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import Brand from "Frontend/generated/com/xor/holdall/data/model/product/masters/Brand";
 import {BrandEndpoint} from "Frontend/generated/endpoints";
+import {translate} from "lit-translate";
 
 @customElement('brand-logo-slider')
 export class BrandLogoSlider extends AnimationBase {
@@ -25,8 +26,8 @@ export class BrandLogoSlider extends AnimationBase {
         return html`
             <div class="">
                 <div class="flex gap-m flex-col-xs gap-0-xs items-start-xs">
-                    <h1 class="m-0">Brands</h1>
-                    <span class="text-secondary pt-m text-m pt-0-xs">Accompanying famous brands to have the<br/>best products</span>
+                    <h1 class="m-0">${translate("global.brands")}</h1>
+                    <span class="text-secondary pt-m text-m pt-0-xs">${translate("landing.brands.subtitle")}<br/>${translate("global.best-products")}</span>
                 </div>
                 <div class="pt-xl grid grid-cols-5 grid-cols-2-xs gap-m">
                     ${this.allBrandData.map(brandData => {

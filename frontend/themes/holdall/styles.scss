@@ -63,6 +63,7 @@ main-layout {
   }
 
   --lumo-primary-color: rgba(0, 0, 0, 1);
+  --lumo-primary-text-color: rgba(0, 0, 0, 1);
   --_lumo-button-primary-background-color: rgba(0, 0, 0, 1);
   --footer-color: #F5F5F5;
   --lumo-contrast-90pct: rgba(0, 0, 0, 0.9);
@@ -247,8 +248,16 @@ footer {
   width: 360px;
 }
 
+.w-460 {
+  width: 460px;
+}
+
 .w-240 {
   width: 240px;
+}
+
+.w-80 {
+  width: 80px;
 }
 
 .w-120 {
@@ -453,13 +462,28 @@ footer {
   max-height: 100vh;
 }
 
-
 .max-h-57vh {
   max-height: 57vh;
 }
 
 .h-40vh {
   height: 40vh;
+}
+
+.max-h-15 {
+  max-height: 15px;
+}
+
+.max-w-22 {
+  max-width: 22px;
+}
+
+.max-w-50p {
+  max-width: 50%;
+}
+
+.max-w-60p {
+  max-width: 60%;
 }
 
 .variation-selection-image {
@@ -835,6 +859,11 @@ dashboard-view {
 
 .bg-grey {
   background-color: #F8F8F8;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.bg-grey-hover:hover {
+  background-color: #E8E8E8;
 }
 
 .text-blue {

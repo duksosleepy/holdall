@@ -1,0 +1,113 @@
+{
+  "global": {
+    "contact-us": "Liên Hệ ",
+    "sign-in": "Đăng Nhập",
+    "language": "Ngôn Ngữ",
+    "sign-up-now": "Đăng ký ngay",
+    "sign-up": "Đăng ký",
+    "faq": "FAQ",
+    "categories": "Mã Nhóm Hàng",
+    "see-more": "Xem Thêm",
+    "best-seller": "Best Seller",
+    "trending": "Xu Hướng",
+    "new-arrival": "Sản Phẩm Mới",
+    "brands": "Thương Hiệu ",
+    "best-products": "Sản Phẩm Tốt Nhất",
+    "company": "Tên Công Ty",
+    "more-info": "Thông Tin",
+    "shop": "Shop",
+    "apply": "Áp dụng",
+    "reset": "Cài lại",
+    "close": "Đóng",
+    "price": "Giá",
+    "discount": "Giảm Giá",
+    "quantity": "Số Lượng",
+    "buy-now": "Mua Ngay",
+    "add-to-cart": "Thêm Giỏ Hàng",
+    "rating-and-review": "Đánh Giá & Nhận Xét",
+    "view-cart": "Xem giỏ hàng",
+    "checkout": "Thanh Toán",
+    "subtotal": "Tổng Cộng",
+    "proceed-to-checkout": "Thanh Toán",
+    "message": "Tin Nhắn",
+    "total": "Tổng Cộng",
+    "place-order": "Đặt Hàng",
+    "first-name": "Tên đầu tiên",
+    "last-name": "Họ",
+    "mobile-no": "Số Điện Thoại",
+    "address": "Địa Chỉ",
+    "ward": "Phường",
+    "district": "Quận",
+    "city": "Thành Phố"
+  },
+  "menus": {
+    "top-menu" : {
+      "change-store": "Chọn Shop",
+      "get-20": "GET 20%",
+      "middle-text-2": "OFF for your first order",
+      "select-store": "Chọn cửa hàng"
+    },
+    "home": "Home",
+    "shop": {
+      "title": "Shop",
+      "sub-menus": {
+        "new-and-featured":"Danh Mục Sản Phẩm ",
+        "for-men": "For Men",
+        "for-women": "For Women"
+      }
+    },
+    "promotion": "Khuyến Mãi",
+    "about-us": "Về Chúng Tôi",
+    "blog": "Blog",
+    "membership": "Đăng Ký Thành Viên",
+    "terms-conditions": "Các Điều Khoản & Điều Kiện",
+    "privacy-policy": "Chính Sách Bảo Mật",
+    "shipping-info": "Quy Định Giao Hàng",
+    "warranty-policy": "Chính Sách Bảo Hành",
+    "payment-policy": "Chính Sách Thanh Toán"
+  },
+  "landing": {
+    "featured-cats": {
+      "subtitle": "Đồng Hành Cùng Các Thương Hiệu Nổi Tiếng với",
+      "subtitle2": "Sản Phẩm Tốt Nhất"
+    },
+    "promotions": {
+      "title": "Tận Hưởng Chuyến Đi Với Nhiều Khuyến Mãi"
+    },
+    "sliders": {
+      "title": "sự lựa chọn tốt nhất",
+      "subtitle": "Sản phẩm tuyệt vời mang đến chuyến du lịch thú vị"
+    },
+    "new-arrival": {
+      "subtitle": "Sự Lựa Chọn Tuyệt Vời Cho Chuyến Đi"
+    },
+    "brands": {
+      "subtitle": "Đồng Hành Cùng Các Thương Hiệu Nổi Tiếng với"
+    }
+  },
+  "footer": {
+    "sign-up-text": "Đăng Ký Email và Nhận 10% Giảm Giá "
+  },
+  "checkout": {
+    "order-summary": "Đơn Hàng",
+    "have-promotion": "Nhập Mã Giảm Giá?",
+    "enter-name-address": "Thông Tin Tên Và Địa Chỉ",
+    "order-note": "Ghi Chú",
+    "accept-terms": "Đồng Ý Các Điều Khoản",
+    "how-would-pay": "Hình Thức Thanh Toán?",
+    "back-to-cart": "Trở Lại Mua Hàng",
+    "delivery-handling":  "Ước tính Giao hàng & Bàn giao"
+  },
+  "abt": {
+    "mission": "Sứ Mệnh",
+    "our-services": "Dịch Vụ Của Chúng Tôi ",
+    "nation-del": "Giao Hàng Toàn Quốc",
+    "nation-del-sub": "Miễn Ship Khu Vực TPHCM",
+    "7-days": "Đổi Trả Trong Vòng 7 Ngày",
+    "7-days-sub": "Hoàn tiền nếu hàng bị lỗi",
+    "support": "Hỗ Trợ 24/7",
+    "mem-offer": "Ưu Đãi Cho Thành Viên",
+    "mem-sub": "Tích Lũy Điểm Khi Bạn Đặt Hàng"
+  },
+  "blogsub": "Tận Hưởng Những Câu Chuyện Thú Vị Đến Với Bạn."
+}

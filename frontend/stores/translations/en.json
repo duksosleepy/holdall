@@ -1,0 +1,113 @@
+{
+  "global": {
+    "contact-us": "Contact us",
+    "sign-in": "Sign In",
+    "language": "Language",
+    "sign-up-now": "Sign up now",
+    "sign-up": "Sign up",
+    "faq": "FAQ",
+    "categories": "Categories",
+    "see-more": "See more",
+    "best-seller": "Best Seller",
+    "trending": "Trending",
+    "new-arrival": "New Arrival",
+    "brands": "Brands",
+    "best-products": "best products",
+    "company": "Company",
+    "more-info": "More Info",
+    "apply": "Apply",
+    "reset": "Reset",
+    "close": "Close",
+    "price": "Price",
+    "discount": "Discount",
+    "quantity": "Quantity",
+    "buy-now": "Buy Now",
+    "add-to-cart": "Add to cart",
+    "rating-and-review": "Rating & Review",
+    "view-cart": "View cart",
+    "checkout": "Checkout",
+    "subtotal": "Subtotal",
+    "proceed-to-checkout": "proceed to checkout",
+    "message": "Message",
+    "total": "Total",
+    "place-order": "Place Order",
+    "first-name": "First Name",
+    "last-name": "Last Name",
+    "mobile-no": "Mobile no",
+    "address": "Address",
+    "ward": "Ward",
+    "district": "District",
+    "city": "City"
+  },
+  "menus": {
+    "top-menu": {
+      "change-store": "Change Store",
+      "middle-text-1": "Sign up ",
+      "get-20": "GET 20%",
+      "middle-text-2": "OFF for your first order.",
+      "select-store": "Select Store"
+    },
+    "home": "Home",
+    "shop": {
+      "title": "Shop",
+      "sub-menus": {
+        "new-and-featured": "New & Featured",
+        "categories": "Categories",
+        "for-men": "For Men",
+        "for-women": "For Women"
+      }
+    },
+    "promotion": "Promotion",
+    "about-us": "About Us",
+    "blog": "Blog",
+    "membership": "Membership",
+    "terms-conditions": "Terms & Conditions",
+    "privacy-policy": "Privacy Policy",
+    "shipping-info": "Shipping info",
+    "warranty-policy": "Warranty Policy",
+    "payment-policy": "Payment Policy"
+  },
+  "landing": {
+    "featured-cats": {
+      "subtitle": "Accompanying famous brands to have the"
+    },
+    "promotions": {
+      "title": "Enjoy the trip many promotions"
+    },
+    "sliders": {
+      "title": "The best choice",
+      "subtitle": "Great products bring interesting travel"
+    },
+    "new-arrival": {
+      "subtitle": "The perfect choice for a wonderful trip"
+    },
+    "brands": {
+      "subtitle": "Accompanying famous brands to have the"
+    }
+  },
+  "footer": {
+    "sign-up-text": "Sign up for enewsletter and get 10% off"
+  },
+  "checkout": {
+    "order-summary": "Order Summary",
+    "have-promotion": "Have A promotion code?",
+    "enter-name-address": "Enter you name and address",
+    "order-note": "Order Notes",
+    "accept-terms": "Accept Term & Condition",
+    "how-would-pay": "How Would You Like To Pay?",
+    "back-to-cart": "Back to cart",
+    "delivery-handling": "Estimated Delivery & Handing"
+  },
+  "abt": {
+    "mission": "Mission",
+    "our-services": "Our Services",
+    "nation-del": "Nationwide Delivery",
+    "nation-del-sub": "Free in Ho Chi Minh City",
+    "7-days": "7 days return",
+    "7-days-sub": "Refund if defective item",
+    "support": "24/7 support",
+    "mem-offer": "Member offers",
+    "mem-sub": "Accumulate points when you ordering"
+  },
+  "blogsub": "Exciting stories and the best news will come to you"
+}

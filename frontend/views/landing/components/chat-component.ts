@@ -1,6 +1,6 @@
 import {AnimationBase} from 'Frontend/view';
-import {html} from 'lit';
-import {customElement, state} from 'lit/decorators.js';
+import {html, PropertyValues} from 'lit';
+import {customElement, query, state} from 'lit/decorators.js';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -11,6 +11,7 @@ import type {MessageListItem} from '@vaadin/message-list';
 import {appStore} from "Frontend/stores/app-store";
 import {isLoggedIn} from "Frontend/login/auth";
 import {FAQEndpoint} from "Frontend/generated/endpoints";
+import {afterNextRender} from "@polymer/polymer/lib/utils/render-status";
 
 @customElement('chat-component')
 export class ChatComponent extends AnimationBase {
@@ -27,6 +28,9 @@ export class ChatComponent extends AnimationBase {
     @state()
     private items: MessageListItem[] = [];
 
+    @query("#message-container")
+    messageContainer: any | HTMLElement;
+
     private botName = "Holdall Bot";
     private botAbbr = "FB";
     private botColorIndex = 5;
@@ -36,7 +40,7 @@ export class ChatComponent extends AnimationBase {
         return html`
 
             ${!this.firstLoad ? html`
-                <div class="chat-container bg-base flex flex-col border-r border-contrast-30 w-35 w-xs-70 fixed min-h-100vh shadow-s ${this.showChat ? 'animateSlideInRight' : 'animateSlideOutRight'}"
+                <div class="chat-container bg-base flex flex-col border-r border-contrast-30 w-35 w-xs-90 fixed min-h-100vh shadow-s ${this.showChat ? 'animateSlideInRight' : 'animateSlideOutRight'}"
                      style="z-index: 7">
                     <div class="flex items-center p-m border-b">
                         <vaadin-message-input class="flex-1" @submit="${this._handleSubmit}"></vaadin-message-input>
@@ -44,9 +48,8 @@ export class ChatComponent extends AnimationBase {
                             this.showOrHideChat(false);
                         }}"></vaadin-icon>
                     </div>
-                    <div style="height: calc(100vh - 90px);">
+                    <div class="overflow-auto" style="height: calc(100vh - 90px);" id="message-container">
                         <vaadin-message-list .items="${this.items}"></vaadin-message-list>
-
                     </div>
                 </div>
 
@@ -76,7 +79,7 @@ export class ChatComponent extends AnimationBase {
             }
         }
 
-        let customerName = 'Anonymous';
+        let customerName = 'User';
         let customerAbbr = 'AN';
         if (isLoggedIn()) {
             customerName = appStore.currentCustomer.fullName!;
@@ -97,9 +100,24 @@ export class ChatComponent extends AnimationBase {
             },
             ...reply
         ];
-
-
     }
+
+    protected update(changedProperties: PropertyValues) {
+        super.update(changedProperties);
+        afterNextRender(this, () => this.scrollMessagesToBot());
+    }
+
+    scrollMessagesToBot() {
+        if (!this.messageContainer) {
+            return;
+        }
+
+        this.messageContainer.scrollTo({
+            top: this.messageContainer.scrollHeight,
+            behavior: 'smooth',
+        });
+    }
+
 
     connectedCallback(): void {
         super.connectedCallback();

@@ -174,6 +174,11 @@ public class ProductGroupEndpoint extends AbstractEntityFilterableCrudEndpoint<P
     }
 
     @AnonymousAllowed
+    public int countProductGroupsByFilter(@Nonnull ProductFilters filters, long warehouseId) {
+        return filtersService.countProductsByFilter(filters);
+    }
+
+    @AnonymousAllowed
     @Nonnull
     public Set<@Nonnull ProductAttributeItem> getColorAttributes(Long productId) {
         var foundGroup = service.findById(productId).orElse(null);

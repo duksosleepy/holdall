@@ -1,7 +1,10 @@
 login-register-component {
   .overlay {
-    background: url("/images/login-bg.jpg") no-repeat top left;
+    background: url("/images/login-bg.jpg") no-repeat center center;
     background-size: cover;
+    height: 100%;
+    display: flex;
+    align-items: center;
   }
 
   .login-box {
@@ -17,5 +20,15 @@ login-register-component {
   .header {
     border-top-left-radius: var(--lumo-border-radius-l);
     border-top-right-radius: var(--lumo-border-radius-l);
+  }
+}
+
+@media (max-width: 500px) {
+  login-register-component {
+    .overlay {
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
   }
 }

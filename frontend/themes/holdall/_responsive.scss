@@ -2,6 +2,8 @@
   main-layout {
     --lumo-font-size-m: 0.9rem;
     --lumo-font-size: 0.9rem;
+    --lumo-space-xl: 1.1rem;
+    --lumo-space-l: 0.9rem;
   }
 
   h3 {
@@ -10,6 +12,10 @@
 
   h1 {
     font-size: 2rem;
+  }
+
+  .p-xxxl {
+    padding: 2.2rem;
   }
 
   #main-layout-main-page {
@@ -54,6 +60,8 @@
         height: 170px;
       }
     }
+
+
   }
 
   product-item-list {
@@ -148,7 +156,24 @@
   main-layout {
     --lumo-space-xl: 1.1rem;
     --lumo-space-l: 0.9rem;
-    --lumo-font-size-s: 0.5rem;
+    --lumo-font-size-s: 0.7rem;
+    --lumo-font-size-xl: 1rem;
+  }
+
+  .w-700 {
+    width: 100%;
+  }
+
+  .h-150 {
+    height: 100%;
+  }
+
+  .w-240 {
+    width: 100%;
+  }
+
+  .w-360 {
+    width: 100%;
   }
 
   #main-layout-main-page {
@@ -170,11 +195,12 @@
     }
 
     .landing-new-arrival-slider {
-      height: 500px;
+      height: 100%;
 
       .landing-new-arrival-slider-inner {
         width: 92%;
-        border-top-right-radius: 20px;
+        border-top-right-radius: 0;
+        border-top-left-radius: 0;
       }
     }
 
@@ -182,6 +208,28 @@
       img {
         width: 100%;
       }
+    }
+  }
+
+  shop-page {
+    .product-filters-container {
+      opacity: 0;
+      transform: translateX(-100vw);
+      width: 100vw;
+      height: 100vh;
+      position: absolute;
+      left: 0;
+      background: #fff;
+      z-index: 5;
+      overflow: auto;
+      top: 0;
+      padding: 0;
+      transition: all 0.6s ease-in-out;
+    }
+
+    .product-filters-container.show-product-filters-container {
+      transform: translateX(0);
+      opacity: 1;
     }
   }
 
@@ -204,6 +252,14 @@
     gap: 0;
   }
 
+  .gap-s-xs {
+    gap: var(--lumo-space-s);
+  }
+
+  .gap-m-xs {
+    gap: var(--lumo-space-m);
+  }
+
   .items-start-xs {
     align-items: start;
   }
@@ -220,25 +276,61 @@
     padding-top: 0;
   }
 
+  .pt-s-xs {
+    padding-top: var(--lumo-space-xs);
+  }
+
+  .pr-xs-xs {
+    padding-right: var(--lumo-space-xs);
+  }
+
+  .pr-s-xs {
+    padding-right: var(--lumo-space-s);
+  }
+
   .pl-0-xs {
     padding-left: 0;
   }
 
 
+  .grid-xs {
+    display: grid;
+  }
+
   .grid-cols-2-xs {
     grid-template-columns: repeat(2, minmax(0px, 1fr));
+  }
+
+  .grid-cols-1-xs {
+    grid-template-columns: repeat(1, minmax(0px, 1fr));
   }
 
   .hamburger-container {
     display: block;
   }
 
+  .text-xxxl {
+    font-size: 20px;
+  }
+
+  .text-xxl {
+    font-size: 18px;
+  }
+
   .p-xxxl {
-    padding: 2.2rem;
+    padding: 20px;
+  }
+
+  .flex-wrap-xs {
+    flex-wrap: wrap;
   }
 
   .w-xs-70 {
     width: 70%;
+  }
+
+  .w-xs-90 {
+    width: 90%;
   }
 
   .flex-col-xs {
@@ -249,9 +341,47 @@
     flex-direction: column-reverse;
   }
 
+  .flex-row-xs {
+    flex-direction: row;
+  }
+
+  .gap-0-xs {
+    gap: 0;
+  }
+
+  .rounded-0-xs {
+    border-radius: 0;
+  }
+
   .py-s-xs {
     padding-top: 1rem;
     padding-bottom: 1rem;
+  }
+
+  .p-s-xs {
+    padding: var(--lumo-space-xs);
+  }
+
+  .p-0-xs {
+    padding: 0;
+  }
+
+  .px-xs-xs {
+    padding-left: var(--lumo-space-xs);
+    padding-right: var(--lumo-space-xs);
+  }
+
+  .px-s-xs {
+    padding-left: var(--lumo-space-s);
+    padding-right: var(--lumo-space-s);
+  }
+
+  .text-left-xs {
+    text-align: left;
+  }
+
+  .mb-0-xs {
+    margin-bottom: 0;
   }
 
   .justify-center-xs {
@@ -323,17 +453,6 @@
     .product-data {
       padding: 0 1rem;
     }
-
-    .px-xl {
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
-
-    .mx-xl {
-      margin-left: 1rem;
-      margin-right: 1rem;
-    }
-
   }
 
   .flex-row {
@@ -394,6 +513,11 @@
     .view-product-button {
       visibility: visible;
       opacity: 1;
+      transform: translateX(0px);
+      display: flex;
+      flex-direction: column;
+      top: 0;
+      right: 10px;
     }
 
     img {
@@ -474,16 +598,13 @@
   }
 }
 
+@media (min-width: 768px) {
+  .hidden-m {
+    display: none;
+  }
+}
+
 @media (max-width: 850px) {
-  main-layout {
-    --lumo-space-xl: 1.1rem;
-    --lumo-space-l: 0.9rem;
-  }
-
-  .p-xxxl {
-    padding: 2.2rem;
-  }
-
   #main-layout-main-page {
     margin-top: 0;
   }

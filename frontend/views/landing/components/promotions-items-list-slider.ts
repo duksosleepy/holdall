@@ -2,7 +2,8 @@ import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement} from 'lit/decorators.js';
 import "@vaadin/button";
-import {Route, Router} from "@vaadin/router";
+import {Router} from "@vaadin/router";
+import {translate} from "lit-translate";
 
 @customElement('promotions-item-list-slider')
 export class PromotionsItemListSlider extends AnimationBase {
@@ -10,11 +11,11 @@ export class PromotionsItemListSlider extends AnimationBase {
 
     render() {
         return html`
-            <div id="promotions-section" class="flex flex-col-xs gap-l bg-grey flex-wrap">
+            <div id="promotions-section" class="flex flex-col-xs gap-l bg-grey">
                 <div>
-                    <h1 class="mb-l">Enjoy the trip with <br/> many promotions</h1>
-                    <vaadin-button theme="outlined primary" 
-                                   @click="${() => Router.go("/promotions")}">See more</vaadin-button>
+                    <h1 class="mb-l mr-l">${translate("landing.promotions.title")}</h1>
+                    <vaadin-button theme="outlined primary shop-page" 
+                                   @click="${() => Router.go("/promotions")}">${translate("global.see-more")}</vaadin-button>
                 </div>
                 <div class="pt-xl pb-xl flex flex-col gap-xl flex-1 items-center justify-center">
                     <div class="flex flex-col-xs gap-xl">

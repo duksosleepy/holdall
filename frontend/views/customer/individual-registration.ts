@@ -205,7 +205,7 @@ export class IndividualRegistration extends AnimationBase {
                      src="/images/page-headers/new-account-header.jpg"
                      alt="FAQ's">
 
-                <div class="p-xl flex flex-col justify-center items-center">
+                <div class="p-xl flex flex-col justify-center items-center p-0-xs">
                     <div class="flex flex-col py-xl w-700 border-b border-contrast">
                         <h1 class="text-xxxl">Membership</h1>
                         <div class="${this.showPrimaryInfo ? '' : ' hidden'} flex gap-l">
@@ -386,7 +386,7 @@ export class IndividualRegistration extends AnimationBase {
                 <div class="p-xl flex flex-col justify-center items-center">
                     <div class="flex flex-col py-xl w-700">
                         <h1 class="text-xxxl">Contact info</h1>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between flex-col-xs gap-m-xs">
                             <div class="flex flex-col gap-xl">
                                 <div class="flex flex-col gap-m">
                                     <span class="text-xl font-bold">Phone</span>
@@ -518,7 +518,7 @@ export class IndividualRegistration extends AnimationBase {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.classList.add('flex', 'flex-col', 'w-full', 'mt-20', 'p-l', 'box-border');
+        this.classList.add('flex', 'flex-col', 'w-full', 'mt-20', 'p-l', 'box-border', 'p-0-xs');
         this.provinceData = await PostalEndpoint.getProvinces();
         this.faqs = await FAQEndpoint.getFaqs();
     }

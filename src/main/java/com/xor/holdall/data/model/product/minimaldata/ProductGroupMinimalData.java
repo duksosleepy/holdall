@@ -28,6 +28,8 @@ public class ProductGroupMinimalData {
     @Nonnull
     private String name;
     @Nonnull
+    private String nameVN;
+    @Nonnull
     private boolean hasStock;
     @Nonnull
     private boolean hasVariations;
@@ -50,7 +52,11 @@ public class ProductGroupMinimalData {
     @Nonnull
     private String categoryStr = "";
     @Nonnull
+    private String categoryStrVN = "";
+    @Nonnull
     private String brandStr = "";
+    @Nonnull
+    private String brandStrVN = "";
 
     private Double averageRating = 0d;
 
@@ -83,6 +89,10 @@ public class ProductGroupMinimalData {
         var ratingData = EComAppUtils.getProductAverageRating(fromGroup.getId());
         this.averageRating = ratingData[0];
         this.totalReviews = ratingData[1];
+
+        this.nameVN = fromGroup.getNameVN();
+        this.categoryStrVN = fromGroup.getCategoryStrVN();
+        this.brandStrVN = Objects.nonNull(fromGroup.getBrand()) ? fromGroup.getBrand().getBrandNameVN() : "NA";
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
             this.variationColors = Collections.emptyList();
@@ -142,6 +152,10 @@ public class ProductGroupMinimalData {
         var ratingData = EComAppUtils.getProductAverageRating(fromGroup.getId());
         this.averageRating = ratingData[0];
         this.totalReviews = ratingData[1];
+
+        this.nameVN = fromGroup.getNameVN();
+        this.categoryStrVN = fromGroup.getCategoryStrVN();
+        this.brandStrVN = Objects.nonNull(fromGroup.getBrand()) ? fromGroup.getBrand().getBrandNameVN() : "NA";
 
         if (CollectionUtils.isEmpty(fromGroup.getVariations())) {
             this.variationColors = Collections.emptyList();
@@ -498,5 +512,29 @@ public class ProductGroupMinimalData {
 
     public void setPermanentLink(String permanentLink) {
         this.permanentLink = permanentLink;
+    }
+
+    public String getNameVN() {
+        return nameVN;
+    }
+
+    public void setNameVN(String nameVN) {
+        this.nameVN = nameVN;
+    }
+
+    public String getCategoryStrVN() {
+        return categoryStrVN;
+    }
+
+    public void setCategoryStrVN(String categoryStrVN) {
+        this.categoryStrVN = categoryStrVN;
+    }
+
+    public String getBrandStrVN() {
+        return brandStrVN;
+    }
+
+    public void setBrandStrVN(String brandStrVN) {
+        this.brandStrVN = brandStrVN;
     }
 }

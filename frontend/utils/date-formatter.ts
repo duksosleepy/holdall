@@ -1,3 +1,5 @@
+import {format} from "date-fns";
+
 export class DateFormatter {
   public static MONTHS = [
     'January',
@@ -28,6 +30,10 @@ export class DateFormatter {
     'Nov',
     'Dec',
   ];
+
+  public static formatUsingDateFns(date: Date) {
+    return format(date, 'dd MMM yyyy');
+  }
 
   public static formatDate(date: Date): string {
     if (!date) {

@@ -28,6 +28,11 @@ public class ProductCategory extends UIOrdredAuditableEntity {
     @JsonView(JsonDataView.Public.class)
     private String category;
 
+    @Nonnull
+    @NotBlank
+    @JsonView(JsonDataView.Public.class)
+    private String categoryVN;
+
     @Nullable
     @ManyToOne
     @JoinColumn(name = "cat_img_id")
@@ -64,6 +69,15 @@ public class ProductCategory extends UIOrdredAuditableEntity {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    @Nonnull
+    public String getCategoryVN() {
+        return categoryVN;
+    }
+
+    public void setCategoryVN(@Nonnull String categoryVN) {
+        this.categoryVN = categoryVN;
     }
 
     @Nullable

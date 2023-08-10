@@ -8,6 +8,7 @@ product-item-small {
   .image-container {
     position: relative;
     width: 100%;
+    transition: all 0.4s ease-in-out;
 
 
     .product-labels {
@@ -100,7 +101,8 @@ product-item-small {
   .view-product-button {
     visibility: hidden;
     opacity: 0;
-    transition: opacity 0.6s ease 0s;
+    transform: translateX(70px);
+    transition: all 0.6s ease 0s;
     position: absolute;
     right: 20px;
     top: 0;
@@ -120,6 +122,11 @@ product-item-small {
     .view-product-button {
       visibility: visible;
       opacity: 1;
+      transform: translateX(0px);
+    }
+
+    .image-container {
+      transform: scale(1.05);
     }
   }
 }

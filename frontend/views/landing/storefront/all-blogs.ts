@@ -7,6 +7,7 @@ import {ProductItemListSlider} from "Frontend/views/products/product-items-list-
 import BlogData from "Frontend/generated/com/xor/holdall/data/model/blog/BlogData";
 import {DateFormatter} from "Frontend/utils/date-formatter";
 import {Router} from "@vaadin/router";
+import {translate} from "lit-translate";
 
 @customElement('blogs-page')
 export class AllBlogs extends AnimationBase {
@@ -22,14 +23,14 @@ export class AllBlogs extends AnimationBase {
                      alt="About Us">
                 <div class="py-xl my-xl flex justify-between items-start">
                     <div class="flex-1 flex px-xl gap-m mt-xl">
-                        <h1>Blog</h1>
-                        <span class="text-secondary pt-m text-s">Exciting stories and the best news will <br/> come to you.</span>
+                        <h1>${translate("menus.blog")}</h1>
+                        <span class="text-secondary pt-m text-s">${translate("blogsub")}.</span>
                     </div>
                 </div>
 
                 ${this.blogs && this.blogs.length > 0 ?
                         html`
-                            <div class="grid grid-cols-3 gap-l py-xl my-xl">
+                            <div class="grid grid-cols-3 gap-l py-xl my-xl grid-cols-1-xs">
                                 ${this.blogs.map(blogData => {
                                     let bgImage = '/images/no-image.png';
                                     if (blogData.featuredImage) {

@@ -38,33 +38,36 @@ export class PromotionsSlider extends AnimationBase {
         }
 
         return html`
-            <div id="slider-container" class="swiper">
-                <div class="swiper-wrapper">
-                    ${this.allPromotionsData.map(coupon => {
-                        let bgImage = '/images/no-image.png';
-                        if (coupon.promotionImage) {
-                            bgImage = '/app_uploads/media/' + coupon.promotionImage.mediaPath!.replace(/^.*[\\\/]/, '')
-                        }
+            <div>
+                <h1>Other Promotions</h1>
+                <div id="slider-container" class="swiper">
+                    <div class="swiper-wrapper">
+                        ${this.allPromotionsData.map(coupon => {
+                            let bgImage = '/images/no-image.png';
+                            if (coupon.promotionImage) {
+                                bgImage = '/app_uploads/media/' + coupon.promotionImage.mediaPath!.replace(/^.*[\\\/]/, '')
+                            }
 
-                        return html`
-                            <div class="swiper-slide">
-                                <div class="flex flex-col relative rounded-l cursor-pointer w-240"
-                                     @click="${() => Router.go("/blog-view/" + coupon.id)}">
-                                    <img class="rounded-l object-fit-cover w-240 h-150"
-                                         src="${bgImage}" alt="${coupon.promotionName}">
-                                    <div class="flex flex-col gap-xs py-l z-index-1 ">
-                                        <h1 class="m-0">${coupon.promotionName}</h1>
-                                        <span class="text-secondary text-s">
+                            return html`
+                                <div class="swiper-slide">
+                                    <div class="flex flex-col relative rounded-l cursor-pointer w-240"
+                                         @click="${() => Router.go("/blog-view/" + coupon.id)}">
+                                        <img class="rounded-l object-fit-cover w-240 h-150"
+                                             src="${bgImage}" alt="${coupon.promotionName}">
+                                        <div class="flex flex-col gap-xs py-l z-index-1 ">
+                                            <h1 class="m-0">${coupon.promotionName}</h1>
+                                            <span class="text-secondary text-s">
                                                     ${DateFormatter.formatDateFromStr(coupon.creationDate!)}
                                                 </span>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>`;
-                    })}
-                </div>
-                <div class="swiper-button-prev">
-                </div>
-                <div class="swiper-button-next">
+                                </div>`;
+                        })}
+                    </div>
+                    <div class="swiper-button-prev">
+                    </div>
+                    <div class="swiper-button-next">
+                    </div>
                 </div>
             </div>
         `;

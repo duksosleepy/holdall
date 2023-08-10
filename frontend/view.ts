@@ -83,6 +83,30 @@ export class AnimationBase extends MobxElement {
   @queryAll('.animate-element')
   _animatedElements: any;
 
+  scrollToTop() {
+    let outlet = document.getElementById('outlet');
+    if (!outlet) {
+      return;
+    }
+
+    outlet.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  }
+
+  scrollToBottom() {
+    let outlet = document.getElementById('outlet');
+    if (!outlet) {
+      return;
+    }
+
+    outlet.scrollTo({
+      top: outlet.scrollHeight,
+      behavior: 'smooth',
+    });
+  }
+
   createRenderRoot() {
     return this;
   }

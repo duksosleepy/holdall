@@ -114,9 +114,13 @@ main-menu {
   }
 
 
+  .mobile-menu .cart-badge {
+    top: -10px;
+  }
+
   .menu-wrapper .toggler {
     position: absolute;
-    top: 0;
+    top: 48px;
     left: 0;
     z-index: 5;
     cursor: pointer;
@@ -252,52 +256,40 @@ main-menu {
     flex: 1;
   }
 
-  .cart-container ul li {
-    padding: 0 0.6rem;
-    position: relative;
-  }
+  .cart-container {
+    .cart-icons .cart-container-icon {
+      padding: 0 0.6rem;
+      position: relative;
+      cursor: pointer;
 
-  .cart-container ul li .sub-menu {
-    opacity: 0;
-    position: absolute;
-    visibility: hidden;
-    top: 27px;
-    left: -100px;
-    color: var(--lumo-body-text-color);
-    border: 1px solid var(--lumo-contrast-10pct);
-    flex-direction: column;
-    transition: opacity 0.4s cubic-bezier(0.19, 1, 0.22, 1), visibility 0.4s cubic-bezier(0.19, 1, 0.22, 1),
-    transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
-    transform: translateY(15px) translateZ(0);
-    pointer-events: none;
-    z-index: 1;
-  }
+      .sub-menu {
+        opacity: 0;
+        position: absolute;
+        visibility: hidden;
+        top: 65px;
+        right: -17px;
+        color: var(--lumo-body-text-color);
+        transition: opacity 0.4s cubic-bezier(0.19, 1, 0.22, 1), visibility 0.4s cubic-bezier(0.19, 1, 0.22, 1),
+        transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        transform: translateY(15px) translateZ(0);
+        pointer-events: none;
+        z-index: 1;
+      }
+    }
 
-  .cart-container ul li.opened .sub-menu,
-  .cart-container ul li:hover .sub-menu {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    pointer-events: visible;
-    pointer-events: unset;
-  }
-
-  .cart-container ul li .sub-menu li {
-    min-width: 268px;
-    max-width: 318px;
-    border-bottom: 1px solid var(--lumo-contrast-10pct);
-    padding: 12px 18px;
-    background-color: #fff;
-  }
-
-  .cart-container ul li .sub-menu li:last-child {
-    border-bottom: none;
+    ul .cart-container-icon.opened .sub-menu,
+    ul .cart-container-icon:hover .sub-menu {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      pointer-events: unset;
+    }
   }
 
   .cart-badge {
     background-color: var(--lumo-error-color);
     position: absolute;
-    top: -4px;
+    top: 12px;
     right: 0px;
     width: 20px;
     height: 20px;

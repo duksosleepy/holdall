@@ -1,8 +1,15 @@
+:host {
+    cursor: pointer;
+}
 :host([theme~="bordered"]) {
     background-color: transparent;
     border: 1px solid var(--lumo-primary-color);
     color: var(--lumo-primary-color);
     cursor: pointer;
+}
+
+:host([theme~="border-r-custom"]) {
+    border-radius: 10px;
 }
 
 :host([theme~="outlined"]) {
@@ -13,15 +20,6 @@
     border-radius: 10px;
     cursor: pointer;
 }
-
-:host([theme~="footer-button"]) {
-    padding: 22px 34px;
-    font-size: 1rem;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 24px; /* 150% */
-}
-
 
 :host([theme~="outlined"]):host([theme~="primary"]) {
     border: 1px solid var(--lumo-primary-color);
@@ -49,6 +47,45 @@
     background: var(--lumo-primary-contrast-color);
     cursor: pointer;
 }
+
+:host([theme~='outlined']):host([theme~="primary"]):host([theme~="shop-page-large"]) {
+    padding: 1.3rem 3rem;
+}
+
+:host([theme~='outlined'])::before,
+:host([theme~="primary"])::before,
+:host([theme~="shop-page"])::before {
+    background-color: #4FADE9;
+}
+
+:host([theme~='outlined']:hover),
+:host([theme~='primary']:hover),
+:host([theme~='shop-page']:hover) {
+    background: transparent;
+    color: #fff !important;
+    border-color: #4FADE9 !important;
+}
+
+:host([theme~='outlined']:hover) [part='label'],
+:host([theme~='shop-page']:hover) [part='label'],
+:host([theme~='primary']:hover) [part='label']{
+    z-index: 1;
+}
+
+:host([theme~='outlined']:hover)::before,
+:host([theme~='shop-page']:hover)::before,
+:host([theme~='primary']:hover)::before {
+    opacity: 1;
+}
+
+:host([theme~="footer-button"]) {
+    padding: 22px 34px;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px; /* 150% */
+}
+
 
 :host([theme~="round"]) {
     border-radius: 50%;

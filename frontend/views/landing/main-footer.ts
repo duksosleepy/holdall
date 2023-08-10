@@ -10,6 +10,8 @@ import NewsletterSubscriberModel from "Frontend/generated/com/xor/holdall/data/m
 import {ContactPageEndpoint, ProductCategoryEndpoint} from "Frontend/generated/endpoints";
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
 import ProductCategory from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory";
+import {translate} from "lit-translate";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 
 @customElement('main-footer')
 export class MainFooter extends AnimationBase {
@@ -32,8 +34,7 @@ export class MainFooter extends AnimationBase {
             <footer class="text-primary-contrast">
                 <div class="footer-inner-top flex flex-col-xs justify-between flex-1 gap-m footer-padding">
                     <div class="flex flex-1 items-center">
-                        <h2 class="text-40 leading-s">
-                            Sign up for enewsletter<br/> and get 10% off</h2>
+                        <h2 class="text-40 leading-s max-w-60p">${translate("footer.sign-up-text")}</h2>
                     </div>
                     <div class="flex-1 items-start justify-center flex pr-xl">
                         <div class="flex flex-1 gap-s">
@@ -44,7 +45,7 @@ export class MainFooter extends AnimationBase {
                             ></vaadin-email-field>
                             <vaadin-button theme="outlined rounded primary footer-button" @click="${() => {
                                 this.subNewsletter().then();
-                            }}">Sign up
+                            }}">${translate("global.sign-up")}
                             </vaadin-button>
                         </div>
                     </div>
@@ -83,36 +84,36 @@ export class MainFooter extends AnimationBase {
                         <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast">
                             <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
-                                          style="font-size: 20px">Categories</span></li>
+                                          style="font-size: 20px">${translate("global.categories")}</span></li>
                                 ${this.featuredCats.map(category => {
                                     return html`
                                         <li><a class="text-primary-contrast"
-                                               href="/shop/${category.id}">${category.category}</a></li>`;
+                                               href="/shop/${category.id}">${CommonUIUtils.getStringSafeCurrentLang(category.category, category.categoryVN)}</a></li>`;
                                 })}
                             </ul>
                         </div>
                         <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast">
                             <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
-                                          style="font-size: 20px">Company</span></li>
-                                <li><a class="text-primary-contrast" href="/about-us">About Us</a></li>
-                                <li><a class="text-primary-contrast" href="/blog-view/117">Blog</a></li>
-                                <li><a class="text-primary-contrast" href="/contact-us">Contact Us</a></li>
-                                <li><a class="text-primary-contrast" href="/account-registration">Membership</a></li>
-                                <li><a class="text-primary-contrast" href="/terms-and-conditions">Terms & Conditions</a>
+                                          style="font-size: 20px">${translate("global.company")}</span></li>
+                                <li><a class="text-primary-contrast" href="/about-us">${translate("menus.about-us")}</a></li>
+                                <li><a class="text-primary-contrast" href="/blog-view/117">${translate("menus.blog")}</a></li>
+                                <li><a class="text-primary-contrast" href="/contact-us">${translate("global.contact-us")}</a></li>
+                                <li><a class="text-primary-contrast" href="/account-registration">${translate("menus.membership")}</a></li>
+                                <li><a class="text-primary-contrast" href="/terms-and-conditions">${translate("menus.terms-conditions")}</a>
                                 </li>
-                                <li><a class="text-primary-contrast" href="/privacy-policy">Privacy Policy</a></li>
+                                <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.privacy-policy")}</a></li>
                             </ul>
                         </div>
                         <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs pb-xl text-primary-contrast">
                             <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
-                                          style="font-size: 20px">More info</span></li>
-                                <li><a class="text-primary-contrast" href="/privacy-policy">Shipping info</a></li>
-                                <li><a class="text-primary-contrast" href="/terms-and-conditions">Warranty Policy</a>
+                                          style="font-size: 20px">${translate("global.more-info")}</span></li>
+                                <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.shipping-info")}</a></li>
+                                <li><a class="text-primary-contrast" href="/terms-and-conditions">${translate("menus.warranty-policy")}</a>
                                 </li>
-                                <li><a class="text-primary-contrast" href="/privacy-policy">Payment Policy</a></li>
-                                <li><a class="text-primary-contrast" href="/terms-and-conditions">Term & Conditions</a>
+                                <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.payment-policy")}</a></li>
+                                <li><a class="text-primary-contrast" href="/terms-and-conditions">${translate("menus.terms-conditions")}</a>
                                 </li>
                             </ul>
                         </div>

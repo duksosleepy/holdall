@@ -222,6 +222,7 @@ export class ProductEditor extends View {
                 <div class="shadow-xs bg-base p-m">
                     <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                         <vaadin-text-field ${field(this.binder.model.name)} label="Product name"></vaadin-text-field>
+                        <vaadin-text-field ${field(this.binder.model.nameVN)} label="Product name VN"></vaadin-text-field>
                         <vaadin-text-field ${field(this.binder.model.sku)} label="SKU"></vaadin-text-field>
                         <vaadin-multi-select-combo-box ${field(this.binder.model.productCategory)}
                                                        item-label-path="category"
@@ -537,6 +538,10 @@ export class ProductEditor extends View {
                                                                description.title = evt.detail.value;
                                                                this.reloadDescriptions();
                                                            }}"></vaadin-text-field>
+                                        <vaadin-text-field label="Description Title VN" .value="${description.titleVN}"
+                                                           @value-changed="${(evt: CustomEvent) => {
+                                                               description.titleVN = evt.detail.value;
+                                                           }}"></vaadin-text-field>
                                         <vaadin-button theme="error" @click="${() => {
                                             this.productDescriptions = this.productDescriptions.filter(desc => {
                                                 return desc.tempId == description.tempId;
@@ -555,6 +560,14 @@ export class ProductEditor extends View {
                                                         toolbar="bold italic underline strikethrough | blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
                                                         api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"
                                                         menubar="false">${description.description}
+                                        </tinymce-editor>
+                                        <label class="text-secondary mt-m">Description VN</label>
+                                        <tinymce-editor id="vn-content-editor-${description.tempId}" class="content-editor"
+                                                        colSpan="4"
+                                                        plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
+                                                        toolbar="bold italic underline strikethrough | blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
+                                                        api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"
+                                                        menubar="false">${description.descriptionVN}
                                         </tinymce-editor>
                                     </div>
                                 </div>`;
@@ -929,6 +942,12 @@ export class ProductEditor extends View {
             let foundInput: HTMLInputElement = this.renderRoot.querySelector(toFindId) as HTMLInputElement;
             if (foundInput) {
                 productDescription.description = foundInput.value;
+            }
+
+            let toFindIdVN = ("#vn-content-editor-" + productDescription.tempId);
+            let foundInputVN: HTMLInputElement = this.renderRoot.querySelector(toFindIdVN) as HTMLInputElement;
+            if (foundInputVN) {
+                productDescription.descriptionVN = foundInputVN.value;
             }
         }
 

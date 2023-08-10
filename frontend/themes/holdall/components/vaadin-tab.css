@@ -2,6 +2,10 @@
   cursor: pointer;
 }
 
+:host([theme~='homepage-tabs']) {
+  font-size: 1.1rem;
+}
+
 :host([theme~='homepage-tabs'][selected]) {
   color: #000;
 }

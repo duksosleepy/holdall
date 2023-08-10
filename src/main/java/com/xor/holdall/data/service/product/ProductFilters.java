@@ -23,12 +23,16 @@ public class ProductFilters {
 
     private Set<@Nonnull Brand> brands;
 
-    private Map<@Nonnull ProductAttribute, @Nonnull List<@Nonnull ProductAttributeItem>> attributeItems;
+    private Map<Long, @Nonnull List<@Nonnull ProductAttributeItem>> attributeItems;
 
     private Warehouse warehouse;
 
     private LocalDateTime startDateForInventoryReport;
     private LocalDateTime endDateForInventoryReport;
+
+    private String sortBy;
+
+    private int itemsLimit;
 
     public String getNameOrSKU() {
         return nameOrSKU;
@@ -70,11 +74,11 @@ public class ProductFilters {
         this.brands = brands;
     }
 
-    public Map<ProductAttribute, List<ProductAttributeItem>> getAttributeItems() {
+    public Map<Long, List<ProductAttributeItem>> getAttributeItems() {
         return attributeItems;
     }
 
-    public void setAttributeItems(Map<ProductAttribute, List<ProductAttributeItem>> attributeItems) {
+    public void setAttributeItems(Map<Long, List<ProductAttributeItem>> attributeItems) {
         this.attributeItems = attributeItems;
     }
 
@@ -100,5 +104,21 @@ public class ProductFilters {
 
     public void setEndDateForInventoryReport(LocalDateTime endDateForInventoryReport) {
         this.endDateForInventoryReport = endDateForInventoryReport;
+    }
+
+    public String getSortBy() {
+        return sortBy;
+    }
+
+    public void setSortBy(String sortBy) {
+        this.sortBy = sortBy;
+    }
+
+    public int getItemsLimit() {
+        return itemsLimit;
+    }
+
+    public void setItemsLimit(int itemsLimit) {
+        this.itemsLimit = itemsLimit;
     }
 }

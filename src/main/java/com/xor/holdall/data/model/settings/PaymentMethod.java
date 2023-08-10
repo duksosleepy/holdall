@@ -19,6 +19,9 @@ public class PaymentMethod extends UIOrdredAuditableEntity {
     @NotBlank
     private String paymentMethod = "";
 
+    @Nonnull
+    private String paymentMethodVN = "";
+
     private boolean isCash = false;
     private boolean isCashOnDelivery = false;
     private boolean showOnCheckout = false;
@@ -34,6 +37,15 @@ public class PaymentMethod extends UIOrdredAuditableEntity {
 
     public void setPaymentMethod(@Nonnull String paymentMethod) {
         this.paymentMethod = paymentMethod;
+    }
+
+    @Nonnull
+    public String getPaymentMethodVN() {
+        return paymentMethodVN;
+    }
+
+    public void setPaymentMethodVN(@Nonnull String paymentMethodVN) {
+        this.paymentMethodVN = paymentMethodVN;
     }
 
     public boolean isCash() {

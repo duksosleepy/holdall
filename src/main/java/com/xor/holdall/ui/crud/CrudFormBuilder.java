@@ -120,6 +120,10 @@ public class CrudFormBuilder {
         category.setPlaceholder("Enter Category");
         category.getElement().setAttribute(COL_SPAN, "2");
 
+        TextField categoryVN = new TextField("Category VN");
+        categoryVN.setPlaceholder("Enter Category VN");
+        categoryVN.getElement().setAttribute(COL_SPAN, "2");
+
         ComboBox<ProductCategory> parentCategory = new ComboBox<>();
         parentCategory.setLabel("Select Parent Category");
         parentCategory.getElement().setAttribute(COL_SPAN, "2");
@@ -144,11 +148,12 @@ public class CrudFormBuilder {
         Checkbox forMen = new Checkbox("For Men");
         Checkbox forWomen = new Checkbox("For Women");
 
-        FormLayout form = new FormLayout(category, uiOrder, parentCategory, new Div(categoryImageLabel, catImage),
+        FormLayout form = new FormLayout(category, categoryVN, uiOrder, parentCategory, new Div(categoryImageLabel, catImage),
                 new Div(categoryIconLabel, catIcon), featured, forMen, forWomen);
         BeanValidationBinder<ProductCategory> binder = new BeanValidationBinder<>(ProductCategory.class);
 
         binder.bind(category, "category");
+        binder.bind(categoryVN, "categoryVN");
         binder.bind(uiOrder, "uiOrder");
         binder.bind(parentCategory, "parentCategory");
         binder.bind(catIcon, "catIcon");
@@ -246,6 +251,10 @@ public class CrudFormBuilder {
         name.setPlaceholder("Enter Attribute Name");
         name.getElement().setAttribute(COL_SPAN, "2");
 
+        TextField nameVN = new TextField("Attribute Name VN");
+        nameVN.setPlaceholder("Enter Attribute Name VN");
+        nameVN.getElement().setAttribute(COL_SPAN, "2");
+
         MultiSelectComboBox<ProductAttributeItem> items = new MultiSelectComboBox<>();
         items.setLabel("Select Attribute Item");
         items.getElement().setAttribute(COL_SPAN, "2");
@@ -266,10 +275,11 @@ public class CrudFormBuilder {
             });
         });
 
-        FormLayout form = new FormLayout(name, items, newItemButton);
+        FormLayout form = new FormLayout(name, nameVN, items, newItemButton);
         BeanValidationBinder<ProductAttribute> binder = new BeanValidationBinder<>(ProductAttribute.class);
 
         binder.bind(name, "name");
+        binder.bind(nameVN, "nameVN");
         binder.bind(items, "items");
 
         form.getElement().getStyle().set("padding", "20px");
@@ -373,16 +383,21 @@ public class CrudFormBuilder {
         sliderName.setPlaceholder("e.g Featured");
         sliderName.getElement().setAttribute(COL_SPAN, "2");
 
+        TextField sliderNameVN = new TextField("Name in VN");
+        sliderNameVN.setPlaceholder("e.g Featured");
+        sliderNameVN.getElement().setAttribute(COL_SPAN, "2");
+
         MultiSelectComboBox<ProductCategory> categoriesToShow = new MultiSelectComboBox<>("Select Product Categories");
         categoriesToShow.setPlaceholder("Select Categories to add products from");
         categoriesToShow
                 .setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(categoryRepository));
         // categoriesToShow.setItemLabelGenerator(ProductCategory::getCategory);
 
-        FormLayout form = new FormLayout(sliderName, categoriesToShow);
+        FormLayout form = new FormLayout(sliderName, sliderNameVN, categoriesToShow);
         BeanValidationBinder<HomepageProductsSlider> binder = new BeanValidationBinder<>(HomepageProductsSlider.class);
 
         binder.bind(sliderName, "sliderName");
+        binder.bind(sliderNameVN, "sliderNameVN");
         binder.bind(categoriesToShow, "categoriesToShow");
 
         form.getElement().getStyle().set("padding", "20px");

@@ -12,6 +12,7 @@ import {customElement, state} from 'lit/decorators.js';
 import {isLoggedIn} from "Frontend/login/auth";
 import "../landing/components/bread-crumb-component";
 import {warehouseStore} from "Frontend/stores/warehouse-store";
+import {translate} from "lit-translate";
 
 @customElement('cart-view')
 export class CartView extends View implements BeforeEnterObserver {
@@ -59,7 +60,7 @@ export class CartView extends View implements BeforeEnterObserver {
                     </ul>
                 </div>
             </div>
-            <section class="flex items-center justify-center p-xl">
+            <section class="flex items-center justify-center p-xl p-0-xs">
                 <div class="w-700">
                     <div class="flex flex-col p-l gap-m">
                         <h1 class="text-40 font-normal m-0">Product Info</h1>
@@ -75,7 +76,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                             cartItem.variation != undefined ? cartItem.variation?.price.oldPrice : cartItem.product.price.oldPrice;
 
                                     let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
-
+                                    
                                     return html`
                                         <li class="flex justify-between cart-item-container gap-l py-m border-b border-contrast-10">
                                             <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink}
@@ -96,8 +97,8 @@ export class CartView extends View implements BeforeEnterObserver {
                                                        target="_blank"
                                                        rel="noopener noreferrer"
                                                     >${hasVariation
-                                                            ? cartItem.variation?.name
-                                                            : cartItem.product.name}</a
+                                                            ? CommonUIUtils.getStringSafeCurrentLang(cartItem.variation?.name!, cartItem.variation?.nameVN)
+                                                            : CommonUIUtils.getStringSafeCurrentLang(cartItem.product.name, cartItem.product.nameVN)}</a
                                                     >
                                                 </span>
                                                 <div class="flex gap-m">
@@ -112,7 +113,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                                                     </div>`;
                                                             }) : html``}
                                                     <div class="flex">
-                                                        <span class="text-l text-body mr-xs text-secondary">Quantity:</span>
+                                                        <span class="text-l text-body mr-xs text-secondary">${translate("global.quantity")}:</span>
                                                         <span class="text-l text-body mr-xs">${cartItem.quantity}</span>
                                                     </div>
                                                 </div>
@@ -147,15 +148,15 @@ export class CartView extends View implements BeforeEnterObserver {
                         </div>
                         <div class="cart-totals-container pb-l">
                             <div class="flex justify-between items-center gap-m">
-                                <span class="text-xxl">Subtotal</span>
+                                <span class="text-xxl">${translate("global.subtotal")}</span>
                                 <span class="text-xxl">${CommonUIUtils.formatToCurrencyStandard(subTotal)}</span>
                             </div>
                             <vaadin-button
-                                    class="w-full mt-l rounded-l"
+                                    class="w-full mt-l rounded-l uppercase"
                                     theme="primary"
                                     .disabled="${!this.cartValid}"
                                     @click=${() => (Router.go('/checkout'))}
-                            >PROCEED TO CHECKOUT
+                            >${translate("global.proceed-to-checkout")}
                             </vaadin-button
                             >
                         </div>
@@ -180,11 +181,6 @@ export class CartView extends View implements BeforeEnterObserver {
 
     async checkIfCartValid() {
         let userCart = Array.from(customerCart.userCart.values());
-        for (let cartItem of userCart) {
-            if (cartItem.variation) {
-                cartItem.variation.itemAttrMap = await ProductEndpoint.getAttrItemMap(cartItem.variation.id!);
-            }
-        }
         let valid = true;
         this.invalidCartMessage = [];
 

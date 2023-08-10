@@ -26,6 +26,11 @@ public class Brand extends UIOrdredAuditableEntity {
     @JsonView(JsonDataView.Public.class)
     private String brandName;
 
+    @Nonnull
+    @NotBlank
+    @JsonView(JsonDataView.Public.class)
+    private String brandNameVN;
+
     @Nullable
     @ManyToOne
     @JoinColumn(name = "brand_img_id")
@@ -42,6 +47,15 @@ public class Brand extends UIOrdredAuditableEntity {
 
     public void setBrandName(@Nonnull String brandName) {
         this.brandName = brandName;
+    }
+
+    @Nonnull
+    public String getBrandNameVN() {
+        return brandNameVN;
+    }
+
+    public void setBrandNameVN(@Nonnull String brandNameVN) {
+        this.brandNameVN = brandNameVN;
     }
 
     @Nullable

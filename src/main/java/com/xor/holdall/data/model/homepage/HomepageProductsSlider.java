@@ -26,6 +26,10 @@ public class HomepageProductsSlider extends AuditableEntity {
     private String sliderName = "";
 
     @Nonnull
+    @NotBlank
+    private String sliderNameVN = "";
+
+    @Nonnull
     @NotNull
     @NotEmpty
     @ManyToMany(fetch = FetchType.LAZY)
@@ -40,6 +44,15 @@ public class HomepageProductsSlider extends AuditableEntity {
 
     public void setSliderName(String sliderName) {
         this.sliderName = sliderName;
+    }
+
+    @Nonnull
+    public String getSliderNameVN() {
+        return sliderNameVN;
+    }
+
+    public void setSliderNameVN(@Nonnull String sliderNameVN) {
+        this.sliderNameVN = sliderNameVN;
     }
 
     public Set<ProductCategory> getCategoriesToShow() {

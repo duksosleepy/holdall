@@ -43,6 +43,7 @@ import ProductGroupMinimalData
 import {warehouseStore} from "Frontend/stores/warehouse-store";
 import ProductReview from "Frontend/generated/com/xor/holdall/data/model/product/reviews/ProductReview";
 import {ProductItemListSlider} from "Frontend/views/products/product-items-list-slider";
+import {translate} from "lit-translate";
 
 @customElement('single-product-view')
 export class SingleProductPage extends AnimationBase implements BeforeEnterObserver, AfterEnterObserver {
@@ -103,8 +104,8 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
 
         return html`
             <bread-crumb-component .crumbText="${'Shop / Details'}"></bread-crumb-component>
-            <div class="px-xl">
-                <div class="px-xl flex gap-l mt-xl mb-xl flex-col-xs">
+            <div class="px-xl p-0-xs">
+                <div class="px-xl flex gap-l mt-xl mb-xl flex-col-xs px-s-xs">
                     <div class="image-container flex-1">
                         <product-image .product=${this.product}
                                        .productVariation=${this.selectedImageVariation}></product-image>
@@ -112,25 +113,26 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                     <div class="product-data leading-m flex-1">
                         <div class="pb-m my-l border-b border-contrast-10">
                             <div>
-                                <div class="flex justify-between">
-                                    <span class="text-xxl font-bold">${this.product.name}</span>
+                                <div class="flex justify-between flex-col-xs">
+                                    <span class="text-xxl font-bold">${CommonUIUtils.getStringSafeCurrentLang(this.product.name, this.product.nameVN)}</span>
                                     <rating-display .rating=${this.averageRating}
                                                     .totalReviews="${this.totalReviews}"></rating-display>
                                 </div>
                                 ${this.product.categoryStr ? html`
                                     <div class="category-breadcrumb ">
-                                        <span class="text-secondary text-m">${this.product.categoryStr}</span>
+                                        <span class="text-secondary text-m">${CommonUIUtils.getStringSafeCurrentLang(this.product.categoryStr, this.product.categoryStrVN)}</span>
                                     </div>` : html``}
                             </div>
-                            <div class="flex gap-s">
+                            <div class="flex gap-s flex-col-xs gap-0-xs">
                                 ${this.oldPriceRange != this.priceRange ? html`
-                                    <span class="text-xxl mb-xs">${this.priceRange}</span>
+                                    <span class="text-xxl mb-xs mb-0-xs">${this.priceRange}</span>
                                     <span class="text-secondary text-xxl text-line-through">${this.oldPriceRange}</span>
                                 ` : html`<h3 class="text-xxl mb-xs">${this.priceRange}</h3>`}
                             </div>
                             ${this.discount && this.discount.length > 0 ?
                                     html`
-                                        <div><span class="text-success">Discount: ${this.discount}</span></div>` :
+                                        <div><span class="text-success">${translate("global.discount")}
+                                            : ${this.discount}</span></div>` :
                                     ''}
                         </div>
 
@@ -146,7 +148,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                             @value-changed=${(evt: RadioGroupValueChangedEvent) => this.attributeItemChanged(evt, attrInfo)}>
                                                         <slot name="label">
                                                             <div class="w-20 inline-block">
-                                                                <span class="text-m">${attrInfo?.attribute?.name}</span>
+                                                                <span class="text-m">${CommonUIUtils.getStringSafeCurrentLang(attrInfo?.attribute?.name!, attrInfo?.attribute?.nameVN)}</span>
                                                             </div>
                                                         </slot>
 
@@ -189,7 +191,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                     html`
                                                         <div class="pt-l flex items-center">
                                                             <div class="w-20">
-                                                                <span class="text-m">Quantity</span>
+                                                                <span class="text-m">${translate("global.quantity")}</span>
                                                             </div>
                                                             ${this.stockAvailable ?
                                                                     html`
@@ -216,7 +218,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                     : html`
                                                         <div class="pt-l flex items-center">
                                                             <div class="w-20">
-                                                                <span class="text-m">Quantity</span>
+                                                                <span class="text-m">${translate("global.quantity")}</span>
                                                             </div>
                                                             <vaadin-integer-field
                                                                     id="variable-product-quantity"
@@ -234,7 +236,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                         </div>
                                         <div class="flex items-center">
                                             <div class="w-20">
-                                                <span class="text-m">Quantity</span>
+                                                <span class="text-m">${translate("global.quantity")}</span>
                                             </div>
                                             ${this.stockAvailable
                                                     ? html`
@@ -262,11 +264,11 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                         <div class="pt-xl flex gap-l">
                             <vaadin-button theme="primary" class="w-120"
                                            @click=${() => this.addToCartAndBuy(this.product)}>
-                                Buy Now
+                                ${translate("global.buy-now")}
                             </vaadin-button>
-                            <vaadin-button theme="bordered primary" class="w-120"
+                            <vaadin-button theme="bordered primary" class="capitalize"
                                            @click=${() => this.addToCart(this.product)}>
-                                Add To Cart
+                                ${translate("global.add-to-cart")}
                             </vaadin-button>
                             <vaadin-button theme="bordered primary"
                                            class="pt-xs"
@@ -283,19 +285,20 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                     </div>
                 </div>
             </div>
-            <div class="p-xl">
+            <div class="p-xl p-s-xs">
                 <vaadin-tabsheet theme="homepage-tabs" class="border-b border-contrast-10">
                     <vaadin-tabs slot="tabs">
 
                         ${this.product.descriptions && this.product.descriptions.length > 0 ?
                                 this.product.descriptions?.map((desc, index) => {
                                     return html`
-                                        <vaadin-tab id="description-tab-${index}">${desc?.title}
+                                        <vaadin-tab theme="homepage-tabs" id="description-tab-${index}">
+                                            ${CommonUIUtils.getStringSafeCurrentLang(desc?.title!, desc?.titleVN)}
                                         </vaadin-tab>`;
                                 }) : ''}
-                        <vaadin-tab id="reviews-tab">Reviews</vaadin-tab>
+                        <vaadin-tab id="reviews-tab" theme="homepage-tabs">${translate("global.rating-and-review")}</vaadin-tab>
                         ${this.product.productFAQ && this.product.productFAQ.length > 0 ? html`
-                            <vaadin-tab id="faq-tab">FAQ's</vaadin-tab>` : html``}
+                            <vaadin-tab theme="homepage-tabs" id="faq-tab">FAQ's</vaadin-tab>` : html``}
                     </vaadin-tabs>
 
 
@@ -304,7 +307,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                 return html`
                                     <div tab="description-tab-${index}"
                                          class="py-xl">
-                                        ${unsafeHTML(desc?.description!)}
+                                        ${unsafeHTML(CommonUIUtils.getStringSafeCurrentLang(desc?.description!, desc?.descriptionVN))}
                                     </div>`;
                             }) : ''}
 
@@ -398,10 +401,12 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
             return;
         }
 
-        if (customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity)) {
-            this.selectedQuantity = 1;
-            Router.go("/checkout");
-        }
+        customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity).then(value => {
+            if (value) {
+                this.selectedQuantity = 1;
+                Router.go("/checkout");
+            }
+        });
     }
 
     addToCart(product: ProductGroup) {
@@ -409,9 +414,13 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
             AppNotification.showError('Please enter quantity');
             return;
         }
-        if (customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity)) {
-            this.selectedQuantity = 1;
-        }
+
+        customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity).then(value => {
+            if (value) {
+                this.selectedQuantity = 1;
+            }
+        });
+
     }
 
     async loadProduct() {

@@ -42,13 +42,17 @@ public class ClientTestimonialCrud extends AbstractEntityCrud<ClientTestimonial>
         TextArea testimonialText = new TextArea("Testimonial");
         testimonialText.setPlaceholder("Enter Testimonial");
 
+        TextArea testimonialTextVN = new TextArea("Testimonial VN");
+        testimonialTextVN.setPlaceholder("Enter Testimonial VN");
+
         TextField clientName = new TextField("Client Name");
         clientName.setPlaceholder("Client Name");
 
-        FormLayout form = new FormLayout(testimonialText, clientName);
+        FormLayout form = new FormLayout(testimonialText, testimonialTextVN, clientName);
         BeanValidationBinder<ClientTestimonial> binder = new BeanValidationBinder<>(ClientTestimonial.class);
 
         binder.bind(testimonialText, "testimonialText");
+        binder.bind(testimonialTextVN, "testimonialTextVN");
         binder.bind(clientName, "clientName");
         form.getElement().getStyle().set("padding", "20px");
 

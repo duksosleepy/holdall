@@ -97,11 +97,11 @@ export class ContactPage extends AnimationBase {
 
     render() {
         return html`
-            <div class="px-xl" id="featured-categories-container-other">
+            <div class="px-xl p-0-m" id="featured-categories-container-other">
                 <img class="object-fit-cover w-full rounded-l max-h-35vh" src="/images/page-headers/contact-header.jpg"
                      alt="Contact Us">
 
-                <div class="p-xl flex flex-col justify-center items-center">
+                <div class="p-xl p-0-xs flex flex-col justify-center items-center">
                     <div class="flex flex-col py-xl w-700 border-b border-contrast">
                         <h1 class="text-xxxl">Questions? Get in touch.</h1>
                         <vaadin-form-layout>
@@ -128,7 +128,7 @@ export class ContactPage extends AnimationBase {
 
                     <div class="flex flex-col py-xl w-700">
                         <h1 class="text-xxxl">Contact info</h1>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between flex-col-xs gap-m-xs">
                             <div class="flex flex-col gap-xl">
                                 <div class="flex flex-col gap-m">
                                     <span class="text-xl font-bold">Phone</span>

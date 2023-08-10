@@ -286,10 +286,12 @@ export class WishListItem extends AnimationBase {
             return;
         }
 
-        if (customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity)) {
-            this.selectedQuantity = 0;
-            this.removeFromWishlist(false).then();
-        }
+        customerCart.addToCart(product, this.selectedVariation, this.selectedQuantity).then((value) => {
+            if (value) {
+                this.selectedQuantity = 0;
+                this.removeFromWishlist(false).then();
+            }
+        })
     }
 
     async loadProduct() {

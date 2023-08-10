@@ -33,6 +33,11 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
     loadingData: boolean = false;
 
     render() {
+        let isXSScreen = false;
+        if (window.screen) {
+            isXSScreen = window.screen.availWidth < 500;
+        }
+
         if (this.loadingData) {
             return html`
                 <div class="xorapp-page-loading-indicator"></div>`;
@@ -53,18 +58,18 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
         }
 
         return html`
-            <div class="container flex gap-l flex-col p-xxxl pt-xl">
-                <div class="flex flex-col gap-m flex-1 px-xl mx-xl">
+            <div class="container flex gap-l flex-col p-xxxl pt-xl p-0-xs">
+                <div class="flex flex-col gap-m flex-1 px-xl mx-xl px-m-xs m-0-xs">
                     <span class="text-m text-secondary">${DateFormatter.formatDateFromStr(this.foundBlog.creationDate!)}</span>
                     <h1 class="text-xxxl mb-0">${this.foundBlog.title}</h1>
                     <span><strong>Author:</strong> ${this.foundBlog.authorName}</span>
                     ${this.foundBlog.featuredImage && this.foundBlog.featuredImage.mediaPath!.length > 0
                             ? html`<img class="object-fit-cover rounded-l"
                                         src="${'app_uploads/media/' + this.foundBlog.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                        alt="${this.foundBlog.title}" height="500px"
+                                        alt="${this.foundBlog.title}" height="${isXSScreen ? '300px': '500px'}"
                             />`
                             : html`<img src="/images/no-image.png"
-                                        alt="${this.foundBlog.title}" height="500px"/>`}
+                                        alt="${this.foundBlog.title}" height="${isXSScreen ? '300px': '500px'}"/>`}
                     <div class="pt-l">
                         ${unsafeHTML(this.foundBlog.content)}
                     </div>

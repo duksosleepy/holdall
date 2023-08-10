@@ -12,8 +12,20 @@ import java.util.List;
 
 @Repository
 public interface ProductReviewsRepository extends GWPagingSortingAndSearchRepo<ProductReview, Long> {
+    public int countAllByForProductAndApprovalStatusIn(Product product,
+            List<ApprovalStatus> approvalStatus);
+
     public List<ProductReview> findAllByForProductAndApprovalStatusIn(Product product,
             List<ApprovalStatus> approvalStatus);
+
+    public Page<ProductReview> findAllByForProductAndApprovalStatusIn(Product product,
+            List<ApprovalStatus> approvalStatus, Pageable pageable);
+
+    public List<ProductReview> findAllByForProductAndRatingEqualsAndApprovalStatusIn(Product product, double rating,
+                                                                      List<ApprovalStatus> approvalStatus);
+
+    public Page<ProductReview> findAllByForProductAndRatingEqualsAndApprovalStatusIn(Product product, double rating,
+                                                                                     List<ApprovalStatus> approvalStatus, Pageable pageable);
 
     public List<ProductReview> findAllByForProductIdAndApprovalStatusIn(long productId,
             List<ApprovalStatus> approvalStatus);

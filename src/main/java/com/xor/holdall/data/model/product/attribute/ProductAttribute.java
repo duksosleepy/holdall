@@ -24,6 +24,10 @@ public class ProductAttribute extends AuditableEntity {
     @NotBlank
     private String name;
 
+    @Nonnull
+    @NotBlank
+    private String nameVN;
+
     @JsonManagedReference(value = "attribute_items")
     @OneToMany
     @JoinColumn(name = "attribute_id")
@@ -37,6 +41,14 @@ public class ProductAttribute extends AuditableEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getNameVN() {
+        return nameVN;
+    }
+
+    public void setNameVN(String nameVN) {
+        this.nameVN = nameVN;
     }
 
     public Set<ProductAttributeItem> getItems() {

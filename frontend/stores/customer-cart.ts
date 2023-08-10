@@ -164,7 +164,7 @@ export class CustomerCart {
         localStorage.setItem(this.CART_KEY, JSON.stringify(Array.from(cart.values())));
     }
 
-    addToCart(product: ProductGroup, variation: ProductVariation | undefined, quantity: number): boolean {
+    async addToCart(product: ProductGroup, variation: ProductVariation | undefined, quantity: number) {
         let stockAvailable = ProductUtils.hasStock(product);
         let hasVariations = ProductUtils.hasVariations(product);
         let isAvailableForBackOrder = ProductUtils.isAvailableForBackOrder(product);
@@ -192,7 +192,7 @@ export class CustomerCart {
                 return false;
             }
 
-            if (this.addVariableItemToCart(product, variation, quantity)) {
+            if (await this.addVariableItemToCart(product, variation, quantity)) {
                 AppNotification.showSuccess(quantity + ' ' + InfoMessages.QUANTITY_ADDED);
                 return true;
             }
@@ -381,7 +381,7 @@ export class CustomerCart {
         return true;
     }
 
-    private addVariableItemToCart(product: ProductGroup, variation: ProductVariation, quantity: number): boolean {
+    private async addVariableItemToCart(product: ProductGroup, variation: ProductVariation, quantity: number) {
         let cItem = {} as CartItem;
         cItem.product = product;
         cItem.variation = variation;
@@ -401,9 +401,10 @@ export class CustomerCart {
         });
 
         if (!found) {
+            cItem.variation.itemAttrMap = await ProductEndpoint.getAttrItemMap(variation.id!);
             this.userCart.add(cItem);
             if (isLoggedIn()) {
-                CustomerCartEndpoint.updateItemQuantity(cItem, quantity);
+                await CustomerCartEndpoint.updateItemQuantity(cItem, quantity);
             }
         }
 

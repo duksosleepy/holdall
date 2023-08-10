@@ -36,7 +36,10 @@ export class PromotionView extends AnimationBase implements AfterEnterObserver, 
                 <div class="xorapp-page-loading-indicator"></div>`;
         }
 
-        let smallLaptop = (window.screen.width < 1025);
+        let isXSScreen = false;
+        if (window.screen) {
+            isXSScreen = window.screen.availWidth < 500;
+        }
 
         if (!this.promotionCoupon) {
             return html`
@@ -51,23 +54,22 @@ export class PromotionView extends AnimationBase implements AfterEnterObserver, 
         }
 
         return html`
-            <div class="container flex gap-l flex-col p-xxxl pt-xl">
-                <div class="flex flex-col gap-m flex-1 px-xl mx-xl">
+            <div class="container flex gap-l flex-col p-xxxl pt-xl p-0-xs">
+                <div class="flex flex-col gap-m flex-1 px-xl mx-xl m-0-xs">
                     <span class="text-m text-secondary">${DateFormatter.formatDateFromStr(this.promotionCoupon.startDate!)}</span>
                     <h1 class="text-xxxl mb-0">${this.promotionCoupon.promotionName}</h1>
                     ${this.promotionCoupon.promotionImage && this.promotionCoupon.promotionImage.mediaPath!.length > 0
                             ? html`<img class="object-fit-cover rounded-l"
                                         src="${'app_uploads/media/' + this.promotionCoupon.promotionImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                        alt="${this.promotionCoupon.promotionName}" height="500px"
+                                        alt="${this.promotionCoupon.promotionName}" height="${isXSScreen ? '300px': '500px'}"
                             />`
                             : html`<img src="/images/no-image.png"
-                                        alt="${this.promotionCoupon.promotionImage}" height="500px"/>`}
+                                        alt="${this.promotionCoupon.promotionImage}" height="${isXSScreen ? '300px': '500px'}"/>`}
                     <div class="pt-l">
                         ${unsafeHTML(this.promotionCoupon.promotionContent)}
                     </div>
                 </div>
                 <div class="p-xl my-xl">
-                    <h1>Other Promotions</h1>
                     <promotions-slider .ignore="${this.promotionCoupon.id}"></promotions-slider> 
                 </div>
             </div>

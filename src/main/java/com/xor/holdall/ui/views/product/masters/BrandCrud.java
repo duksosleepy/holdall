@@ -48,9 +48,13 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
     }
 
     public static CrudEntityEditor<Brand> buildBrandCrudEditor(AppMediaService mediaService) {
-        TextField category = new TextField("Brand Name");
-        category.setPlaceholder("Enter Brand Name");
-        category.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+        TextField brandName = new TextField("Brand Name");
+        brandName.setPlaceholder("Enter Brand Name");
+        brandName.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
+        TextField brandNameVN = new TextField("Brand Name VN");
+        brandNameVN.setPlaceholder("Enter Brand Name");
+        brandNameVN.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         IntegerField uiOrder = new IntegerField("UI Order");
         uiOrder.setPlaceholder("Enter UI Order");
@@ -60,10 +64,11 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
         var brandImageLabel = new Div(UIUtils.createH3Label("Brand Image"));
         brandImageLabel.addClassNames("mt-l", "mb-m");
 
-        FormLayout form = new FormLayout(category, uiOrder, brandImageLabel, brandImage);
+        FormLayout form = new FormLayout(brandName, brandNameVN, uiOrder, brandImageLabel, brandImage);
         BeanValidationBinder<Brand> binder = new BeanValidationBinder<>(Brand.class);
 
-        binder.bind(category, "brandName");
+        binder.bind(brandName, "brandName");
+        binder.bind(brandNameVN, "brandNameVN");
         binder.forField(uiOrder).bind("uiOrder");
         binder.bind(brandImage, "brandImage");
 

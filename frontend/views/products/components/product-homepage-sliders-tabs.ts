@@ -12,6 +12,8 @@ import {warehouseStore} from "Frontend/stores/warehouse-store";
 import ProductGroupMinimalData
     from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
 import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettings";
+import {translate} from "lit-translate";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 
 
 @customElement('product-homepage-sliders-tabs')
@@ -29,29 +31,27 @@ export class ProductHomepageSlidersTabs extends AnimationBase {
         return html`
             ${this.homePageSliders && this.homePageSliders.length > 0 ? html`
                 <div class="p-l flex gap-l items-end flex-col-xs gap-0-xs items-start-xs">
-                    <h1 class="m-0">The best choice</h1>
-                    <span class="text-secondary text-m pb-s">Great products bring interesting travel</span>
+                    <h1 class="m-0">${translate("landing.sliders.title")}</h1>
+                    <span class="text-secondary text-m pb-s">${translate("landing.sliders.subtitle")}</span>
                 </div>
                 <vaadin-tabsheet theme="no-border-bg homepage-tabs">
                     <vaadin-tabs slot="tabs">
                         ${this.homePageSliders.map((slider) => {
                             return html`
                                 <vaadin-tab theme="homepage-tabs" id="tab-${slider.id}">
-                                    <span class="cursor-pointer text-m">${slider.sliderName}</span>
+                                    <span class="cursor-pointer text-m">${CommonUIUtils.getStringSafeCurrentLang(slider.sliderName, slider.sliderNameVN)}</span>
                                 </vaadin-tab>`;
                         })}
 
                         ${this.applicationSettings && this.applicationSettings.showSystemGeneratedTopSellingProductSlider ? html`
                             <vaadin-tab theme="homepage-tabs" id="tab-top-selling">
-                                <span class="cursor-pointer text-l">Best Seller</span>
+                                <span class="cursor-pointer text-l">${translate("global.best-seller")}</span>
                             </vaadin-tab>` : html``}
 
                         ${this.applicationSettings && this.applicationSettings.showFeaturedProductSlider ? html`
                             <vaadin-tab theme="homepage-tabs" id="tab-featured">
-                                <span class="cursor-pointer text-l">Trending</span>
+                                <span class="cursor-pointer text-l">${translate("global.trending")}</span>
                             </vaadin-tab>` : html``}
-
-
                     </vaadin-tabs>
 
                     ${this.homePageSliders.map((slider) => {

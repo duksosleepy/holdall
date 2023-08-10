@@ -37,6 +37,10 @@ public class Product extends CommentableEntity {
     private String name;
 
     @Nonnull
+    @Column(name = "product_name_vn")
+    private String nameVN;
+
+    @Nonnull
     @Embedded
     private SEODetails seoDetails = new SEODetails();
 
@@ -142,6 +146,10 @@ public class Product extends CommentableEntity {
     private String categoryStr = "";
 
     @Transient
+    @JsonProperty("categoryStrVN")
+    private String categoryStrVN = "";
+
+    @Transient
     @JsonProperty("availableStock")
     private Double availableStock;
 
@@ -179,6 +187,14 @@ public class Product extends CommentableEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getNameVN() {
+        return nameVN;
+    }
+
+    public void setNameVN(String nameVN) {
+        this.nameVN = nameVN;
     }
 
     public SEODetails getSeoDetails() {
@@ -321,6 +337,24 @@ public class Product extends CommentableEntity {
         return result.toString();
     }
 
+    public String getProductCategoriesStrVN() {
+        if (CollectionUtils.isEmpty(this.productCategory)) {
+            return "NA";
+        }
+
+        StringBuilder result = new StringBuilder();
+        Iterator<ProductCategory> iterator = this.productCategory.iterator();
+        while (iterator.hasNext()) {
+            ProductCategory next = iterator.next();
+            result.append(next.getCategoryVN());
+            if (iterator.hasNext()) {
+                result.append(", ");
+            }
+        }
+
+        return result.toString();
+    }
+
     public String getCategoryStr() {
         return this.getProductCategoriesStr();
     }
@@ -329,6 +363,9 @@ public class Product extends CommentableEntity {
         this.categoryStr = categoryStr;
     }
 
+    public String getCategoryStrVN() {
+        return this.getProductCategoriesStrVN();
+    }
 
     public Set<WarehouseOpeningStock> getOpeningStock() {
         return openingStock;

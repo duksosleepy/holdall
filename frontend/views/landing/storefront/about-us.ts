@@ -2,6 +2,7 @@ import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement} from 'lit/decorators.js';
 import "../components/bread-crumb-component";
+import {translate} from "lit-translate";
 
 @customElement('about-us')
 export class AboutUs extends AnimationBase {
@@ -10,9 +11,9 @@ export class AboutUs extends AnimationBase {
         <div class="px-xl" id="featured-categories-container-other">
             <img class="object-fit-cover w-full rounded-l max-h-35vh" src="/images/page-headers/about-hero-bg.jpg"
                  alt="About Us">
-            <div class="pt-xl mt-xl flex justify-between items-start">
+            <div class="pt-xl mt-xl flex justify-between items-start flex-col-xs">
                 <div class="flex-1 flex px-xl gap-m mt-xl">
-                    <h1>About us</h1>
+                    <h1>${translate("menus.about-us")}</h1>
                     <span class="text-secondary pt-m text-s">The meticulousness in the design room brings<br/> quality luggage for your trip.</span>
                 </div>
                 <div class="flex-1 mt-xl">
@@ -36,9 +37,9 @@ export class AboutUs extends AnimationBase {
                          src="/images/about-up-images/about-us-2.png" alt="About Us">
                 </div>
             </div>
-            <div class="pt-xl mt-xl flex justify-between items-start">
+            <div class="pt-xl mt-xl flex justify-between items-start flex-col-xs">
                 <div class="flex-1 flex px-xl gap-m mt-xl">
-                    <h1>Mission</h1>
+                    <h1>${translate('abt.mission')}</h1>
                     <span class="text-secondary pt-m text-s">Dress to undress the goddess in yourself.</span>
                 </div>
                 <div class="flex-1 mt-xl">
@@ -57,8 +58,8 @@ export class AboutUs extends AnimationBase {
             </div>
         </div>
         <div class="p-xl mt-xl flex flex-col gap-xl items-center bg-blue-light">
-            <h1 class="text-primary-contrast">Our services</h1>
-            <div class="flex gap-xl">
+            <h1 class="text-primary-contrast">${translate('abt.our-services')}</h1>
+            <div class="flex gap-xl grid-xs grid-cols-2-xs">
                 <div class="flex flex-col gap-s">
                     <div class="flex items-center justify-center">
                         <div class="bg-base rounded-50 p-m flex items-center justify-center">
@@ -96,8 +97,8 @@ export class AboutUs extends AnimationBase {
                         </div>
                     </div>
                     <div class="flex flex-col justify-center items-center">
-                        <span class="text-l text-primary-contrast">Nationwide Delivery</span>
-                        <span class="text-xs text-primary-contrast">Free in Ho Chi Minh City</span>
+                        <span class="text-l text-primary-contrast">${translate('abt.nation-del')}</span>
+                        <span class="text-xs text-primary-contrast">${translate('abt.nation-del-sub')}</span>
                     </div>
                 </div>
                 <div class="flex flex-col gap-s">
@@ -145,8 +146,8 @@ export class AboutUs extends AnimationBase {
                         </div>
                     </div>
                     <div class="flex flex-col justify-center items-center">
-                        <span class="text-l text-primary-contrast">7 days return</span>
-                        <span class="text-xs text-primary-contrast">Refund if defective item</span>
+                        <span class="text-l text-primary-contrast">${translate('abt.7-days')}</span>
+                        <span class="text-xs text-primary-contrast">${translate('abt.7-days-sub')}</span>
                     </div>
                 </div>
                 <div class="flex flex-col gap-s">
@@ -188,7 +189,7 @@ export class AboutUs extends AnimationBase {
                         </div>
                     </div>
                     <div class="flex flex-col justify-center items-center">
-                        <span class="text-l text-primary-contrast">24/7 support</span>
+                        <span class="text-l text-primary-contrast">${translate('abt.support')}</span>
                         <span class="text-xs text-primary-contrast">Hotline: 0987654321</span>
                     </div>
                 </div>
@@ -230,8 +231,8 @@ export class AboutUs extends AnimationBase {
                         </div>
                     </div>
                     <div class="flex flex-col justify-center items-center">
-                        <span class="text-l text-primary-contrast">Member offers</span>
-                        <span class="text-xs text-primary-contrast">Accumulate points when ordering</span>
+                        <span class="text-l text-primary-contrast">${translate('abt.mem-offer')}</span>
+                        <span class="text-xs text-primary-contrast">${translate('abt.mem-sub')}</span>
                     </div>
                 </div>
             </div>

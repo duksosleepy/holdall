@@ -27,6 +27,7 @@ import InventoryRequest
     from "Frontend/generated/com/xor/holdall/data/model/inventory/inventoryrequest/InventoryRequest";
 import {ComboBoxRenderer} from "@vaadin/combo-box";
 import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
+import {languageStore} from "Frontend/stores/language-store";
 
 export class CommonUIUtils {
     public static ON_CLOSE_EVENT = 'on-close';
@@ -675,4 +676,12 @@ export class CommonUIUtils {
             return numberString;
         }
     }
+
+    public static getStringSafeCurrentLang(engContent: string, vnContent: string | undefined): string {
+        if (languageStore.selectedLanguage == "vn") {
+            return !CommonUIUtils.isBlank(vnContent) ? vnContent! : engContent;
+        }
+        return engContent;
+    }
+
 }

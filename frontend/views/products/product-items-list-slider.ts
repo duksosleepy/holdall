@@ -23,7 +23,7 @@ export class ProductItemListSlider extends AnimationBase {
     type: 'NEW_ARRIVALS' | 'FEATURED_TYPE' | 'CATEGORIES_TYPE' | 'NONE' = 'NONE';
 
     @state()
-    maxSlidesPerView300: number = 1;
+    maxSlidesPerView300: number = 2;
 
     @state()
     maxSlidesPerView425: number = 2;

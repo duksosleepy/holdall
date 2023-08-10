@@ -9,6 +9,7 @@ import {CustomerWishListEndpoint} from "Frontend/generated/endpoints";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
 import {appStore} from "Frontend/stores/app-store";
 import "../../components/rating-display";
+import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 
 @customElement('product-item-small')
 export class ProductItemSmall extends AnimationBase {
@@ -112,10 +113,10 @@ export class ProductItemSmall extends AnimationBase {
                 </div>
             </div>
             <span class="text-l pl-m">
-                <a class="text-body" href=${'product-view/' + this.product.permanentLink}>${this.product.name}</a>
+                <a class="text-body" href=${'product-view/' + this.product.permanentLink}>${CommonUIUtils.getStringSafeCurrentLang(this.product.name, this.product.nameVN)}</a>
             </span>
             <span class="text-m text-secondary pl-m">
-                ${this.product.brandStr}
+                ${CommonUIUtils.getStringSafeCurrentLang(this.product.brandStr, this.product.brandStrVN)}
             </span>
             <div class="price-container flex flex-col mt-xs pl-m">
                 <span

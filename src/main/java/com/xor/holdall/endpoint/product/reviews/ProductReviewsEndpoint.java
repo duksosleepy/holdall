@@ -17,6 +17,8 @@ import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import javax.annotation.security.PermitAll;
 import java.util.Arrays;
@@ -44,9 +46,38 @@ public class ProductReviewsEndpoint {
     }
 
     @Nonnull
+    public int getTotalNoReviews(@Nonnull Product product) {
+        return reviewsRepository.countAllByForProductAndApprovalStatusIn(product,
+                ApprovalStatus.getActiveCompatibleStatus());
+    }
+
+    @Nonnull
     public List<@Nonnull ProductReview> getAllReviews(@Nonnull Product product) {
         return reviewsRepository.findAllByForProductAndApprovalStatusIn(product,
                 ApprovalStatus.getActiveCompatibleStatus());
+    }
+
+    @Nonnull
+    public List<@Nonnull ProductReview> getAllReviewsWithFilters(@Nonnull Product product, double ratingFilter, String sortBy) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "creationDate");
+        if (StringUtils.isNotBlank(sortBy)) {
+            switch (sortBy) {
+                case "Highest Rated":
+                    sort = Sort.by(Sort.Direction.DESC, "rating");
+                    break;
+                case "Lowest Rated":
+                    sort = Sort.by(Sort.Direction.ASC, "rating");
+                    break;
+            }
+        }
+
+        if (ratingFilter < 0) {
+            return reviewsRepository.findAllByForProductAndApprovalStatusIn(product, ApprovalStatus.getActiveCompatibleStatus(),
+                    PageRequest.of(0, Integer.MAX_VALUE, sort)).getContent();
+        }
+
+        return reviewsRepository.findAllByForProductAndRatingEqualsAndApprovalStatusIn(product, ratingFilter,
+                ApprovalStatus.getActiveCompatibleStatus(), PageRequest.of(0, Integer.MAX_VALUE, sort)).getContent();
     }
 
     @PermitAll

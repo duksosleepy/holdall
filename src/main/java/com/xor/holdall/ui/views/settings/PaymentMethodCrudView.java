@@ -40,6 +40,9 @@ public class PaymentMethodCrudView extends AbstractEntityCrud<PaymentMethod> {
         TextField paymentMethod = new TextField("Payment Method");
         paymentMethod.setPlaceholder("Enter payment method name");
 
+        TextField paymentMethodVN = new TextField("Payment Method VN");
+        paymentMethodVN.setPlaceholder("Enter payment method name VN");
+
         IntegerField uiOrder = new IntegerField("UI Order");
         uiOrder.setPlaceholder("Enter UI Order");
 
@@ -54,10 +57,11 @@ public class PaymentMethodCrudView extends AbstractEntityCrud<PaymentMethod> {
             bankTransferDetails.setVisible(Boolean.TRUE.equals(evt.getValue()));
         });
 
-        FormLayout form = new FormLayout(paymentMethod, uiOrder, bankTransfer, bankTransferDetails);
+        FormLayout form = new FormLayout(paymentMethod, paymentMethodVN, uiOrder, bankTransfer, bankTransferDetails);
         BeanValidationBinder<PaymentMethod> binder = new BeanValidationBinder<>(PaymentMethod.class);
 
         binder.bind(paymentMethod, "paymentMethod");
+        binder.bind(paymentMethodVN, "paymentMethodVN");
         binder.forField(uiOrder).bind("uiOrder");
         binder.forField(bankTransfer).bind("bankTransfer");
         binder.forField(bankTransferDetails).bind("bankTransferDetails");

@@ -63,6 +63,7 @@ import CustomerModel from "Frontend/generated/com/xor/holdall/data/model/user/cu
 import {BinderUtils} from "Frontend/utils/binder-utils";
 import CartItem from "Frontend/generated/com/xor/holdall/data/model/user/customer/cart/CartItem";
 import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus";
+import {translate} from "lit-translate";
 
 @customElement('checkout-page')
 export class CheckoutPage extends View implements BeforeEnterObserver {
@@ -278,19 +279,18 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
         return html`
             <bread-crumb-component .crumbText="${'Checkout'}"></bread-crumb-component>
-            <div class="flex flex-row ${(!isSmallScreen && !isXSScreen) ? 'gap-xl' : ''} p-xl">
+            <div class="flex flex-row ${(!isSmallScreen && !isXSScreen) ? 'gap-xl' : ''} p-xl p-s-xs">
                 <div class="flex-1 flex flex-col gap-m px-xl">
                     <div class="flex flex-col gap-s">
-                        <span class="text-xl">Have a promotion code?</span>
+                        <span class="text-xl">${translate("checkout.have-promotion")}</span>
                         <vaadin-text-field class="flex-1" theme="checkout-field"
-                                           placeholder="Enter coupon code"
                                            @value-changed="${(evt: CustomEvent) => {
                                                this.enteredCouponCode = evt.detail.value;
                                            }
                                            }">
 
                             <vaadin-button slot="suffix" theme="primary" class="text-primary-contrast"
-                                           @click="${() => this.validateCoupon()}">Apply
+                                           @click="${() => this.validateCoupon()}">${translate("global.apply")}
                                 Coupon
                             </vaadin-button>
                         </vaadin-text-field>
@@ -459,16 +459,16 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                         ` : html`
                             <div class="flex flex-col gap-m mt-m">
-                                <span class="text-l text-body">Enter your name and address:</span>
+                                <span class="text-l text-body">${translate("checkout.enter-name-address")}:</span>
                                 <vaadin-form-layout .responsiveSteps="${[
                                     {minWidth: 0, columns: 1},
                                     {minWidth: '500px', columns: 2}]}">
 
-                                    <vaadin-text-field theme="checkout-field" placeholder="Tên đầu tiên"
+                                    <vaadin-text-field theme="checkout-field" placeholder="${translate('global.first-name')}"
                                                        ${field(this.customerBinder.model.firstName)}></vaadin-text-field>
-                                    <vaadin-text-field theme="checkout-field" placeholder="Họ"
+                                    <vaadin-text-field theme="checkout-field" placeholder="${translate('global.last-name')}"
                                                        ${field(this.customerBinder.model.lastName)}></vaadin-text-field>
-                                    <vaadin-text-field theme="checkout-field" placeholder="Số điện thoại"
+                                    <vaadin-text-field theme="checkout-field" placeholder="${translate('global.mobile-no')}"
                                                        ${field(this.customerBinder.model.mobileNo)}></vaadin-text-field>
                                     <vaadin-email-field theme="checkout-field" placeholder="Email"
                                                         ${field(this.customerBinder.model.email)}
@@ -478,7 +478,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                             id="postal-province-combo"
                                             .items="${this.provinceData}"
                                             item-label-path="name"
-                                            placeholder="Thành phố"
+                                            placeholder="${translate('global.city')}"
                                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalProvince>) => {
                                                 this.selectedProvince = evt.detail.value;
                                                 this.updateDistrictData().then();
@@ -490,7 +490,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                             id="postal-district-combo"
                                             .items="${this.districtData}"
                                             item-label-path="name"
-                                            placeholder="Quận"
+                                            placeholder="${translate('global.district')}"
                                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalDistrict>) => {
                                                 this.selectedDistrict = evt.detail.value;
                                                 this.updateWardData().then();
@@ -502,7 +502,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                             ?disabled="${!this.selectedDistrict}"
                                             id="postal-ward-combo"
                                             item-label-path="wardName"
-                                            placeholder="Phường"
+                                            placeholder="${translate('global.ward')}"
                                             .selectedItem=${null}
                                             .items="${this.wardsData}"
                                             ${field(this.customerBinder.model.billingAddress.ward)}
@@ -510,7 +510,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                 this.selectedPostalWard = evt.detail.value;
                                             }}"
                                     ></vaadin-combo-box>
-                                    <vaadin-text-field theme="checkout-field" placeholder="Street"
+                                    <vaadin-text-field theme="checkout-field" placeholder="${translate('global.address')}"
                                                        colspan="2"
                                                        ${field(this.customerBinder.model.billingAddress.street)}></vaadin-text-field>
 
@@ -519,7 +519,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
 
                         <div class="flex flex-col pb-s">
-                            <vaadin-text-area theme="checkout-field" placeholder="Order Notes (Optional)"
+                            <vaadin-text-area theme="checkout-field" placeholder="${translate('checkout.order-note')} (Optional)"
                                               @value-changed="${(evt: CustomEvent) => {
                                                   this.orderNotes = evt.detail.value;
                                               }}"></vaadin-text-area>
@@ -531,7 +531,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                     }}"
                             >
                                 <div slot="label" class="pb-s">
-                                    <span class="text-l text-body">How would you like to pay ?</span>
+                                    <span class="text-l text-body">${translate('checkout.how-would-pay')}</span>
                                 </div>
 
                                 <vaadin-radio-button
@@ -609,7 +609,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                             <div slot="label" class="flex flex-col">
                                                 <div class="flex justify-between items-center">
                                                 <span class="text-m">
-                                                    ${method.paymentMethod}
+                                                    ${CommonUIUtils.getStringSafeCurrentLang(method.paymentMethod, method.paymentMethodVN)}
                                                 </span>
                                                     ${method.isCashOnDelivery || method.bankTransfer ? html`
                                                         <div>
@@ -639,7 +639,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                     </div>
                 </div>
                 <div class="order-summary flex-1 flex flex-col px-xl">
-                    <span class="text-xxl">Order Summary</span>
+                    <span class="text-xxl">${translate("checkout.order-summary")}</span>
                     <div class="cart-items-container">
                         <ul class="list-none p-0">
                             ${userCart.map((cartItem) => {
@@ -689,7 +689,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                                 </div>`;
                                                         }) : html``}
                                                 <div class="flex">
-                                                    <span class="text-m text-body mr-xs text-secondary">Quantity:</span>
+                                                    <span class="text-m text-body mr-xs text-secondary">${translate("global.quantity")}:</span>
                                                     <span class="text-m text-body mr-xs">${cartItem.quantity}</span>
                                                 </div>
                                             </div>
@@ -707,11 +707,11 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
                     <div class="flex flex-col gap-s border-b border-contrast-20 pb-m">
                         <div class="flex justify-between">
-                            <span class="text-l">Subtotal</span>
+                            <span class="text-l">${translate("global.subtotal")}</span>
                             <span class="text-l text-secondary">${CommonUIUtils.formatToCurrencyStandard(subTotal)}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-l">Discount</span>
+                            <span class="text-l">${translate("global.discount")}</span>
                             <span class="text-l text-secondary">${CommonUIUtils.formatToCurrencyStandard(discount)}</span>
                         </div>
                         <div class="flex justify-between">
@@ -719,12 +719,12 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             <span class="text-l text-secondary">${CommonUIUtils.formatToCurrencyStandard(loyaltyDiscount)}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-l">Estimated Delivery & Handing</span>
+                            <span class="text-l">${translate("checkout.delivery-handling")}</span>
                             <span class="text-l text-secondary">${shipping >= 0 ? ('Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping)) : ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0))}</span>
                         </div>
                     </div>
                     <div class="flex justify-between border-b border-contrast-20 py-m">
-                        <span class="text-xl">Total</span>
+                        <span class="text-xl">${translate("global.total")}</span>
                         <span class="text-xl">${CommonUIUtils.formatToCurrencyStandard(total)}</span>
                     </div>
 
@@ -759,13 +759,13 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             <vaadin-checkbox
                                     theme="checkout-check"
                                     @checked-changed=${(evt: CustomEvent) => (this.termsAccepted = evt.detail.value)}
-                                    label="I have read and agree to the website terms and conditions"
+                                    label="${translate('checkout.accept-terms')}"
                             ></vaadin-checkbox>
                         </div>
                     </div>
                     <div class="mt-l">
                         <vaadin-button class="w-full h-xl" theme="bordered" @click=${() => this.placeOrder()}
-                        >Place Order
+                        >${translate('global.place-order')}
                         </vaadin-button
                         >
                     </div>
