@@ -19,3 +19,4 @@ drivers/
 error-screenshots/
 webpack.generated.js
 /com.xor.groundwork.springboot.data.search.MockIndexedDomainModel
+pnpm-lock.yaml
