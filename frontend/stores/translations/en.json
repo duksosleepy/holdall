@@ -15,6 +15,7 @@
     "best-products": "best products",
     "company": "Company",
     "more-info": "More Info",
+    "shop": "Shop",
     "apply": "Apply",
     "reset": "Reset",
     "close": "Close",
@@ -65,7 +66,8 @@
     "privacy-policy": "Privacy Policy",
     "shipping-info": "Shipping info",
     "warranty-policy": "Warranty Policy",
-    "payment-policy": "Payment Policy"
+    "payment-policy": "Payment Policy",
+    "contact-us": "Liên Hệ"
   },
   "landing": {
     "featured-cats": {

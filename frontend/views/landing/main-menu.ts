@@ -459,7 +459,7 @@ export class MainMenu extends AppComponent {
                                             Router.go('/shop/');
                                             this.hideAllCategories();
                                         }}">
-                                        ${translate("menus.shop")}
+                                        ${translate("menus.shop.title")}
                                     </li>
                                     <li class="pl-l pt-l font-bold text-l" @click="${() => {
                                         Router.go('/promotions/');
@@ -514,7 +514,7 @@ export class MainMenu extends AppComponent {
                                                     Router.go('/login-register');
                                                     this.hideAllCategories();
                                                 }}">
-                                                    ${translate("global.${translate(\"global.contact-us\")}")}
+                                                    ${translate("global.sign-in")}
                                                 </li>
                                             `}
 

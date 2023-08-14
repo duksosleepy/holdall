@@ -201,7 +201,7 @@ export class IndividualRegistration extends AnimationBase {
     render() {
         return html`
             <div class="px-xl" id="featured-categories-container-other">
-                <img class="object-fit-cover w-full rounded-l max-h-35vh"
+                <img class="object-fit-cover w-full rounded-l main-banner"
                      src="/images/page-headers/new-account-header.jpg"
                      alt="FAQ's">
 

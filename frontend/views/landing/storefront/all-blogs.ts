@@ -18,12 +18,12 @@ export class AllBlogs extends AnimationBase {
     render() {
         return html`
             <div class="px-xl" id="featured-categories-container-other">
-                <img class="object-fit-cover w-full rounded-l max-h-35vh"
+                <img class="object-fit-cover w-full rounded-l main-banner"
                      src="/images/page-headers/blog-header.jpg"
                      alt="About Us">
                 <div class="py-xl my-xl flex justify-between items-start">
                     <div class="flex-1 flex px-xl gap-m mt-xl">
-                        <h1>${translate("menus.blog")}</h1>
+                        <h1 class="font-size-landing">${translate("menus.blog")}</h1>
                         <span class="text-secondary pt-m text-s">${translate("blogsub")}.</span>
                     </div>
                 </div>

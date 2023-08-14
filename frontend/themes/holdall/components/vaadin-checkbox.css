@@ -60,6 +60,11 @@
     margin-right: 0.3rem;
     width: 100%;
     height: 100%;
+    min-width: 40px;
+}
+
+:host([theme~='boxed-check']) .vaadin-checkbox-container ::slotted(div) {
+    min-width: 40px;
 }
 
 :host([theme~='boxed-check']) .vaadin-checkbox-container > [part='checkbox'] {
@@ -147,4 +152,3 @@
     height: 100%;
     cursor: pointer;
 }
-

@@ -98,7 +98,7 @@ export class ContactPage extends AnimationBase {
     render() {
         return html`
             <div class="px-xl p-0-m" id="featured-categories-container-other">
-                <img class="object-fit-cover w-full rounded-l max-h-35vh" src="/images/page-headers/contact-header.jpg"
+                <img class="object-fit-cover w-full rounded-l main-banner" src="/images/page-headers/contact-header.jpg"
                      alt="Contact Us">
 
                 <div class="p-xl p-0-xs flex flex-col justify-center items-center">

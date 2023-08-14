@@ -11430,6 +11430,18 @@ h6 {
   font-family: "Markazi Text", sans-serif;
 }
 
+.main-banner {
+  max-height: 50vh;
+}
+
+.font-size-landing {
+  font-size: 40px;
+}
+
+.mt-120 {
+  margin-top: 120px;
+}
+
 .mt-1px {
   margin-top: 1px;
 }
@@ -12376,7 +12388,7 @@ dashboard-view .card .amount {
     min-width: 200px;
   }
   main-menu .container {
-    padding: 0;
+    padding: 0 30px;
   }
   landing-page .featured-gap {
     min-width: 21%;
@@ -12455,6 +12467,9 @@ dashboard-view .card .amount {
   }
   .w-360 {
     width: 100%;
+  }
+  .mt-120 {
+    margin-top: 0;
   }
   #main-layout-main-page {
     margin-top: 0;
@@ -12619,7 +12634,7 @@ dashboard-view .card .amount {
     top: 6px;
   }
   main-menu .container {
-    padding: 0;
+    padding: 0 20px;
   }
   main-menu .cart-container ul li .sub-menu {
     left: -184px;
@@ -12632,7 +12647,7 @@ dashboard-view .card .amount {
     display: flex;
   }
   .container {
-    padding: 0;
+    padding: 0 30px;
   }
   landing-page .featured-products {
     padding: 1rem;

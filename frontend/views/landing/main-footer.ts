@@ -81,8 +81,8 @@ export class MainFooter extends AnimationBase {
                                 </ul>
                             </div>
                         </div>
-                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast">
-                            <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
+                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast mt-120">
+                            <ul class="list-none p-0 m-0 flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">${translate("global.categories")}</span></li>
                                 ${this.featuredCats.map(category => {
@@ -92,8 +92,8 @@ export class MainFooter extends AnimationBase {
                                 })}
                             </ul>
                         </div>
-                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast">
-                            <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
+                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast  mt-120">
+                            <ul class="list-none p-0 m-0 flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">${translate("global.company")}</span></li>
                                 <li><a class="text-primary-contrast" href="/about-us">${translate("menus.about-us")}</a></li>
@@ -105,7 +105,7 @@ export class MainFooter extends AnimationBase {
                                 <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.privacy-policy")}</a></li>
                             </ul>
                         </div>
-                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs pb-xl text-primary-contrast">
+                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs pb-xl text-primary-contrast  mt-120">
                             <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">${translate("global.more-info")}</span></li>

@@ -17,12 +17,12 @@ export class Promotions extends AnimationBase {
     render() {
         return html`
             <div class="px-xl p-m-xs" id="featured-categories-container-other">
-                <img class="object-fit-cover w-full rounded-l max-h-35vh"
+                <img class="object-fit-cover w-full rounded-l main-banner"
                      src="/images/page-headers/promotions-header.jpg"
                      alt="About Us">
                 <div class="py-xl my-xl flex justify-between items-start p-0-xs m-0-xs">
                     <div class="flex-1 flex px-xl gap-m mt-xl">
-                        <h1 class="m-0-xs">${translate("menus.promotion")}</h1>
+                        <h1 class="m-0-xs font-size-landing">${translate("menus.promotion")}</h1>
                         <span class="text-secondary pt-m text-s">${translate("landing.promotions.title")}.</span>
                     </div>
                 </div>
@@ -53,7 +53,7 @@ export class Promotions extends AnimationBase {
             </div>
             <div class="flex flex-col gap-xl p-l my-xl">
                 <div class="p-l flex gap-l items-end flex-col-xs gap-0-xs items-start-xs">
-                    <h1 class="m-0">${translate("global.new-arrival")}</h1>
+                    <h1 class="m-0 font-size-landing">${translate("global.new-arrival")}</h1>
                     <span class="text-secondary text-m pt-s">${translate("landing.new-arrival.subtitle")}</span>
                 </div>
                 <product-item-list-slider

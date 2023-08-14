@@ -103,7 +103,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
 
         return html`
             <div class="px-xl" id="featured-categories-container-other">
-                <img class="object-fit-cover w-full rounded-l max-h-35vh"
+                <img class="object-fit-cover w-full rounded-l main-banner"
                      src="/images/page-headers/shop-page-header.png"
                      alt="Shop">
             </div>
@@ -233,7 +233,8 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                         this.selectedAttributeItems.set(attribute.id!, event.detail.value);
                                                         this.applyFilters();
                                                     }}"
-                                                    theme="${attribute.name.toLowerCase() === "color" ? '' : ''}">
+                                                    theme="${attribute.name.toLowerCase() === "color" ? '' : ''} four-col-grid"
+                                                    class=" w-full">
                                                 ${attribute.items.map(attrItem => {
                                                     if (!attrItem) {
                                                         return html``;
@@ -246,7 +247,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                                     theme="color-check-box"
                                                                     class="mr-m"
                                                                     value="${attrItem!.id}">
-                                                                <div slot="label">
+                                                                <div slot="label" class="w-full">
                                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                                          width="33"
                                                                          height="32" viewBox="0 0 33 32"
@@ -265,7 +266,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                                     theme="boxed-check"
                                                                     value="${attrItem!.id}">
                                                                 <div slot="label"
-                                                                     class="mb-s px-m py-s border border-radius-s border-contrast-30">
+                                                                     class="mb-s px-m py-s border border-radius-s border-contrast-30 text-center">
                                                                     <span>${attrItem.name}</span>
                                                                 </div>
 
