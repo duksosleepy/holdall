@@ -10,5 +10,5 @@ import java.util.List;
 public interface ProductAttributeRepository extends GWPagingSortingAndSearchRepo<ProductAttribute, Long> {
     public ProductAttribute findByNameIgnoreCase(String name);
 
-    public List<ProductAttribute> findAllByShowOnUI(boolean show);
+    public List<ProductAttribute> findAllByShowOnUIOrderByUiOrderAsc(boolean show);
 }

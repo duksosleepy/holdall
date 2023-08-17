@@ -33,6 +33,7 @@ import PostalProvince from "Frontend/generated/com/xor/holdall/data/model/postal
 import PostalDistrict from "Frontend/generated/com/xor/holdall/data/model/postal/PostalDistrict";
 import Question from "Frontend/generated/com/xor/holdall/data/model/faq/Question";
 import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
+import {translate} from "lit-translate";
 
 @customElement('individual-registration')
 export class IndividualRegistration extends AnimationBase {
@@ -207,12 +208,12 @@ export class IndividualRegistration extends AnimationBase {
 
                 <div class="p-xl flex flex-col justify-center items-center p-0-xs">
                     <div class="flex flex-col py-xl w-700 border-b border-contrast">
-                        <h1 class="text-xxxl">Membership</h1>
+                        <h1 class="text-xxxl">${translate("membership.title")}</h1>
                         <div class="${this.showPrimaryInfo ? '' : ' hidden'} flex gap-l">
                             <div class="flex flex-col">
                                 <vaadin-form-layout>
                                     <vaadin-text-field
-                                            label="First Name"
+                                            label="${translate("global.first-name")}"
                                             placeholder="e.g John"
                                             required
                                             ${field(this.binder.model.firstName)}
@@ -220,7 +221,7 @@ export class IndividualRegistration extends AnimationBase {
                                     >
                                     </vaadin-text-field>
                                     <vaadin-text-field
-                                            label="Last Name"
+                                            label="${translate("global.last-name")}"
                                             placeholder="e.g Smith"
                                             required
                                             ${field(this.binder.model.lastName)}
@@ -236,12 +237,12 @@ export class IndividualRegistration extends AnimationBase {
                                     >
                                     </vaadin-email-field>
                                     <vaadin-password-field
-                                            label="Password"
+                                            label="${translate("global.password")}"
                                             required
                                             ${field(this.binder.model.userAccount.password)}
                                     ></vaadin-password-field>
                                     <vaadin-password-field
-                                            label="Retype Password"
+                                            label="${translate("global.ret-password")}"
                                             required
                                             ${field(this.binder.model.userAccount.repeatPassword)}
                                             @keypress=${(evt: KeyboardEvent) => {
@@ -254,7 +255,7 @@ export class IndividualRegistration extends AnimationBase {
                                 <div class="flex justify-center items-center w-full mt-xl">
                                     <vaadin-button class="w-full" theme="primary large"
                                                    @click=${this.validatePrimaryInfo}>
-                                        Next
+                                        ${translate("global.next")}
                                         <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
                                     </vaadin-button>
                                 </div>
@@ -311,11 +312,10 @@ export class IndividualRegistration extends AnimationBase {
                                     </vaadin-number-field>
                                     <vaadin-combo-box
                                             colspan="2"
-                                            label="Select Province"
+                                            label="${translate("global.city")}"
                                             id="province-district-combo"
                                             .items="${this.provinceData}"
                                             item-label-path="name"
-                                            placeholder="Select Province"
                                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalProvince>) => {
                                                 this.selectedProvince = evt.detail.value;
                                                 this.updateDistrictData().then();
@@ -325,10 +325,9 @@ export class IndividualRegistration extends AnimationBase {
                                             colspan="2"
                                             ?disabled="${!this.selectedProvince}"
                                             id="postal-district-combo"
-                                            label="Select District"
+                                            label="${translate("global.district")}"
                                             .items="${this.districtData}"
                                             item-label-path="name"
-                                            placeholder="Select District"
                                             @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalDistrict>) => {
                                                 this.selectedDistrict = evt.detail.value;
                                                 this.updateWardData().then();
@@ -338,9 +337,8 @@ export class IndividualRegistration extends AnimationBase {
                                             colspan="2"
                                             ?disabled="${!this.selectedDistrict}"
                                             id="postal-ward-combo"
-                                            label="Select Ward"
+                                            label="${translate("global.ward")}"
                                             item-label-path="wardName"
-                                            placeholder="Select Ward"
                                             .selectedItem=${null}
                                             .items="${this.wardsData}"
                                             ${field(this.binder.model.billingAddress.ward)}
@@ -353,7 +351,7 @@ export class IndividualRegistration extends AnimationBase {
                                     </div>
                                     <vaadin-text-field
                                             colSpan="2"
-                                            label="Street"
+                                            label="${translate("global.address")}"
                                             ${field(this.binder.model.billingAddress.street)}
                                     ></vaadin-text-field>
 
@@ -369,11 +367,9 @@ export class IndividualRegistration extends AnimationBase {
                                                 class="w-full"
                                                 theme="error"
                                                 @click=${(evt: CustomEvent) => {
-                                                    Router.go('/organization');
-                                                }}
-                                        >Cancel
-                                        </vaadin-button
-                                        >
+                                                    Router.go('/');
+                                                }}>Cancel
+                                        </vaadin-button>
                                     </div>
                                 </div>
                             </div>
@@ -385,29 +381,43 @@ export class IndividualRegistration extends AnimationBase {
             <div class="px-xl">
                 <div class="p-xl flex flex-col justify-center items-center">
                     <div class="flex flex-col py-xl w-700">
-                        <h1 class="text-xxxl">Contact info</h1>
+                        <h1 class="text-xxxl">${translate("membership.contact-info")}</h1>
                         <div class="flex justify-between flex-col-xs gap-m-xs">
                             <div class="flex flex-col gap-xl">
                                 <div class="flex flex-col gap-m">
-                                    <span class="text-xl font-bold">Phone</span>
+                                    <span class="text-xl font-bold">${translate("membership.phone")}</span>
                                     <span>+84 1335 334 635</span>
                                 </div>
                                 <div class="flex flex-col gap-m">
-                                    <span class="text-xl font-bold">Addresss</span>
+                                    <span class="text-xl font-bold">${translate("membership.address")}</span>
                                     <span>268 4395 Benedum Drive, New York, NY, 90025</span>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-xl">
                                 <div class="flex flex-col gap-m">
                                     <span class="text-xl font-bold">Email</span>
-                                    <span>+84 1335 334 635</span>
+                                    <span>Support@holdall.com</span>
                                 </div>
                                 <div class="flex flex-col gap-m">
-                                    <span class="text-xl font-bold">Working hours</span>
+                                    <span class="text-xl font-bold">${translate("membership.working-hours")}</span>
                                     <span>Mon - Sat 8:00 AM - 5:00 PM</span>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-xl bg-grey">
+                <div class="p-xl flex flex-col justify-center items-start">
+                    <div class="flex-1 flex gap-m m-xl p-xl mb-0 pb-0">
+                        <h1 class="font-size-landing">${translate("membership.why-us")}</h1>
+                        <span class="text-secondary pt-m text-s">${translate("membership.why-us-sub")}</span>
+                    </div>
+                    <div class="flex-1 flex gap-m m-xl p-xl mt-0 pt-0 justify-between">
+                        <img class="w-240" src="/images/account/why-us-1.png" alt="why-choose-1">
+                        <img class="w-240" src="/images/account/why-us-2.png" alt="why-choose-1">
+                        <img class="w-240" src="/images/account/why-us-3.png" alt="why-choose-1">
+                        <img class="w-240" src="/images/account/why-us-4.png" alt="why-choose-1">
                     </div>
                 </div>
             </div>
@@ -416,7 +426,7 @@ export class IndividualRegistration extends AnimationBase {
                     ${this.faqs && this.faqs.length > 0
                             ? html`
                                 <div class="flex flex-col py-xl w-700">
-                                    <h1 class="text-xxxl">FAQ?</h1>
+                                    <h1 class="text-xxxl">${translate("global.faq")}?</h1>
                                     ${this.faqs.map(
                                             (faq) => html`
                                                 <vaadin-details theme="reverse custom-faq"
@@ -518,9 +528,10 @@ export class IndividualRegistration extends AnimationBase {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.classList.add('flex', 'flex-col', 'w-full', 'mt-20', 'p-l', 'box-border', 'p-0-xs');
+        this.classList.add('flex', 'flex-col', 'w-full', 'mt-20', 'box-border', 'p-0-xs');
         this.provinceData = await PostalEndpoint.getProvinces();
         this.faqs = await FAQEndpoint.getFaqs();
+        this.scrollToTop();
     }
 
     private clearForm() {

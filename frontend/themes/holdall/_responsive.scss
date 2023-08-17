@@ -74,6 +74,13 @@
 }
 
 @media (min-width: 501px) and (max-width: 850px) {
+  main-layout {
+    --lumo-space-xl: 1.2rem;
+    --lumo-space-l: 1rem;
+    --lumo-font-size-s: 0.9rem;
+    --lumo-font-size-xl: 1.2rem;
+  }
+
   main-menu {
     .container {
       padding: 0;

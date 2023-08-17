@@ -5,7 +5,11 @@
     "language": "Ngôn Ngữ",
     "sign-up-now": "Đăng ký ngay",
     "sign-up": "Đăng ký",
-    "faq": "FAQ",
+    "log-out": "Đăng Xuất",
+    "search-p": "Tìm Kiếm Sản Phẩm",
+    "my-cart": "Giỏ",
+    "your-acc": "Tài Khoản Bạn",
+    "faq": "Hỏi Đáp",
     "categories": "Mã Nhóm Hàng",
     "see-more": "Xem Thêm",
     "best-seller": "Best Seller",
@@ -38,7 +42,10 @@
     "address": "Địa Chỉ",
     "ward": "Phường",
     "district": "Quận",
-    "city": "Thành Phố"
+    "city": "Thành Phố",
+    "password": "Mật Khẩu",
+    "ret-password": "Nhập Lại Mật Khẩu",
+    "next": "Tiếp Theo"
   },
   "menus": {
     "top-menu" : {
@@ -97,7 +104,9 @@
     "accept-terms": "Đồng Ý Các Điều Khoản",
     "how-would-pay": "Hình Thức Thanh Toán?",
     "back-to-cart": "Trở Lại Mua Hàng",
-    "delivery-handling":  "Ước tính Giao hàng & Bàn giao"
+    "delivery-handling":  "Phí Giao Hàng",
+    "red-invoice": "Bạn Có Cần Xuất Hoá Đơn Đỏ?",
+    "red-invoice-details": "Xin Vui Lòng Điền Thông Tin"
   },
   "abt": {
     "mission": "Sứ Mệnh",
@@ -110,5 +119,19 @@
     "mem-offer": "Ưu Đãi Cho Thành Viên",
     "mem-sub": "Tích Lũy Điểm Khi Bạn Đặt Hàng"
   },
-  "blogsub": "Tận Hưởng Những Câu Chuyện Thú Vị Đến Với Bạn."
+  "blogsub": "Tận Hưởng Những Câu Chuyện Thú Vị Đến Với Bạn.",
+  "membership": {
+    "title": "Thành Viên",
+    "why-us": "Why Choose us",
+    "why-us-sub": "After 10 years of operation, we have created values expressed in numbers",
+    "contact-info": "Thông Tin Liên Hệ",
+    "phone": "Điện Thoại",
+    "address": "Địa Chỉ",
+    "working-hours": "Giờ Làm Việc"
+  },
+  "shipping": {
+    "shipping-method": "Phương Thức Giao Hàng",
+    "self-pickup": "Tự Đến Lấy",
+    "ship-to-address": "Giao Đến Địa Chỉ"
+  }
 }

@@ -11060,6 +11060,11 @@ main-menu .all-categories {
   z-index: 6;
 }
 
+@media (min-width: 851px) and (max-width: 1024px) {
+  main-menu .main-menu-container li {
+    --lumo-font-size-l: 0.85rem;
+  }
+}
 login-register-component .overlay {
   background: url("/images/login-bg.jpg") no-repeat center center;
   background-size: cover;
@@ -11417,7 +11422,7 @@ main-layout h6 {
 }
 
 #main-layout-main-page-plus-mt {
-  margin-top: 95px;
+  margin-top: 115px;
 }
 
 h1,
@@ -12407,6 +12412,12 @@ dashboard-view .card .amount {
   }
 }
 @media (min-width: 501px) and (max-width: 850px) {
+  main-layout {
+    --lumo-space-xl: 1.2rem;
+    --lumo-space-l: 1rem;
+    --lumo-font-size-s: 0.9rem;
+    --lumo-font-size-xl: 1.2rem;
+  }
   main-menu .container {
     padding: 0;
   }

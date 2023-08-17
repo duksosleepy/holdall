@@ -107,11 +107,11 @@ export class MainMenu extends AppComponent {
                                 html`
                                     <li class="${appStore.isHomePage ? 'text-primary-contrast' : ''} border-r border-white px-m">
                                         <a class="${appStore.isHomePage ? 'text-primary-contrast' : 'text-body'}"
-                                           href="/my-account">Your Account</a>
+                                           href="/my-account">${translate("global.your-acc")}</a>
                                     </li>
                                     <li class="${appStore.isHomePage ? 'text-primary-contrast' : ''} px-m">
                                         <a class="${appStore.isHomePage ? 'text-primary-contrast' : 'text-body'}"
-                                           href="/logout">Logout</a>
+                                           href="/logout">${translate("global.log-out")}</a>
                                     </li>` :
                                 html`
                                     <li class="${appStore.isHomePage ? 'text-primary-contrast' : ''} border-r border-white  px-m">
@@ -254,10 +254,10 @@ export class MainMenu extends AppComponent {
                                         ? html`<span class="cart-badge">${cartQuantity}</span>`
                                         : ''}
 
-                                ${!isXSScreen && customerCart.userCart.size && customerCart.userCart.size > 0 ? html`
+                                ${!isXSScreen && customerCart.userCart && customerCart.userCart.size > 0 ? html`
                                     <div class="sub-menu p-m flex flex-col gap-m bg-base rounded-l shadow-m w-460">
                                         <div class="border-b border-contrast-30 pb-m">
-                                            <h1>My Cart</h1>
+                                            <h1>${translate("global.my-cart")}</h1>
                                         </div>
                                         <ul class="list-none p-0">
                                             ${userCart.map((cartItem) => {
@@ -281,7 +281,7 @@ export class MainMenu extends AppComponent {
                                                                 ${hasVariation ? cartItem.variation?.name : cartItem.product.name}
                                                             </span>
                                                             <div class="flex gap-m">
-                                                                ${hasVariation ?
+                                                                ${(hasVariation && cartItem.variation?.itemAttrMap) ?
                                                                         Object.keys(cartItem.variation?.itemAttrMap!).map((key) => {
                                                                             const value = cartItem.variation?.itemAttrMap[key];
                                                                             return html`
@@ -501,13 +501,13 @@ export class MainMenu extends AppComponent {
                                                     Router.go('/my-account');
                                                     this.hideAllCategories();
                                                 }}">
-                                                    Your Account
+                                                    ${translate("global.your-acc")}
                                                 </li>
                                                 <li class="pl-l pt-l font-bold text-l" @click="${() => {
                                                     Router.go('/logout');
                                                     this.hideAllCategories();
                                                 }}">
-                                                    Logout
+                                                    ${translate("global.log-out")}
                                                 </li>` :
                                             html`
                                                 <li class="pl-l pt-l font-bold text-l" @click="${() => {

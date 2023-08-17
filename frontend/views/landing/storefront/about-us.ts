@@ -239,4 +239,9 @@ export class AboutUs extends AnimationBase {
         </div>
     `;
   }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.scrollToTop();
+  }
 }

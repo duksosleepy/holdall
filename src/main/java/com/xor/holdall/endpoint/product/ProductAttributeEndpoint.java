@@ -33,7 +33,7 @@ public class ProductAttributeEndpoint extends AbstractEntityFilterableCrudEndpoi
 
     @Nonnull
     public List<@Nonnull ProductAttribute> findAllUIProductAttributes() {
-        return repo.findAllByShowOnUI(true);
+        return repo.findAllByShowOnUIOrderByUiOrderAsc(true);
     }
 
     @PermitAll

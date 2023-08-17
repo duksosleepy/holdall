@@ -328,7 +328,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                                               this.selectedCategories = [...this.selectedCategories.filter(category => (category !== cat!.id + ""))];
                                                               this.applyFilters().then();
                                                           }}">
-                                            ${cat?.category}
+                                                        ${CommonUIUtils.getStringSafeCurrentLang(cat?.category, cat?.categoryVN)}
                                             <vaadin-icon class="pl-s" icon="vaadin:close-small"></vaadin-icon>
                                         </span>`;
                                             }) : ''}

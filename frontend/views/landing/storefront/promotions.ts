@@ -67,5 +67,6 @@ export class Promotions extends AnimationBase {
     async connectedCallback() {
         super.connectedCallback();
         this.coupons = await PromotionsEndpoint.getAllCoupons();
+        this.scrollToTop();
     }
 }

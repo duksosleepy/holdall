@@ -31,7 +31,8 @@
 
 :host([theme~='color-check-box']) .vaadin-checkbox-container {
     position: relative;
-    margin-right: 0.3rem;
+    align-items: center;
+    justify-content: center;
     width: 32px;
     height: 60px;
     border-radius: 50%;
@@ -64,7 +65,13 @@
 }
 
 :host([theme~='boxed-check']) .vaadin-checkbox-container ::slotted(div) {
-    min-width: 40px;
+    min-width: 37px;
+}
+
+@media (max-width: 1024px) {
+    :host([theme~='boxed-check']) .vaadin-checkbox-container ::slotted(div) {
+        min-width: 20px;
+    }
 }
 
 :host([theme~='boxed-check']) .vaadin-checkbox-container > [part='checkbox'] {

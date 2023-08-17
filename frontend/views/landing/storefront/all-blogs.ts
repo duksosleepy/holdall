@@ -60,5 +60,6 @@ export class AllBlogs extends AnimationBase {
     async connectedCallback() {
         super.connectedCallback();
         this.blogs = await BlogEndpoint.getAllBlogData();
+        this.scrollToTop();
     }
 }

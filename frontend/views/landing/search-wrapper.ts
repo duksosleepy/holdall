@@ -4,6 +4,7 @@ import {customElement, state} from "lit/decorators.js";
 import {AnimationBase, AppComponent} from "Frontend/view";
 import {html} from "lit";
 import {Router} from "@vaadin/router";
+import {translate} from "lit-translate";
 
 @customElement('search-wrapper')
 export class SearchWrapper extends AnimationBase {
@@ -18,7 +19,7 @@ export class SearchWrapper extends AnimationBase {
                     <vaadin-text-field
                             theme="search-field"
                             class="w-full"
-                            placeholder="Search for products"
+                            placeholder="${translate("global.search-p")}"
                             @value-changed=${(evt: CustomEvent) => {
                                 this.searchTerm = evt.detail.value;
                             }}
@@ -38,7 +39,7 @@ export class SearchWrapper extends AnimationBase {
                     </vaadin-text-field>
                     <vaadin-button theme="primary error"  @click="${() => {
                         this.hideWrapper();
-                    }}">Close</vaadin-button>
+                    }}">${translate("global.close")}</vaadin-button>
                 </div>
                 <div class="flex-1"></div>
                

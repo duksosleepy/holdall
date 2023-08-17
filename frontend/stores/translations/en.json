@@ -5,6 +5,10 @@
     "language": "Language",
     "sign-up-now": "Sign up now",
     "sign-up": "Sign up",
+    "log-out": "Logout",
+    "search-p": "Search for products",
+    "my-cart": "My Cart",
+    "your-acc": "Your Account",
     "faq": "FAQ",
     "categories": "Categories",
     "see-more": "See more",
@@ -38,7 +42,10 @@
     "address": "Address",
     "ward": "Ward",
     "district": "District",
-    "city": "City"
+    "city": "City",
+    "password": "Password",
+    "ret-password": "Retype Password",
+    "next": "Next"
   },
   "menus": {
     "top-menu": {
@@ -98,7 +105,9 @@
     "accept-terms": "Accept Term & Condition",
     "how-would-pay": "How Would You Like To Pay?",
     "back-to-cart": "Back to cart",
-    "delivery-handling": "Estimated Delivery & Handing"
+    "delivery-handling": "Estimated Delivery & Handing",
+    "red-invoice": "Do you need red invoice?",
+    "red-invoice-details": "Please add details required for red invoice"
   },
   "abt": {
     "mission": "Mission",
@@ -111,5 +120,19 @@
     "mem-offer": "Member offers",
     "mem-sub": "Accumulate points when you ordering"
   },
-  "blogsub": "Exciting stories and the best news will come to you"
+  "blogsub": "Exciting stories and the best news will come to you",
+  "membership": {
+    "title": "Membership",
+    "why-us": "Why Choose us",
+    "why-us-sub": "After 10 years of operation, we have created values expressed in numbers",
+    "contact-info": "Contact info",
+    "phone": "Phone",
+    "address": "Address",
+    "working-hours": "Working hours"
+  },
+  "shipping": {
+    "shipping-method": "Shipping Method",
+    "self-pickup": "Self Pickup",
+    "ship-to-address": "Ship to address"
+  }
 }

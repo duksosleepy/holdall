@@ -306,3 +306,13 @@ main-menu {
     z-index: 6;
   }
 }
+
+@media (min-width: 851px) and (max-width: 1024px) {
+  main-menu {
+    .main-menu-container {
+      li {
+        --lumo-font-size-l: 0.85rem;
+      }
+    }
+  }
+}

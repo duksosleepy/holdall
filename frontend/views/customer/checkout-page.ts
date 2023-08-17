@@ -335,18 +335,18 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                         }}">
 
                                     <div slot="label" class="pb-s">
-                                        <span class="text-l text-body">Shipping Method</span>
+                                        <span class="text-l text-body">${translate("shipping.shipping-method")}</span>
                                     </div>
 
                                     <vaadin-radio-button
                                             theme="checkout-radio"
                                             value="${SalesOrderShippingMethod.SELF_PICKUP}"
-                                            label="Self Pickup"
+                                            label="${translate("shipping.self-pickup")}"
                                     ></vaadin-radio-button>
                                     <vaadin-radio-button
                                             theme="checkout-radio"
                                             value="${SalesOrderShippingMethod.DELIVER_TO_ADDRESS}"
-                                            label="Ship to address"
+                                            label="${translate("shipping.ship-to-address")}"
                                     ></vaadin-radio-button>
                                 </vaadin-radio-group>
 
@@ -639,7 +639,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                     </div>
                 </div>
                 <div class="order-summary flex-1 flex flex-col px-xl">
-                    <span class="text-xxl">${translate("checkout.order-summary")}</span>
+                    <span class="text-xxl font-bold">${translate("checkout.order-summary")}</span>
                     <div class="cart-items-container">
                         <ul class="list-none p-0">
                             ${userCart.map((cartItem) => {
@@ -742,13 +742,13 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             <div class="p-m border border-contrast-20 rounded-l bg-base z-index-1">
                                 <vaadin-checkbox theme="checkout-check"
                                                  @checked-changed=${(evt: CustomEvent) => (this.redInvoiceSelected = evt.detail.value)}
-                                                 label="Do you need red invoice?"
+                                                 label="${translate("checkout.red-invoice")}"
                                 >
                                 </vaadin-checkbox>
                             </div>
                             ${this.redInvoiceSelected ? html`
                                 <div class="p-m bg-contrast-20 flex" style="margin-top: -10px">
-                                    <vaadin-text-area class="flex-1" label="Please add details required for red invoice"
+                                    <vaadin-text-area class="flex-1" label="${translate("checkout.red-invoice-details")}"
                                                       @value-changed="${(evt: CustomEvent) => {
                                                           this.redInvoiceNotes = evt.detail.value;
                                                       }}"></vaadin-text-area>

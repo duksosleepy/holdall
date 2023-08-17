@@ -255,6 +255,10 @@ public class CrudFormBuilder {
         nameVN.setPlaceholder("Enter Attribute Name VN");
         nameVN.getElement().setAttribute(COL_SPAN, "2");
 
+        IntegerField uiOrder = new IntegerField("UI Order");
+        uiOrder.setPlaceholder("UI Order");
+        uiOrder.getElement().setAttribute(COL_SPAN, "2");
+
         MultiSelectComboBox<ProductAttributeItem> items = new MultiSelectComboBox<>();
         items.setLabel("Select Attribute Item");
         items.getElement().setAttribute(COL_SPAN, "2");
@@ -275,11 +279,12 @@ public class CrudFormBuilder {
             });
         });
 
-        FormLayout form = new FormLayout(name, nameVN, items, newItemButton);
+        FormLayout form = new FormLayout(name, nameVN, uiOrder, items, newItemButton);
         BeanValidationBinder<ProductAttribute> binder = new BeanValidationBinder<>(ProductAttribute.class);
 
         binder.bind(name, "name");
         binder.bind(nameVN, "nameVN");
+        binder.bind(uiOrder, "uiOrder");
         binder.bind(items, "items");
 
         form.getElement().getStyle().set("padding", "20px");
