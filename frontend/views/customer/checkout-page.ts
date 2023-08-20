@@ -654,7 +654,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                 let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
 
                                 return html`
-                                    <li class="flex justify-between cart-item-container gap-l py-m border-b border-contrast-10">
+                                    <li class="flex justify-between cart-item-container gap-l py-m border-b border-contrast-10 gap-0-xs">
                                         <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink}
                                            target="_blank"
                                            rel="noopener noreferrer">
@@ -677,7 +677,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                             : cartItem.product.name}</a
                                                     >
                                                 </span>
-                                            <div class="flex gap-xs">
+                                            <div class="flex gap-xs flex-col-xs">
                                                 ${hasVariation ?
                                                         Object.keys(cartItem.variation?.itemAttrMap!).map((key) => {
                                                             const value = cartItem.variation?.itemAttrMap[key];
@@ -715,7 +715,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             <span class="text-l text-secondary">${CommonUIUtils.formatToCurrencyStandard(discount)}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-l">Loyalty Points Redeemed</span>
+                            <span class="text-l">${translate("checkout.loyalty-points")}</span>
                             <span class="text-l text-secondary">${CommonUIUtils.formatToCurrencyStandard(loyaltyDiscount)}</span>
                         </div>
                         <div class="flex justify-between">

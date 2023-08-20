@@ -97,8 +97,8 @@ export class MainFooter extends AnimationBase {
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">${translate("global.company")}</span></li>
                                 <li><a class="text-primary-contrast" href="/about-us">${translate("menus.about-us")}</a></li>
-                                <li><a class="text-primary-contrast" href="/blog-view/117">${translate("menus.blog")}</a></li>
-                                <li><a class="text-primary-contrast" href="/contact-us">${translate("global.contact-us")}</a></li>
+                                <li><a class="text-primary-contrast" href="/blogs">${translate("menus.blog")}</a></li>
+                                <li><a class="text-primary-contrast" href="/contact">${translate("global.contact-us")}</a></li>
                                 <li><a class="text-primary-contrast" href="/account-registration">${translate("menus.membership")}</a></li>
                                 <li><a class="text-primary-contrast" href="/terms-and-conditions">${translate("menus.terms-conditions")}</a>
                                 </li>

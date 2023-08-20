@@ -595,4 +595,9 @@ export class PrivacyPolicy extends AnimationBase {
                 </div>
             </div>`;
     }
+
+    connectedCallback() {
+        super.connectedCallback();
+        this.scrollToTop();
+    }
 }

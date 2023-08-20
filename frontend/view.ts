@@ -53,6 +53,30 @@ export class View extends MobxElement {
     // Do not use a shadow root
     return this;
   }
+
+  scrollToTop() {
+    let outlet = document.getElementById('outlet');
+    if (!outlet) {
+      return;
+    }
+
+    outlet.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  }
+
+  scrollToBottom() {
+    let outlet = document.getElementById('outlet');
+    if (!outlet) {
+      return;
+    }
+
+    outlet.scrollTo({
+      top: outlet.scrollHeight,
+      behavior: 'smooth',
+    });
+  }
 }
 
 export class SDElement extends MobxElement {}
