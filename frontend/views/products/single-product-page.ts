@@ -147,7 +147,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                                             class="relative p-0"
                                                             @value-changed=${(evt: RadioGroupValueChangedEvent) => this.attributeItemChanged(evt, attrInfo)}>
                                                         <slot name="label">
-                                                            <div class="w-20 inline-block">
+                                                            <div class="w-20 w-30-xs inline-block">
                                                                 <span class="text-m">${CommonUIUtils.getStringSafeCurrentLang(attrInfo?.attribute?.name!, attrInfo?.attribute?.nameVN)}</span>
                                                             </div>
                                                         </slot>
@@ -190,7 +190,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                             ${this.selectedVariation ?
                                                     html`
                                                         <div class="pt-l flex items-center">
-                                                            <div class="w-20">
+                                                            <div class="w-20 w-30-xs">
                                                                 <span class="text-m">${translate("global.quantity")}</span>
                                                             </div>
                                                             ${this.stockAvailable ?

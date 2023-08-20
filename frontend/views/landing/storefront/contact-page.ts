@@ -17,6 +17,7 @@ import {load, ReCaptchaInstance} from 'recaptcha-v3';
 import "../components/bread-crumb-component";
 import ContactFormDataModel from "Frontend/generated/com/xor/holdall/data/model/contact/ContactFormDataModel";
 import ContactFormData from "Frontend/generated/com/xor/holdall/data/model/contact/ContactFormData";
+import {translate} from "lit-translate";
 
 @customElement('contact-page')
 export class ContactPage extends AnimationBase {
@@ -103,18 +104,18 @@ export class ContactPage extends AnimationBase {
 
                 <div class="p-xl p-0-xs flex flex-col justify-center items-center">
                     <div class="flex flex-col py-xl w-700 border-b border-contrast">
-                        <h1 class="text-xxxl">Questions? Get in touch.</h1>
+                        <h1 class="font-size-landing m-0-xs">${translate("contactPage.head")}? ${translate("contactPage.subhead")}.</h1>
                         <vaadin-form-layout>
-                            <vaadin-text-field label="Name" colSpan="2"
+                            <vaadin-text-field label="${translate("global.name")}" colSpan="2"
                                                ${field(this.binder.model.name)}></vaadin-text-field>
                             <vaadin-email-field label="Email" ${field(this.binder.model.email)}></vaadin-email-field>
-                            <vaadin-number-field label="Contact No"
+                            <vaadin-number-field label="${translate("global.mobile-no")}"
                                                  ${field(this.binder.model.phone)}></vaadin-number-field>
-                            <vaadin-text-field label="Subject" colSpan="2"
+                            <vaadin-text-field label="${translate("contactPage.subject")}" colSpan="2"
                                                ${field(this.binder.model.subject)}></vaadin-text-field>
                             <vaadin-text-area
                                     style=" min-height: 150px;"
-                                    label="Description"
+                                    label="${translate("contactPage.description")}"
                                     colSpan="2"
                                     ${field(this.binder.model.description)}
                             ></vaadin-text-area>
@@ -127,15 +128,15 @@ export class ContactPage extends AnimationBase {
                     </div>
 
                     <div class="flex flex-col py-xl w-700">
-                        <h1 class="text-xxxl">Contact info</h1>
+                        <h1 class="text-xxxl">${translate("contactPage.contactInfo")}</h1>
                         <div class="flex justify-between flex-col-xs gap-m-xs">
                             <div class="flex flex-col gap-xl">
                                 <div class="flex flex-col gap-m">
-                                    <span class="text-xl font-bold">Phone</span>
+                                    <span class="text-xl font-bold">${translate("global.phone")}</span>
                                     <span>+84 1335 334 635</span>
                                 </div>
                                 <div class="flex flex-col gap-m">
-                                    <span class="text-xl font-bold">Addresss</span>
+                                    <span class="text-xl font-bold">${translate("membership.address")}</span>
                                     <span>268 4395 Benedum Drive, New York, NY, 90025</span>
                                 </div>
                             </div>
@@ -145,7 +146,7 @@ export class ContactPage extends AnimationBase {
                                     <span>+84 1335 334 635</span>
                                 </div>
                                 <div class="flex flex-col gap-m">
-                                    <span class="text-xl font-bold">Working hours</span>
+                                    <span class="text-xl font-bold">${translate("membership.working-hours")}</span>
                                     <span>Mon - Sat 8:00 AM - 5:00 PM</span>
                                 </div>
                             </div>

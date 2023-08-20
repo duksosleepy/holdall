@@ -36,6 +36,8 @@
     "message": "Tin Nhắn",
     "total": "Tổng Cộng",
     "place-order": "Đặt Hàng",
+    "name": "tên",
+    "phone": "Điện thoại",
     "first-name": "Tên đầu tiên",
     "last-name": "Họ",
     "mobile-no": "Số Điện Thoại",
@@ -106,7 +108,8 @@
     "back-to-cart": "Trở Lại Mua Hàng",
     "delivery-handling":  "Phí Giao Hàng",
     "red-invoice": "Bạn Có Cần Xuất Hoá Đơn Đỏ?",
-    "red-invoice-details": "Xin Vui Lòng Điền Thông Tin"
+    "red-invoice-details": "Xin Vui Lòng Điền Thông Tin",
+    "loyalty-points": "Diëm Thuöng Tich Luÿ"
   },
   "abt": {
     "mission": "Sứ Mệnh",
@@ -122,7 +125,7 @@
   "blogsub": "Tận Hưởng Những Câu Chuyện Thú Vị Đến Với Bạn.",
   "membership": {
     "title": "Thành Viên",
-    "why-us": "Why Choose us",
+    "why-us": "Tại sao chọn chúng tôi",
     "why-us-sub": "After 10 years of operation, we have created values expressed in numbers",
     "contact-info": "Thông Tin Liên Hệ",
     "phone": "Điện Thoại",
@@ -133,5 +136,12 @@
     "shipping-method": "Phương Thức Giao Hàng",
     "self-pickup": "Tự Đến Lấy",
     "ship-to-address": "Giao Đến Địa Chỉ"
+  },
+  "contactPage": {
+    "head": "câu hỏi",
+    "subhead": "Liên lạc",
+    "subject": "Chủ thể",
+    "description": "Sự miêu tả",
+    "contactInfo": "Thông tin liên lạc"
   }
 }

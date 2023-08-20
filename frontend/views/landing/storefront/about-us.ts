@@ -237,6 +237,20 @@ export class AboutUs extends AnimationBase {
                 </div>
             </div>
         </div>
+        <div class="px-xl bg-grey p-0-xs py-s-xs">
+          <div class="p-xl p-0-xs flex flex-col justify-center items-start">
+            <div class="flex-1 flex gap-m m-xl p-xl mb-0 pb-0 flex-col-xs gap-0-xs pb-l">
+              <h1 class="font-size-landing m-0-xs">${translate("membership.why-us")}</h1>
+              <span class="text-secondary pt-m text-s p-0-xs">${translate("membership.why-us-sub")}</span>
+            </div>
+            <div class="flex-1 flex gap-m m-xl p-xl mt-0 pt-0 justify-between grid-xs grid-cols-2-xs">
+              <img class="w-240" src="/images/account/why-us-1.png" alt="why-choose-1">
+              <img class="w-240" src="/images/account/why-us-2.png" alt="why-choose-1">
+              <img class="w-240" src="/images/account/why-us-3.png" alt="why-choose-1">
+              <img class="w-240" src="/images/account/why-us-4.png" alt="why-choose-1">
+            </div>
+          </div>
+        </div>
     `;
   }
 

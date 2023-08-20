@@ -389,6 +389,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
         this.allBrandsData = await BrandEndpoint.getAllForShopFilters("");
         this.allAttributesData = await ProductAttributeEndpoint.findAllUIProductAttributes();
         this.loadingPage = false;
+        this.scrollToTop();
     }
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {

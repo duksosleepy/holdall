@@ -671,4 +671,9 @@ export class TermsAndConditions extends AnimationBase {
                 </div>
             </div>`;
     }
+
+    connectedCallback() {
+        super.connectedCallback();
+        this.scrollToTop();
+    }
 }

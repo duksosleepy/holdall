@@ -36,6 +36,8 @@
     "message": "Message",
     "total": "Total",
     "place-order": "Place Order",
+    "name": "tên",
+    "phone": "Phone",
     "first-name": "First Name",
     "last-name": "Last Name",
     "mobile-no": "Mobile no",
@@ -107,7 +109,8 @@
     "back-to-cart": "Back to cart",
     "delivery-handling": "Estimated Delivery & Handing",
     "red-invoice": "Do you need red invoice?",
-    "red-invoice-details": "Please add details required for red invoice"
+    "red-invoice-details": "Please add details required for red invoice",
+    "loyalty-points": "Loyalty Points Redeemed"
   },
   "abt": {
     "mission": "Mission",
@@ -134,5 +137,12 @@
     "shipping-method": "Shipping Method",
     "self-pickup": "Self Pickup",
     "ship-to-address": "Ship to address"
+  },
+  "contactPage": {
+    "head": "Questions",
+    "subhead": "Get in touch",
+    "subject": "Subject",
+    "description": "Description",
+    "contactInfo": "Contact Info"
   }
 }

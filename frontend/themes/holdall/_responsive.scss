@@ -267,6 +267,10 @@
     gap: var(--lumo-space-s);
   }
 
+  .gap-xs-xs {
+    gap: var(--lumo-space-xs);
+  }
+
   .gap-m-xs {
     gap: var(--lumo-space-m);
   }
@@ -385,6 +389,15 @@
   .px-s-xs {
     padding-left: var(--lumo-space-s);
     padding-right: var(--lumo-space-s);
+  }
+
+  .py-s-xs {
+    padding-top: var(--lumo-space-s);
+    padding-bottom: var(--lumo-space-s);
+  }
+
+  .w-30-xs {
+    width: 30%;
   }
 
   .text-left-xs {

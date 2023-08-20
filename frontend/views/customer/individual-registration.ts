@@ -407,20 +407,6 @@ export class IndividualRegistration extends AnimationBase {
                     </div>
                 </div>
             </div>
-            <div class="px-xl bg-grey">
-                <div class="p-xl flex flex-col justify-center items-start">
-                    <div class="flex-1 flex gap-m m-xl p-xl mb-0 pb-0">
-                        <h1 class="font-size-landing">${translate("membership.why-us")}</h1>
-                        <span class="text-secondary pt-m text-s">${translate("membership.why-us-sub")}</span>
-                    </div>
-                    <div class="flex-1 flex gap-m m-xl p-xl mt-0 pt-0 justify-between">
-                        <img class="w-240" src="/images/account/why-us-1.png" alt="why-choose-1">
-                        <img class="w-240" src="/images/account/why-us-2.png" alt="why-choose-1">
-                        <img class="w-240" src="/images/account/why-us-3.png" alt="why-choose-1">
-                        <img class="w-240" src="/images/account/why-us-4.png" alt="why-choose-1">
-                    </div>
-                </div>
-            </div>
             <div class="px-xl">
                 <div class="p-xl flex flex-col justify-center items-center">
                     ${this.faqs && this.faqs.length > 0

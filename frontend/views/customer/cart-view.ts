@@ -78,7 +78,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                     let tax = hasVariation ? cartItem.variation?.price.taxClass! : cartItem.product.price.taxClass!;
                                     
                                     return html`
-                                        <li class="flex justify-between cart-item-container gap-l py-m border-b border-contrast-10">
+                                        <li class="flex justify-between cart-item-container gap-l py-m border-b border-contrast-10 gap-xs-xs">
                                             <a href=${'/product-view/' + cartItem.product.seoDetails.permanentLink}
                                                target="_blank"
                                                rel="noopener noreferrer">
@@ -92,7 +92,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                             </a>
                                             <div class="cart-item-details flex-1 flex flex-col gap-s">
                                                 <span class="text-xl">
-                                                    <a class="text-body"
+                                                    <a class="text-body font-semibold"
                                                        href=${'/product-view/' + cartItem.product.seoDetails.permanentLink}
                                                        target="_blank"
                                                        rel="noopener noreferrer"
@@ -101,7 +101,7 @@ export class CartView extends View implements BeforeEnterObserver {
                                                             : CommonUIUtils.getStringSafeCurrentLang(cartItem.product.name, cartItem.product.nameVN)}</a
                                                     >
                                                 </span>
-                                                <div class="flex gap-m">
+                                                <div class="flex gap-m flex-col-xs">
                                                     ${hasVariation ?
                                                             Object.keys(cartItem.variation?.itemAttrMap!).map((key) => {
                                                                 const value = cartItem.variation?.itemAttrMap[key];
@@ -244,5 +244,10 @@ export class CartView extends View implements BeforeEnterObserver {
 
     async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
         await this.checkIfCartValid();
+    }
+
+    connectedCallback() {
+        super.connectedCallback();
+        this.scrollToTop();
     }
 }
