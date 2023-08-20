@@ -113,7 +113,7 @@ export class ProductItemSmall extends AnimationBase {
                 </div>
             </div>
             <span class="text-l pl-m">
-                <a class="text-body" href=${'product-view/' + this.product.permanentLink}>${CommonUIUtils.getStringSafeCurrentLang(this.product.name, this.product.nameVN)}</a>
+                <a class="text-body font-bold" href=${'product-view/' + this.product.permanentLink}>${CommonUIUtils.getStringSafeCurrentLang(this.product.name, this.product.nameVN)}</a>
             </span>
             <span class="text-m text-secondary pl-m">
                 ${CommonUIUtils.getStringSafeCurrentLang(this.product.brandStr, this.product.brandStrVN)}
