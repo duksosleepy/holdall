@@ -28,6 +28,8 @@ import InventoryRequest
 import {ComboBoxRenderer} from "@vaadin/combo-box";
 import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
 import {languageStore} from "Frontend/stores/language-store";
+import Product from "Frontend/generated/com/xor/holdall/data/model/product/Product";
+import {isLoggedIn} from "Frontend/login/auth";
 
 export class CommonUIUtils {
     public static ON_CLOSE_EVENT = 'on-close';
@@ -35,8 +37,6 @@ export class CommonUIUtils {
     public static ON_DELETED_EVENT = 'on-deleted';
     public static ON_RELOADED_EVENT = 'on-reloaded';
     public static ON_CHANGED_EVENT = 'on-changed';
-
-    public static PAYMENT_METHOD_INSTAMOJO = 'instamojo';
 
     public static APP_LOCALE = "vi-VN";
     public static APP_CURRENCY = "VND";
@@ -532,7 +532,7 @@ export class CommonUIUtils {
     }
 
     public static isBlank(original: string | undefined): boolean {
-        return original ? original.length <= 0 : true;
+        return original && original != 'null' ? original.length <= 0 : true;
     }
 
     public static isCurrentUserApproves(request: AuditableEntity): boolean {
@@ -683,5 +683,4 @@ export class CommonUIUtils {
         }
         return engContent;
     }
-
 }

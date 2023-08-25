@@ -4,6 +4,7 @@ import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -15,10 +16,13 @@ import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
+import com.xor.holdall.data.service.media.AppMediaService;
+import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
+import com.xor.vaadinstarter.ui.utils.UIUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 
 import javax.annotation.security.RolesAllowed;
@@ -31,12 +35,12 @@ import javax.annotation.security.RolesAllowed;
 public class PaymentMethodCrudView extends AbstractEntityCrud<PaymentMethod> {
     private final PaymentMethodRepository _repo;
 
-    public PaymentMethodCrudView(PaymentMethodRepository repository) {
-        super(PaymentMethod.class, new Grid<>(), buildCrudEditor(), FilterableCrudService.createService(repository));
+    public PaymentMethodCrudView(PaymentMethodRepository repository, AppMediaService mediaService) {
+        super(PaymentMethod.class, new Grid<>(), buildCrudEditor(mediaService), FilterableCrudService.createService(repository));
         _repo = repository;
     }
 
-    public static CrudEntityEditor<PaymentMethod> buildCrudEditor() {
+    public static CrudEntityEditor<PaymentMethod> buildCrudEditor(AppMediaService mediaService) {
         TextField paymentMethod = new TextField("Payment Method");
         paymentMethod.setPlaceholder("Enter payment method name");
 
@@ -57,7 +61,12 @@ public class PaymentMethodCrudView extends AbstractEntityCrud<PaymentMethod> {
             bankTransferDetails.setVisible(Boolean.TRUE.equals(evt.getValue()));
         });
 
-        FormLayout form = new FormLayout(paymentMethod, paymentMethodVN, uiOrder, bankTransfer, bankTransferDetails);
+        AppMediaSingleSelectorField gatewayIcon = new AppMediaSingleSelectorField(mediaService);
+        var gatewayIconLabel = UIUtils.createH3Label("Icon");
+        gatewayIconLabel.addClassNames("mt-m", "mb-m");
+
+
+        FormLayout form = new FormLayout(paymentMethod, paymentMethodVN, uiOrder, bankTransfer, bankTransferDetails, new Div(gatewayIconLabel, gatewayIcon));
         BeanValidationBinder<PaymentMethod> binder = new BeanValidationBinder<>(PaymentMethod.class);
 
         binder.bind(paymentMethod, "paymentMethod");
@@ -65,6 +74,7 @@ public class PaymentMethodCrudView extends AbstractEntityCrud<PaymentMethod> {
         binder.forField(uiOrder).bind("uiOrder");
         binder.forField(bankTransfer).bind("bankTransfer");
         binder.forField(bankTransferDetails).bind("bankTransferDetails");
+        binder.forField(gatewayIcon).bind("gatewayIcon");
 
         form.getElement().getStyle().set("padding", "20px");
 

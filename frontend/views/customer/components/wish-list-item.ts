@@ -1,6 +1,5 @@
 import '@vaadin/button';
 import '@vaadin/icon';
-import '@vaadin/icons';
 import '@vaadin/integer-field';
 import {RadioGroupValueChangedEvent} from '@vaadin/radio-group';
 import '@vaadin/tabs';
@@ -24,6 +23,8 @@ import '@vaadin/avatar';
 import {CustomerWishListEndpoint, ProductGroupEndpoint} from "Frontend/generated/endpoints";
 import Product from "Frontend/generated/com/xor/holdall/data/model/product/Product";
 import {warehouseStore} from "Frontend/stores/warehouse-store";
+import {appStore} from "Frontend/stores/app-store";
+import {translate} from "lit-translate";
 
 @customElement('wish-list-item')
 export class WishListItem extends AnimationBase {
@@ -86,12 +87,12 @@ export class WishListItem extends AnimationBase {
                 <div class="flex gap-l mt-xl mb-xl">
                     <img class="image-m" src="${imgSrc}" alt="${this.product.name}"/>
                     <div class="product-data leading-m flex-1">
-                        <h4 class="m-0">${this.product.name}</h4>
+                        <h2 class="m-0">${CommonUIUtils.getStringSafeCurrentLang(this.product.name, this.product.nameVN)}</h2>
                         <div class="flex flex-col mb-xs">
                             ${this.oldPriceRange != this.priceRange ? html`
+                                <span class="text-primary mb-xs text-l">Selling Price: ${this.priceRange}</span>
                                 <span class="text-secondary text-line-through">MRP: ${this.oldPriceRange}</span>
-                                <h6 class="text-primary mb-xs">Selling Price: ${this.priceRange}</h6>
-                            ` : html`<h6 class="text-primary mb-xs">${this.priceRange}</h6>`}
+                            ` : html`<span class="text-primary mb-xs text-l">${this.priceRange}</span>`}
                             ${this.amountSaved && this.amountSaved.length > 0 ?
                                     html`
                                         <div class=""><span theme="badge primary success"
@@ -101,72 +102,47 @@ export class WishListItem extends AnimationBase {
                         </div>
                         ${this.hasVariations
                                 ? html`
-                                    <div class="flex flex-col">
+                                    <div class="flex flex-col gap-s pb-m">
                                         ${this.product.selectedAttributes?.map(attrInfo => {
                                             return html`
                                                 <vaadin-radio-group
-                                                        label="Select ${attrInfo?.attribute?.name}"
                                                         theme="horizontal"
                                                         class="relative p-0"
-                                                        @value-changed=${(evt: RadioGroupValueChangedEvent) => this.attributeItemChanged(evt, attrInfo)}
-                                                >
+                                                        @value-changed=${(evt: RadioGroupValueChangedEvent) => this.attributeItemChanged(evt, attrInfo)}>
+                                                    <slot name="label">
+                                                        <div class="w-20 w-30-xs inline-block">
+                                                            <span class="text-m">${CommonUIUtils.getStringSafeCurrentLang(attrInfo?.attribute?.name!, attrInfo?.attribute?.nameVN)}</span>
+                                                        </div>
+                                                    </slot>
 
                                                     ${attrInfo?.selectedAttributeItems?.map(item => {
                                                         if (item?.attributeItemType === ProductAttributeItemType.COLOR) {
-                                                            let variationImage = '';
-
-                                                            for (let i = this.product!.variations.length - 1; i >= 0; i--) {
-                                                                let productVariation = this.product!.variations[i];
-                                                                let variationAttrItems = productVariation.attributeItems!;
-                                                                for (let j = variationAttrItems.length - 1; j >= 0; j--) {
-                                                                    if (variationAttrItems[j]!.id! == item.id) {
-                                                                        if (productVariation.featuredImage) {
-                                                                            variationImage = 'app_uploads/media/' + productVariation.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '');
-                                                                            break;
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-
-                                                            if (variationImage && variationImage.length > 0) {
-                                                                return html`
-                                                                    <vaadin-radio-button
-                                                                            theme="product-variation-image"
-                                                                            value="${item?.id!}"
-                                                                    >
-                                                                        <slot name="label">
-                                                                            <div class="text-center variation-details">
-                                                                                <img class="variation-selection-image"
-                                                                                     src="${variationImage}"
-                                                                                     alt="${this.product!.name}"
-                                                                                />
-                                                                            </div>
-                                                                        </slot>
-                                                                    </vaadin-radio-button>`;
-                                                            } else {
-                                                                return html`
+                                                            return html`
                                                                     <vaadin-radio-button
                                                                             theme="product-variation-color"
                                                                             value="${item?.id!}">
                                                                         <slot name="label">
-                                                                            <div class="color-container rounded-50 h-s w-s"
-                                                                                 style="background: ${item.typeValue}">
-                                                                            </div>
+                                                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                                                 width="32" height="32"
+                                                                                 viewBox="0 0 32 32"
+                                                                                 fill="none">
+                                                                                <path d="M32 16C32 24.8366 24.8366 32 16 32C7.16344 32 0 24.8366 0 16C0 7.16344 7.16344 0 16 0C23.4583 0 32 0 32 0C32 0 32 7.45833 32 16Z"
+                                                                                      fill="${item.typeValue}"/>
+                                                                            </svg>
                                                                         </slot>
                                                                     </vaadin-radio-button>`;
-                                                            }
                                                         } else {
                                                             return html`
-                                                                <vaadin-radio-button
-                                                                        theme="product-variation"
-                                                                        value="${item?.id!}"
-                                                                >
-                                                                    <slot name="label">
-                                                                        <div class="text-center variation-details">
-                                                                            <div>${item?.name}</div>
+                                                                    <vaadin-radio-button
+                                                                            theme="product-variation"
+                                                                            value="${item?.id!}"
+                                                                    >
+                                                                        <div slot="label">
+                                                                            <div class="text-center px-m py-xs">
+                                                                                <div>${item?.name}</div>
+                                                                            </div>
                                                                         </div>
-                                                                    </slot>
-                                                                </vaadin-radio-button>`;
+                                                                    </vaadin-radio-button>`;
                                                         }
                                                     })}
                                                 </vaadin-radio-group>
@@ -192,7 +168,7 @@ export class WishListItem extends AnimationBase {
                                             <vaadin-button theme="primary"
                                                            @click=${() => this.addToCart(this.product!)}>
                                                 <vaadin-icon class="mb-xs" icon="vaadin:cart-o"></vaadin-icon>
-                                                Add To Cart
+                                                ${translate("global.add-to-cart")}
                                             </vaadin-button
                                             >
                                         </div>
@@ -220,7 +196,7 @@ export class WishListItem extends AnimationBase {
                                                                        @click=${() => this.addToCart(this.product!)}>
                                                             <vaadin-icon class="mb-xs"
                                                                          icon="vaadin:cart-o"></vaadin-icon>
-                                                            Add To Cart
+                                                            ${translate("global.add-to-cart")}
                                                         </vaadin-button
                                                         >
                                                     </div>`
@@ -319,6 +295,7 @@ export class WishListItem extends AnimationBase {
             }
             let evt = new Event(WishListItem.ON_ITEM_REMOVED, {bubbles: true, cancelable: false});
             this.dispatchEvent(evt);
+            appStore.updateWishListCount();
         } else if (result && result.message) {
             AppNotification.showError(result.message);
         }

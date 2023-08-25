@@ -26,6 +26,6 @@ public class PaymentMethodEndpoint {
 
     @Nonnull
     public List<@Nonnull PaymentMethod> getAllCheckoutPaymentMethods() {
-        return paymentMethodRepository.findByShowOnCheckout(true);
+        return paymentMethodRepository.findByShowOnCheckoutOrderByUiOrder(true);
     }
 }

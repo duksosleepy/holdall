@@ -11436,7 +11436,7 @@ h6 {
 }
 
 .main-banner {
-  max-height: 50vh;
+  max-height: 65vh;
 }
 
 .font-size-landing {
@@ -11563,6 +11563,10 @@ footer .footer-inner .footer-social-icon {
   object-fit: cover;
 }
 
+.object-bottom-left {
+  object-position: bottom left;
+}
+
 .text-40 {
   font-size: 40px;
 }
@@ -11587,12 +11591,20 @@ footer .footer-inner .footer-social-icon {
   width: 360px;
 }
 
+.w-300 {
+  width: 300px;
+}
+
 .w-460 {
   width: 460px;
 }
 
 .w-240 {
   width: 240px;
+}
+
+.w-220 {
+  width: 220px;
 }
 
 .w-80 {
@@ -12476,6 +12488,9 @@ dashboard-view .card .amount {
   .w-240 {
     width: 100%;
   }
+  .w-220 {
+    width: 100%;
+  }
   .w-360 {
     width: 100%;
   }
@@ -12635,6 +12650,14 @@ dashboard-view .card .amount {
   .py-s-xs {
     padding-top: var(--lumo-space-s);
     padding-bottom: var(--lumo-space-s);
+  }
+  .px-m-xs {
+    padding-left: var(--lumo-space-m);
+    padding-right: var(--lumo-space-m);
+  }
+  .py-m-xs {
+    padding-top: var(--lumo-space-m);
+    padding-bottom: var(--lumo-space-m);
   }
   .w-30-xs {
     width: 30%;

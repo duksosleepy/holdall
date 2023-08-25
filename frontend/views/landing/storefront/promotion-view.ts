@@ -54,17 +54,17 @@ export class PromotionView extends AnimationBase implements AfterEnterObserver, 
         }
 
         return html`
-            <div class="container flex gap-l flex-col p-xxxl pt-xl p-0-xs">
+            <div class="flex gap-l flex-col p-xxxl pt-xl p-0-xs">
                 <div class="flex flex-col gap-m flex-1 px-xl mx-xl m-0-xs">
                     <span class="text-m text-secondary">${DateFormatter.formatDateFromStr(this.promotionCoupon.startDate!)}</span>
                     <h1 class="text-xxxl mb-0">${this.promotionCoupon.promotionName}</h1>
                     ${this.promotionCoupon.promotionImage && this.promotionCoupon.promotionImage.mediaPath!.length > 0
                             ? html`<img class="object-fit-cover rounded-l"
                                         src="${'app_uploads/media/' + this.promotionCoupon.promotionImage.mediaPath!.replace(/^.*[\\\/]/, '')}"
-                                        alt="${this.promotionCoupon.promotionName}" height="${isXSScreen ? '300px': '500px'}"
+                                        alt="${this.promotionCoupon.promotionName}" height="${isXSScreen ? '300px': '700px'}"
                             />`
                             : html`<img src="/images/no-image.png"
-                                        alt="${this.promotionCoupon.promotionImage}" height="${isXSScreen ? '300px': '500px'}"/>`}
+                                        alt="${this.promotionCoupon.promotionImage}" height="${isXSScreen ? '300px': '700px'}"/>`}
                     <div class="pt-l">
                         ${unsafeHTML(this.promotionCoupon.promotionContent)}
                     </div>

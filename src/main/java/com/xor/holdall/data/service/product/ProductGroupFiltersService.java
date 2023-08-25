@@ -147,7 +147,7 @@ public class ProductGroupFiltersService extends AbstractEntityFilterableCrudServ
                 applicableFilters.addAll(categoriesFilter);
             }
 
-            GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.AND, "name", "sku", "barcode");
+            GWFilter nameSKUAndBarcodeFilter = GWFilter.build(nameOrSKU, GWSearchFilterType.LIKE, GWSearchBinding.AND, "name", "nameVN", "sku", "barcode");
             if (StringUtils.isNotBlank(nameOrSKU)) {
                 applicableFilters.add(nameSKUAndBarcodeFilter);
             }

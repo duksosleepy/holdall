@@ -43,6 +43,7 @@ public class CustomerPayment extends AuditableEntity {
 
     @Nonnull
     @NotNull
+    @Column(columnDefinition = "text default ''")
     private String paymentURL = "";
 
     private String currency = CommonUtils.currencyFormatter.getCurrency().getCurrencyCode();

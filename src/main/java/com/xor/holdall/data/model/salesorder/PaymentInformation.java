@@ -3,6 +3,7 @@ package com.xor.holdall.data.model.salesorder;
 import com.xor.holdall.data.model.settings.PaymentMethod;
 
 import javax.annotation.Nonnull;
+import javax.persistence.Column;
 import javax.persistence.Embeddable;
 import javax.persistence.ManyToOne;
 import javax.validation.constraints.NotNull;
@@ -40,6 +41,7 @@ public class PaymentInformation {
 
     @Nonnull
     @NotNull
+    @Column(columnDefinition = "text default ''")
     private String paymentURL = "";
 
     @Nonnull

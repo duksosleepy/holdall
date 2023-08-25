@@ -106,6 +106,9 @@ public class AppDataInitializer implements HasLogger {
         DispatchCarrier selfPickup = new DispatchCarrier();
         if (CollectionUtils.isEmpty((dispatchCarriers))) {
             selfPickup.setHasTracking(false);
+            selfPickup.setSelfPickup(true);
+            selfPickup.setShowOnCheckout(true);
+            selfPickup.setShowOnPOSInvoice(true);
             selfPickup.setDefaultShippingAmount(0d);
             selfPickup.setName(CommonUtils.upperCaseUnderscoreToHumanFriendly(SalesOrderShippingMethod.SELF_PICKUP.name()));
             selfPickup.setTrackingPageURL("");

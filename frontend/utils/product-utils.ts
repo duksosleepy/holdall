@@ -4,6 +4,7 @@ import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import ProductGroupMinimalData
     from "Frontend/generated/com/xor/holdall/data/model/product/minimaldata/ProductGroupMinimalData";
 import {isLoggedIn} from "Frontend/login/auth";
+import Product from "Frontend/generated/com/xor/holdall/data/model/product/Product";
 
 export class ProductUtils {
     public static calculateOldPriceRange(product: ProductGroup): string {
@@ -161,4 +162,26 @@ export class ProductUtils {
 
         return false;
     }
+
+    public static isProductAvailableForBackOrder(product: Product) {
+        if (product && product.backOrderDetails.allowBackOrders) {
+            if (product.backOrderDetails.allowAllUsers) {
+                return true;
+            }
+
+            if (isLoggedIn()) {
+                for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
+                    const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
+                    if (appStore.currentUser.id === allowdUser?.id) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        return false;
+    }
+
 }

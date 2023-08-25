@@ -40,7 +40,6 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
     private final WarehouseRepository warehouseRepository;
     private ProductCategory uncategorized;
 
-
     protected ProductGroupService(ProductGroupRepository repo, ProductCategoryRepository categoryRepo,
                                   ProductRepository productRepo, InventoryTransactionRepository inventoryTransactionRepository,
                                   WarehouseRepository warehouseRepository) {
@@ -50,9 +49,25 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
         this.productRepo = productRepo;
         this.inventoryTransactionRepository = inventoryTransactionRepository;
         this.warehouseRepository = warehouseRepository;
+        addBeforeSaveNewCallback(this::beforeSaveNew);
         addBeforeSaveCallback(this::beforeSave);
         addAfterSaveCallback(this::afterSave);
     }
+
+    private void beforeSaveNew(ProductGroup save) {
+        StringBuilder permanentLink = new StringBuilder(save.getSeoDetails().getPermanentLink());
+        if (StringUtils.isBlank(save.getSeoDetails().getPermanentLink())) {
+            permanentLink.append(CommonUtils.replaceWhitespaceAndHyphens(save.getName()));
+        }
+
+        var result = _repo.findAllBySeoDetailsPermanentLink(permanentLink.toString());
+        if (CollectionUtils.isNotEmpty(result)) {
+            permanentLink.append("_").append(result.size()).append(1);
+        }
+
+        save.getSeoDetails().setPermanentLink(permanentLink.toString());
+    }
+
 
     private void beforeSave(ProductGroup save) {
         if (CollectionUtils.isEmpty(save.getProductCategory())) {
@@ -90,17 +105,6 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
             minPrice = maxPrice = save.getPrice().getPrice();
         }
 
-        StringBuilder permanentLink = new StringBuilder(save.getSeoDetails().getPermanentLink());
-        if (StringUtils.isBlank(save.getSeoDetails().getPermanentLink())) {
-            permanentLink.append(CommonUtils.replaceWhitespaceAndHyphens(save.getName()));
-        }
-
-        var result = _repo.findAllBySeoDetailsPermanentLink(permanentLink.toString());
-        if (CollectionUtils.isNotEmpty(result)) {
-            permanentLink.append("_").append(result.size()).append(1);
-        }
-
-        save.getSeoDetails().setPermanentLink(permanentLink.toString());
         save.setMaxPrice(maxPrice);
         save.setMinPrice(minPrice);
         save.setFullTextIndex(createFullTextIndex(save));

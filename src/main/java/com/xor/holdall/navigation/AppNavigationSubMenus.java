@@ -25,6 +25,8 @@ import com.xor.holdall.ui.views.reports.*;
 import com.xor.holdall.ui.views.salesrefund.SalesRefundReasonCrud;
 import com.xor.holdall.ui.views.salesreturn.SalesReturnReasonCrud;
 import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
+import com.xor.holdall.ui.views.settings.DispatchCarriersAPIEditor;
+import com.xor.holdall.ui.views.settings.PaymentGatewaysEditor;
 import com.xor.holdall.ui.views.settings.PaymentMethodCrudView;
 import com.xor.holdall.ui.views.testimonial.ClientTestimonialCrud;
 import com.xor.holdall.ui.views.user.AppUserManagementView;
@@ -40,6 +42,8 @@ public enum AppNavigationSubMenus {
     ALL_PRODUCTS(ProductView.class, "All Products"),
     APPLICATION_SETTINGS(ApplicationSettingsEditor.class, "Global Settings"),
     PAYMENT_METHODS(PaymentMethodCrudView.class, "Payment Methods"),
+    PAYMENT_GATEWAYS(PaymentGatewaysEditor.class, "Payment Gateways"),
+    DISPATCH_CARRIER_API(DispatchCarriersAPIEditor.class, "Dispatch Carrier API"),
     USER_MANAGEMENT(AppUserManagementView.class, "User Management"),
     HOME_PAGE_BANNER(HomepageBannerCrud.class, "Banner"),
     HOME_PAGE_POPUP(HomepagePopupCrud.class, "Popup"),

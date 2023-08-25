@@ -41,7 +41,7 @@ export class CustomerOrderViewComponent extends View {
                     </div>
                     <div class="flex-1 flex flex-col uppercase text-right">
                                                         <span>Order <strong><a
-                                                                href="${'/secured/single-order-view/' + this.order.id}"
+                                                                href="${'/track_order/' + this.order.orderNo}"
                                                                 target="_blank">#${this.order.orderNo}</a></strong></span>
                         <div>
                             <span theme="${CommonUIUtils.getThemeByStatus('badge ', this.order.orderStatus)}">${this.order.orderStatus}</span>

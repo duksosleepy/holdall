@@ -108,8 +108,14 @@ export class PostalAddressForm extends AppComponent {
     }
 
     render() {
+        let isXSScreen = false;
+        if (window.screen) {
+            isXSScreen = window.screen.availWidth < 400;
+        }
+
         return html`
-            <vaadin-vertical-layout style="align-items: stretch; height: 100%;">
+            <vaadin-vertical-layout
+                    style="align-items: stretch; height: 100%; min-width: ${isXSScreen ? '280px' : '400px'};">
                 <header
                         class="draggable"
                         style="border-bottom: 1px solid var(--lumo-contrast-10pct); padding: var(--lumo-space-m) var(--lumo-space-l);"

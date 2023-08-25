@@ -104,12 +104,12 @@ export class ContactPage extends AnimationBase {
 
                 <div class="p-xl p-0-xs flex flex-col justify-center items-center">
                     <div class="flex flex-col py-xl w-700 border-b border-contrast">
-                        <h1 class="font-size-landing m-0-xs">${translate("contactPage.head")}? ${translate("contactPage.subhead")}.</h1>
+                        <h1 class="font-size-landing m-0-xs">${translate("contactPage.head")} ${translate("contactPage.subhead")}</h1>
                         <vaadin-form-layout>
                             <vaadin-text-field label="${translate("global.name")}" colSpan="2"
                                                ${field(this.binder.model.name)}></vaadin-text-field>
                             <vaadin-email-field label="Email" ${field(this.binder.model.email)}></vaadin-email-field>
-                            <vaadin-number-field label="${translate("global.mobile-no")}"
+                            <vaadin-number-field label="${translate("global.phone")}"
                                                  ${field(this.binder.model.phone)}></vaadin-number-field>
                             <vaadin-text-field label="${translate("contactPage.subject")}" colSpan="2"
                                                ${field(this.binder.model.subject)}></vaadin-text-field>
@@ -122,7 +122,7 @@ export class ContactPage extends AnimationBase {
                         </vaadin-form-layout>
                         <div>
                             <vaadin-button class="mt-l" theme="primary large" @click=${() => this.sendContactRequest()}>
-                                Send
+                                ${translate("global.send")}
                             </vaadin-button>
                         </div>
                     </div>

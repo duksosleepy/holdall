@@ -25,6 +25,7 @@ import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentApply;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackage;
 import com.xor.holdall.data.model.salespackage.SalesOrderPackageStatus;
+import com.xor.holdall.data.model.settings.VNPayPaymentGateway;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
 import com.xor.holdall.data.model.warehouse.WarehouseTransactionChannel;
@@ -33,6 +34,7 @@ import com.xor.holdall.data.repository.customer.CustomerCartRepo;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderItemRepository;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
+import com.xor.holdall.data.repository.settings.VNPayPaymentMethodRepository;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.creditnote.CreditNoteService;
@@ -42,6 +44,7 @@ import com.xor.holdall.data.service.salesrefund.SalesOrderRefundService;
 import com.xor.holdall.data.service.salesreturn.SalesReturnService;
 import com.xor.holdall.data.service.user.customer.loyaltypoints.LoyaltyPointsTransactionService;
 import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
+import com.xor.holdall.endpoint.salesorder.VNPayPaymentDetails;
 import com.xor.holdall.exceptions.OrderMarkedAsPaymentFailedBySystem;
 import com.xor.holdall.restdataoperations.exceptions.CustomerNotSavedException;
 import com.xor.holdall.restdataoperations.exceptions.ShippingAddressNotFoundException;
@@ -80,6 +83,7 @@ public class SalesOrderOperations implements HasLogger {
     private final CartItemRepository cartItemRepo;
     private final InstamojoRestDataOperations instamojoOperations;
     private final PaymentMethodRepository paymentMethodRepository;
+    private final VNPayPaymentMethodRepository vnPayPaymentMethodRepository;
 
     public SalesOrderOperations(AppUserService appUserService, SalesOrderService soService,
                                 SalesOrderPackageService packageService, SalesOrderItemRepository salesOrderItemRepository,
@@ -91,7 +95,8 @@ public class SalesOrderOperations implements HasLogger {
                                 LoyaltyPointsTransactionService loyaltyPointsTransactionService,
                                 CustomerCartRepo cartRepo,
                                 CartItemRepository cartItemRepo, InstamojoRestDataOperations instamojoOperations,
-                                PaymentMethodRepository paymentMethodRepository) {
+                                PaymentMethodRepository paymentMethodRepository,
+                                VNPayPaymentMethodRepository vnPayPaymentMethodRepository) {
         this.appUserService = appUserService;
         this.soService = soService;
         this.packageService = packageService;
@@ -109,6 +114,7 @@ public class SalesOrderOperations implements HasLogger {
         this.cartItemRepo = cartItemRepo;
         this.instamojoOperations = instamojoOperations;
         this.paymentMethodRepository = paymentMethodRepository;
+        this.vnPayPaymentMethodRepository = vnPayPaymentMethodRepository;
     }
 
     synchronized public void orderPlaced(long orderId, boolean isExchangeOrder, Double customerTotal) {
@@ -226,10 +232,8 @@ public class SalesOrderOperations implements HasLogger {
 
     synchronized public SalesOrder orderPaymentSuccessful(SalesOrder order, CustomerPayment customerPayment) {
         System.out.println("Processing payment");
-        if (Objects.equals(order.getOrderStatus(), SalesOrderStatus.PAYMENT_SUCCESS)
-                || Objects.equals(order.getOrderStatus(), SalesOrderStatus.PROCESSING)
-                || Objects.equals(order.getOrderStatus(), SalesOrderStatus.READY_FOR_DISPATCH)
-                || Objects.equals(order.getOrderStatus(), SalesOrderStatus.SHIPPED)) {
+        double totalPaidAmount = order.getTotalPaidAmount();
+        if (totalPaidAmount >= order.getTotalAmount()) {
             return null;
         }
 
@@ -268,8 +272,8 @@ public class SalesOrderOperations implements HasLogger {
             salesReturn.setApprovalStatus(ApprovalStatus.APPROVED);
             soExchangeReturnService.save(salesReturn);
 
-            SalesOrder orignalOrder = salesReturn.getForOrder();
-            orignalOrder.getLogEntries()
+            SalesOrder originalOrder = salesReturn.getForOrder();
+            originalOrder.getLogEntries()
                     .add(new LogEntry(
                             "Exchange approved, payment received of Rs. " + customerPayment.getAmount()
                                     + " for exchange order "
@@ -278,7 +282,7 @@ public class SalesOrderOperations implements HasLogger {
                             UIInfoMessages.ORDER_LOG_AUTO_USER_NAME,
                             UIInfoMessages.ORDER_LOG_AUTO_NAME));
 
-            soService.save(orignalOrder);
+            soService.save(originalOrder);
         }
 
         order = soService.save(order);
@@ -338,7 +342,7 @@ public class SalesOrderOperations implements HasLogger {
 
 
         var payments = SalesOrderUtils.getPaymentsForOrder(order);
-        for (CustomerPaymentApply orderPayments : payments ) {
+        for (CustomerPaymentApply orderPayments : payments) {
             // TODO create refund and refund amount applied
         }
 
@@ -434,6 +438,68 @@ public class SalesOrderOperations implements HasLogger {
 
     synchronized public void processLatePayment(SalesOrder order) {
         // this.save(order);
+    }
+
+    synchronized public OperationResult<SalesOrder> processPaymentVNPAY(String salesOrderNO,
+                                                                   VNPayPaymentDetails vnPayPaymentDetails,
+                                                                   boolean ignoreSystemMarks) {
+        var order = soService.findByOrderNo(salesOrderNO);
+        if (Objects.isNull(order)) {
+            return OperationResult.error("Invalid order");
+        }
+
+        double totalPaidAmount = order.getTotalPaidAmount();
+        if (totalPaidAmount >= order.getTotalAmount()) {
+            logInfo("Order was already paid, finding other orders");
+            return OperationResult.error("Order is already paid");
+        }
+
+        if (Objects.equals("00", vnPayPaymentDetails.getVnpTransactionStatus())) {
+            if (!ignoreSystemMarks && (order.getOrderStatus() == SalesOrderStatus.PAYMENT_FAILED
+                    || order.getOrderStatus() == SalesOrderStatus.CANCELLED) && order.getFailMarkBySystem()) {
+                throw new OrderMarkedAsPaymentFailedBySystem();
+            } else {
+                long vnpAmount = Long.parseLong(vnPayPaymentDetails.getVnpAmount());
+                double finalAmount =  (double) vnpAmount / 100;
+                logInfo("Marking success " + order.getOrderNo());
+                Double amount = CommonUtils.mathRound(finalAmount);
+                double fees = 0d;
+                double totalTax = 0d;
+
+                finalAmount = CommonUtils.mathRound(amount);
+                if (!order.isExchangeOrder()) {
+                    finalAmount = (order.getTotalAmount() > finalAmount) ? order.getTotalAmount()
+                            : finalAmount;
+                }
+
+                VNPayPaymentGateway vnPayGateway = EComAppUtils.getVnPayGateway(vnPayPaymentMethodRepository);
+                if (Objects.isNull(vnPayGateway)) {
+                    logInfo("Marking failed");
+                    paymentFailed(order, "VNPay payment gateway not found");
+                    return OperationResult.error("Unable to communicate with server");
+                }
+
+                CustomerPayment customerPayment = new CustomerPayment();
+                customerPayment.setCustomer(order.getCustomer());
+                customerPayment.setPaymentReceivedAt(LocalDateTime.now());
+                customerPayment.setPaymentId(vnPayPaymentDetails.getVnpTransactionNo());
+                customerPayment.setAmount(finalAmount);
+                customerPayment.setFees(fees);
+                customerPayment.setTotalTaxes(totalTax);
+                customerPayment.setInstrumentType(vnPayPaymentDetails.getVnpBankCode());
+                customerPayment.setBillingInstrument(vnPayPaymentDetails.getVnpCardType());
+                customerPayment.setPayoutURL("");
+                customerPayment.setPaymentMethod(vnPayGateway);
+                customerPayment.setPaymentURL(order.getPaymentInfo().getPaymentURL());
+                customerPayment = customerPaymentService.save(customerPayment);
+                SalesOrder savedOrder = this.orderPaymentSuccessful(order, customerPayment);
+                return OperationResult.ok(savedOrder);
+            }
+        } else {
+            logInfo("Marking failed");
+            paymentFailed(order, "VNPay reported failed status for this payment");
+            return OperationResult.error("Order payment was failed at payment gateway");
+        }
     }
 
     synchronized public OperationResult<SalesOrder> processPayment(SalesOrder salesOrder, String paymentId,
@@ -572,7 +638,7 @@ public class SalesOrderOperations implements HasLogger {
                     // Refund remaining amount
                     Double creditsRefunded = 0d;
                     var returnForOrderPayments = SalesOrderUtils.getPaymentsForOrder(salesExchangeReturn.getForOrder());
-                    for (CustomerPaymentApply customerPaymentApplied :returnForOrderPayments) {
+                    for (CustomerPaymentApply customerPaymentApplied : returnForOrderPayments) {
                         if (creditsRefunded >= remainingCredits) {
                             break;
                         }

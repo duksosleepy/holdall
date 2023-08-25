@@ -145,8 +145,8 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                             <vaadin-checkbox value="${category.id}"
                                                              theme="simple-underline"
                                                              checked>
-                                                <div slot="label">
-                                                    <span>${CommonUIUtils.getStringSafeCurrentLang(category.category, category.categoryVN)}</span>
+                                                <div slot="label" class="pt-s">
+                                                    <span class="text-l">${CommonUIUtils.getStringSafeCurrentLang(category.category, category.categoryVN)}</span>
                                                 </div>
                                             </vaadin-checkbox>`;
                                     }
@@ -226,7 +226,8 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                 if (attribute.items && attribute.items.length > 0) {
                                     return html`
                                         <vaadin-details opened theme="reverse" class="p-s border-b border-contrast-20">
-                                            <h1 class="uppercase mb-0" slot="summary">${CommonUIUtils.getStringSafeCurrentLang(attribute.name, attribute.nameVN)}
+                                            <h1 class="uppercase mb-0" slot="summary">
+                                                ${CommonUIUtils.getStringSafeCurrentLang(attribute.name, attribute.nameVN)}
                                                     (${attribute.items.length})</h1>
                                             <vaadin-checkbox-group
                                                     @value-changed="${(event: CheckboxGroupValueChangedEvent) => {
@@ -320,6 +321,18 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
                                     </div>` : ''}
                                 <div class="py-s flex flex-wrap gap-m border-b border-contrast-20">
                                     <span class="text-m text-secondary">Applied Filters:</span>
+                                    ${this.filters.nameOrSKU && this.filters.nameOrSKU.length > 0 ?
+                                            html`
+                                                <span theme="badge contrast" class="cursor-pointer"
+                                                      @click="${() => {
+                                                          this.searchTerm = '';
+                                                          this.applyFilters().then();
+                                                      }}">
+                                                        ${this.searchTerm}
+                                            <vaadin-icon class="pl-s" icon="vaadin:close-small"></vaadin-icon>
+                                        </span>`
+                                            : ''}
+
                                     ${this.filters.categories && this.filters.categories.length > 0 ?
                                             this.filters.categories.map(cat => {
                                                 return html`
@@ -481,7 +494,7 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
             }
         }
 
-        if (this.selectedSort || this.selectedRadioValue) {
+        if (this.selectedSort || this.selectedRadioValue || (this.searchTerm && this.searchTerm.length > 0)) {
             this.filters = !this.filters ? {} as ProductFilters : this.filters;
         }
 
@@ -514,6 +527,9 @@ export class ShopPage extends AnimationBase implements BeforeEnterObserver {
 
 
         if (this.filters) {
+            if (this.searchTerm && this.searchTerm.length > 0) {
+                this.filters.nameOrSKU = this.searchTerm;
+            }
             this.filters.categories = categories;
             this.filters.brands = brands;
             this.filters.attributeItems = {};

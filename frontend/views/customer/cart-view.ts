@@ -63,7 +63,7 @@ export class CartView extends View implements BeforeEnterObserver {
             <section class="flex items-center justify-center p-xl p-0-xs">
                 <div class="w-700">
                     <div class="flex flex-col p-l gap-m">
-                        <h1 class="text-40 font-normal m-0">Product Info</h1>
+                        <h1 class="text-40 font-normal m-0">${translate("global.product-info")}</h1>
                         <div class="cart-items-container flex-1">
                             <ul class="list-none p-0">
                                 ${userCart.map((cartItem) => {
@@ -101,24 +101,14 @@ export class CartView extends View implements BeforeEnterObserver {
                                                             : CommonUIUtils.getStringSafeCurrentLang(cartItem.product.name, cartItem.product.nameVN)}</a
                                                     >
                                                 </span>
-                                                <div class="flex gap-m flex-col-xs">
-                                                    ${hasVariation ?
-                                                            Object.keys(cartItem.variation?.itemAttrMap!).map((key) => {
-                                                                const value = cartItem.variation?.itemAttrMap[key];
-                                                                return html`
-                                                                    <div class="flex">
-                                                                        <span class="text-l text-body mr-xs text-secondary">${key}
-                                                                            :</span>
-                                                                        <span class="text-l text-body mr-xs">${value}</span>
-                                                                    </div>`;
-                                                            }) : html``}
+                                                <div class="grid grid-cols-2 gap-s grid-cols-1-xs gap-0-xs">
                                                     <div class="flex">
                                                         <span class="text-l text-body mr-xs text-secondary">${translate("global.quantity")}:</span>
                                                         <span class="text-l text-body mr-xs">${cartItem.quantity}</span>
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-s">
-                                                    <span class="text-l ml-xs">${CommonUIUtils.formatToCurrencyStandard(salePrice)}</span>
+                                                    <span class="text-xl ml-xs font-bold">${CommonUIUtils.formatToCurrencyStandard(salePrice)}</span>
                                                     ${oldPrice && oldPrice > 0 ? html`<span
                                                             class="text-l ml-xs text-line-through text-secondary">
                                                         ${CommonUIUtils.formatToCurrencyStandard(oldPrice)}</span>` : html``}

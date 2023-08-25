@@ -9,7 +9,6 @@ import "../landing/components/bread-crumb-component";
 import "./components/wish-list-item";
 import {CustomerWishListEndpoint} from "Frontend/generated/endpoints";
 
-
 @customElement('wishlist-view')
 export class WishlistView extends View implements BeforeEnterObserver {
 
@@ -33,12 +32,12 @@ export class WishlistView extends View implements BeforeEnterObserver {
             return html`
                 <bread-crumb-component .crumbText="${'Wishlist'}"></bread-crumb-component>
                 <div class="container">
-                    <div class="mt-xl p-l mb-xl">
+                    <div class="mt-xl mb-xl py-xl">
                         <div class="container">
                             <div class="p-xl border border-contrast-30 rounded-m">
-                                <h3>There are no products in your wish list.</h3>
-                                <h5>Check out our <a href="/shop">shop</a> and add products yo your
-                                    wishlist!</h5>
+                                <h1>There are no products in your wish list.</h1>
+                                <span class="text-l">Check out our <a href="/shop">shop</a> and add products yo your
+                                    wishlist!</span>
                             </div>
                         </div>
                     </div>

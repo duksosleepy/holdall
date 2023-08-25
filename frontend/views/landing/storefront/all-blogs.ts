@@ -18,7 +18,7 @@ export class AllBlogs extends AnimationBase {
     render() {
         return html`
             <div class="px-xl" id="featured-categories-container-other">
-                <img class="object-fit-cover w-full rounded-l main-banner"
+                <img class="object-fit-cover object-bottom-left w-full rounded-l main-banner"
                      src="/images/page-headers/blog-header.jpg"
                      alt="About Us">
                 <div class="py-xl my-xl flex justify-between items-start">
@@ -39,7 +39,7 @@ export class AllBlogs extends AnimationBase {
                                     return html`
                                         <div class="flex flex-col relative rounded-l cursor-pointer"
                                              @click="${() => Router.go("/blog-view/" + blogData.id)}">
-                                            <img class="rounded-l object-fit-cover w-360 h-200"
+                                            <img class="rounded-l object-fit-cover"
                                                  src="${bgImage}" alt="${blogData.title}">
                                             <div class="flex flex-col gap-xs py-l z-index-1 ">
                                                 <h1 class="m-0">${blogData.title}</h1>

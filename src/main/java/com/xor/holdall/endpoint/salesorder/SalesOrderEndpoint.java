@@ -1,6 +1,8 @@
 package com.xor.holdall.endpoint.salesorder;
 
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.result.OperationResult;
@@ -13,6 +15,7 @@ import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
 import com.xor.holdall.data.model.salesorder.*;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.settings.PaymentMethod;
+import com.xor.holdall.data.model.settings.VNPayPaymentGateway;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.customer.cart.CartItem;
 import com.xor.holdall.data.model.user.customer.cart.CustomerCart;
@@ -21,13 +24,13 @@ import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.postal.PostalAddressRepository;
+import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
+import com.xor.holdall.data.repository.settings.VNPayPaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.data.service.user.customer.CustomerService;
-import com.xor.holdall.restdataoperations.instamojo.InstamojoRestDataOperations;
-import com.xor.holdall.restdataoperations.instamojo.model.InstamojoPaymentRequest;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
@@ -35,16 +38,19 @@ import dev.hilla.Nonnull;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Nullable;
 import javax.annotation.security.PermitAll;
 import javax.annotation.security.RolesAllowed;
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.util.*;
 
 @Endpoint
 @PermitAll
-public class SalesOrderEndpoint {
+public class SalesOrderEndpoint implements HasLogger {
     private final SalesOrderService service;
     private final SalesOrderOperations operations;
     private final SalesExchangeReturnService salesReturnService;
@@ -54,14 +60,16 @@ public class SalesOrderEndpoint {
     private final PostalAddressRepository postalAddressRepository;
     private final CustomerRepository customerRepository;
     private final CustomerService customerService;
-    private final InstamojoRestDataOperations instamojoClient;
+    private final PaymentMethodRepository paymentMethodRepository;
+    private final VNPayPaymentMethodRepository vnPayPaymentMethodRepository;
 
     @Autowired
     public SalesOrderEndpoint(SalesOrderService service, SalesOrderOperations operations,
                               SalesExchangeReturnService salesReturnService, WarehouseRepository warehouseRepository,
                               CustomerCartRepo cartRepo, PostalAddressRepository postalAddressRepository,
                               CustomerRepository customerRepository,
-                              CustomerService customerService, InstamojoRestDataOperations instamojoClient) {
+                              CustomerService customerService, PaymentMethodRepository paymentMethodRepository,
+                              VNPayPaymentMethodRepository vnPayPaymentMethodRepository) {
         this.service = service;
         this.operations = operations;
         this.salesReturnService = salesReturnService;
@@ -70,7 +78,32 @@ public class SalesOrderEndpoint {
         this.postalAddressRepository = postalAddressRepository;
         this.customerRepository = customerRepository;
         this.customerService = customerService;
-        this.instamojoClient = instamojoClient;
+        this.paymentMethodRepository = paymentMethodRepository;
+        this.vnPayPaymentMethodRepository = vnPayPaymentMethodRepository;
+    }
+
+    @AnonymousAllowed
+    public void testGateway() {
+        SalesOrder order = service.findById(292L).orElse(null);
+        List<VNPayPaymentGateway> vnPayPaymentGateways = CommonUtils.iterableToList(vnPayPaymentMethodRepository.findAll());
+        if (CollectionUtils.isEmpty(vnPayPaymentGateways)) {
+            logError("Payment gateway not found");
+            return;
+        }
+
+        var vnPayGateway = vnPayPaymentGateways.stream().findFirst().orElse(null);
+        if (Objects.isNull(vnPayGateway)) {
+            logError("Payment gateway not found");
+            return;
+        }
+
+        if (Objects.nonNull(order)) {
+            OperationResult<SalesOrder> result = createPaymentGatewayURL(order.getTotalAmount(), "en", order, vnPayGateway);
+            if (result.isOk()) {
+                String url = result.getResultData().getPaymentInfo().getPaymentURL();
+                System.out.println(url);
+            }
+        }
     }
 
     @Nonnull
@@ -165,7 +198,7 @@ public class SalesOrderEndpoint {
     @Nonnull
     @AnonymousAllowed
     public OperationResult<SalesOrder> placeOrderGuest(@Nonnull Customer customer,
-                                                       Set<@Nonnull  CartItem> cartItems,
+                                                       Set<@Nonnull CartItem> cartItems,
                                                        long warehouseId,
                                                        @Nonnull PaymentMethod paymentMethod,
                                                        @Nonnull String couponApplied,
@@ -181,8 +214,35 @@ public class SalesOrderEndpoint {
             return OperationResult.error("Please add items to cart");
         }
 
-        Customer savedCustomer = customerService.save(customer);
-        PostalAddress customerShippingAddress = savedCustomer.getShippingAddresses().stream().findFirst().orElse(null);
+        Customer savedCustomer = null;
+        PostalAddress customerShippingAddress = null;
+
+        savedCustomer = customerService.findByUsername(customer.getEmail());
+        if (Objects.isNull(savedCustomer)) {
+            savedCustomer = customerService.findByMobileNo(customer.getMobileNo());
+        }
+
+        if (Objects.isNull(savedCustomer)) {
+            savedCustomer = customerService.save(customer);
+            customerShippingAddress = savedCustomer.getShippingAddresses().stream().findFirst().orElse(null);
+        } else {
+            PostalAddress newAddress = savedCustomer.getBillingAddress();
+            if (CollectionUtils.isEmpty(savedCustomer.getShippingAddresses())) {
+                savedCustomer.setShippingAddresses(new HashSet<>());
+            }
+
+            savedCustomer.getShippingAddresses().add(newAddress);
+            savedCustomer = customerService.save(savedCustomer);
+            if (Objects.nonNull(savedCustomer)) {
+                Set<PostalAddress> updatedAddresses = savedCustomer.getShippingAddresses();
+                for (PostalAddress address : updatedAddresses) {
+                    if (address.compareTo(newAddress) == 0) {
+                        customerShippingAddress = address;
+                    }
+                }
+            }
+        }
+
         SalesOrder placedOrder = createSalesOrder(savedCustomer, warehouse, cartItems, customerShippingAddress, paymentMethod,
                 couponApplied, SalesOrderShippingMethod.DELIVER_TO_ADDRESS,
                 deliveryNotes, redInvoiceDetails, 0);
@@ -252,29 +312,38 @@ public class SalesOrderEndpoint {
         return save;
     }
 
-    @PermitAll
+    @AnonymousAllowed
     @Nonnull
-    public OperationResult<SalesOrder> createInstamojoOrder(@Nonnull Double totalAmount, SalesOrder salesOrder) {
+    public OperationResult<SalesOrder> createPaymentGatewayURL(@Nonnull Double totalAmount, String locale,
+                                                               SalesOrder salesOrder, PaymentMethod paymentMethod) {
+        if (!paymentMethod.isPaymentGateway()) {
+            return OperationResult.error("Please select valid payment method");
+        }
+
         try {
-            if (!salesOrder.isExchangeOrder()) {
-                var paymentRequest = instamojoClient.createPaymentRequest(new InstamojoPaymentRequest(salesOrder));
-                salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
-                salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
-                SalesOrder result = service.save(salesOrder);
+            if (salesOrder.isExchangeOrder()) {
+                totalAmount = salesOrder.getTotalAmount();
+            }
 
-                return OperationResult.ok(result);
-            } else {
-                var paymentRequest = instamojoClient
-                        .createPaymentRequest(new InstamojoPaymentRequest(salesOrder, totalAmount));
-                salesOrder.getPaymentInfo().setOrderId(paymentRequest.getId());
-                salesOrder.getPaymentInfo().setPaymentURL(paymentRequest.getLongurl());
-                SalesOrder result = service.save(salesOrder);
+            if (paymentMethod.isPaymentGatewayVnPay()) {
+                HttpServletRequest request =
+                        ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+                String requestipAddress = request.getRemoteAddr();
+//                String ipAddress = request.getRemoteAddr();
+                String ipAddress = "106.214.16.39";
 
+                VNPayPaymentGateway vnPayGateway = EComAppUtils.getVnPayGateway(vnPayPaymentMethodRepository);
+                String paymentGatewayVNPayURL = vnPayGateway.createURL(salesOrder, totalAmount, locale, ipAddress);
+                salesOrder.getPaymentInfo().setPaymentURL(paymentGatewayVNPayURL);
+                SalesOrder result = service.save(salesOrder);
                 return OperationResult.ok(result);
             }
         } catch (Exception e) {
+            e.printStackTrace();
             return OperationResult.error(e.getMessage());
         }
+
+        return OperationResult.error("Please select valid payment method");
     }
 
     @PermitAll
@@ -285,6 +354,12 @@ public class SalesOrderEndpoint {
     @PermitAll
     public SalesOrder getOrderByPaymentRequestId(String orderId) {
         return service.findByPaymentOrderId(orderId);
+    }
+
+    @AnonymousAllowed
+    public OperationResult<SalesOrder> orderPaymentSuccessVNPay(VNPayPaymentDetails vnPayPaymentDetails) {
+        String orderNo = vnPayPaymentDetails.getVnpTxnRef();
+        return operations.processPaymentVNPAY(orderNo, vnPayPaymentDetails, true);
     }
 
     @PermitAll
@@ -417,7 +492,7 @@ public class SalesOrderEndpoint {
 
     @Nonnull
     @AnonymousAllowed
-    public Set<@Nonnull  SalesOrderItem> findOrderItems(String orderNo) {
+    public Set<@Nonnull SalesOrderItem> findOrderItems(String orderNo) {
         SalesOrder foundOrder = service.findByOrderNo(orderNo);
         if (Objects.isNull(foundOrder)) {
             return Collections.emptySet();

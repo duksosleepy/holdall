@@ -52,6 +52,13 @@ export class BinderUtils {
             impliesRequired: true,
         });
 
+        binder.for(binder.model.mobileNo).addValidator({
+            message: 'Oops, this mobile no is already used!! Sign in instead',
+            validate: async (mobileNo: string) => {
+                return await UserInfoEndpoint.isContactNoUnique(mobileNo, binder.value.id!);
+            },
+        });
+
         binder.for(binder.model.email).addValidator({
             message: 'Oops, this email id is already registered!! Sign in instead',
             validate: async (emailId: string) => {

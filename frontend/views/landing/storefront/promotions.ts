@@ -19,7 +19,7 @@ export class Promotions extends AnimationBase {
             <div class="px-xl p-m-xs" id="featured-categories-container-other">
                 <img class="object-fit-cover w-full rounded-l main-banner"
                      src="/images/page-headers/promotions-header.jpg"
-                     alt="About Us">
+                     alt="Promotions">
                 <div class="py-xl my-xl flex justify-between items-start p-0-xs m-0-xs">
                     <div class="flex-1 flex px-xl gap-m mt-xl">
                         <h1 class="m-0-xs font-size-landing">${translate("menus.promotion")}</h1>

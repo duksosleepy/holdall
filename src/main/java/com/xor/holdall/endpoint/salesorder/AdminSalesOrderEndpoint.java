@@ -31,6 +31,7 @@ import com.xor.holdall.data.repository.postal.PostalAddressRepository;
 import com.xor.holdall.data.repository.product.ProductGroupRepository;
 import com.xor.holdall.data.repository.product.ProductVariationRepository;
 import com.xor.holdall.data.repository.salesorder.customerpayments.CustomerPaymentApplyRepository;
+import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.pdf.PackagingSlipReportService;
 import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
@@ -96,6 +97,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     private final ProductVariationRepository productVariationRepository;
 
+    private final PaymentMethodRepository paymentMethodRepository;
+
     @Autowired
     public AdminSalesOrderEndpoint(SalesOrderService service,
                                    SalesOrderPackageService packageService,
@@ -112,7 +115,8 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
                                    CustomerPaymentApplyRepository customerPaymentApplyRepository,
                                    WarehouseRepository warehouseRepository,
                                    ProductGroupRepository productGroupRepository,
-                                   ProductVariationRepository productVariationRepository) {
+                                   ProductVariationRepository productVariationRepository,
+                                   PaymentMethodRepository paymentMethodRepository) {
         this.service = service;
         this.packageService = packageService;
         this.soOperations = soOperations;
@@ -131,6 +135,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
         this.warehouseRepository = warehouseRepository;
         this.productGroupRepository = productGroupRepository;
         this.productVariationRepository = productVariationRepository;
+        this.paymentMethodRepository = paymentMethodRepository;
     }
 
     @Override
@@ -182,7 +187,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
             SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public List<@Nonnull DispatchCarrier> getAllAvailableCarriers() {
-        return CommonUtils.iterableToList(carrierRepository.findAll());
+        return CommonUtils.iterableToList(carrierRepository.findAllByShowOnPOSInvoice(true));
     }
 
     @Nonnull
@@ -318,7 +323,7 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
             SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public OperationResult<SalesOrder> placeExchangeOrder(@Nonnull Long orignalOrerId, @Nonnull Long shippingAddressId,
                                                           List<ExchangeCartItem> exchangeCartItems, Double customerTotal, boolean includeShipping,
-                                                          String paymentMethod) {
+                                                          long paymentMethodID) {
         SalesOrder orignalOrder = service.findById(orignalOrerId).orElse(null);
         if (Objects.isNull(orignalOrder)) {
             return OperationResult.error("Orignal order not found");
@@ -344,8 +349,13 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
         var result = OperationResult.ok(placedOrder);
 
+        PaymentMethod paymentMethod = paymentMethodRepository.findById(paymentMethodID).orElse(null);
+        if (Objects.isNull(paymentMethod)) {
+            return OperationResult.error("No address selected");
+        }
+
         if (customerTotal > AppConstants.MIN_EXCHANGE_AMOUNT_PAYMNET_THRESHOLD) {
-            if (StringUtils.equalsIgnoreCase(paymentMethod, AppConstants.PAYMENT_METHOD_INSTAMOJO)) {
+            if (paymentMethod.isPaymentGateway()) {
                 var res = this.createInstamojoOrder(customerTotal, placedOrder);
                 if (res.isResult()) {
                     var instaResult = OperationResult.ok(res.getResultData());

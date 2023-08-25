@@ -55,13 +55,21 @@ public class DispatchCarrierCrud extends AbstractEntityCrud<DispatchCarrier> {
         defaultShippingAmount.setPlaceholder("Flat shipping charges");
         defaultShippingAmount.getElement().setAttribute("colspan", "2");
 
-        FormLayout form = new FormLayout(carrierName, hasTracking, trackingPageURL, defaultShippingAmount);
+        Checkbox showOnCheckout = new Checkbox();
+        showOnCheckout.setLabel("Show on checkout?");
+
+        Checkbox showOnPOSInvoice = new Checkbox();
+        showOnPOSInvoice.setLabel("Show on POS Invoice?");
+
+        FormLayout form = new FormLayout(carrierName, hasTracking, trackingPageURL, defaultShippingAmount, showOnCheckout, showOnPOSInvoice);
         BeanValidationBinder<DispatchCarrier> binder = new BeanValidationBinder<>(DispatchCarrier.class);
 
         binder.bind(carrierName, "name");
         binder.bind(hasTracking, "hasTracking");
         binder.bind(trackingPageURL, "trackingPageURL");
         binder.bind(defaultShippingAmount, "defaultShippingAmount");
+        binder.bind(showOnCheckout, "showOnCheckout");
+        binder.bind(showOnPOSInvoice, "showOnPOSInvoice");
         form.getElement().getStyle().set("padding", "20px");
 
         return new BinderCrudEntityEditor<DispatchCarrier>(binder, form) {

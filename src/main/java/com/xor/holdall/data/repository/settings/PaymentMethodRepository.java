@@ -7,8 +7,10 @@ import java.util.List;
 
 public interface PaymentMethodRepository extends GWPagingSortingAndSearchRepo<PaymentMethod, Long> {
     public PaymentMethod findByIsCash(boolean isCash);
+
     public PaymentMethod findByIsCashOnDelivery(boolean isCOD);
-    public List<PaymentMethod> findByShowOnCheckout(boolean showOnCheckout);
+
+    public List<PaymentMethod> findByShowOnCheckoutOrderByUiOrder(boolean showOnCheckout);
 
     public PaymentMethod findByPaymentMethod(String paymentMethod);
 }

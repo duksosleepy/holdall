@@ -15,7 +15,7 @@ export class FAQs extends AnimationBase {
   render() {
     return html`
         <div class="px-xl" id="featured-categories-container-other">
-            <img class="object-fit-cover w-full rounded-l max-h-35vh" src="/images/page-headers/faq-header.jpg"
+            <img class="object-fit-cover w-full rounded-l main-banner" src="/images/page-headers/faq-header.jpg"
                  alt="FAQ's">
 
             <div class="p-xl flex justify-center items-center">

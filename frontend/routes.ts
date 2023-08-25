@@ -179,6 +179,14 @@ export const views: ViewRoute[] = [
         },
     },
     {
+        title: 'Order Tracking',
+        path: '/track_order/:orderNo',
+        component: 'track-order',
+        action: async () => {
+            await import('./views/landing/storefront/track-order');
+        },
+    },
+    {
         title: 'About Us',
         path: 'about-us',
         component: 'about-us',
@@ -299,6 +307,14 @@ export const routes: ViewRoute[] = [
         path: '',
         component: 'main-layout',
         children: [...views],
+    },
+    {
+        title: 'Checkout',
+        path: 'vnpay/vnpay_return',
+        component: 'vnpay-response-view',
+        action: async () => {
+            await import('./views/customer/vnpay-response-view');
+        },
     },
     {
         title: 'Customer Login',

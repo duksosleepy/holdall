@@ -9,7 +9,7 @@ export class DisclaimerView extends AnimationBase {
         return html`
             <bread-crumb-component .crumbText="${'Disclaimer'}"></bread-crumb-component>
             <div class="container">
-                <div class="pt-xl pb-xl">
+                <div class="p-xl">
                     <h1>Disclaimer</h1>
                     <p>Updated at 2022-04-01</p>
 

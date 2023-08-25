@@ -19,7 +19,7 @@ import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/custome
 import {
     AdminSalesOrderEndpoint,
     CustomerEndpoint,
-    HomePageEndpoint,
+    HomePageEndpoint, PaymentMethodEndpoint,
     ProductEndpoint,
     RecaptchaEndpoint,
     SalesOrderEndpoint,
@@ -40,8 +40,10 @@ import {dialogRenderer} from '@vaadin/dialog/lit.js';
 import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress";
 import CheckoutPageConditions from "Frontend/generated/com/xor/holdall/data/model/homepage/CheckoutPageConditions";
 import {isLoggedIn} from "Frontend/login/auth";
-
-declare var Instamojo: any;
+import {ProductUtils} from "Frontend/utils/product-utils";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import {languageStore} from "Frontend/stores/language-store";
+import {translate} from "lit-translate";
 
 @customElement('exchange-checkout-page')
 export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
@@ -96,7 +98,9 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
     @state()
     checkoutPageConditions: CheckoutPageConditions[] = [];
 
-    paymentMethod: string = CommonUIUtils.PAYMENT_METHOD_INSTAMOJO;
+    @state()
+    selectedPaymentMethodId: number | undefined = undefined;
+    private paymentMethods: PaymentMethod[] = [];
 
     recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
 
@@ -360,7 +364,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                 <h5 class="flex-1">Shipping</h5>
                                 <span class="text-m text-secondary">
-                                    ${shipping <= 0 ? ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0)) : ('Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping))}
+                                    ${shipping <= 0 ? ('Free Shipping: ' + CommonUIUtils.formatToCurrencyStandard(0)) : (CommonUIUtils.formatToCurrencyStandard(shipping))}
                                 </span>
                             </div>
                             <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
@@ -373,17 +377,48 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                             </div>
                             <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
                                 <vaadin-radio-group
-                                        label="Payment Method"
-                                        theme="horizontal"
+                                        theme="vertical checkout-radio-group"
                                         @value-changed="${(evt: CustomEvent) => {
-                                            this.paymentMethod = evt.detail.value;
-                                        }}"
-                                >
-                                    <vaadin-radio-button
-                                            value="${CommonUIUtils.PAYMENT_METHOD_INSTAMOJO}"
-                                            label="InstaMojo"
-                                            checked
-                                    ></vaadin-radio-button>
+                                            this.selectedPaymentMethodId = evt.detail.value;
+                                        }}">
+                                    <div slot="label" class="pb-s">
+                                        <span class="text-l text-body">${translate('checkout.how-would-pay')}</span>
+                                    </div>
+                                    ${this.paymentMethods.map(method => {
+                                        if (method.isCash) {
+                                            return '';
+                                        }
+
+                                        let iconPath = "";
+                                        if (method.gatewayIcon) {
+                                            iconPath = 'app_uploads/media/' + method.gatewayIcon.mediaPath!.replace(/^.*[\\\/]/, '');
+                                        }
+
+                                        return html`
+                                            <vaadin-radio-button
+                                                    theme="checkout-radio"
+                                                    value="${method.id}">
+                                                <div slot="label" class="flex flex-col">
+                                                    <div class="flex justify-between items-center">
+                                                <span class="text-m">
+                                                    ${CommonUIUtils.getStringSafeCurrentLang(method.paymentMethod, method.paymentMethodVN)}
+                                                </span>
+                                                        ${iconPath.length > 0 ? html`
+                                                            <img src="${iconPath}"
+                                                                 alt="${method.paymentMethod}">
+                                                        ` : html``}
+                                                    </div>
+                                                </div>
+                                            </vaadin-radio-button>
+                                            ${this.selectedPaymentMethodId == method.id && method.bankTransfer && method.bankTransferDetails && method.bankTransferDetails.length > 0 ? html`
+                                                <div class="bg-contrast-30 show-on-selection p-m rounded-l"
+                                                     style="margin-top: -14px;">
+                                                    <span>${method.bankTransferDetails}</span>
+                                                </div>
+                                            ` : html``}
+                                        `;
+                                    })}
+
                                 </vaadin-radio-group>
                             </div>
                             <div class="mt-l">
@@ -481,8 +516,8 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
                     return;
                 }
 
-                var isAvailableForBackOrder = this.isAvailableForBackOrder(exchangeCartItem.exhnageItem.variation);
-                var currentStock = await this.fetchProductStock(exchangeCartItem.exhnageItem.variation.id!);
+                let isAvailableForBackOrder = ProductUtils.isProductAvailableForBackOrder(exchangeCartItem.exhnageItem.variation);
+                let currentStock = await this.fetchProductStock(exchangeCartItem.exhnageItem.variation.id!);
 
                 if (!isAvailableForBackOrder && currentStock < exchangeCartItem.quantity) {
                     valid = false;
@@ -503,27 +538,6 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
             let current = await ProductEndpoint.getAvailableQuantity(id, originalOrder.warehouse?.id!);
         }
         return current ? current : 0;
-    }
-
-    isAvailableForBackOrder(product: Product) {
-        if (product && product.backOrderDetails.allowBackOrders) {
-            if (product.backOrderDetails.allowAllUsers) {
-                return true;
-            }
-
-            if (isLoggedIn()) {
-                for (let index = 0; index < product.backOrderDetails.backOrderAllowedList.length; index++) {
-                    const allowdUser = product.backOrderDetails.backOrderAllowedList[index];
-                    if (appStore.currentUser.id === allowdUser?.id) {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        return false;
     }
 
     async deleteShippingAddress(address: PostalAddress) {
@@ -664,39 +678,34 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
     }
 
     async performPayment(order: SalesOrder, total: number) {
-        if (this.paymentMethod == CommonUIUtils.PAYMENT_METHOD_INSTAMOJO) {
-            this.performInstamojoPayPayment(total, order);
+        let selectedPM = this.getCurrentSelectedPaymentMethod();
+        if (selectedPM?.paymentGateway) {
+            await this.performGatewayPayment(total, order, selectedPM);
         }
     }
 
-    async performInstamojoPayPayment(total: number, order: SalesOrder) {
-        var result = await SalesOrderEndpoint.createInstamojoOrder(total, order);
+    async performGatewayPayment(total: number, order: SalesOrder, selectedPM: PaymentMethod) {
+        let result = await SalesOrderEndpoint.createPaymentGatewayURL(total, languageStore.selectedLanguage, order, selectedPM);
         if (!result.result) {
-            var json = JSON.parse(result.message!);
-            var message = json.phone && json.phone.length > 0 ? json.phone[0] : json;
-            AppNotification.showError(message);
+            AppNotification.showError(result.message!);
             this.orderError = true;
             await SalesOrderEndpoint.revertOrder(order, 'Invalid user details');
             return;
         }
 
-        var updatedOrder = result.resultData as SalesOrder;
+        let updatedOrder = result.resultData as SalesOrder;
 
-        Instamojo.configure({
-            handlers: {
-                onOpen: (response: any) => {
-                },
-                onClose: (response: any) => {
-                },
-                onSuccess: (response: any) => {
-                    // this.paymentSuccessInstamojo(response.paymentId, order);
-                },
-                onFailure: (response: any) => {
-                    this.paymentFailedError(order, 'Payment failed');
-                },
-            },
-        });
-        Instamojo.open(updatedOrder.paymentInfo.paymentURL);
+        if (!updatedOrder.paymentInfo.paymentURL || updatedOrder.paymentInfo.paymentURL.length <= 0) {
+            AppNotification.showError("Payment url generation failed please try after some time");
+            this.orderError = true;
+            return;
+        }
+
+        console.warn("Url:" + updatedOrder.paymentInfo.paymentURL);
+        if (selectedPM.paymentGatewayVnPay) {
+            window.open(updatedOrder.paymentInfo.paymentURL);
+        }
+        //TODO Payment gateway related code here
     }
 
     async paymentFailed(order: SalesOrder, response: PmtFailedResponse) {
@@ -718,6 +727,7 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
     async connectedCallback() {
         super.connectedCallback();
         await this.refreshCustomerData();
+        this.paymentMethods = await PaymentMethodEndpoint.getAllCheckoutPaymentMethods();
         this.checkoutPageConditions = await HomePageEndpoint.getCheckoutPageConditions();
         let siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();
         this.recaptcha = await load(siteKey);
@@ -754,4 +764,16 @@ export class ExchangeCheckoutPage extends View implements BeforeEnterObserver {
 
         return;
     }
+
+    private getCurrentSelectedPaymentMethod(): PaymentMethod | undefined {
+        let selectedPM: PaymentMethod | undefined = undefined;
+        for (let paymentMethod of this.paymentMethods) {
+            if (paymentMethod.id == this.selectedPaymentMethodId) {
+                selectedPM = paymentMethod;
+            }
+        }
+
+        return selectedPM;
+    }
+
 }

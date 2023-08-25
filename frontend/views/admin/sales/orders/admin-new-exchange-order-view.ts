@@ -13,7 +13,7 @@ import Customer from 'Frontend/generated/com/xor/holdall/data/model/user/custome
 import ApprovalStatus from 'Frontend/generated/com/xor/groundwork/domain/model/entities/ApprovalStatus';
 import {
     AdminCustomerEndpoint,
-    AdminSalesOrderEndpoint,
+    AdminSalesOrderEndpoint, PaymentMethodEndpoint,
     ProductEndpoint,
     RecaptchaEndpoint,
 } from 'Frontend/generated/endpoints';
@@ -30,6 +30,9 @@ import {load, ReCaptchaInstance} from 'recaptcha-v3';
 import PostalAddress from "Frontend/generated/com/xor/holdall/data/model/postal/PostalAddress";
 import SalesExchangeReturn from "Frontend/generated/com/xor/holdall/data/model/saleexchange/SalesExchangeReturn";
 import ExchangeCartItem from "Frontend/generated/com/xor/holdall/data/model/saleexchange/ExchangeCartItem";
+import Warehouse from "Frontend/generated/com/xor/holdall/data/model/warehouse/Warehouse";
+import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import {translate} from "lit-translate";
 
 @customElement('admin-new-exchange-order-view')
 export class AdminNewExchangeOrderView extends View {
@@ -67,7 +70,10 @@ export class AdminNewExchangeOrderView extends View {
     @state()
     shippingDialogError = false;
 
-    paymentMethod: string = CommonUIUtils.PAYMENT_METHOD_INSTAMOJO;
+    @state()
+    selectedPaymentMethodId: number | undefined = undefined;
+
+    private paymentMethods: PaymentMethod[] = [];
 
     @state()
     processingOrder = false;
@@ -221,7 +227,8 @@ export class AdminNewExchangeOrderView extends View {
                                                     }}"
                                                     value="${exchangeCartItem.selectedForExchange}"
                                             ></vaadin-checkbox>
-                                            <a href=${'/product-view/' + salesOrderItem.product.seoDetails.permanentLink} target="_blank"
+                                            <a href=${'/product-view/' + salesOrderItem.product.seoDetails.permanentLink}
+                                               target="_blank"
                                                rel="noopener noreferrer">
                                                 <vaadin-avatar
                                                         .img="${'app_uploads/media/' +
@@ -475,7 +482,7 @@ export class AdminNewExchangeOrderView extends View {
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
                                     <h5 class="flex-1">Shipping</h5>
                                     <span class="text-m text-secondary"
-                                    >${shipping >= 0 ? 'Flat rate: ' + CommonUIUtils.formatToCurrencyStandard(shipping) : ('Free Shipping: 0 ' + CommonUIUtils.getCurrencySymbol())}</span
+                                    >${shipping >= 0 ? CommonUIUtils.formatToCurrencyStandard(shipping) : ('Free Shipping: 0 ' + CommonUIUtils.getCurrencySymbol())}</span
                                     >
                                 </div>
                                 <div class="flex flex-row mt-l border-b border-contrast-10 pb-s">
@@ -488,17 +495,48 @@ export class AdminNewExchangeOrderView extends View {
                                 </div>
                                 <div class="flex flex-col mt-l border-b border-contrast-10 pb-s hidden">
                                     <vaadin-radio-group
-                                            label="Payment Method"
-                                            theme="horizontal"
+                                            theme="vertical checkout-radio-group"
                                             @value-changed="${(evt: CustomEvent) => {
-                                                this.paymentMethod = evt.detail.value;
-                                            }}"
-                                    >
-                                        <vaadin-radio-button
-                                                value="${CommonUIUtils.PAYMENT_METHOD_INSTAMOJO}"
-                                                label="InstaMojo"
-                                                checked
-                                        ></vaadin-radio-button>
+                                                this.selectedPaymentMethodId = evt.detail.value;
+                                            }}">
+                                        <div slot="label" class="pb-s">
+                                            <span class="text-l text-body">${translate('checkout.how-would-pay')}</span>
+                                        </div>
+                                        ${this.paymentMethods.map(method => {
+                                            if (method.isCash) {
+                                                return '';
+                                            }
+
+                                            let iconPath = "";
+                                            if (method.gatewayIcon) {
+                                                iconPath = 'app_uploads/media/' + method.gatewayIcon.mediaPath!.replace(/^.*[\\\/]/, '');
+                                            }
+
+                                            return html`
+                                                <vaadin-radio-button
+                                                        theme="checkout-radio"
+                                                        value="${method.id}">
+                                                    <div slot="label" class="flex flex-col">
+                                                        <div class="flex justify-between items-center">
+                                                <span class="text-m">
+                                                    ${CommonUIUtils.getStringSafeCurrentLang(method.paymentMethod, method.paymentMethodVN)}
+                                                </span>
+                                                            ${iconPath.length > 0 ? html`
+                                                                <img src="${iconPath}"
+                                                                     alt="${method.paymentMethod}">
+                                                            ` : html``}
+                                                        </div>
+                                                    </div>
+                                                </vaadin-radio-button>
+                                                ${this.selectedPaymentMethodId == method.id && method.bankTransfer && method.bankTransferDetails && method.bankTransferDetails.length > 0 ? html`
+                                                    <div class="bg-contrast-30 show-on-selection p-m rounded-l"
+                                                         style="margin-top: -14px;">
+                                                        <span>${method.bankTransferDetails}</span>
+                                                    </div>
+                                                ` : html``}
+                                            `;
+                                        })}
+
                                     </vaadin-radio-group>
                                 </div>
                                 <div class="mt-l">
@@ -581,6 +619,12 @@ export class AdminNewExchangeOrderView extends View {
             return;
         }
 
+        if (!this.selectedPaymentMethodId || this.selectedPaymentMethodId <= 0) {
+            AppNotification.showError("Please select payment method");
+            this.processingOrder = false;
+            return;
+        }
+
         let subTotal: number = localAdminExchangeCart.calculateExchangeSubtotal();
         let discount: number = localAdminExchangeCart.calculateExchangeDiscount();
         let shipping: number = this.includeShipping ? localAdminExchangeCart.calculateExchangeShipping() : 0;
@@ -596,7 +640,7 @@ export class AdminNewExchangeOrderView extends View {
             exchangeCart,
             total,
             this.includeShipping,
-            CommonUIUtils.PAYMENT_METHOD_INSTAMOJO
+            this.selectedPaymentMethodId
         );
 
         if (result.result) {
@@ -798,6 +842,7 @@ export class AdminNewExchangeOrderView extends View {
             console.log(this.pendingOrApprovedSalesReturn);
         }
         this.customer = this.salesOrderToExchange.customer!;
+        this.paymentMethods = await PaymentMethodEndpoint.getAllCheckoutPaymentMethods();
         await this.loadOrderForExchange();
         await this.checkIfExchangeCartValid();
         let siteKey = await RecaptchaEndpoint.getCaptchaSiteKey();

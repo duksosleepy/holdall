@@ -14,12 +14,11 @@ export class LanguageStore {
     public async initTranslation() {
         registerTranslateConfig({
             loader: lang => {
-                import(`./translations/${lang}.json`).then(value => console.warn(value.default));
                 return import(`./translations/${lang}.json`);
             }
         });
 
-        this.changeLocale("vn");
+        this.changeLocale("en");
     }
 
     changeLocale(lang: "en" | "vn") {

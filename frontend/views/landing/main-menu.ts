@@ -259,7 +259,7 @@ export class MainMenu extends AppComponent {
                                         <div class="border-b border-contrast-30 pb-m">
                                             <h1>${translate("global.my-cart")}</h1>
                                         </div>
-                                        <ul class="list-none p-0">
+                                        <ul class="list-none p-0 overflow-auto max-h-40vh">
                                             ${userCart.map((cartItem) => {
                                                 let hasVariation = cartItem.variation != undefined;
                                                 let salePrice = 0;
@@ -271,7 +271,7 @@ export class MainMenu extends AppComponent {
 
                                                 return html`
                                                     <li class="flex justify-between gap-s border-b border-contrast-10 pb-s mb-m">
-                                                        <img class="w-120" src="${
+                                                        <img class="w-120 h-full" src="${
                                                                 (cartItem.product.featuredImage
                                                                         ? 'app_uploads/media/' + cartItem.product.featuredImage!.mediaPath!.replace(/^.*[\\\/]/, '')
                                                                         : '/images/no-image.png')}"
@@ -280,8 +280,8 @@ export class MainMenu extends AppComponent {
                                                             <span class="text-xl pr-m">
                                                                 ${hasVariation ? cartItem.variation?.name : cartItem.product.name}
                                                             </span>
-                                                            <div class="flex gap-m">
-                                                                ${(hasVariation && cartItem.variation?.itemAttrMap) ?
+                                                            <div class="grid grid-cols-1 gap-0">
+                                                                <!--${(hasVariation && cartItem.variation?.itemAttrMap) ?
                                                                         Object.keys(cartItem.variation?.itemAttrMap!).map((key) => {
                                                                             const value = cartItem.variation?.itemAttrMap[key];
                                                                             return html`
@@ -290,10 +290,10 @@ export class MainMenu extends AppComponent {
                                                                             :</span>
                                                                                     <span class="text-l text-body mr-xs">${value}</span>
                                                                                 </div>`;
-                                                                        }) : html``}
+                                                                        }) : html``}-->
                                                             </div>
                                                             <div class="flex gap-s justify-between">
-                                                                <span class="text-l ml-xs">${CommonUIUtils.formatToCurrencyStandard(salePrice)}</span>
+                                                                <span class="text-l ml-xs font-bold">${CommonUIUtils.formatToCurrencyStandard(salePrice)}</span>
                                                                 <div class="flex gap-m">
                                                                     <div class="flex">
                                                                         <span class="text-l text-body mr-xs text-secondary">Qty:</span>

@@ -47,9 +47,9 @@ export class BlogItemListSlider extends AnimationBase {
 
                         return html`
                             <div class="swiper-slide">
-                                <div class="flex flex-col relative rounded-l cursor-pointer w-240"
+                                <div class="flex flex-col relative rounded-l cursor-pointer mx-s"
                                      @click="${() => Router.go("/blog-view/" + blogData.id)}">
-                                    <img class="rounded-l object-fit-cover w-240 h-150"
+                                    <img class="rounded-l object-fit-cover"
                                          src="${bgImage}" alt="${blogData.title}">
                                     <div class="flex flex-col gap-xs py-l z-index-1 ">
                                         <h1 class="m-0">${blogData.title}</h1>

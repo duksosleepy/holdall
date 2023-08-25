@@ -101,7 +101,7 @@ h6 {
 }
 
 .main-banner {
-  max-height: 50vh;
+  max-height: 65vh;
 }
 
 .font-size-landing {
@@ -236,6 +236,10 @@ footer {
   object-fit: cover;
 }
 
+.object-bottom-left {
+  object-position: bottom left;
+}
+
 .text-40 {
   font-size: 40px;
 }
@@ -260,12 +264,20 @@ footer {
   width: 360px;
 }
 
+.w-300 {
+  width: 300px;
+}
+
 .w-460 {
   width: 460px;
 }
 
 .w-240 {
   width: 240px;
+}
+
+.w-220 {
+  width: 220px;
 }
 
 .w-80 {

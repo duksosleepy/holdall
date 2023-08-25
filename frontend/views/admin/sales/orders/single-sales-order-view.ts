@@ -144,7 +144,7 @@ export class SingleSalesOrderView extends View {
             this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID) {
             items.push({text: SingleSalesOrderView.ADD_ORDER_PAYMENT});
 
-            if (this.order.paymentInfo.paymentMethod.paymentMethod.toLowerCase() === "Online") {
+            if (this.order.paymentInfo.paymentMethod && this.order.paymentInfo.paymentMethod.paymentGateway) {
                 items.push({
                     text: 'Payment Link',
                     children: [

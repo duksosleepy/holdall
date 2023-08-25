@@ -9,7 +9,7 @@ export class EulaView extends AnimationBase {
         return html`
             <bread-crumb-component .crumbText="${'End-User License Agreement'}"></bread-crumb-component>
             <div class="container">
-                <div class="pt-xl pb-xl">
+                <div class="p-xl">
                     <h1>End-User License Agreement</h1>
                     <p>Updated at 2019-07-10</p>
 

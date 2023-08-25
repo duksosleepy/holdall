@@ -1,6 +1,6 @@
 {
   "global": {
-    "contact-us": "Liên Hệ ",
+    "contact-us": "Liên Hệ",
     "sign-in": "Đăng Nhập",
     "language": "Ngôn Ngữ",
     "sign-up-now": "Đăng ký ngay",
@@ -10,7 +10,7 @@
     "my-cart": "Giỏ",
     "your-acc": "Tài Khoản Bạn",
     "faq": "Hỏi Đáp",
-    "categories": "Mã Nhóm Hàng",
+    "categories": "Danh Mục Sản Phẩm",
     "see-more": "Xem Thêm",
     "best-seller": "Best Seller",
     "trending": "Xu Hướng",
@@ -36,9 +36,9 @@
     "message": "Tin Nhắn",
     "total": "Tổng Cộng",
     "place-order": "Đặt Hàng",
-    "name": "tên",
+    "name": "Họ Tên",
     "phone": "Điện thoại",
-    "first-name": "Tên đầu tiên",
+    "first-name": "Tên",
     "last-name": "Họ",
     "mobile-no": "Số Điện Thoại",
     "address": "Địa Chỉ",
@@ -47,7 +47,9 @@
     "city": "Thành Phố",
     "password": "Mật Khẩu",
     "ret-password": "Nhập Lại Mật Khẩu",
-    "next": "Tiếp Theo"
+    "next": "Tiếp Theo",
+    "send": "Gửi",
+    "product-info": "Sản Phẩm Chi Tiết"
   },
   "menus": {
     "top-menu" : {
@@ -85,7 +87,7 @@
       "title": "Tận Hưởng Chuyến Đi Với Nhiều Khuyến Mãi"
     },
     "sliders": {
-      "title": "sự lựa chọn tốt nhất",
+      "title": "Sự Lựa Chọn Tốt Nhất",
       "subtitle": "Sản phẩm tuyệt vời mang đến chuyến du lịch thú vị"
     },
     "new-arrival": {
@@ -109,7 +111,8 @@
     "delivery-handling":  "Phí Giao Hàng",
     "red-invoice": "Bạn Có Cần Xuất Hoá Đơn Đỏ?",
     "red-invoice-details": "Xin Vui Lòng Điền Thông Tin",
-    "loyalty-points": "Diëm Thuöng Tich Luÿ"
+    "loyalty-points": "Điểm Thưởng Tích Luỹ",
+    "loyalty-points-avail": "Điểm Thưởng Tích Luỹ"
   },
   "abt": {
     "mission": "Sứ Mệnh",
@@ -124,7 +127,7 @@
   },
   "blogsub": "Tận Hưởng Những Câu Chuyện Thú Vị Đến Với Bạn.",
   "membership": {
-    "title": "Thành Viên",
+    "title": "Đăng Ký Thành Viên",
     "why-us": "Tại sao chọn chúng tôi",
     "why-us-sub": "After 10 years of operation, we have created values expressed in numbers",
     "contact-info": "Thông Tin Liên Hệ",
@@ -138,10 +141,10 @@
     "ship-to-address": "Giao Đến Địa Chỉ"
   },
   "contactPage": {
-    "head": "câu hỏi",
-    "subhead": "Liên lạc",
-    "subject": "Chủ thể",
-    "description": "Sự miêu tả",
+    "head": "Mời Hợp",
+    "subhead": "Tác",
+    "subject": "Ghi Chú Yêu Cầu",
+    "description": "Mô Tả Yêu Cầu",
     "contactInfo": "Thông tin liên lạc"
   }
 }

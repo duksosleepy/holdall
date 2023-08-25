@@ -13,16 +13,13 @@
     width: 100%;
 }
 
-:host([theme~='address-card']) .vaadin-radio-button-wrapper {
+:host([theme~='address-card']) .vaadin-radio-button-container ::slotted(input) {
     width: 100%;
+    height: 100%;
     position: absolute;
     z-index: 1;
     opacity: 0;
     cursor: pointer;
-}
-
-:host([theme~='address-card']) .vaadin-radio-button-wrapper ::slotted(input) {
-    width: 100%;
 }
 
 :host([theme~='address-card']) ::slotted(.address-card-container) {

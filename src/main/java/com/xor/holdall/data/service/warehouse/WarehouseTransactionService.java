@@ -2,6 +2,7 @@ package com.xor.holdall.data.service.warehouse;
 
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
+import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.daybook.DaybookOpeningData;
@@ -147,7 +148,7 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
         transaction.setApprovalStatus(ApprovalStatus.APPROVED);
         transaction.setNotes("Added " + CommonUtils.formatToCurrency(openingData.getAmount()) + " as opening balance by " + openingData.getCreatedByName());
         transaction.setTransactionChannel(WarehouseTransactionChannel.DAYBOOK_OPENING);
-        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
+        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
         save(transaction);
     }
 
@@ -181,7 +182,7 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
         transaction.setReferenceId(paymentApply.getId());
         transaction.setApprovalStatus(ApprovalStatus.APPROVED);
         transaction.setTransactionChannel(channel);
-        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
+        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
 
         save(transaction);
     }
@@ -204,7 +205,7 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
         transaction.setReferenceId(paymentRefund.getId());
         transaction.setApprovalStatus(ApprovalStatus.APPROVED);
         transaction.setTransactionChannel(channel);
-        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
+        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
 
         save(transaction);
     }
@@ -227,7 +228,7 @@ public class WarehouseTransactionService extends AbstractEntityFilterableCrudSer
         transaction.setReferenceId(creditNoteRefund.getId());
         transaction.setApprovalStatus(ApprovalStatus.APPROVED);
         transaction.setTransactionChannel(channel);
-        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
+        transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
 
         save(transaction);
     }

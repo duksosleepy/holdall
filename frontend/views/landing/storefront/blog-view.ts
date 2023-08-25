@@ -58,8 +58,8 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
         }
 
         return html`
-            <div class="container flex gap-l flex-col p-xxxl pt-xl p-0-xs">
-                <div class="flex flex-col gap-m flex-1 px-xl mx-xl px-m-xs m-0-xs">
+            <div class="flex gap-l flex-col p-xxxl pt-xl p-0-xs px-m-xs">
+                <div class="flex flex-col gap-m flex-1">
                     <span class="text-m text-secondary">${DateFormatter.formatDateFromStr(this.foundBlog.creationDate!)}</span>
                     <h1 class="text-xxxl mb-0">${this.foundBlog.title}</h1>
                     <span><strong>Author:</strong> ${this.foundBlog.authorName}</span>
@@ -74,7 +74,7 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
                         ${unsafeHTML(this.foundBlog.content)}
                     </div>
                 </div>
-                <div class="p-xl my-xl">
+                <div class="my-xl">
                     <h1>Other blog</h1>
                     ${this.otherBlogs.length > 0 ? html`
                         <blog-item-list-slider .ignore="${this.foundBlog.id}"></blog-item-list-slider>

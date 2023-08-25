@@ -9,7 +9,7 @@ export class TermsAndConditions extends AnimationBase {
         return html`
             <bread-crumb-component .crumbText="${'Terms &amp; Conditions'}"></bread-crumb-component>
             <div class="container">
-                <div class="pt-xl pb-xl">
+                <div class="p-xl">
                     <h1>Terms & Conditions</h1>
                     <p>Updated at 2022-04-1</p>
                     <h1>General Terms</h1>

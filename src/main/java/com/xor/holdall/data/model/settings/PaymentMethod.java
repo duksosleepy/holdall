@@ -4,16 +4,18 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.groundwork.domain.model.entities.UIOrdredAuditableEntity;
+import com.xor.holdall.data.model.media.AppMedia;
 
 import javax.annotation.Nonnull;
-import javax.persistence.Column;
-import javax.persistence.Entity;
+import javax.annotation.Nullable;
+import javax.persistence.*;
 import javax.validation.constraints.NotBlank;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = { "paymentMethod" }, defaultSortProperties = {
-        "uiOrder" })
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"paymentMethod"}, defaultSortProperties = {
+        "uiOrder"})
+@Inheritance(strategy = InheritanceType.JOINED)
 public class PaymentMethod extends UIOrdredAuditableEntity {
     @Nonnull
     @NotBlank
@@ -26,9 +28,19 @@ public class PaymentMethod extends UIOrdredAuditableEntity {
     private boolean isCashOnDelivery = false;
     private boolean showOnCheckout = false;
     private boolean bankTransfer = false;
+    private boolean paymentGateway = false;
+    private boolean paymentGatewayVnPay = false;
+    private boolean paymentGatewayFundiin = false;
+
     @Nonnull
     @Column(columnDefinition = "text default ''")
     private String bankTransferDetails = "";
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "gateway_icon_id")
+    private AppMedia gatewayIcon;
+
 
     @Nonnull
     public String getPaymentMethod() {
@@ -60,16 +72,16 @@ public class PaymentMethod extends UIOrdredAuditableEntity {
         return isCashOnDelivery;
     }
 
+    public void setCashOnDelivery(boolean cashOnDelivery) {
+        isCashOnDelivery = cashOnDelivery;
+    }
+
     public boolean isShowOnCheckout() {
         return showOnCheckout;
     }
 
     public void setShowOnCheckout(boolean showOnCheckout) {
         this.showOnCheckout = showOnCheckout;
-    }
-
-    public void setCashOnDelivery(boolean cashOnDelivery) {
-        isCashOnDelivery = cashOnDelivery;
     }
 
     public boolean isBankTransfer() {
@@ -87,5 +99,38 @@ public class PaymentMethod extends UIOrdredAuditableEntity {
 
     public void setBankTransferDetails(@Nonnull String bankTransferDetails) {
         this.bankTransferDetails = bankTransferDetails;
+    }
+
+    public boolean isPaymentGateway() {
+        return paymentGateway;
+    }
+
+    public void setPaymentGateway(boolean paymentGateway) {
+        this.paymentGateway = paymentGateway;
+    }
+
+    @Nullable
+    public AppMedia getGatewayIcon() {
+        return gatewayIcon;
+    }
+
+    public void setGatewayIcon(@Nullable AppMedia gatewayIcon) {
+        this.gatewayIcon = gatewayIcon;
+    }
+
+    public boolean isPaymentGatewayVnPay() {
+        return paymentGatewayVnPay;
+    }
+
+    public void setPaymentGatewayVnPay(boolean paymentGatewayVnPay) {
+        this.paymentGatewayVnPay = paymentGatewayVnPay;
+    }
+
+    public boolean isPaymentGatewayFundiin() {
+        return paymentGatewayFundiin;
+    }
+
+    public void setPaymentGatewayFundiin(boolean paymentGatewayFundiin) {
+        this.paymentGatewayFundiin = paymentGatewayFundiin;
     }
 }

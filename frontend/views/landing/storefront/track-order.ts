@@ -15,9 +15,13 @@ import SalesOrderMinimalData
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderMinimalData";
 import SalesOrderItem from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderItem";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
+import {BeforeEnterObserver, PreventAndRedirectCommands, Router, RouterLocation} from "@vaadin/router";
 
 @customElement('track-order')
-export class TrackOrder extends AnimationBase {
+export class TrackOrder extends AnimationBase implements BeforeEnterObserver {
+
+    @state()
+    private orderNo = "";
 
     private enteredOrderNo = "";
 
@@ -39,7 +43,7 @@ export class TrackOrder extends AnimationBase {
 
         return html`
             <div class="px-xl" id="featured-categories-container-other">
-                <img class="object-fit-cover w-full rounded-l max-h-35vh"
+                <img class="object-fit-cover w-full rounded-l main-banner"
                      src="/images/page-headers/my-account-header.jpg"
                      alt="FAQ's">
                 <div class="p-xl flex justify-center items-center mt-xl">
@@ -53,7 +57,7 @@ export class TrackOrder extends AnimationBase {
                         <div class="flex flex-col py-xl gap-s">
                             <div class="flex gap-m items-center">
                                 <vaadin-text-field class="flex-1"
-                                                   .value="${'HDA-S1-2324-28'}"
+                                                   .value="${this.orderNo}"
                                                    theme="checkout-field"
                                                    placeholder="Enter Order No."
                                                    @value-changed="${(evt: TextFieldValueChangedEvent) => {
@@ -213,6 +217,10 @@ export class TrackOrder extends AnimationBase {
     }
 
     private async searchOrder() {
+        if (!this.enteredOrderNo || this.enteredOrderNo.length <= 0) {
+            return;
+        }
+
         let result = await SalesOrderEndpoint.findOrderTrackingInfo(this.enteredOrderNo);
         if (result.result) {
             this.foundOrder = result.resultData;
@@ -220,5 +228,11 @@ export class TrackOrder extends AnimationBase {
         } else {
             this.orderNoError = result.message;
         }
+    }
+
+    async onBeforeEnter(_location: RouterLocation, _commands: PreventAndRedirectCommands, _router: Router) {
+        this.orderNo = _location.params.orderNo + "";
+        this.enteredOrderNo = this.orderNo;
+        await this.searchOrder();
     }
 }

@@ -47,7 +47,9 @@
     "city": "City",
     "password": "Password",
     "ret-password": "Retype Password",
-    "next": "Next"
+    "next": "Next",
+    "send": "Send",
+    "product-info": "Product Info"
   },
   "menus": {
     "top-menu": {
@@ -110,7 +112,8 @@
     "delivery-handling": "Estimated Delivery & Handing",
     "red-invoice": "Do you need red invoice?",
     "red-invoice-details": "Please add details required for red invoice",
-    "loyalty-points": "Loyalty Points Redeemed"
+    "loyalty-points": "Loyalty Points Redeemed",
+    "loyalty-points-avail": "Available loyalty points"
   },
   "abt": {
     "mission": "Mission",
@@ -139,8 +142,8 @@
     "ship-to-address": "Ship to address"
   },
   "contactPage": {
-    "head": "Questions",
-    "subhead": "Get in touch",
+    "head": "Questions?",
+    "subhead": "Get in touch.",
     "subject": "Subject",
     "description": "Description",
     "contactInfo": "Contact Info"

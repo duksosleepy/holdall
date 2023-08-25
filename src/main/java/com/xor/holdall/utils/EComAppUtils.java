@@ -33,6 +33,7 @@ import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
+import com.xor.holdall.data.model.settings.VNPayPaymentGateway;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.customer.loyaltypoint.LoyaltyPointTransactionType;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
@@ -45,6 +46,7 @@ import com.xor.holdall.data.repository.product.reviews.ProductReviewsRepository;
 import com.xor.holdall.data.repository.purchase.InventoryInwardRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.repository.settings.ApplicationSettingsRepository;
+import com.xor.holdall.data.repository.settings.VNPayPaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.product.report.StockReportLineItem;
 import com.xor.vaadinstarter.utils.SecurityUtils;
@@ -1045,5 +1047,15 @@ public class EComAppUtils {
                 }))
                 .withProperty("productName", Product::getName)
                 .withProperty("productSku", Product::getSku);
+    }
+
+
+    public static VNPayPaymentGateway getVnPayGateway(VNPayPaymentMethodRepository vnPayPaymentMethodRepository) {
+        List<VNPayPaymentGateway> vnPayPaymentGateways = CommonUtils.iterableToList(vnPayPaymentMethodRepository.findAll());
+        if (CollectionUtils.isEmpty(vnPayPaymentGateways)) {
+            return null;
+        }
+
+        return vnPayPaymentGateways.stream().findFirst().orElse(null);
     }
 }

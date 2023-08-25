@@ -24,7 +24,7 @@ import java.util.*;
 
 @Entity
 @SoftDeleteAndFetch
-@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "sku",
+@GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "nameVN", "sku",
         "hsnCode", "barcode"}, defaultSortProperties = {
         "creationDate"}, defaultSortDirection = Direction.DESC)
 @Inheritance(strategy = InheritanceType.JOINED)

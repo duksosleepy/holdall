@@ -26,16 +26,14 @@ export class SearchWrapper extends AnimationBase {
                             .value="${this.searchTerm}"
                             @keydown=${(evt: KeyboardEvent) => {
                                 if (evt.key === 'Enter' && this.searchTerm && this.searchTerm.length > 0) {
-                                    Router.go('/shop/' + this.searchTerm);
-                                    this.searchTerm = '';
-                                    this.hideWrapper();
+                                    this.searchShop();
                                 }
                                 if (evt.key === 'Escape') {
                                     this.hideWrapper();
                                 }
                             }}>
                         <vaadin-icon theme="search-field-icon" class="text-xs" slot="suffix"
-                                     icon="vaadin:search"></vaadin-icon>
+                                     icon="vaadin:search" @click="${() => this.searchShop()}"></vaadin-icon>
                     </vaadin-text-field>
                     <vaadin-button theme="primary error"  @click="${() => {
                         this.hideWrapper();
@@ -47,9 +45,19 @@ export class SearchWrapper extends AnimationBase {
         `;
     }
 
+    searchShop() {
+        if (!this.searchTerm || this.searchTerm.length <= 0) {
+            return;
+        }
+
+        Router.go('/shop/' + this.searchTerm);
+        this.searchTerm = '';
+        this.hideWrapper();
+    }
+
     connectedCallback() {
         super.connectedCallback();
-        this.classList.add("fixed", "w-full", "h-full");
+        this.classList.add("fixed", "w-full", "h-full", "top-0");
         this.style.transition = "opacity 0.2s ease"
         this.style.zIndex = "-500";
         this.style.opacity = "0";

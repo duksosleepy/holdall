@@ -222,6 +222,12 @@ export class SingleSalesOrderViewComponent extends View {
                                                                     ${CommonUIUtils.getStringSafeNA(paymentApply.payment!.paymentId)}
                                                                 </sapn>` :
                                                             html``}
+                                                    ${paymentApply.payment!.paymentMethod.paymentGateway ?
+                                                            html`
+                                                                <sapn>Reference ID:
+                                                                    ${CommonUIUtils.getStringSafeNA(paymentApply.payment!.paymentId)}
+                                                                </sapn>` :
+                                                            html``}
                                                 </div>`;
                                         })}
                                     </div>` :

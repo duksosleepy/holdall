@@ -26,7 +26,7 @@ import {
     ProductCategoryEndpoint,
     ProductGroupEndpoint,
     ProductUnitEndpoint,
-    TaxClassEndpoint, UserInfoEndpoint,
+    TaxClassEndpoint,
     WarehouseEndpoint
 } from "Frontend/generated/endpoints";
 import ProductCategory from "Frontend/generated/com/xor/holdall/data/model/product/masters/ProductCategory";
@@ -61,6 +61,8 @@ import {comboBoxRenderer} from "@vaadin/combo-box/lit.js";
 import {ComboBoxLitRenderer} from "@vaadin/combo-box/lit";
 import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettings";
 import '../../../components/chip-field';
+import {MultiSelectComboBoxSelectedItemsChangedEvent} from "@vaadin/multi-select-combo-box";
+import ProductAttributeItem from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItem";
 
 @customElement('product-editor')
 export class ProductEditor extends View {
@@ -75,36 +77,17 @@ export class ProductEditor extends View {
 
     enteredKeywords: string[] = [];
 
-    @state()
     appSettings: ApplicationSettings | undefined = undefined;
-
-    @state()
     productCategories: ProductCategory[] = [];
-
-    @state()
     brands: Brand[] = [];
-
-    @state()
     units: ProductUnit[] = [];
-
-    @state()
     taxClasses: TaxClass[] = [];
-
-    @state()
     componentTopGap: string = '100px';
-
-    @state()
     newOrEditProductTitle = "New Product";
-
-    @state()
     hasVariations = false;
 
     selectedOpening: WarehouseOpeningStock[] = [];
-
-    @state()
     selectedFeatured: AppMedia[] = [];
-
-    @state()
     selectedImageGallery: AppMedia[] = [];
 
     @state()
@@ -112,13 +95,9 @@ export class ProductEditor extends View {
 
     @state()
     productAttributes: ProductAttribute[] = [];
-
     selectedAttributes: ProductGroupAttributeInformation[] = [];
 
-    @state()
     selectedFAQ: ProductQuestion[] = [];
-
-    @state()
     showAddAttributeDialog = false;
 
     @state()
@@ -206,7 +185,6 @@ export class ProductEditor extends View {
             this.selectedOpening.push(opening);
         });
 
-        await this.loadProductForEdit();
         this.loadingData = false;
     }
 
@@ -222,7 +200,8 @@ export class ProductEditor extends View {
                 <div class="shadow-xs bg-base p-m">
                     <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                         <vaadin-text-field ${field(this.binder.model.name)} label="Product name"></vaadin-text-field>
-                        <vaadin-text-field ${field(this.binder.model.nameVN)} label="Product name VN"></vaadin-text-field>
+                        <vaadin-text-field ${field(this.binder.model.nameVN)}
+                                           label="Product name VN"></vaadin-text-field>
                         <vaadin-text-field ${field(this.binder.model.sku)} label="SKU"></vaadin-text-field>
                         <vaadin-multi-select-combo-box ${field(this.binder.model.productCategory)}
                                                        item-label-path="category"
@@ -242,7 +221,9 @@ export class ProductEditor extends View {
                                              label="Has variations (e.g color, size)?"
                                              @checked-changed="${(evt: CustomEvent) => {
                                                  this.hasVariations = evt.detail.value;
-                                             }}"></vaadin-checkbox>
+                                             }}"
+                                             ?disabled="${this.editProduct}"
+                            ></vaadin-checkbox>
                         </div>
 
                     </vaadin-form-layout>
@@ -379,14 +360,24 @@ export class ProductEditor extends View {
                                     return html`
                                         <div class="flex gap-m items-center">
                                             <label>${groupInfo.attribute?.name}: </label>
-                                            <vaadin-multi-select-combo-box item-label-path="name"
-                                                                           .placeholder="${`Select values for ${groupInfo.attribute?.name}`}"
-                                                                           .items="${groupInfo.attribute?.items}"
-                                                                           .helperText="${(groupInfo.selectedAttributeItems && groupInfo.selectedAttributeItems.length > 0) ? ("Selected: " + groupInfo.selectedAttributeItems.map((item, index) => {
-                                                                               return item?.name + ((index + 1) == groupInfo.selectedAttributeItems?.length ? "" : ",");
-                                                                           })) : "None"}"
-                                                                           .selectedItems="${groupInfo.selectedAttributeItems ? groupInfo.selectedAttributeItems : []}"
-                                                                           @selected-items-changed="${(evt: CustomEvent) => this.selectedProductAttributesItemsChanged(evt, groupInfo)}">
+                                            <vaadin-multi-select-combo-box
+                                                    id="${groupInfo.tempId}"
+                                                    item-label-path="name"
+                                                    .placeholder="${`Select values for ${groupInfo.attribute?.name}`}"
+                                                    .helperText="${(groupInfo.selectedAttributeItems && groupInfo.selectedAttributeItems.length > 0) ? ("Selected: " +
+                                                            groupInfo.selectedAttributeItems.map((item) => {
+                                                                return item?.name;
+                                                            })) : "None"}"
+                                                    .items="${groupInfo.attribute?.items}"
+                                                    .selectedItems="${groupInfo.attribute && groupInfo.attribute!.items ? groupInfo.attribute!.items.filter(attrItem => {
+                                                        for (let selectedItem of groupInfo.selectedAttributeItems!) {
+                                                            if ((selectedItem && attrItem) && selectedItem.id == attrItem?.id) {
+                                                                return true;
+                                                            }
+                                                        }
+                                                        return false;
+                                                    }) : []}"
+                                                    @selected-items-changed="${(evt: MultiSelectComboBoxSelectedItemsChangedEvent<ProductAttributeItem>) => this.selectedProductAttributesItemsChanged(evt, groupInfo)}">
                                             </vaadin-multi-select-combo-box>
                                         </div>
 
@@ -474,6 +465,8 @@ export class ProductEditor extends View {
                                                                             @on-value-changed="${(evt: CustomEvent<AppMedia[]>) => {
                                                                                 if (evt.detail.length > 0) {
                                                                                     variation.featuredImage = evt.detail[0];
+                                                                                } else {
+                                                                                    variation.featuredImage = undefined;
                                                                                 }
                                                                             }}">
                                                                     </media-gallery-selector-component>
@@ -562,7 +555,8 @@ export class ProductEditor extends View {
                                                         menubar="false">${description.description}
                                         </tinymce-editor>
                                         <label class="text-secondary mt-m">Description VN</label>
-                                        <tinymce-editor id="vn-content-editor-${description.tempId}" class="content-editor"
+                                        <tinymce-editor id="vn-content-editor-${description.tempId}"
+                                                        class="content-editor"
                                                         colSpan="4"
                                                         plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
                                                         toolbar="bold italic underline strikethrough | blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | insertfile image media link table"
@@ -634,6 +628,7 @@ export class ProductEditor extends View {
 
             this.binder.read(group);
         }
+        await this.loadProductForEdit();
     }
 
     private renderQuestionDialog = () => html`
@@ -697,6 +692,10 @@ export class ProductEditor extends View {
             return;
         }
 
+        if (this.editProduct) {
+            return;
+        }
+
         this.editProduct = await ProductGroupEndpoint.get(this.editProductId);
         if (this.editProduct.descriptions) {
             let descriptionsFromProduct = this.editProduct.descriptions;
@@ -745,14 +744,8 @@ export class ProductEditor extends View {
 
             this.selectedOpening = [...finalOpeningStocksToEdit];
         } else {
-            let productSelectedGroupInfo = this.editProduct.selectedAttributes;
-            let finalGroupInfo: ProductGroupAttributeInformation[] = [];
-            productSelectedGroupInfo?.map(groupInfo => {
-                if (groupInfo) {
-                    finalGroupInfo.push(groupInfo);
-                }
-            });
-            this.selectedAttributes = finalGroupInfo;
+            this.selectedAttributes = this.getProductGroupAttributeInfoFromEdit();
+
             this.selectedVariations = this.editProduct.variations;
             this.selectedVariations.map(variation => {
                 let finalOpeningStocksToEdit = variation.openingStock!;
@@ -1002,12 +995,10 @@ export class ProductEditor extends View {
         this.showQuestionPopUp = true;
     }
 
-
     private editQuestionClicked(question: ProductQuestion) {
         this.questionBinder.read(question);
         this.showQuestionPopUp = true;
     }
-
 
     private addEnteredQuestionToGroup() {
         let entered = this.questionBinder.value;
@@ -1035,4 +1026,21 @@ export class ProductEditor extends View {
 
         this.selectedFAQ = [...filtered];
     }
+
+    private getProductGroupAttributeInfoFromEdit() {
+        if (!this.editProduct) {
+            return [];
+        }
+
+        let productSelectedGroupInfo = this.editProduct.selectedAttributes;
+        let finalGroupInfo: ProductGroupAttributeInformation[] = [];
+        productSelectedGroupInfo?.map(groupInfo => {
+            if (groupInfo) {
+                finalGroupInfo.push(groupInfo);
+            }
+        });
+
+        return finalGroupInfo;
+    }
+
 }

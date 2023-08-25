@@ -179,6 +179,10 @@
     width: 100%;
   }
 
+  .w-220 {
+    width: 100%;
+  }
+
   .w-360 {
     width: 100%;
   }
@@ -394,6 +398,16 @@
   .py-s-xs {
     padding-top: var(--lumo-space-s);
     padding-bottom: var(--lumo-space-s);
+  }
+
+  .px-m-xs {
+    padding-left: var(--lumo-space-m);
+    padding-right: var(--lumo-space-m);
+  }
+
+  .py-m-xs {
+    padding-top: var(--lumo-space-m);
+    padding-bottom: var(--lumo-space-m);
   }
 
   .w-30-xs {

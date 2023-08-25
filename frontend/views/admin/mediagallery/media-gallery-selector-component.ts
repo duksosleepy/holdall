@@ -32,7 +32,7 @@ export class MediaGallerySelectorComponent extends AnimationBase {
     render() {
         return html`
             <div class="flex flex-col gap-m bg-base shadow-xs p-m">
-                ${this.labelText && this.labelText.length > 0 ? html`<h6>${this.labelText}</h6>` : ''}
+                ${this.labelText && this.labelText.length > 0 ? html`<h6 class="text-l">${this.labelText}</h6>` : ''}
                 <div class="flex flex-wrap gap-s">
                     ${this.selectedMediaData.map(media => {
                         return html`

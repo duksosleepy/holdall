@@ -103,7 +103,7 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
         }
 
         return html`
-            <bread-crumb-component .crumbText="${'Shop / Details'}"></bread-crumb-component>
+            <bread-crumb-component .crumbText="${'<a href="/shop">Shop</a> / Details'}"></bread-crumb-component>
             <div class="px-xl p-0-xs">
                 <div class="px-xl flex gap-l mt-xl mb-xl flex-col-xs px-s-xs">
                     <div class="image-container flex-1">
@@ -118,9 +118,9 @@ export class SingleProductPage extends AnimationBase implements BeforeEnterObser
                                     <rating-display .rating=${this.averageRating}
                                                     .totalReviews="${this.totalReviews}"></rating-display>
                                 </div>
-                                ${this.product.categoryStr ? html`
+                                ${this.product.brand ? html`
                                     <div class="category-breadcrumb ">
-                                        <span class="text-secondary text-m">${CommonUIUtils.getStringSafeCurrentLang(this.product.categoryStr, this.product.categoryStrVN)}</span>
+                                        <span class="text-secondary text-m">${CommonUIUtils.getStringSafeCurrentLang(this.product.brand.brandName, this.product.brand.brandNameVN)}</span>
                                     </div>` : html``}
                             </div>
                             <div class="flex gap-s flex-col-xs gap-0-xs">
