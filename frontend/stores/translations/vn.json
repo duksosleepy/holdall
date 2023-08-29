@@ -146,5 +146,47 @@
     "subject": "Ghi Chú Yêu Cầu",
     "description": "Mô Tả Yêu Cầu",
     "contactInfo": "Thông tin liên lạc"
+  },
+
+  "dashboard": {
+    "revenue-today":"Doanh Số Hôm Nay",
+    "amount-collected-today": "Tổng Doanh Thu",
+    "refunds-today": "Hoàn Trả",
+    "total-revenue": "Tổng Doanh Số",
+    "total-amount-collected":"Tổng Doanh Thu",
+    "total-refunds": "Tổng Hoàn Trả",
+    "sales-refunds": "Bán Hàng / Trả Hàng",
+    "warehouse-sales": "Kho Bán Hàng",
+    "total-amount-refunded":"Tổng Hoàn Trả",
+    "top-selling-products-by-value":"Top Sản Phẩm Bán Cao",
+    "top-customers": "Top Khách Hàng Mua",
+    "low-in-stock-products":"Lượng Tồn Kho Thấp"
+  },
+
+  "daybook": {
+    "mode": "Hình Thức",
+    "credit": "Phải Thu",
+    "debit": "Phải Chi",
+    "balance": "Balance",
+    "new-transaction": "Giao Dịch Mới",
+    "print": "In"
+  },
+
+  "invoices": {
+    "invoice-no": "Số Hóa Đơn",
+    "date": "Ngày",
+    "order-no": "Số Đặt Hàng",
+    "customer": "Khách Hàng",
+    "total-amount": "Tổng Tiền",
+    "store": "Cửa Hàng",
+    "actions": "Hoạt Động"
+  },
+
+  "newInvoice": {
+    "add-dispatch": "Thêm Nhà Vận Chuyển",
+    "add-red-invoice": "Xuất Hóa Đơn Đỏ"
   }
+
+
+
 }

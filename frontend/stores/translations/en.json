@@ -147,5 +147,42 @@
     "subject": "Subject",
     "description": "Description",
     "contactInfo": "Contact Info"
+  },
+    "dashboard": {
+      "revenue-today":"Revenue Today",
+      "amount-collected-today": "Amount Collected Today",
+      "refunds-today": "Refunds Today",
+      "total-revenue": "Total Revenue",
+      "total-amount-collected":"Total Amount Collected",
+      "total-refunds": "Total Refunds",
+      "sales-refunds": "Sales / Refunds",
+      "warehouse-sales": "Warehouse Sales",
+      "total-amount-refunded":"Total Amount Refunded",
+      "top-selling-products-by-value":"Top Selling Products by Value",
+      "top-customers": "Top Customers",
+      "low-in-stock-products":"Low in stock products"
+    },
+  "daybook": {
+    "mode": "Mode",
+    "credit": "Credit",
+    "debit": "Debit",
+    "balance": "Balance",
+    "new-transaction": "New Transaction",
+    "print": "Print"
+  },
+  "invoices": {
+    "invoice-no": "Invoice No",
+    "date": "Date",
+    "order-no": "Order No",
+    "customer": "Customer",
+    "total-amount": "Total Amount",
+    "store": "Store",
+    "actions": "Actions"
+  },
+
+  "newInvoice": {
+    "add-dispatch": "Add dispatch details",
+    "add-red-invoice": "Add red invoice details"
   }
+
 }

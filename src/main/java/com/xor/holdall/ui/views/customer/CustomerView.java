@@ -3,6 +3,7 @@ package com.xor.holdall.ui.views.customer;
 import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
@@ -14,10 +15,12 @@ import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.i18n.I18NProvider;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.commons.utils.HasLogger;
+import com.xor.groundwork.config.AppTimeZoneConfig;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.customer.loyaltypoint.LoyaltyPointTransactionType;
@@ -41,6 +44,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 
 import javax.annotation.security.RolesAllowed;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -61,15 +65,23 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
     private TextField searchField;
     private CustomerFilters filters = new CustomerFilters();
 
+    private final I18NProvider i18NProvider;
+
     @Autowired
     public CustomerView(CustomerService service,
-                        UserPasswordChangeView passwordChangeView) {
+                        UserPasswordChangeView passwordChangeView,
+                        I18NProvider i18NProvider) {
         this.passwordChangeView = passwordChangeView;
         this.service = service;
-        setupLayout();
+        this.i18NProvider = i18NProvider;
+        setupLayout(i18NProvider);
     }
 
-    private void setupLayout() {
+    private String getTranslatedText(String key) {
+        return i18NProvider.getTranslation(key, UI.getCurrent().getLocale());
+    }
+
+    private void setupLayout(I18NProvider i18NProvider) {
         addClassNames("flex", "flex-col", "w-full", "h-full", "box-border");
 
         FlexBoxLayout content = new FlexBoxLayout();
@@ -96,6 +108,19 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
         searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
         searchField.setPlaceholder("Search By Name, Email, Mobile No.");
 
+        ComboBox<Locale> languageComboBox = new ComboBox<>();
+        languageComboBox.setItems(i18NProvider.getProvidedLocales());
+        languageComboBox.setValue(Locale.getDefault());
+
+        languageComboBox.addValueChangeListener(event -> {
+            Locale selectedLocale = event.getValue();
+            UI.getCurrent().setLocale(selectedLocale);
+        });
+
+        UI.getCurrent().setLocale(AppTimeZoneConfig.DEFAULT_LOCALE);
+
+        var i18nButton = UIUtils.createPrimaryButton(getTranslatedText("customerview.title"), VaadinIcon.PLUS);
+
         newCustomerButton = UIUtils.createPrimaryButton("Add New Customer", VaadinIcon.PLUS);
         newCustomerButton.addClickListener(evt -> {
             getUI().get().getPage().open("/account-registration", "_blank");
@@ -105,7 +130,7 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
         topBar.setPadding(Top.M, Left.M, Right.M, Bottom.M);
         if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR)) {
-            topBar.add(searchField, newCustomerButton);
+            topBar.add(searchField, newCustomerButton, i18nButton, languageComboBox);
         } else {
             topBar.add(searchField);
         }

@@ -32,6 +32,7 @@ import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/setting
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 import WarehouseTransactionChannel
     from "Frontend/generated/com/xor/holdall/data/model/warehouse/WarehouseTransactionChannel";
+import {translate} from "lit-translate";
 
 @customElement('daybook-view')
 export class DaybookView extends View {
@@ -57,6 +58,19 @@ export class DaybookView extends View {
         },
         {text: 'Print'},
     ];
+
+    private menuItemsVn =[
+        {text:'Add / Update Opening Balance'},
+        {
+            text: 'Giao Dịch Mới',
+            children:[
+                {text:'Transaction'},
+                {text: 'Invoice'},
+            ],
+        },
+        {text:"In"},
+
+        ]
 
     @query("#opening-bal-field")
     openingBalField: any;
@@ -115,10 +129,10 @@ export class DaybookView extends View {
                 <div class="p-m bg-base flex">
                     <table class="app-styled-table">
                         <tr>
-                            <th>Mode</th>
-                            <th>Credit</th>
-                            <th>Debit</th>
-                            <th>Balance</th>
+                            <th>${translate('daybook.mode')}</th>
+                            <th>${translate('daybook.credit')}</th>
+                            <th>${translate('daybook.debit')}</th>
+                            <th>${translate('daybook.balance')}</th>
                         </tr>
                         ${this.paymentMethods.map(paymentMethod => {
                             return html`

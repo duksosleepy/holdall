@@ -20,6 +20,7 @@ import {ProductEndpoint} from "Frontend/generated/endpoints";
 import Pageable from "Frontend/generated/dev/hilla/mappedtypes/Pageable";
 import {columnBodyRenderer, GridColumnBodyLitRenderer} from "@vaadin/grid/lit.js";
 import {TabSheetSelectedChangedEvent} from "@vaadin/tabsheet";
+import {translate} from "lit-translate";
 
 @customElement('low-on-stock-product-grid')
 export class LowOnStockProductGrid extends View {
@@ -46,7 +47,7 @@ export class LowOnStockProductGrid extends View {
                 this.filterGrid();
             }}">
                 <div class="p-s pb-m" slot="prefix">
-                    <h3 class="p-m pb-0 mb-0">Low in stock products</h3>
+                    <h3 class="p-m pb-0 mb-0">${translate('dashboard.low-in-stock-products')}</h3>
                 </div>
 
                 <vaadin-tabs slot="tabs">

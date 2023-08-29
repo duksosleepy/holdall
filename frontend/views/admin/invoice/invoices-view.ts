@@ -23,6 +23,7 @@ import {MenuBarItem, MenuBarItemSelectedEvent} from "@vaadin/menu-bar";
 import './single-sales-invoice-view';
 import {Router} from "@vaadin/router";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
+import {translate} from "lit-translate";
 
 
 @customElement('invoices-view')
@@ -74,21 +75,21 @@ export class InvoicesView extends View {
                     <vaadin-grid id="invoices-grid" .dataProvider=${this.dataProvider} class="h-full">
                         <vaadin-grid-column
                                 ${columnBodyRenderer(this.invoiceNoRenderer)}
-                                header="Invoice No"
+                                header=${translate('invoices.invoice-no')}
                                 auto-width
                                 flex-grow="0"
                                 resizable
                         ></vaadin-grid-column>
-                        <vaadin-grid-column header="Date"
+                        <vaadin-grid-column header=${translate('invoices.date')}
                                             ${columnBodyRenderer(this.dateRenderer)} auto-width></vaadin-grid-column>
-                        <vaadin-grid-column path="orderNo" auto-width header="Order No"></vaadin-grid-column>
-                        <vaadin-grid-column path="customerName" header="Customer"></vaadin-grid-column>
-                        <vaadin-grid-column header="Total Amount"
+                        <vaadin-grid-column path="orderNo" auto-width header=${translate('invoices.order-no')}></vaadin-grid-column>
+                        <vaadin-grid-column path="customerName" header=${translate('invoices.customer')}></vaadin-grid-column>
+                        <vaadin-grid-column header=${translate('invoices.total-amount')}
                                             ${columnBodyRenderer(this.totalAmountRenderer)}
                                             auto-width></vaadin-grid-column>
-                        <vaadin-grid-column path="warehouseName" header="Store"></vaadin-grid-column>
+                        <vaadin-grid-column path="warehouseName" header=${translate('invoices.store')}></vaadin-grid-column>
                         <vaadin-grid-column
-                                header="Actions"
+                                header=${translate('invoices.actions')}
                                 width="250px"
                                 flex-grow="0"
                                 ${columnBodyRenderer(this.menuBarRenderer)}

@@ -53,6 +53,7 @@ import {TextAreaValueChangedEvent} from "@vaadin/text-area";
 import PostalProvince from "Frontend/generated/com/xor/holdall/data/model/postal/PostalProvince";
 import PostalDistrict from "Frontend/generated/com/xor/holdall/data/model/postal/PostalDistrict";
 import {CheckboxCheckedChangedEvent} from "@vaadin/checkbox";
+import { translate } from "lit-translate";
 
 @customElement('delivery-sales-invoice-editor')
 export class NewSalesInvoiceEditor extends View {
@@ -285,7 +286,7 @@ export class NewSalesInvoiceEditor extends View {
                         <vaadin-checkbox @checked-changed="${(evt: CheckboxCheckedChangedEvent) => {
                             this.showDispatchInfoSelection = evt.detail.value;
                         }}"></vaadin-checkbox>
-                        <h4 class="pt-xs">Add dispatch details</h4>
+                        <h4 class="pt-xs">${translate('newInvoice.add-dispatch')}</h4>
                     </div>
 
                     <div class="${this.showDispatchInfoSelection ? '' : 'hidden'} flex flex-col">
@@ -320,7 +321,7 @@ export class NewSalesInvoiceEditor extends View {
                         <vaadin-checkbox @checked-changed="${(evt: CheckboxCheckedChangedEvent) => {
                             this.showRedInvoice = evt.detail.value;
                         }}"></vaadin-checkbox>
-                        <h4 class="pt-xs">Add red invoice details</h4>
+                        <h4 class="pt-xs">${translate('newInvoice.add-red-invoice')}</h4>
                     </div>
 
                     <div class="${this.showRedInvoice ? '' : 'hidden'} flex flex-col">

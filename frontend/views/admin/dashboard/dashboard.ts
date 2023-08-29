@@ -37,9 +37,10 @@ import {DatePickerValueChangedEvent} from "@vaadin/date-picker";
 import {MultiSelectComboBoxSelectedItemsChangedEvent} from "@vaadin/multi-select-combo-box";
 import {DateFormatter} from "Frontend/utils/date-formatter";
 import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
+import {translate} from "lit-translate";
 
 @customElement('dashboard-view')
-export class Dashboard extends AnimationBase {
+export class Dashboard extends AnimationBase  {
     @state()
     loadingData = true;
 
@@ -133,7 +134,7 @@ export class Dashboard extends AnimationBase {
                         <div class="cards p-l pb-0 gap-m">
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">Revenue Today</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.revenue-today')}</h3>
                                     <div class="flex-1 flex justify-between">
                                         <div class="p-s">
                                             <h3 class="m-0 amount flex-1">
@@ -151,7 +152,7 @@ export class Dashboard extends AnimationBase {
                             </div>
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">Amount Collected Today</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.amount-collected-today')}</h3>
                                     <div class="flex-1 flex justify-between">
                                         <div class="p-s">
                                             <h3 class="m-0 amount">
@@ -168,7 +169,7 @@ export class Dashboard extends AnimationBase {
                             </div>
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">Refunds Today</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.refunds-today')}</h3>
                                     <div class="flex-1 flex justify-between">
                                         <div class="p-s">
                                             <h3 class="m-0 amount">
@@ -187,7 +188,7 @@ export class Dashboard extends AnimationBase {
                         <div class="cards p-l gap-m">
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">Total Revenue</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.total-revenue')}</h3>
                                     <div class="flex-1 flex">
                                         <div class="p-s">
                                             <h3 class="m-0 amount">
@@ -198,7 +199,7 @@ export class Dashboard extends AnimationBase {
                             </div>
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">Total Amount Collected</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.total-amount-collected')}</h3>
                                     <div class="flex-1 flex">
                                         <div class="p-s">
                                             <h3 class="m-0 amount">
@@ -209,7 +210,7 @@ export class Dashboard extends AnimationBase {
                             </div>
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">Total Refunds</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.total-refunds')}</h3>
                                     <div class="flex-1 flex">
                                         <div class="p-s">
                                             <h3 class="m-0 amount">
@@ -222,7 +223,7 @@ export class Dashboard extends AnimationBase {
                         <div class="flex p-l pt-0 gap-m">
                             <div class="flex-1 shadow-xs bg-base rounded-l card">
                                 <div class="p-s pb-s">
-                                    <h3 class="p-m pb-0 mb-0">Sales / Refunds</h3>
+                                    <h3 class="p-m pb-0 mb-0">${translate('dashboard.sales-refunds')}</h3>
                                 </div>
                                 ${this.dayWiseTransactionData && this.dayWiseTransactionData.length > 0
                                         ? html`
@@ -232,7 +233,7 @@ export class Dashboard extends AnimationBase {
                             </div>
                             <div class="shadow-xs bg-base rounded-l card w-35">
                                 <div class="p-s pb-s">
-                                    <h3 class="p-m pb-0 mb-0">Warehouse Sales</h3>
+                                    <h3 class="p-m pb-0 mb-0">${translate('dashboard.warehouse-sales')}</h3>
                                 </div>
                                 ${this.warehouseWiseRevenueData && this.warehouseWiseRevenueData.length > 0
                                         ? html`
@@ -249,7 +250,7 @@ export class Dashboard extends AnimationBase {
                                                          this.currentTopSellingProductsTab = evt.detail.value;
                                                      }}">
                                         <div slot="prefix" class="p-s pb-s">
-                                            <h3 class="p-m pb-0">Top Selling Products by Value</h3>
+                                            <h3 class="p-m pb-0">${translate('dashboard.top-selling-products-by-value')}</h3>
                                         </div>
 
                                         <vaadin-tabs slot="tabs">
@@ -295,7 +296,7 @@ export class Dashboard extends AnimationBase {
                                                  }}">
 
                                     <div slot="prefix" class="p-s pb-m">
-                                        <h3 class="p-m pb-0 mb-0">Top Customers</h3>
+                                        <h3 class="p-m pb-0 mb-0">${translate('dashboard.top-customers')}</h3>
                                         <div class="p-m pt-0">${(dateFilters.length <= 0) ?
                                                 "Current month" : unsafeHTML(dateFilters)}
                                         </div>
