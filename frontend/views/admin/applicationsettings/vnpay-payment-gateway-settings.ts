@@ -19,7 +19,7 @@ export class VnpayPaymentGatewaySettings extends View {
     processioningData = false;
 
     @state()
-    instamojoGateway: VNPayPaymentGateway | undefined = undefined;
+    gateway: VNPayPaymentGateway | undefined = undefined;
 
     private binder = new Binder<VNPayPaymentGateway, VNPayPaymentGatewayModel>(this, VNPayPaymentGatewayModel);
 
@@ -68,7 +68,7 @@ export class VnpayPaymentGatewaySettings extends View {
             </div>
             <div class="flex gap-m p-m shadow-xs rounded-s bg-base justify-end">
                 <vaadin-button theme="primary" @click="${() => {
-                    this.updateInstamojo().then();
+                    this.updatePaymentGateway().then();
                 }}">Update Settings
                 </vaadin-button>
             </div>
@@ -76,7 +76,7 @@ export class VnpayPaymentGatewaySettings extends View {
     }
 
 
-    private async updateInstamojo() {
+    private async updatePaymentGateway() {
         if (this.processioningData) {
             return;
         }
@@ -91,11 +91,11 @@ export class VnpayPaymentGatewaySettings extends View {
 
         let gatewayDetails = this.binder.value;
         gatewayDetails.approvalStatus = ApprovalStatus.APPROVED;
-        gatewayDetails.paymentMethod = "Instamojo";
+        gatewayDetails.paymentMethod = "VNPay";
 
         let result = await VNPayPaymentGatewayEndpoint.save(gatewayDetails)
         if (result && result.result) {
-            AppNotification.showSuccess("Instamojo Successfully configured.")
+            AppNotification.showSuccess("VNPay Gateway Successfully configured.")
         }
 
         this.processioningData = false;
@@ -103,10 +103,9 @@ export class VnpayPaymentGatewaySettings extends View {
 
     async connectedCallback() {
         super.connectedCallback();
-        this.instamojoGateway = await VNPayPaymentGatewayEndpoint.getInstamojoPaymentGateway();
-        console.warn(this.instamojoGateway);
-        if (this.instamojoGateway) {
-            this.binder.read(this.instamojoGateway);
+        this.gateway = await VNPayPaymentGatewayEndpoint.getVnPayPaymentGateway();
+        if (this.gateway) {
+            this.binder.read(this.gateway);
         }
     }
 }

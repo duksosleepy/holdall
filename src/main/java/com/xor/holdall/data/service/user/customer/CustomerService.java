@@ -358,4 +358,8 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
     public Customer findByUsername(String emailId) {
         return _repo.findByEmail(emailId);
     }
+
+    public Customer findByUserAccountId(Long userAccountId) {
+        return _repo.findByUserAccountId(userAccountId);
+    }
 }

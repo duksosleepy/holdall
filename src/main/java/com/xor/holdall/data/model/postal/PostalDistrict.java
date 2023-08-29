@@ -29,6 +29,9 @@ public class PostalDistrict extends AbstractEntity {
     @ManyToOne
     private PostalProvince province;
 
+    @NotNull
+    private String vnPostCode = "";
+
     public PostalDistrict() {
     }
 
@@ -64,6 +67,14 @@ public class PostalDistrict extends AbstractEntity {
     @JsonProperty("nameWithCode")
     public String getNameWithCode() {
         return getName() + " - " + getCode();
+    }
+
+    public String getVnPostCode() {
+        return vnPostCode;
+    }
+
+    public void setVnPostCode(String vnPostCode) {
+        this.vnPostCode = vnPostCode;
     }
 
     @Override

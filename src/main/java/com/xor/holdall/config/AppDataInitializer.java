@@ -11,6 +11,10 @@ import com.xor.groundwork.domain.repositories.OrganizationRepo;
 import com.xor.groundwork.springboot.data.repository.GWFilter;
 import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.holdall.data.model.carrier.DispatchCarrier;
+import com.xor.holdall.data.model.carrier.VNPostDispatchCarrier;
+import com.xor.holdall.data.model.postal.PostalDistrict;
+import com.xor.holdall.data.model.postal.PostalProvince;
+import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.product.ProductDescription;
 import com.xor.holdall.data.model.salesorder.SalesOrderShippingMethod;
 import com.xor.holdall.data.model.seodetails.SEODetails;
@@ -18,9 +22,18 @@ import com.xor.holdall.data.model.settings.ApplicationSettings;
 import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemAdministrator;
 import com.xor.holdall.data.repository.carrier.DispatchCarrierRepository;
+import com.xor.holdall.data.repository.carrier.VNPostDispatchCarrierRepository;
+import com.xor.holdall.data.repository.postal.PostalDistrictRepository;
+import com.xor.holdall.data.repository.postal.PostalProvinceRepository;
+import com.xor.holdall.data.repository.postal.PostalWardRepository;
 import com.xor.holdall.data.repository.settings.ApplicationSettingsRepository;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.service.product.ProductGroupService;
+import com.xor.holdall.restdataoperations.vnpost.VNPostRestDataOperations;
+import com.xor.holdall.restdataoperations.vnpost.model.VNPostDistrict;
+import com.xor.holdall.restdataoperations.vnpost.model.VNPostProvince;
+import com.xor.holdall.restdataoperations.vnpost.model.VNPostWard;
+import com.xor.holdall.utils.EComAppUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -37,20 +50,37 @@ public class AppDataInitializer implements HasLogger {
     private final ApplicationSettingsRepository settingsRepository;
     private final PaymentMethodRepository paymentMethodRepository;
     private final DispatchCarrierRepository carrierRepository;
+    private final VNPostDispatchCarrierRepository vnPostDispatchCarrierRepository;
+
+    private final PostalProvinceRepository provinceRepository;
+    private final PostalDistrictRepository postalDistrictRepository;
+    private final PostalWardRepository postalWardRepository;
+
+
     private boolean updateProducts = false;
     private boolean updateDescriptions = true;
     private boolean updatePermaLinks = true;
+    private boolean updateVNPostCodes = false;
 
     public AppDataInitializer(AppUserDataRepository userRepo, ProductGroupService groupService,
                               OrganizationRepo organizationRepo, ApplicationSettingsRepository settingsRepository,
                               PaymentMethodRepository paymentMethodRepository,
-                              DispatchCarrierRepository carrierRepository) {
+                              DispatchCarrierRepository carrierRepository,
+                              VNPostDispatchCarrierRepository vnPostDispatchCarrierRepository,
+                              PostalProvinceRepository provinceRepository,
+                              PostalDistrictRepository postalDistrictRepository,
+                              PostalWardRepository postalWardRepository) {
         this.userRepo = userRepo;
         this.groupService = groupService;
         this.organizationRepo = organizationRepo;
         this.settingsRepository = settingsRepository;
         this.paymentMethodRepository = paymentMethodRepository;
         this.carrierRepository = carrierRepository;
+        this.vnPostDispatchCarrierRepository = vnPostDispatchCarrierRepository;
+
+        this.provinceRepository = provinceRepository;
+        this.postalDistrictRepository = postalDistrictRepository;
+        this.postalWardRepository = postalWardRepository;
     }
 
     @PostConstruct
@@ -163,6 +193,68 @@ public class AppDataInitializer implements HasLogger {
             defaultCOD.setCashOnDelivery(true);
             defaultCOD.setPaymentMethod("Cash On Delivery");
             paymentMethodRepository.save(defaultCOD);
+        }
+
+        if (updateVNPostCodes) {
+            logInfo("Updating vn post codes");
+
+            VNPostDispatchCarrier vnPostDispatchCarrier = EComAppUtils.getVnPostDispatchCarrier(this.vnPostDispatchCarrierRepository);
+            if (Objects.nonNull(vnPostDispatchCarrier)) {
+                VNPostRestDataOperations restDataOperations = vnPostDispatchCarrier.createRestDataOperations();
+                VNPostProvince[] provinceDetails = restDataOperations.getProvinceDetails();
+                for (VNPostProvince provinceDetail : provinceDetails) {
+                    PostalProvince byName = provinceRepository.findByName(provinceDetail.getProvinceName());
+                    if (Objects.nonNull(byName)) {
+                        byName.setVnPostCode(provinceDetail.getProvinceCode());
+                        provinceRepository.save(byName);
+                    }
+                }
+
+                VNPostDistrict[] vnPostDistricts = restDataOperations.getDistrictDetails();
+                for (VNPostDistrict vnPostDistrict : vnPostDistricts) {
+                    try {
+                        String districtName = vnPostDistrict.getDistrictName();
+                        if (districtName.indexOf(".") > 0) {
+                            districtName = vnPostDistrict.getDistrictName().substring((vnPostDistrict.getDistrictName().indexOf(".") + 1)).trim();
+                        }
+                        List<PostalDistrict> foundDistricts = postalDistrictRepository.gwFindByFilter(GWFilter.like(districtName, "name"));
+                        if (CollectionUtils.isNotEmpty(foundDistricts)) {
+                            var byName = foundDistricts.stream().findFirst().orElse(null);
+                            if (Objects.nonNull(byName)) {
+                                byName.setVnPostCode(vnPostDistrict.getDistrictCode());
+                                postalDistrictRepository.save(byName);
+                            }
+                        }
+                    } catch (UnsupportedFilterTypeException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+
+                int totalUpdates = 0;
+                VNPostWard[] vnPostWards = restDataOperations.getWardsDetails();
+                for (VNPostWard vnPostWard : vnPostWards) {
+                    try {
+                        String wardName = vnPostWard.getCommuneName();
+                        if (wardName.indexOf(".") > 0) {
+                            wardName = vnPostWard.getCommuneName().substring((vnPostWard.getCommuneName().indexOf(".") + 1)).trim();
+                        }
+                        List<PostalWard> foundWards = postalWardRepository.gwFindByFilter(GWFilter.like(wardName, "wardName"));
+                        if (CollectionUtils.isNotEmpty(foundWards)) {
+                            var byName = foundWards.stream().findFirst().orElse(null);
+                            if (Objects.nonNull(byName)) {
+                                byName.setVnPostCode(vnPostWard.getDistrictCode());
+                                postalWardRepository.save(byName);
+                                logInfo("Updated " + totalUpdates++);
+                            }
+                        }
+                    } catch (UnsupportedFilterTypeException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            }
+
+            logInfo("Done updating vn post codes");
+
         }
     }
 

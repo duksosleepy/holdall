@@ -96,6 +96,7 @@ public class SalesOrder extends ApprovableEntity {
     @JoinColumn(name = "shipping_address_id")
     private PostalAddress shippingAddress;
     private SalesOrderShippingMethod shippingMethod;
+    private SalesOrderDeliveryType deliveryType;
     private Double orderSubTotal;
     private Double totalShipping;
     private Double totalTax;
@@ -224,6 +225,14 @@ public class SalesOrder extends ApprovableEntity {
 
     public void setShippingMethod(SalesOrderShippingMethod shippingMethod) {
         this.shippingMethod = shippingMethod;
+    }
+
+    public SalesOrderDeliveryType getDeliveryType() {
+        return deliveryType;
+    }
+
+    public void setDeliveryType(SalesOrderDeliveryType deliveryType) {
+        this.deliveryType = deliveryType;
     }
 
     public Double getOrderSubTotal() {

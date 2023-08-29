@@ -34,6 +34,9 @@ public class PostalProvince extends AbstractEntity {
     @JsonProperty("nameWithCode")
     private String nameWithCode;
 
+    @NotNull
+    private String vnPostCode = "";
+
     public PostalProvince() {
     }
 
@@ -73,6 +76,14 @@ public class PostalProvince extends AbstractEntity {
 
     public void setNameWithCode(String nameWithCode) {
         this.nameWithCode = nameWithCode;
+    }
+
+    public String getVnPostCode() {
+        return vnPostCode;
+    }
+
+    public void setVnPostCode(String vnPostCode) {
+        this.vnPostCode = vnPostCode;
     }
 
     @Override

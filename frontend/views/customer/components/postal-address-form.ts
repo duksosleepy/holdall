@@ -141,9 +141,8 @@ export class PostalAddressForm extends AppComponent {
                         <vaadin-number-field
                                 class="w-full"
                                 label="Mobile"
-                                max="12"
                                 ${field(this.binder.model.addressPhoneNo)}
-                                helper-text="Please type your 10 digit mobile no here."
+                                helper-text="Please type your mobile no here."
                         >
                             <div slot="prefix">+84</div>
                         </vaadin-number-field>

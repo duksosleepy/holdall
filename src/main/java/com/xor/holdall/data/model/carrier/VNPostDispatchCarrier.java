@@ -3,6 +3,7 @@ package com.xor.holdall.data.model.carrier;
 import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
+import com.xor.holdall.restdataoperations.vnpost.VNPostRestDataOperations;
 import org.springframework.data.domain.Sort;
 
 import javax.persistence.Entity;
@@ -49,5 +50,9 @@ public class VNPostDispatchCarrier extends DispatchCarrier {
 
     public void setCustomerCode(String customerCode) {
         this.customerCode = customerCode;
+    }
+
+    public VNPostRestDataOperations createRestDataOperations() {
+        return new VNPostRestDataOperations(this.getUsername(), this.getPassword(), this.getCustomerCode());
     }
 }

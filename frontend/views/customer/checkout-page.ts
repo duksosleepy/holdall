@@ -27,6 +27,7 @@ import {
     RecaptchaEndpoint,
     SalesOrderEndpoint,
     UserInfoEndpoint,
+    VNPostDispatchCarrierEndpoint,
     WarehouseEndpoint,
 } from 'Frontend/generated/endpoints';
 import {customerCart} from 'Frontend/stores/customer-cart';
@@ -64,6 +65,9 @@ import ApprovalStatus from "Frontend/generated/com/xor/groundwork/domain/model/e
 import {translate} from "lit-translate";
 import {ProductUtils} from "Frontend/utils/product-utils";
 import {languageStore} from "Frontend/stores/language-store";
+import SalesOrderDeliveryType from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderDeliveryType";
+import DeliveryTypeCharges from "Frontend/generated/com/xor/holdall/endpoint/carrier/DeliveryTypeCharges";
+import OperationResult from "Frontend/generated/com/xor/groundwork/result/OperationResult";
 
 @customElement('checkout-page')
 export class CheckoutPage extends View implements BeforeEnterObserver {
@@ -137,6 +141,19 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
     @state()
     shippingMethod: SalesOrderShippingMethod | undefined = undefined;
+
+    @state()
+    deliveryType: SalesOrderDeliveryType | undefined = undefined;
+
+    @state()
+    deliveryTypesAvailable: DeliveryTypeCharges[] | undefined = undefined;
+
+    @state()
+    deliveryTypesError: string | undefined = '';
+
+    @state()
+    fetchingDeliveryTypes = false;
+
 
     recaptcha: ReCaptchaInstance = {} as ReCaptchaInstance;
 
@@ -260,7 +277,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         let subTotal = customerCart.calculateCartSubtotal();
         let discount = customerCart.calculateCartDiscount();
         let loyaltyDiscount = customerCart.calculateLoyaltyDiscount();
-        let shipping = customerCart.calculateShipping();
+        let shipping = customerCart.shippingCharges;
 
         let totalTax = customerCart.calculateTotalTax();
         let total: number = subTotal + shipping + totalTax - discount - loyaltyDiscount;
@@ -287,8 +304,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                         <vaadin-text-field class="flex-1" theme="checkout-field"
                                            @value-changed="${(evt: CustomEvent) => {
                                                this.enteredCouponCode = evt.detail.value;
-                                           }
-                                           }">
+                                           }}">
 
                             <vaadin-button slot="suffix" theme="primary" class="text-primary-contrast"
                                            @click="${() => this.validateCoupon()}">${translate("global.apply")}
@@ -379,6 +395,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                         ${field(this.customerBinder.model.billingAddress.ward)}
                                         @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalWard>) => {
                                             this.selectedPostalWard = evt.detail.value;
+                                            this.calculateShippingCharges(this.selectedPostalWard).then();
                                         }}"
                                 ></vaadin-combo-box>
                                 <vaadin-text-field theme="checkout-field"
@@ -404,123 +421,171 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
 
                         <vaadin-radio-button
                                 theme="checkout-radio"
-                                value="${SalesOrderShippingMethod.SELF_PICKUP}"
-                                label="${translate("shipping.self-pickup")}"
-                        ></vaadin-radio-button>
+                                value="${SalesOrderShippingMethod.SELF_PICKUP}">
+                            <div slot="label" class="flex flex-col">
+                                <span class="text-m text-body">${translate("shipping.self-pickup")}</span>
+                            </div>
+                        </vaadin-radio-button>
+
                         <vaadin-radio-button
                                 theme="checkout-radio"
-                                value="${SalesOrderShippingMethod.DELIVER_TO_ADDRESS}"
-                                label="${translate("shipping.ship-to-address")}"
-                        ></vaadin-radio-button>
+                                value="${SalesOrderShippingMethod.DELIVER_TO_ADDRESS}">
+                            <div slot="label" class="flex flex-col">
+                                <span class="text-m text-body">${translate("shipping.ship-to-address")}</span>
+                            </div>
+                        </vaadin-radio-button>
                     </vaadin-radio-group>
 
                     <div>
                         ${this.shippingMethod === SalesOrderShippingMethod.DELIVER_TO_ADDRESS ?
-                                this.currentCustomer ? html`
-                                    <div class="shipping-details flex flex-col">
-                                        ${this.shippingMethod === SalesOrderShippingMethod.DELIVER_TO_ADDRESS ?
-                                                html`
-                                                    <span class="text-l text-body pt-l">Select Shipping Address</span>
-                                                    <div class="shipping-details-data border-b border-contrast-10 pb-m mb-m flex">
-                                                        <vaadin-radio-group
-                                                                theme="address-card-group"
-                                                                class="relative mb-m flex-1"
-                                                                @value-changed=${(evt: CustomEvent) => (this.addressId = evt.detail.value)}
-                                                        >
-                                                            ${shippingAddresses && shippingAddresses.length > 0
-                                                                    ? html`${shippingAddresses.map((shippingAddr, index) => {
-                                                                        let selectAddress = false;
-                                                                        if (this.selectedShippingAddressId > 0) {
-                                                                            selectAddress = shippingAddr?.id == this.selectedShippingAddressId;
-                                                                        } else if (index == 0) {
-                                                                            selectAddress = true;
-                                                                        }
-                                                                        if (selectAddress) {
-                                                                            return html`
-                                                                                <vaadin-radio-button
-                                                                                        theme="address-card"
-                                                                                        value="${shippingAddr?.id!}"
-                                                                                        checked>
-                                                                                    <div
-                                                                                            slot="label"
-                                                                                            class="address-card-container address-card-container-checkout flex flex-col border border-contrast-30 rounded-l mr-s p-s"
-                                                                                    >
-                                                                                        <div class="address-details h-full">
-                                                                                            <div>
-                                                                                                ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="flex gap-s buttons-container z-index-3 justify-end">
-                                                                                            <vaadin-button
-                                                                                                    theme="tertiary small"
-                                                                                                    @click="${() => this.editShippingAddress(shippingAddr!)}"
-                                                                                            >Edit
-                                                                                            </vaadin-button
-                                                                                            >
-                                                                                            <vaadin-button
-                                                                                                    theme="error tertiary small"
-                                                                                                    @click="${() => this.deleteShippingAddress(shippingAddr!)}"
-                                                                                            >Delete
-                                                                                            </vaadin-button
-                                                                                            >
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </vaadin-radio-button>
-                                                                            `;
-                                                                        } else {
-                                                                            return html`
-                                                                                <vaadin-radio-button
-                                                                                        theme="address-card"
-                                                                                        value="${shippingAddr?.id!}">
-                                                                                    <div
-                                                                                            slot="label"
-                                                                                            class="address-card-container address-card-container-checkout flex flex-col border border-contrast-30 rounded-l mr-s p-s"
-                                                                                    >
-                                                                                        <div class="address-details h-full">
-                                                                                            <div>
-                                                                                                ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="flex gap-s buttons-container z-index-3 justify-end">
-                                                                                            <vaadin-button
-                                                                                                    theme="tertiary small"
-                                                                                                    @click="${() => this.editShippingAddress(shippingAddr!)}"
-                                                                                            >Edit
-                                                                                            </vaadin-button
-                                                                                            >
-                                                                                            <vaadin-button
-                                                                                                    theme="error tertiary small"
-                                                                                                    @click="${() => this.deleteShippingAddress(shippingAddr!)}"
-                                                                                            >Delete
-                                                                                            </vaadin-button
-                                                                                            >
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </vaadin-radio-button>
-                                                                            `;
-                                                                        }
-                                                                    })}`
-                                                                    : html`
-                                                                        <div class="p-m bg-error-10 text-l text-error">
-                                                                            Please
-                                                                            add
-                                                                            shipping
-                                                                            address
-                                                                        </div>`}
-                                                        </vaadin-radio-group>
-                                                    </div>
-                                                    <vaadin-button theme="primary"
-                                                                   @click="${() => (this.showNewAddressDialog = true)}"
-                                                    >
-                                                        <vaadin-icon class="mb-xs mr-s" icon="lumo:plus"></vaadin-icon>
-                                                        Create new shipping
-                                                        address
-                                                    </vaadin-button
-                                                    >
-                                                ` : this.shippingMethod === SalesOrderShippingMethod.SELF_PICKUP ? html`
-                                                ` : ''}
+                                html`
+                                    <div class="flex flex-col gap-m">
 
-                                    </div>` : '' :
+                                        ${this.currentCustomer ? html`
+                                            <div class="shipping-details flex flex-col">
+                                                ${this.shippingMethod === SalesOrderShippingMethod.DELIVER_TO_ADDRESS ?
+                                                        html`
+                                                            <span class="text-l text-body pt-l">Select Shipping Address</span>
+                                                            <div class="shipping-details-data border-b border-contrast-10 pb-m mb-m flex">
+                                                                <vaadin-radio-group
+                                                                        theme="address-card-group"
+                                                                        class="relative mb-m flex-1"
+                                                                        @value-changed=${(evt: CustomEvent) => {
+                                                                            this.addressId = evt.detail.value;
+                                                                            this.calculateShippingCharges(undefined).then();
+                                                                        }}
+                                                                >
+                                                                    ${shippingAddresses && shippingAddresses.length > 0
+                                                                            ? html`${shippingAddresses.map((shippingAddr, index) => {
+                                                                                let selectAddress = false;
+                                                                                if (this.selectedShippingAddressId > 0) {
+                                                                                    selectAddress = shippingAddr?.id == this.selectedShippingAddressId;
+                                                                                } else if (index == 0) {
+                                                                                    selectAddress = true;
+                                                                                }
+                                                                                if (selectAddress) {
+                                                                                    return html`
+                                                                                        <vaadin-radio-button
+                                                                                                theme="address-card"
+                                                                                                value="${shippingAddr?.id!}"
+                                                                                                checked>
+                                                                                            <div
+                                                                                                    slot="label"
+                                                                                                    class="address-card-container address-card-container-checkout flex flex-col border border-contrast-30 rounded-l mr-s p-s"
+                                                                                            >
+                                                                                                <div class="address-details h-full">
+                                                                                                    <div>
+                                                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                <div class="flex gap-s buttons-container z-index-3 justify-end">
+                                                                                                    <vaadin-button
+                                                                                                            theme="tertiary small"
+                                                                                                            @click="${() => this.editShippingAddress(shippingAddr!)}"
+                                                                                                    >Edit
+                                                                                                    </vaadin-button
+                                                                                                    >
+                                                                                                    <vaadin-button
+                                                                                                            theme="error tertiary small"
+                                                                                                            @click="${() => this.deleteShippingAddress(shippingAddr!)}"
+                                                                                                    >Delete
+                                                                                                    </vaadin-button
+                                                                                                    >
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </vaadin-radio-button>
+                                                                                    `;
+                                                                                } else {
+                                                                                    return html`
+                                                                                        <vaadin-radio-button
+                                                                                                theme="address-card"
+                                                                                                value="${shippingAddr?.id!}">
+                                                                                            <div
+                                                                                                    slot="label"
+                                                                                                    class="address-card-container address-card-container-checkout flex flex-col border border-contrast-30 rounded-l mr-s p-s"
+                                                                                            >
+                                                                                                <div class="address-details h-full">
+                                                                                                    <div>
+                                                                                                        ${CommonUIUtils.parsePostalAddressInStringHTML(shippingAddr!)}
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                <div class="flex gap-s buttons-container z-index-3 justify-end">
+                                                                                                    <vaadin-button
+                                                                                                            theme="tertiary small"
+                                                                                                            @click="${() => this.editShippingAddress(shippingAddr!)}"
+                                                                                                    >Edit
+                                                                                                    </vaadin-button
+                                                                                                    >
+                                                                                                    <vaadin-button
+                                                                                                            theme="error tertiary small"
+                                                                                                            @click="${() => this.deleteShippingAddress(shippingAddr!)}"
+                                                                                                    >Delete
+                                                                                                    </vaadin-button
+                                                                                                    >
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </vaadin-radio-button>
+                                                                                    `;
+                                                                                }
+                                                                            })}`
+                                                                            : html`
+                                                                                <div class="p-m bg-error-10 text-l text-error">
+                                                                                    Please add shipping address
+                                                                                </div>`}
+                                                                </vaadin-radio-group>
+                                                            </div>
+                                                            <vaadin-button theme="primary"
+                                                                           @click="${() => (this.showNewAddressDialog = true)}"
+                                                            >
+                                                                <vaadin-icon class="mb-xs mr-s"
+                                                                             icon="lumo:plus"></vaadin-icon>
+                                                                Create new shipping
+                                                                address
+                                                            </vaadin-button
+                                                            >
+                                                        ` : this.shippingMethod === SalesOrderShippingMethod.SELF_PICKUP ? html`
+                                                        ` : ''}
+
+                                            </div>` : ''}
+
+                                        ${this.deliveryTypesAvailable && this.deliveryTypesAvailable.length > 0 ? html`
+                                            <vaadin-radio-group
+                                                    label=""
+                                                    theme="checkout-radio-group"
+                                                    @value-changed="${(evt: CustomEvent) => {
+                                                        this.deliveryTypeChanged(evt.detail.value);
+                                                    }}">
+
+                                                ${this.deliveryTypesAvailable.map(deliveryTpe => {
+                                                    if (deliveryTpe.deliveryType == SalesOrderDeliveryType.STANDARD_DELIVERY ||
+                                                            deliveryTpe.deliveryType == SalesOrderDeliveryType.EXPRESS_DELIVERY) {
+                                                        return html`
+                                                            <vaadin-radio-button
+                                                                    theme="checkout-radio"
+                                                                    value="${deliveryTpe.deliveryType}"
+                                                            >
+                                                                <div slot="label" class="flex justify-between">
+                                                                    <span class="text-m text-body">${deliveryTpe.deliveryType == SalesOrderDeliveryType.STANDARD_DELIVERY ?
+                                                                            'Standard Delivery' : 'Express Delivery'}</span>
+                                                                    <span class="text-m text-body">${CommonUIUtils.formatToCurrencyStandard(deliveryTpe.charges)}</span>
+                                                                </div>
+
+                                                            </vaadin-radio-button>`;
+                                                    }
+
+                                                    return '';
+                                                })}
+                                            </vaadin-radio-group>
+                                        ` : html`
+                                            ${!this.deliveryTypesAvailable || this.deliveryTypesAvailable.length <= 0 ?
+                                                    html`
+                                                        <div class="p-m bg-error-10 border border-error-50 rounded-m">
+                                                            <span class="text-s text-error">${this.deliveryTypesError ? this.deliveryTypesError :
+                                                                    'Address is not serviceable, please select self pickup option'}</span>
+                                                        </div>` : ''}
+
+                                        `}
+                                    </div>` :
                                 this.shippingMethod === SalesOrderShippingMethod.SELF_PICKUP ?
                                         html`
                                             <div class="billing-details pt-m flex flex-col gap-s">
@@ -790,6 +855,25 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                         );
                     })}"
             ></vaadin-dialog>
+
+            <vaadin-dialog
+                    aria-label="Fetching shipping charges"
+                    no-close-on-esc
+                    no-close-on-outside-click
+                    .opened="${this.fetchingDeliveryTypes}"
+                    @opened-changed="${(e: CustomEvent) => (this.fetchingDeliveryTypes = e.detail.value)}"
+                    .renderer="${guard([], () => (root: HTMLElement) => {
+                        render(
+                                html`
+                                    <vaadin-vertical-layout theme="spacing"
+                                                            style="width: 300px; max-width: 100%; align-items: stretch;">
+                                        <span>Please Wait while we calculate best shipping options available for your address</span>
+                                    </vaadin-vertical-layout>
+                                `,
+                                root
+                        );
+                    })}"
+            ></vaadin-dialog>
         `;
     }
 
@@ -944,6 +1028,18 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
             return;
         }
 
+        if (!this.deliveryType || this.deliveryType.length <= 0) {
+            if (!this.deliveryTypesAvailable || this.deliveryTypesAvailable.length <= 0) {
+                AppNotification.showError('Your address is not eligible for delivery, please select different address or self pickup option',
+                    4000)
+            } else {
+                AppNotification.showError('Please select delivery option, standard or express delivery',
+                    4000)
+            }
+            this.processingOrder = false;
+            return;
+        }
+
         let result = undefined;
         if (this.currentCustomer) {
             if ((this.shippingMethod === SalesOrderShippingMethod.DELIVER_TO_ADDRESS)
@@ -996,6 +1092,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         let selectedPM = this.getCurrentSelectedPaymentMethod();
         return await SalesOrderEndpoint.placeOrderGuest(customer, cartItems,
             warehouseStore.warehouseId, selectedPM!, this.enteredCouponCode,
+            this.shippingMethod, this.deliveryType, customerCart.shippingCharges,
             this.orderNotes, this.redInvoiceNotes);
     }
 
@@ -1003,7 +1100,8 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         let selectedPM = this.getCurrentSelectedPaymentMethod();
         let pointsRedeemed = this.loyaltyPointsRedeemed ? this.loyaltyPointsRedeemed : 0;
         return await SalesOrderEndpoint.placeOrderForCurrentCart(this.addressId,
-            warehouseStore.warehouseId, selectedPM!, this.enteredCouponCode, this.shippingMethod,
+            warehouseStore.warehouseId, selectedPM!, this.enteredCouponCode,
+            this.shippingMethod, this.deliveryType, customerCart.shippingCharges,
             this.orderNotes, this.redInvoiceNotes, pointsRedeemed);
     }
 
@@ -1036,7 +1134,6 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         }
 
         let updatedOrder = result.resultData as SalesOrder;
-
         if (!updatedOrder.paymentInfo.paymentURL || updatedOrder.paymentInfo.paymentURL.length <= 0) {
             AppNotification.showError("Payment url generation failed please try after some time");
             this.orderError = true;
@@ -1044,7 +1141,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         }
 
         console.warn("Url:" + updatedOrder.paymentInfo.paymentURL);
-        if (selectedPM.paymentGatewayVnPay) {
+        if (selectedPM.paymentGateway) {
             window.open(updatedOrder.paymentInfo.paymentURL);
         }
     }
@@ -1181,5 +1278,58 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
     protected firstUpdated(_changedProperties: PropertyValues) {
         super.firstUpdated(_changedProperties);
         this.clearWardCombo();
+    }
+
+    private async calculateShippingCharges(forWard: PostalWard | null | undefined) {
+        if (this.fetchingDeliveryTypes) {
+            return;
+        }
+
+        this.fetchingDeliveryTypes = true;
+        let userCartIds: number[] = [];
+        let userCart = Array.from(customerCart.userCart.values());
+        for (let cartItem of userCart) {
+            userCartIds.push(cartItem.product.id!);
+        }
+
+        let result: OperationResult | undefined = undefined;
+        if (this.currentCustomer) {
+            if (this.addressId && this.addressId > 0) {
+                result = await VNPostDispatchCarrierEndpoint.calculateShippingChargesForAddressID(warehouseStore.warehouseId,
+                    this.addressId, userCartIds);
+            }
+        } else {
+            if (forWard && forWard.id! > 0) {
+                result = await VNPostDispatchCarrierEndpoint.calculateShippingCharges(warehouseStore.warehouseId,
+                    forWard, userCartIds);
+            }
+        }
+
+        if (result) {
+            if (result.resultData) {
+                console.warn(result.resultData);
+                this.deliveryTypesAvailable = result.resultData;
+            } else {
+                this.deliveryTypesAvailable = [];
+                this.deliveryTypesError = result.message;
+            }
+        } else {
+            this.deliveryTypesAvailable = undefined;
+        }
+
+        this.fetchingDeliveryTypes = false;
+    }
+
+    private deliveryTypeChanged(value: SalesOrderDeliveryType | undefined) {
+        this.deliveryType = value;
+        if (this.deliveryType && this.deliveryTypesAvailable) {
+            for (let deliveryCharges of this.deliveryTypesAvailable!) {
+                if (this.deliveryType === deliveryCharges.deliveryType) {
+                    customerCart.shippingCharges = deliveryCharges.charges;
+                }
+            }
+        } else {
+            customerCart.shippingCharges = 0;
+        }
     }
 }

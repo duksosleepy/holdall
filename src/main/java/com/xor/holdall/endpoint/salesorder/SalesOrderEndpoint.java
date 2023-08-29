@@ -6,6 +6,7 @@ import com.xor.groundwork.commons.utils.HasLogger;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.result.OperationResult;
+import com.xor.groundwork.utils.GWConstants;
 import com.xor.holdall.data.model.LogEntry;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.product.Product;
@@ -14,6 +15,7 @@ import com.xor.holdall.data.model.saleexchange.SalesExchangeReturn;
 import com.xor.holdall.data.model.saleexchange.SalesExchangeReturnItem;
 import com.xor.holdall.data.model.salesorder.*;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
+import com.xor.holdall.data.model.settings.FundiinPaymentGateway;
 import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.settings.VNPayPaymentGateway;
 import com.xor.holdall.data.model.user.customer.Customer;
@@ -24,6 +26,7 @@ import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.customer.CustomerCartRepo;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.postal.PostalAddressRepository;
+import com.xor.holdall.data.repository.settings.FundiinPaymentMethodRepository;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.repository.settings.VNPayPaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
@@ -31,7 +34,11 @@ import com.xor.holdall.data.service.salesexchange.SalesExchangeReturnService;
 import com.xor.holdall.data.service.salesorder.SalesOrderOperations;
 import com.xor.holdall.data.service.salesorder.SalesOrderService;
 import com.xor.holdall.data.service.user.customer.CustomerService;
+import com.xor.holdall.restdataoperations.fundiin.FundiinRestDataOperations;
+import com.xor.holdall.restdataoperations.fundiin.model.FundiinPaymentReqResponse;
+import com.xor.holdall.restdataoperations.fundiin.model.FundiinPaymentRequest;
 import com.xor.holdall.utils.EComAppUtils;
+import com.xor.holdall.utils.PaymentGatewayUtils;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
@@ -62,6 +69,7 @@ public class SalesOrderEndpoint implements HasLogger {
     private final CustomerService customerService;
     private final PaymentMethodRepository paymentMethodRepository;
     private final VNPayPaymentMethodRepository vnPayPaymentMethodRepository;
+    private final FundiinPaymentMethodRepository fundiinPaymentMethodRepository;
 
     @Autowired
     public SalesOrderEndpoint(SalesOrderService service, SalesOrderOperations operations,
@@ -69,7 +77,8 @@ public class SalesOrderEndpoint implements HasLogger {
                               CustomerCartRepo cartRepo, PostalAddressRepository postalAddressRepository,
                               CustomerRepository customerRepository,
                               CustomerService customerService, PaymentMethodRepository paymentMethodRepository,
-                              VNPayPaymentMethodRepository vnPayPaymentMethodRepository) {
+                              VNPayPaymentMethodRepository vnPayPaymentMethodRepository,
+                              FundiinPaymentMethodRepository fundiinPaymentMethodRepository) {
         this.service = service;
         this.operations = operations;
         this.salesReturnService = salesReturnService;
@@ -80,25 +89,26 @@ public class SalesOrderEndpoint implements HasLogger {
         this.customerService = customerService;
         this.paymentMethodRepository = paymentMethodRepository;
         this.vnPayPaymentMethodRepository = vnPayPaymentMethodRepository;
+        this.fundiinPaymentMethodRepository = fundiinPaymentMethodRepository;
     }
 
     @AnonymousAllowed
     public void testGateway() {
-        SalesOrder order = service.findById(292L).orElse(null);
-        List<VNPayPaymentGateway> vnPayPaymentGateways = CommonUtils.iterableToList(vnPayPaymentMethodRepository.findAll());
-        if (CollectionUtils.isEmpty(vnPayPaymentGateways)) {
+        SalesOrder order = service.findById(984L).orElse(null);
+        List<FundiinPaymentGateway> fundiinPaymentGateways = CommonUtils.iterableToList(fundiinPaymentMethodRepository.findAll());
+        if (CollectionUtils.isEmpty(fundiinPaymentGateways)) {
             logError("Payment gateway not found");
             return;
         }
 
-        var vnPayGateway = vnPayPaymentGateways.stream().findFirst().orElse(null);
-        if (Objects.isNull(vnPayGateway)) {
+        var fundiinPaymentGateway = fundiinPaymentGateways.stream().findFirst().orElse(null);
+        if (Objects.isNull(fundiinPaymentGateway)) {
             logError("Payment gateway not found");
             return;
         }
 
         if (Objects.nonNull(order)) {
-            OperationResult<SalesOrder> result = createPaymentGatewayURL(order.getTotalAmount(), "en", order, vnPayGateway);
+            OperationResult<SalesOrder> result = createPaymentGatewayURL(order.getTotalAmount(), "en", order, fundiinPaymentGateway);
             if (result.isOk()) {
                 String url = result.getResultData().getPaymentInfo().getPaymentURL();
                 System.out.println(url);
@@ -156,6 +166,8 @@ public class SalesOrderEndpoint implements HasLogger {
                                                                 long warehouseId, @Nonnull PaymentMethod paymentMethod,
                                                                 @Nonnull String couponApplied,
                                                                 SalesOrderShippingMethod shippingMethod,
+                                                                SalesOrderDeliveryType deliveryType,
+                                                                double shippingCharges,
                                                                 String deliveryNotes,
                                                                 String redInvoiceDetails,
                                                                 double loyaltyPointsRedeemed) {
@@ -183,8 +195,13 @@ public class SalesOrderEndpoint implements HasLogger {
                     shippingAddress = postalAddressRepository.findById(shippingAddressId)
                             .orElse(null);
                 }
+
+                if (Objects.isNull(shippingAddress)) {
+                    return OperationResult.error("Selected address not found");
+                }
+
                 SalesOrder placedOrder = createSalesOrder(null, warehouse, items, shippingAddress, paymentMethod,
-                        couponApplied, shippingMethod, deliveryNotes, redInvoiceDetails, loyaltyPointsRedeemed);
+                        couponApplied, shippingMethod, deliveryType, shippingCharges, deliveryNotes, redInvoiceDetails, loyaltyPointsRedeemed);
                 return OperationResult.ok(placedOrder);
             } else {
                 return OperationResult.error("No items in cart");
@@ -202,6 +219,9 @@ public class SalesOrderEndpoint implements HasLogger {
                                                        long warehouseId,
                                                        @Nonnull PaymentMethod paymentMethod,
                                                        @Nonnull String couponApplied,
+                                                       SalesOrderShippingMethod shippingMethod,
+                                                       SalesOrderDeliveryType deliveryType,
+                                                       double shippingCharges,
                                                        String deliveryNotes,
                                                        String redInvoiceDetails) {
 
@@ -244,7 +264,7 @@ public class SalesOrderEndpoint implements HasLogger {
         }
 
         SalesOrder placedOrder = createSalesOrder(savedCustomer, warehouse, cartItems, customerShippingAddress, paymentMethod,
-                couponApplied, SalesOrderShippingMethod.DELIVER_TO_ADDRESS,
+                couponApplied, shippingMethod, deliveryType, shippingCharges,
                 deliveryNotes, redInvoiceDetails, 0);
 
         return OperationResult.ok(placedOrder);
@@ -252,7 +272,8 @@ public class SalesOrderEndpoint implements HasLogger {
 
     private SalesOrder createSalesOrder(Customer customer, Warehouse warehouse, Set<CartItem> items,
                                         PostalAddress shippingAddress, PaymentMethod paymentMethod,
-                                        String couponApplied, SalesOrderShippingMethod shippingMethod,
+                                        String couponApplied, SalesOrderShippingMethod shippingMethod, SalesOrderDeliveryType deliveryType,
+                                        double shippingCharges,
                                         String deliveryNotes, String redInvoiceDetails, double loyaltyPointsRedeemed) {
         Objects.requireNonNull(warehouse);
 
@@ -267,6 +288,8 @@ public class SalesOrderEndpoint implements HasLogger {
         order.setOrderType(SalesOrderType.ONLINE_ORDER);
         order.setCouponApplied(couponApplied);
         order.setShippingMethod(shippingMethod);
+        order.setTotalShipping(shippingCharges);
+        order.setDeliveryType(deliveryType);
         order.setLoyaltyPointsApplied(loyaltyPointsRedeemed);
 
         Set<SalesOrderItem> soItems = new HashSet<>();
@@ -328,13 +351,28 @@ public class SalesOrderEndpoint implements HasLogger {
             if (paymentMethod.isPaymentGatewayVnPay()) {
                 HttpServletRequest request =
                         ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-                String requestipAddress = request.getRemoteAddr();
-//                String ipAddress = request.getRemoteAddr();
-                String ipAddress = "106.214.16.39";
+                String requestAddress = request.getRemoteAddr();
+                String ipAddress = "";
+                if (GWConstants.DEV_MODE_ENABLED) {
+                    ipAddress = "106.214.16.39";
+                } else {
+                    ipAddress = requestAddress;
+                }
 
                 VNPayPaymentGateway vnPayGateway = EComAppUtils.getVnPayGateway(vnPayPaymentMethodRepository);
                 String paymentGatewayVNPayURL = vnPayGateway.createURL(salesOrder, totalAmount, locale, ipAddress);
                 salesOrder.getPaymentInfo().setPaymentURL(paymentGatewayVNPayURL);
+                salesOrder.getPaymentInfo().setPaymentMethod(vnPayGateway);
+                SalesOrder result = service.save(salesOrder);
+                return OperationResult.ok(result);
+            } else if (paymentMethod.isPaymentGatewayFundiin()) {
+                FundiinPaymentGateway fundiinPaymentGateway = EComAppUtils.getFundiinPayGateway(fundiinPaymentMethodRepository);
+                FundiinRestDataOperations fundiinClient = fundiinPaymentGateway.createClient();
+
+                FundiinPaymentRequest fundiinPaymentRequest = PaymentGatewayUtils.createRequestForOrder(salesOrder, totalAmount, fundiinPaymentGateway.getMerchantId());
+                FundiinPaymentReqResponse response = fundiinClient.createPaymentRequest(fundiinPaymentRequest);
+                salesOrder.getPaymentInfo().setPaymentURL(response.getPaymentURL());
+                salesOrder.getPaymentInfo().setPaymentMethod(fundiinPaymentGateway);
                 SalesOrder result = service.save(salesOrder);
                 return OperationResult.ok(result);
             }

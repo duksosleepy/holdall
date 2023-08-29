@@ -22,7 +22,7 @@ public class VNPayPaymentGatewayEndpoint {
     }
 
     @Nullable
-    public VNPayPaymentGateway getInstamojoPaymentGateway() {
+    public VNPayPaymentGateway getVnPayPaymentGateway() {
         List<VNPayPaymentGateway> vnPayPaymentGateways = CommonUtils.iterableToList(repository.findAll());
         if (CollectionUtils.isEmpty(vnPayPaymentGateways)) {
             return null;

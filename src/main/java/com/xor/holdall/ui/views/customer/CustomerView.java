@@ -44,7 +44,7 @@ import javax.annotation.security.RolesAllowed;
 import java.util.Objects;
 import java.util.Optional;
 
-@Tag("course-view")
+@Tag("customer-view")
 @Route(value = AppConstants.PAGE_CUSTOMER_MANAGEMENT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_CUSTOMER_MANAGEMENT)
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,

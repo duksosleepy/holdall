@@ -317,6 +317,22 @@ export const routes: ViewRoute[] = [
         },
     },
     {
+        title: 'Payment Success',
+        path: 'fundiin/paymentsuccess',
+        component: 'fundiin-response-success',
+        action: async () => {
+            await import('./views/customer/fundiin-response-success');
+        },
+    },
+    {
+        title: 'Payment Failed',
+        path: 'fundiin/paymentfailed',
+        component: 'fundiin-response-failed',
+        action: async () => {
+            await import('./views/customer/fundiin-response-failed');
+        },
+    },
+    {
         title: 'Customer Login',
         path: '/customer-login',
         component: 'login-register-component',

@@ -13,6 +13,7 @@ import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.ApplicationContextProvider;
+import com.xor.holdall.data.model.carrier.VNPostDispatchCarrier;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.inventory.inventoryrequest.InventoryRequest;
 import com.xor.holdall.data.model.inventory.inventoryrequest.InventoryRequestFulfillmentStatus;
@@ -33,12 +34,14 @@ import com.xor.holdall.data.model.salesorder.SalesOrderStatus;
 import com.xor.holdall.data.model.salesorder.creditnote.CreditNoteRefund;
 import com.xor.holdall.data.model.salesorder.minimaldata.SalesOrderMinimalData;
 import com.xor.holdall.data.model.salesorder.payments.CustomerPaymentRefund;
+import com.xor.holdall.data.model.settings.FundiinPaymentGateway;
 import com.xor.holdall.data.model.settings.VNPayPaymentGateway;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.customer.loyaltypoint.LoyaltyPointTransactionType;
 import com.xor.holdall.data.model.user.roles.customer.CustomerRole;
 import com.xor.holdall.data.model.user.warehouse.WarehouseUser;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.data.repository.carrier.VNPostDispatchCarrierRepository;
 import com.xor.holdall.data.repository.customer.CustomerRepository;
 import com.xor.holdall.data.repository.customer.loyaltypoints.LoyaltyPointsTransactionRepository;
 import com.xor.holdall.data.repository.inventory.InventoryTransactionRepository;
@@ -46,6 +49,7 @@ import com.xor.holdall.data.repository.product.reviews.ProductReviewsRepository;
 import com.xor.holdall.data.repository.purchase.InventoryInwardRepository;
 import com.xor.holdall.data.repository.salesorder.SalesOrderRepository;
 import com.xor.holdall.data.repository.settings.ApplicationSettingsRepository;
+import com.xor.holdall.data.repository.settings.FundiinPaymentMethodRepository;
 import com.xor.holdall.data.repository.settings.VNPayPaymentMethodRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.product.report.StockReportLineItem;
@@ -1058,4 +1062,23 @@ public class EComAppUtils {
 
         return vnPayPaymentGateways.stream().findFirst().orElse(null);
     }
+
+    public static FundiinPaymentGateway getFundiinPayGateway(FundiinPaymentMethodRepository fundiinPaymentMethodRepository) {
+        List<FundiinPaymentGateway> fundiinPaymentGateways = CommonUtils.iterableToList(fundiinPaymentMethodRepository.findAll());
+        if (CollectionUtils.isEmpty(fundiinPaymentGateways)) {
+            return null;
+        }
+
+        return fundiinPaymentGateways.stream().findFirst().orElse(null);
+    }
+
+    public static VNPostDispatchCarrier getVnPostDispatchCarrier(VNPostDispatchCarrierRepository vnPostDispatchCarrierRepository) {
+        List<VNPostDispatchCarrier> vnPostDispatchCarriers = CommonUtils.iterableToList(vnPostDispatchCarrierRepository.findAll());
+        if (CollectionUtils.isEmpty(vnPostDispatchCarriers)) {
+            return null;
+        }
+
+        return vnPostDispatchCarriers.stream().findFirst().orElse(null);
+    }
+
 }

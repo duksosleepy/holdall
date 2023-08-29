@@ -4,8 +4,7 @@ import com.xor.groundwork.annotations.gwsearch.GWSearch;
 import com.xor.groundwork.annotations.gwsearch.GWSearchFilterType;
 import com.xor.groundwork.annotations.sdaf.SoftDeleteAndFetch;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
-import com.xor.holdall.restdataoperations.instamojo.InstamojoRestDataOperations;
-import com.xor.holdall.utils.VNPayPaymentOperations;
+import com.xor.holdall.utils.PaymentGatewayUtils;
 import dev.hilla.Nonnull;
 
 import javax.persistence.Column;
@@ -65,6 +64,6 @@ public class VNPayPaymentGateway extends PaymentMethod {
     }
 
     public String createURL(SalesOrder order, Double amount, String locale, String ipAddress) throws UnsupportedEncodingException {
-        return VNPayPaymentOperations.createURLForOrder(order, amount, getBaseUrl(), getTmnCode(), getHashSecret(), locale, ipAddress);
+        return PaymentGatewayUtils.createURLForOrder(order, amount, getBaseUrl(), getTmnCode(), getHashSecret(), locale, ipAddress);
     }
 }

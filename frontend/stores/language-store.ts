@@ -18,7 +18,7 @@ export class LanguageStore {
             }
         });
 
-        this.changeLocale("en");
+        this.changeLocale("vn");
     }
 
     changeLocale(lang: "en" | "vn") {

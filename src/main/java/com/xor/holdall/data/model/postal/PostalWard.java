@@ -37,6 +37,8 @@ public class PostalWard extends AbstractEntity {
     @JsonProperty("stringValue")
     private String stringValue;
 
+    @NotNull
+    private String vnPostCode = "";
 
     public PostalWard() {
     }
@@ -84,6 +86,14 @@ public class PostalWard extends AbstractEntity {
     }
 
     public void setStringValue(String stringValue) {
+    }
+
+    public String getVnPostCode() {
+        return vnPostCode;
+    }
+
+    public void setVnPostCode(String vnPostCode) {
+        this.vnPostCode = vnPostCode;
     }
 
     @Override

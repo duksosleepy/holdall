@@ -1,15 +1,18 @@
 package com.xor.holdall.utils;
 
 import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.utils.GWConstants;
 import com.xor.holdall.data.model.salesorder.SalesOrder;
+import com.xor.holdall.data.model.salesorder.SalesOrderItem;
+import com.xor.holdall.restdataoperations.fundiin.model.FundiinAmount;
+import com.xor.holdall.restdataoperations.fundiin.model.FundiinCustomer;
+import com.xor.holdall.restdataoperations.fundiin.model.FundiinPaymentRequest;
+import com.xor.holdall.restdataoperations.fundiin.model.FundiinPaymentRequestItem;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import javax.servlet.http.HttpServletRequest;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +21,7 @@ import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-public class VNPayPaymentOperations {
+public class PaymentGatewayUtils {
 
     public static String createURLForOrder(SalesOrder order, Double amount, String baseURL,
                                            String tmnCode, String hashSecret, String locale, String ipAddress) throws UnsupportedEncodingException {
@@ -130,5 +133,78 @@ public class VNPayPaymentOperations {
             result.append(String.format("%02x", b));
         }
         return result.toString();
+    }
+
+    public static String generateHmacSHA256Signature(String secretKey, String data) {
+        try {
+            Mac hmacSHA256 = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKeySpec = new SecretKeySpec(secretKey.getBytes(), "HmacSHA256");
+            hmacSHA256.init(secretKeySpec);
+            byte[] hash = hmacSHA256.doFinal(data.getBytes());
+
+            StringBuilder result = new StringBuilder();
+            for (byte b : hash) {
+                result.append(String.format("%02x", b));
+            }
+            return result.toString();
+        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public static FundiinPaymentRequest createRequestForOrder(SalesOrder order, Double amount, String merchantId) {
+        FundiinPaymentRequest paymentRequest = new FundiinPaymentRequest();
+        paymentRequest.setMerchantID(merchantId);
+        paymentRequest.setRequestType("installment");
+        paymentRequest.setTerminalType("DESKTOP_BROWSER");
+
+        String successUrl = StarterConstants.APP_URL + "fundiin/paymentsuccess";
+        String failedUrl = StarterConstants.APP_URL + "fundiin/paymentfailed";
+        String responseUrl = StarterConstants.APP_URL + "fundiin/webhook";
+
+        paymentRequest.setSuccessRedirectURL(successUrl);
+        paymentRequest.setUnSuccessRedirectURL(failedUrl);
+        paymentRequest.setIpnURL(responseUrl);
+        paymentRequest.setDescription("Payment for order no " + order.getOrderNo());
+        paymentRequest.setReferenceID(order.getOrderNo());
+        paymentRequest.setExtraData("");
+
+        FundiinAmount fundiinAmount = new FundiinAmount();
+
+        long roundedValue = Math.round(amount);
+        fundiinAmount.setValue(roundedValue);
+        fundiinAmount.setCurrency("VND");
+
+        paymentRequest.setAmount(fundiinAmount);
+
+        List<FundiinPaymentRequestItem> paymentRequestItems = new ArrayList<>();
+        for (SalesOrderItem item : order.getItems()) {
+            FundiinPaymentRequestItem paymentRequestItem = new FundiinPaymentRequestItem();
+            paymentRequestItem.setID(item.getId().toString());
+            paymentRequestItem.setProductID(item.getPurchasedProduct().getId().toString());
+            paymentRequestItem.setProductName(item.getPurchasedProduct().getName());
+            paymentRequestItem.setQuantity(item.getQuantity().longValue());
+            paymentRequestItem.setPrice(item.getPrice().longValue());
+            paymentRequestItem.setTotalAmount(item.calculateNetTotal().longValue());
+            paymentRequestItem.setPurchaseAmount(item.calculateNetTotal().longValue());
+            paymentRequestItem.setCurrency("VND");
+
+            paymentRequestItems.add(paymentRequestItem);
+        }
+
+        paymentRequest.setItems(paymentRequestItems);
+
+        FundiinCustomer fundiinCustomer = new FundiinCustomer();
+        if (GWConstants.DEV_MODE_ENABLED) {
+            fundiinCustomer.setPhoneNumber("0815743401");
+        }
+
+        fundiinCustomer.setEmail(order.getCustomer().getEmail());
+        fundiinCustomer.setFirstName(order.getCustomer().getFirstName());
+        fundiinCustomer.setLastName(order.getCustomer().getLastName());
+        paymentRequest.setCustomer(fundiinCustomer);
+
+        return paymentRequest;
     }
 }

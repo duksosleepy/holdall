@@ -131,6 +131,30 @@ public class CustomRequestHandler implements RequestHandler, HasLogger {
             return true;
         }
 
+        if ("/fundiin/webhook".equals(request.getPathInfo())
+                && request.getMethod().equals(HttpMethod.POST.name())) {
+
+            params.entrySet().forEach(entry -> {
+                System.out.println(entry.getKey() + ": " + entry.getValue()[0]);
+            });
+
+            response.setStatus(HttpStatus.OK.value());
+
+            String paymentRequestId = params.get("payment_request_id")[0];
+            String status = params.get("status")[0];
+            // String amount = params.get("amount")[0];
+            String paymentId = params.get("payment_id")[0];
+
+            logInfo("Received Payment >> " + status);
+            SalesOrder order = soService.findByPaymentOrderId(paymentRequestId);
+            if (order == null) {
+                return true;
+            }
+
+            soOperations.processPayment(order, paymentId, false);
+            return true;
+        }
+
         if ("/canceled-payment".equals(request.getPathInfo())) {
             try {
                 SalesOrder foundOrder = soService.findById(Long.parseLong(params.get("order_id")[0])).orElse(null);

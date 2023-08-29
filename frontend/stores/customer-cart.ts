@@ -15,6 +15,7 @@ import {warehouseStore} from "Frontend/stores/warehouse-store";
 export class CustomerCart {
     userCart: Set<CartItem> = new Set();
     private CART_KEY = 'USER_CART';
+    private _shippingCharges = 0;
 
     constructor() {
         makeAutoObservable(this);
@@ -277,9 +278,9 @@ export class CustomerCart {
 
         let total18 = totalsMap.get(18);
         if (total18) {
-            total18 += this.calculateShipping();
+            total18 += this.shippingCharges;
         } else {
-            total18 = this.calculateShipping();
+            total18 = this.shippingCharges;
         }
         totalsMap.set(18, total18);
 
@@ -292,9 +293,12 @@ export class CustomerCart {
         return cartTax;
     }
 
-    calculateShipping(): number {
-        // return this.calculateCartSubtotal() - this.calculateCartDiscount() >= 2000 ? 0 : 169.49;
-        return 0;
+    get shippingCharges(): number {
+        return this._shippingCharges;
+    }
+
+    set shippingCharges(value: number) {
+        this._shippingCharges = value;
     }
 
     applyLoyaltyPointsToCurrentCart(loyaltyPoints: number) {

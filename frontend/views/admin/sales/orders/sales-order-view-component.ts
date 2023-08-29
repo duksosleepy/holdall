@@ -232,30 +232,44 @@ export class SingleSalesOrderViewComponent extends View {
                                         })}
                                     </div>` :
                                 ''}
-                        <div class="flex flex justify-end p-l">
-                            <div class="flex flex-col text-right">
-                                <span>Order Subtotal:</span>
-                                <span>Shipping:</span>
-                                <span>Discount ${this.order.couponApplied && this.order.couponApplied.length > 0 ? ("(" + this.order.couponApplied + ")") : ""}
+                        <div class="flex flex-col">
+                            <div class="flex justify-end p-l">
+                                <div class="flex flex-col text-right">
+                                    <span>Order Subtotal:</span>
+                                    <span>Shipping:</span>
+                                    <span>Discount ${this.order.couponApplied && this.order.couponApplied.length > 0 ? ("(" + this.order.couponApplied + ")") : ""}
                                     :</span>
-                                <span>Loyalty Points:</span>
-                                <span>Order Total:</span>
-                                ${this.order.totalRefundedAmount > 0 ? html`
-                                    <span class="text-error">Total Refunded</span>
-                                    <span class="text-success text-l">Grand Total</span>
-                                ` : ''}
+                                    <span>Loyalty Points:</span>
+                                    <span>Order Total:</span>
+                                    ${this.order.totalRefundedAmount > 0 ? html`
+                                        <span class="text-error">Total Refunded</span>
+                                        <span class="text-success text-l">Grand Total</span>
+                                    ` : ''}
+                                </div>
+                                <div class="flex flex-col text-right ml-xl pl-xl font-bold">
+                                    <span>${CommonUIUtils.formatToCurrencyStandard((this.order.orderSubTotal! - this.order.totalDiscount!))}</span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalShipping!)}</span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalDiscount!)} </span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.order.loyaltyPointsApplied!)} </span>
+                                    <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount!)}</span>
+                                    ${this.order.totalRefundedAmount > 0 ? html`
+                                        <span class="text-error">${CommonUIUtils.formatToCurrencyStandard(this.order.totalRefundedAmount!)}</span>
+                                        <span class="text-success text-l">${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount! - this.order.totalRefundedAmount!)}</span>
+                                    ` : ''}
+                                </div>
                             </div>
-                            <div class="flex flex-col text-right ml-xl pl-xl font-bold">
-                                <span>${CommonUIUtils.formatToCurrencyStandard((this.order.orderSubTotal! - this.order.totalDiscount!))}</span>
-                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalShipping!)}</span>
-                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalDiscount!)} </span>
-                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.loyaltyPointsApplied!)} </span>
-                                <span>${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount!)}</span>
-                                ${this.order.totalRefundedAmount > 0 ? html`
-                                    <span class="text-error">${CommonUIUtils.formatToCurrencyStandard(this.order.totalRefundedAmount!)}</span>
-                                    <span class="text-success text-l">${CommonUIUtils.formatToCurrencyStandard(this.order.totalAmount! - this.order.totalRefundedAmount!)}</span>
-                                ` : ''}
-                            </div>
+                            ${this.order.shippingMethod ? html`
+                                <div class="bg-contrast-10 rounded-s border border-contrast-30 p-m flex flex-col">
+                                    <sapn>Shipping Method:
+                                        ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.order.shippingMethod)}
+                                    </sapn>
+
+                                    ${this.order.deliveryType ? html`
+                                        <sapn>Delivery Method:
+                                            ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.order.deliveryType)}
+                                        </sapn>` : ''}
+                                </div>` : ''}
+                            
                         </div>
                     </div>
 

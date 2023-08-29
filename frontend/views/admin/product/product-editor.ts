@@ -95,9 +95,13 @@ export class ProductEditor extends View {
 
     @state()
     productAttributes: ProductAttribute[] = [];
+
+    @state()
     selectedAttributes: ProductGroupAttributeInformation[] = [];
 
     selectedFAQ: ProductQuestion[] = [];
+
+    @state()
     showAddAttributeDialog = false;
 
     @state()
@@ -237,7 +241,9 @@ export class ProductEditor extends View {
                         </vaadin-button>
                         <vaadin-tabs slot="tabs">
                             ${!this.hasVariations ? html`
-                                <vaadin-tab id="sales-stock-tab">Sales &amp; Stock</vaadin-tab>` : html``}
+                                <vaadin-tab id="sales-stock-tab">Sales &amp; Stock</vaadin-tab>
+                                <vaadin-tab id="packaging-details-tab">Packaging Details</vaadin-tab>
+                            ` : html``}
                             <vaadin-tab id="images-tab">Images</vaadin-tab>
                             <vaadin-tab id="seo-details-tab">SEO</vaadin-tab>
                             <vaadin-tab id="faq-tab">FAQ</vaadin-tab>
@@ -275,6 +281,18 @@ export class ProductEditor extends View {
                                             </div>`;
                                     })}
                                 </div>
+                            </vaadin-form-layout>
+                        </div>
+                        <div tab="packaging-details-tab">
+                            <vaadin-form-layout .responsiveSteps="${this.responsiveSteps2}">
+                                <vaadin-number-field ${field(this.binder.model.shippingDetails.width)}
+                                                   label="Width (in cm)"></vaadin-number-field>
+                                <vaadin-number-field ${field(this.binder.model.shippingDetails.length)}
+                                                     label="Length (in cm)"></vaadin-number-field>
+                                <vaadin-number-field ${field(this.binder.model.shippingDetails.height)}
+                                                     label="Height (in cm)"></vaadin-number-field>
+                                <vaadin-number-field ${field(this.binder.model.shippingDetails.weight)}
+                                                     label="Weight (in grams)"></vaadin-number-field>
                             </vaadin-form-layout>
                         </div>
                         <div tab="images-tab" class=" flex py-m gap-s">
@@ -385,7 +403,7 @@ export class ProductEditor extends View {
                                 })}
                                 <div>
                                     <vaadin-button theme="primary" @click="${() => {
-                                        this.showAttributeClicked().then();
+                                        this.showAttributeDialog().then();
                                     }}">
                                         <vaadin-icon icon="vaadin:plus"></vaadin-icon>
                                         Add Attribute
@@ -452,11 +470,36 @@ export class ProductEditor extends View {
                                                                             variation.price.oldPrice = evt.detail.value;
                                                                         }}" label="Old price"></vaadin-number-field>
                                                                 <vaadin-number-field
+                                                                        colSpan="2"
                                                                         .value="${variation.maxQuantitySingleOrder}"
                                                                         @value-changed="${(evt: CustomEvent) => {
                                                                             variation.maxQuantitySingleOrder = evt.detail.value;
                                                                         }}"
                                                                         label="Max quantity quantity customer can purchase in one order?"></vaadin-number-field>
+                                                                <vaadin-number-field
+                                                                        .value="${variation.shippingDetails?.width}"
+                                                                        @value-changed="${(evt: CustomEvent) => {
+                                                                            variation.shippingDetails!.width = evt.detail.value;
+                                                                        }}"
+                                                                        label="Width (in cm)"></vaadin-number-field>
+                                                                <vaadin-number-field
+                                                                        .value="${variation.shippingDetails?.length}"
+                                                                        @value-changed="${(evt: CustomEvent) => {
+                                                                            variation.shippingDetails!.length = evt.detail.value;
+                                                                        }}"
+                                                                        label="Length (in cm)"></vaadin-number-field>
+                                                                <vaadin-number-field
+                                                                        .value="${variation.shippingDetails?.height}"
+                                                                        @value-changed="${(evt: CustomEvent) => {
+                                                                            variation.shippingDetails!.height = evt.detail.value;
+                                                                        }}"
+                                                                        label="Height (in cm)"></vaadin-number-field>
+                                                                <vaadin-number-field
+                                                                        .value="${variation.shippingDetails?.weight}"
+                                                                        @value-changed="${(evt: CustomEvent) => {
+                                                                            variation.shippingDetails!.weight = evt.detail.value;
+                                                                        }}"
+                                                                        label="Weight (in grams)"></vaadin-number-field>
 
                                                                 <div class="flex py-m gap-s" colSpan="2">
                                                                     <media-gallery-selector-component
@@ -842,6 +885,7 @@ export class ProductEditor extends View {
             newInfo.approvalStatus = ApprovalStatus.APPROVED;
             newInfo.attribute = this.attributeSelectedToAdd;
             newInfo.tempId = CommonUIUtils.generateUniqueID();
+            newInfo.selectedAttributeItems = [];
             this.selectedAttributes.push(newInfo);
             this.showAddAttributeDialog = false;
             this.attributeSelectedToAdd = undefined;
@@ -850,13 +894,12 @@ export class ProductEditor extends View {
         }
     }
 
-    private async showAttributeClicked() {
+    private async showAttributeDialog() {
         let valid = await this.binder.validate();
         if (valid.length > 4) {
             AppNotification.showError("Please provide values for product to add attributes.");
             return;
         }
-
         this.showAddAttributeDialog = true;
     }
 

@@ -8,6 +8,8 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface PostalDistrictRepository extends GWPagingSortingAndSearchRepo<PostalDistrict, Long> {
+    public PostalDistrict findByName(String name);
+
     public PostalDistrict findByNameAndProvinceId(String name, long provinceId);
 
     public PostalDistrict findByCode(String code);

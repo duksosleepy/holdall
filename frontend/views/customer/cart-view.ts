@@ -38,7 +38,7 @@ export class CartView extends View implements BeforeEnterObserver {
         let userCart = Array.from(customerCart.userCart.values());
         let subTotal: number = customerCart.calculateCartSubtotal();
         let discount: number = customerCart.calculateCartDiscount();
-        let shipping: number = customerCart.calculateShipping();
+        let shipping: number = customerCart.shippingCharges;
         let totalTax: number = customerCart.calculateTotalTax();
         let total: number = subTotal + shipping + totalTax - discount;
         total = CommonUIUtils.roundUpTwoDecimals(total);

@@ -29,8 +29,8 @@ public class ProductCategory extends UIOrdredAuditableEntity {
     private String category;
 
     @Nonnull
-    @NotBlank
     @JsonView(JsonDataView.Public.class)
+    @Column(columnDefinition = "text default ''")
     private String categoryVN;
 
     @Nullable

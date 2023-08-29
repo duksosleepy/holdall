@@ -5,6 +5,7 @@ import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.domain.model.user.service.AppUserService;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.postal.PostalAddress;
 import com.xor.holdall.data.model.user.customer.Customer;
 import com.xor.holdall.data.model.user.customer.business.Business;
@@ -60,7 +61,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return OperationResult.error("Not logged in");
         }
 
-        Customer toUpdate = service.findById(Objects.requireNonNull(SecurityUtils.getCurrentAppUser()).getId()).orElse(null);
+        Customer toUpdate = service.findById(Objects.requireNonNull(GWSecurityUtils.getCurrentAppUser()).getId()).orElse(null);
         Objects.requireNonNull(toUpdate);
 
         toUpdate.setFirstName(customer.getFirstName());
@@ -93,7 +94,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return OperationResult.error("Not logged in");
         }
 
-        Customer toUpdate = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        Customer toUpdate = service.findByUserAccountId(GWSecurityUtils.getCurrentAppUser().getId());
         Objects.requireNonNull(toUpdate);
 
         if (toUpdate.getParentBusiness() == null) {
@@ -119,7 +120,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
         }
 
 
-        Customer toUpdate = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        Customer toUpdate = service.findByUserAccountId(GWSecurityUtils.getCurrentAppUser().getId());
         if (Objects.nonNull(toUpdate) && Objects.nonNull(toUpdate.getUserAccount())) {
             if (passwordEncoder.matches(oldPassword, toUpdate.getUserAccount().getPassword())) {
                 toUpdate.getUserAccount().setPassword(newPassword);
@@ -145,7 +146,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return OperationResult.error("Not logged in");
         }
 
-        Customer toAdd = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        Customer toAdd = service.findByUserAccountId(GWSecurityUtils.getCurrentAppUser().getId());
 
         if (Objects.nonNull(toAdd) && Objects.nonNull(toAdd.getUserAccount())) {
             if (passwordEncoder.matches(password, toAdd.getUserAccount().getPassword())) {
@@ -164,7 +165,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return -1l;
         }
 
-        Customer toAdd = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        Customer toAdd = service.findByUserAccountId(GWSecurityUtils.getCurrentAppUser().getId());
         Objects.requireNonNull(toAdd);
         if (CollectionUtils.isEmpty(toAdd.getShippingAddresses())) {
             toAdd.setShippingAddresses(new HashSet<>());
@@ -193,7 +194,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return false;
         }
 
-        Customer toEdit = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        Customer toEdit = service.findByUserAccountId(GWSecurityUtils.getCurrentAppUser().getId());
         Objects.requireNonNull(toEdit);
         if (StringUtils.isBlank(shippingAddress.getCustomerName())) {
             shippingAddress.setCustomerName(toEdit.getName());
@@ -214,7 +215,7 @@ public class CustomerEndpoint extends AbstractEntityFilterableCrudEndpoint<Custo
             return false;
         }
 
-        Customer toDelete = service.findById(SecurityUtils.getCurrentAppUser().getId()).orElse(null);
+        Customer toDelete = service.findByUserAccountId(GWSecurityUtils.getCurrentAppUser().getId());
         Objects.requireNonNull(toDelete);
         toDelete.getShippingAddresses().remove(shippingAddress);
         service.save(toDelete);
