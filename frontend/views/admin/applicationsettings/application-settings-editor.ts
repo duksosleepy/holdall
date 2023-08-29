@@ -76,7 +76,8 @@ export class ApplicationSettingsEditor extends View {
                     <vaadin-combo-box ${field(this.binder.model.defaultTaxClass)} item-label-path="name"
                                       .items="${this.taxClasses}" label="Default Tax Class"></vaadin-combo-box>
                     <vaadin-combo-box ${field(this.binder.model.defaultDispatchCarrier)} item-label-path="name"
-                                      .items="${this.dispatchCarriers}" label="Default Dispatch Carrier"></vaadin-combo-box>
+                                      .items="${this.dispatchCarriers}"
+                                      label="Default Dispatch Carrier"></vaadin-combo-box>
                     <vaadin-text-field ${field(this.binder.model.defaultDescriptionTitle)}
                                        label="Default Product Description Title"></vaadin-text-field>
                     <vaadin-checkbox class="mt-m"

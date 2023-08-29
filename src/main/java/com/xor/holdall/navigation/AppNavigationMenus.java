@@ -15,6 +15,7 @@ import com.xor.holdall.ui.views.promotions.PromotionsCrudView;
 import com.xor.holdall.ui.views.reports.OrdersReportView;
 import com.xor.holdall.ui.views.settings.ApplicationSettingsEditor;
 import com.xor.holdall.ui.views.warehouse.WarehouseCrud;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationMenu;
 import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationSubMenu;
 
@@ -22,7 +23,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 public enum AppNavigationMenus {
-    STORE_FRONT(StoreFront.class, "Store Front", VaadinIcon.STORAGE),
+    STORE_FRONT(StoreFront.class, "mainMenu.storefront", VaadinIcon.STORAGE),
     DASHBOARD(Dashboard.class, "Dashboard", VaadinIcon.DASHBOARD),
     DAYBOOK(DaybookView.class, "Daybook", VaadinIcon.NOTEBOOK),
     //    SHOP(SalesOrdersView.class, "Shop", VaadinIcon.SHOP, AppnavigationSubMenus.ORDERS,
@@ -71,7 +72,6 @@ public enum AppNavigationMenus {
     private final String title;
     private final VaadinIcon icon;
     private final AppNavigationSubMenus[] subMenus;
-    private NavigationMenu menu;
 
     private AppNavigationMenus(Class<? extends Component> viewClass, String title, VaadinIcon icon,
                                AppNavigationSubMenus... subMenus) {
@@ -111,10 +111,7 @@ public enum AppNavigationMenus {
     }
 
     public NavigationMenu getMenu() {
-        if (menu == null) {
-            this.menu = new NavigationMenu(viewClass, title, icon, hasSubMenus(), getSubMenus());
-        }
-
-        return menu;
+        return new NavigationMenu(viewClass, EComAppUtils.getTranslatedText(title),
+                icon, hasSubMenus(), getSubMenus());
     }
 }

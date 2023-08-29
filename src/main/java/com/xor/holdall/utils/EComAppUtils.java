@@ -8,11 +8,13 @@ import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.data.renderer.LitRenderer;
 import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.function.SerializableSupplier;
+import com.vaadin.flow.i18n.I18NProvider;
 import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.result.OperationResult;
 import com.xor.groundwork.springboot.ApplicationContextProvider;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.carrier.VNPostDispatchCarrier;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.inventory.inventoryrequest.InventoryRequest;
@@ -57,6 +59,8 @@ import com.xor.vaadinstarter.utils.SecurityUtils;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.resource.beans.container.internal.NoSuchBeanException;
+import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -1081,4 +1085,15 @@ public class EComAppUtils {
         return vnPostDispatchCarriers.stream().findFirst().orElse(null);
     }
 
+
+    public static String getTranslatedText(String key) {
+        try {
+            I18NProvider i18NProvider = ApplicationContextProvider.getApplicationContext().getBean(I18NProvider.class);
+            return i18NProvider.getTranslation(key, CommonUtils.getCurrentUserDefaultLocale());
+        } catch (NoSuchBeanException | NoUniqueBeanDefinitionException ex) {
+            ex.printStackTrace();
+        }
+
+        return key;
+    }
 }
