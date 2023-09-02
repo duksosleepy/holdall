@@ -32,6 +32,7 @@ import {Router} from "@vaadin/router";
 import SalesInvoiceMinimalData
     from "Frontend/generated/com/xor/holdall/data/model/salesinvoice/SalesInvoiceMinimalData";
 import {appStore} from "Frontend/stores/app-store";
+import {translate} from "lit-translate";
 
 @customElement('sales-invoice-exchange-editor')
 export class SalesInvoiceExchangeEditor extends View {
@@ -163,15 +164,15 @@ export class SalesInvoiceExchangeEditor extends View {
                         <div>
                             <div class="flex flex-col">
                                 <div class="flex gap-m">
-                                    <span class="text-primary font-bold">Invoice No:</span>
+                                    <span class="text-primary font-bold">${translate('exchangeInvoice.invoice-no')}</span>
                                     <span>${this.invoice.invoiceNo!}</span>
                                 </div>
                                 <div class="flex gap-m">
-                                    <span class="text-primary font-bold">Invoice Date:</span>
+                                    <span class="text-primary font-bold">${translate('exchangeInvoice.invoice-date')}</span>
                                     <span>${DateFormatter.formatDateFromStr(this.invoice.creationDate!) + ' @ ' + DateFormatter.formatTimeFromStr(this.invoice.creationDate!)}</span>
                                 </div>
                                 <div class="flex gap-m">
-                                    <span class="text-primary font-bold">Customer:</span>
+                                    <span class="text-primary font-bold">${translate('exchangeInvoice.customer')}</span>
                                     <span>${this.invoice.customer?.fullName}</span>
                                 </div>
                             </div>
@@ -212,7 +213,7 @@ export class SalesInvoiceExchangeEditor extends View {
                                                 <div class="text-right flex-1">
                                                     ${canExchange ? html`
                                                         <vaadin-integer-field
-                                                                label="Exchange Quantity"
+                                                                label=${translate('exchangeInvoice.exchange-quantity')}
                                                                 class="mr-m w-40"
                                                                 has-controls
                                                                 min="0"
@@ -232,7 +233,7 @@ export class SalesInvoiceExchangeEditor extends View {
                                                 <div class="text-right flex-1">
                                                     ${canExchange ? html`
                                                         <vaadin-combo-box
-                                                                label="Exchange Item"
+                                                                label=${translate('exchangeInvoice.exchange-item')}
                                                                 class="mr-m w-full"
                                                                 item-label-path="sku"
                                                                 placeholder="Search products by name, barcode"
@@ -255,7 +256,7 @@ export class SalesInvoiceExchangeEditor extends View {
                                                 <div class="text-right">
                                                     <vaadin-number-field
                                                             readonly
-                                                            label="Price"
+                                                            label=${translate('exchangeInvoice.price')}
                                                             class="mr-m"
                                                             min="0"
                                                             .value="${item.salesInvoiceItem?.price! - itemDiscount - item.salesInvoiceItem!.loyaltyPointsDiscount}"
@@ -276,10 +277,10 @@ export class SalesInvoiceExchangeEditor extends View {
 
                 <div class="flex gap-m border-t border-contrast-30">
                     <div class="order-summary flex-1 flex flex-col justify-start items-end p-l pb-m border-r border-contrast-30">
-                        <span class="text-m">Sub Total: ${CommonUIUtils.formatToCurrencyStandard(subTotal)}</span>
-                        <span class="text-m">Total Tax: ${CommonUIUtils.formatToCurrencyStandard(totalTax)}</span>
-                        <span class="text-m text-error">Total Credit: -${CommonUIUtils.formatToCurrencyStandard(totalCredits)}</span>
-                        <span class="text-xl font-bold ${this.totalAmount >= 0 ? 'text-success' : 'text-error'}">${this.totalAmount >= 0 ? 'Payable amount' : 'Amount to refund'}
+                        <span class="text-m">${translate('exchangeInvoice.sub-total')} ${CommonUIUtils.formatToCurrencyStandard(subTotal)}</span>
+                        <span class="text-m">${translate('exchangeInvoice.total-tax')} ${CommonUIUtils.formatToCurrencyStandard(totalTax)}</span>
+                        <span class="text-m text-error">${translate('exchangeInvoice.total-credit')} -${CommonUIUtils.formatToCurrencyStandard(totalCredits)}</span>
+                        <span class="text-xl font-bold ${this.totalAmount >= 0 ? 'text-success' : 'text-error'}">${this.totalAmount >= 0 ? translate('exchangeInvoice.payable-amount') : 'Amount to refund'}
                             : ${CommonUIUtils.formatToCurrencyStandard(this.totalAmount)}</span>
                     </div>
 
@@ -288,7 +289,7 @@ export class SalesInvoiceExchangeEditor extends View {
                         <vaadin-combo-box
                                 class="w-full"
                                 item-label-path="reason"
-                                label="Select Exchange Reason"
+                                label=${translate('exchangeInvoice.select-exchange-reason')}
                                 clear-button-visible
                                 .items="${this.availableReasons}"
                                 @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<SalesReturnReason>) => {
@@ -341,11 +342,11 @@ export class SalesInvoiceExchangeEditor extends View {
 
                         <vaadin-button theme="primary" @click="${() => this.createExchange()}">
                             <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                            Create Exchange
+                            ${translate('exchangeInvoice.create-exchange')}
                         </vaadin-button>
                         <vaadin-button theme="error" @click="${() => this.cancelExchange()}">
                             <vaadin-icon icon="lumo:cross"></vaadin-icon>
-                            Cancel
+                            ${translate('global.cancel')}
                         </vaadin-button>
                     </div>
                 </div>

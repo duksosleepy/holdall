@@ -20,6 +20,7 @@ import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/s
 import ApplicationSettingsModel from "Frontend/generated/com/xor/holdall/data/model/settings/ApplicationSettingsModel";
 import DispatchCarrier from "Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrier";
 import DispatchCarrierModel from "Frontend/generated/com/xor/holdall/data/model/carrier/DispatchCarrierModel";
+import {translate} from "lit-translate";
 
 @customElement('application-settings-editor')
 export class ApplicationSettingsEditor extends View {
@@ -72,14 +73,14 @@ export class ApplicationSettingsEditor extends View {
             <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
                 <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                     <vaadin-combo-box ${field(this.binder.model.defaultUnit)} item-label-path="unit"
-                                      .items="${this.units}" label="Default Unit"></vaadin-combo-box>
+                                      .items="${this.units}" label=${translate('settings.default-unit')}></vaadin-combo-box>
                     <vaadin-combo-box ${field(this.binder.model.defaultTaxClass)} item-label-path="name"
-                                      .items="${this.taxClasses}" label="Default Tax Class"></vaadin-combo-box>
+                                      .items="${this.taxClasses}" label=${translate('settings.default-tax-class')}></vaadin-combo-box>
                     <vaadin-combo-box ${field(this.binder.model.defaultDispatchCarrier)} item-label-path="name"
                                       .items="${this.dispatchCarriers}"
-                                      label="Default Dispatch Carrier"></vaadin-combo-box>
+                                      label=${translate('settings.default-dispatch-carrier')}></vaadin-combo-box>
                     <vaadin-text-field ${field(this.binder.model.defaultDescriptionTitle)}
-                                       label="Default Product Description Title"></vaadin-text-field>
+                                       label=${translate('settings.default-product-title')}></vaadin-text-field>
                     <vaadin-checkbox class="mt-m"
                                      ${field(this.binder.model.showSystemGeneratedNewArrivalsProductSlider)}
                                      label="Display system generated 'New Arrivals' slider on landing page"></vaadin-checkbox>
@@ -98,15 +99,15 @@ export class ApplicationSettingsEditor extends View {
                                  label="Enable loyalty points redemption"></vaadin-checkbox>
 
                 <h4>
-                    Loyalty Points Settings - Customer
+                    ${translate('settings.loyalty-point-setting')}
                 </h4>
                 <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForCustomer)}
                                          label="How much loyalty points customer get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForCustomer)}
-                                         label="Value of 1 loyalty point for redemption"></vaadin-number-field>
+                                         label=${translate('settings.value-of-1')}></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderCustomer)}
-                                         label="Max loyalty points can be redeemed"></vaadin-number-field>
+                                         label=${translate('settings.max-loyalty-point')}></vaadin-number-field>
                 </vaadin-form-layout>
             </div>
             <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
@@ -117,9 +118,9 @@ export class ApplicationSettingsEditor extends View {
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForAgency)}
                                          label="How much loyalty points agency get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForAgency)}
-                                         label="Value of 1 loyalty point for redemption"></vaadin-number-field>
+                                         label=${translate('settings.value-of-1')}></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderAgency)}
-                                         label="Max loyalty points can be redeemed"></vaadin-number-field>
+                                         label=${translate('settings.max-loyalty-point')}></vaadin-number-field>
                 </vaadin-form-layout>
             </div>
             <div class="flex gap-m p-m shadow-xs rounded-s bg-base justify-end">

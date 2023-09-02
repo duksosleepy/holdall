@@ -25,8 +25,10 @@ import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.data.service.product.ProductService;
 import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
+import com.xor.vaadinstarter.ui.components.navigation.menu.NavigationMenu;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
@@ -227,4 +229,5 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
     public boolean showEditorInDialog() {
         return false;
     }
+
 }

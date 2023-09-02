@@ -33,6 +33,7 @@ import "./inventory-request-editor";
 import "./inventory-request-view-component";
 import "Frontend/views/admin/purchase/inventoryrequest/shipment/inventory-request-shipment-editor";
 import {AppNotification} from "Frontend/utils/messages/show-notifications";
+import {translate} from "lit-translate";
 
 @customElement('inventory-requests-view')
 export class InventoryRequestsView extends View {
@@ -146,12 +147,12 @@ export class InventoryRequestsView extends View {
                             this.showRequestEditor = true;
                         }}">
                             <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                            New Inventory Request
+                            ${translate('inventory.new-inventory')}
                         </vaadin-button>
 
                     </div>
                     <div class="flex gap-m ">
-                        <vaadin-text-field class="flex-1" label="Search by request no"
+                        <vaadin-text-field class="flex-1" label=${translate('inventory.search-by-request')}
                                            @value-changed="${(evt: TextFieldValueChangedEvent) => {
                                                this.noFilter = evt.detail.value;
                                                this.filterGrid();
@@ -160,7 +161,7 @@ export class InventoryRequestsView extends View {
                         </vaadin-text-field>
                         <vaadin-combo-box
                                 class="flex-1"
-                                label="From Store"
+                                label=${translate('inventory.from-store')}
                                 id="from-warehouse-combo"
                                 item-label-path="name"
                                 placeholder="Search by store name or code"
@@ -177,7 +178,7 @@ export class InventoryRequestsView extends View {
                         </vaadin-combo-box>
                         <vaadin-combo-box
                                 class="flex-1"
-                                label="To Manager"
+                                label=${translate('inventory.to-manager')}
                                 id="to-warehouse-manager-combo"
                                 item-label-path="name"
                                 placeholder="Select to manager"
@@ -196,16 +197,16 @@ export class InventoryRequestsView extends View {
 
                 <div class="flex flex-col flex-1 bg-base">
                     <vaadin-tabs @selected-changed="${this.selectedChanged}">
-                        <vaadin-tab>Waiting For Approval &nbsp;
+                        <vaadin-tab>${translate('inventory.waiting-approval')} &nbsp;
                             <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.PENDING_FOR_APPROVAL)}">${this.orderCount[0]}</span>
                         </vaadin-tab>
-                        <vaadin-tab>Approved &nbsp;
+                        <vaadin-tab>${translate('inventory.approved')} &nbsp;
                             <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.APPROVED)}">${this.orderCount[1]}</span>
                         </vaadin-tab>
-                        <vaadin-tab>Rejected &nbsp;
+                        <vaadin-tab>${translate('inventory.rejected')} &nbsp;
                             <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.APPROVED)}">${this.orderCount[2]}</span>
                         </vaadin-tab>
-                        <vaadin-tab>All &nbsp;
+                        <vaadin-tab>${translate('inventory.all')} &nbsp;
                             <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.PENDING_FOR_APPROVAL)}">${this.orderCount[3]}</span>
                         </vaadin-tab>
                     </vaadin-tabs>
@@ -213,13 +214,13 @@ export class InventoryRequestsView extends View {
                     <vaadin-grid .dataProvider="${this.dataProvider}"
                                  id="inventory-requests" theme="row-stripes">
                         <vaadin-grid-column
-                                header="From Store"
+                                header=${translate('inventory.from-store')}
                                 flex-grow="1"
                                 auto-width
                                 ${columnBodyRenderer(this.requestNoRenderer, [])}
                         ></vaadin-grid-column>
                         <vaadin-grid-column
-                                header="Status"
+                                header=${translate('inventory.status')}
                                 auto-width
                                 ${columnBodyRenderer(this.statusRenderer, [])}
                         ></vaadin-grid-column>

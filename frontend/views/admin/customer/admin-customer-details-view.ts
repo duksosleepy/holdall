@@ -7,6 +7,7 @@ import {customElement, property, state} from 'lit/decorators.js';
 // import './admin-customer-ledger-view';
 import './admin-customer-orders-view';
 import './admin-customer-profile-view';
+import {translate} from "lit-translate";
 
 @customElement('admin-customer-details-view')
 export class CustomerDetailsView extends AnimationBase {
@@ -30,15 +31,15 @@ export class CustomerDetailsView extends AnimationBase {
     render() {
         return html`
             <vaadin-tabs @selected-changed="${this.selectedChanged}">
-                <vaadin-tab>Account</vaadin-tab>
-                <vaadin-tab>Orders</vaadin-tab>
+                <vaadin-tab>${translate('customer.account')}</vaadin-tab>
+                <vaadin-tab>${translate('customer.order')}</vaadin-tab>
                 <!--                <vaadin-tab>Ledger</vaadin-tab>-->
             </vaadin-tabs>
 
             <div class="flex gap-l p-l pt-0 flex-1 h-full ${this.showProfile ? '' : 'hidden'}">
                 <div class="overflow-auto flex-1 mb-xl p-m">
                     <div class="flex gap-m mb-s">
-                        <h3 class="flex-1 pl-xs pt-s">Account Details</h3>
+                        <h3 class="flex-1 pl-xs pt-s">${translate('customer.account-details')}</h3>
                         <div class="${this.customer.userAccount ? '' : 'hidden'}">
                             <vaadin-button theme="" id="change-password-button">Change Password</vaadin-button>
                             <vaadin-button theme="${this.customer.userAccount?.accountNonExpired ? 'error' : ''}"

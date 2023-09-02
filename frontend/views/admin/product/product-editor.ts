@@ -63,6 +63,7 @@ import ApplicationSettings from "Frontend/generated/com/xor/holdall/data/model/s
 import '../../../components/chip-field';
 import {MultiSelectComboBoxSelectedItemsChangedEvent} from "@vaadin/multi-select-combo-box";
 import ProductAttributeItem from "Frontend/generated/com/xor/holdall/data/model/product/attribute/ProductAttributeItem";
+import { translate } from 'lit-translate';
 
 @customElement('product-editor')
 export class ProductEditor extends View {
@@ -203,20 +204,20 @@ export class ProductEditor extends View {
             <div class="flex flex-col flex-1">
                 <div class="shadow-xs bg-base p-m">
                     <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
-                        <vaadin-text-field ${field(this.binder.model.name)} label="Product name"></vaadin-text-field>
+                        <vaadin-text-field ${field(this.binder.model.name)} label=${translate('newProduct.product-name')}></vaadin-text-field>
                         <vaadin-text-field ${field(this.binder.model.nameVN)}
-                                           label="Product name VN"></vaadin-text-field>
-                        <vaadin-text-field ${field(this.binder.model.sku)} label="SKU"></vaadin-text-field>
+                                           label=${translate('newProduct.product-name-vn')}></vaadin-text-field>
+                        <vaadin-text-field ${field(this.binder.model.sku)} label=${translate('newProduct.sku')}></vaadin-text-field>
                         <vaadin-multi-select-combo-box ${field(this.binder.model.productCategory)}
                                                        item-label-path="category"
                                                        .items="${this.productCategories}"
-                                                       label="Category"></vaadin-multi-select-combo-box>
+                                                       label=${translate('newProduct.category')}></vaadin-multi-select-combo-box>
                         <vaadin-combo-box ${field(this.binder.model.brand)} item-label-path="brandName"
-                                          .items="${this.brands}" label="Brand"></vaadin-combo-box>
+                                          .items="${this.brands}" label=${translate('newProduct.brand')}></vaadin-combo-box>
                         <vaadin-combo-box ${field(this.binder.model.price.taxClass)} item-label-path="name"
-                                          .items="${this.taxClasses}" label="Tax Class"></vaadin-combo-box>
+                                          .items="${this.taxClasses}" label=${translate('newProduct.tax-class')}></vaadin-combo-box>
                         <vaadin-combo-box ${field(this.binder.model.productUnit)} item-label-path="unit"
-                                          .items="${this.units}" label="Unit"></vaadin-combo-box>
+                                          .items="${this.units}" label=${translate('newProduct.unit')}></vaadin-combo-box>
                         <div class="mt-m flex gap-m" colSpan="2">
                             <vaadin-checkbox ${field(this.binder.model.featured)} label="Featured"></vaadin-checkbox>
                             <vaadin-checkbox ${field(this.binder.model.nonExchangeable)}
@@ -237,11 +238,11 @@ export class ProductEditor extends View {
                         <vaadin-button slot="suffix" theme="icon" aria-label="Add tab"
                                        @click="${() => this.addNewDescription()}">
                             <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                            Add Description
+                            ${translate('newProduct.add-description')}
                         </vaadin-button>
                         <vaadin-tabs slot="tabs">
                             ${!this.hasVariations ? html`
-                                <vaadin-tab id="sales-stock-tab">Sales &amp; Stock</vaadin-tab>
+                                <vaadin-tab id="sales-stock-tab">${translate('newProduct.sales-n-stocks')}</vaadin-tab>
                                 <vaadin-tab id="packaging-details-tab">Packaging Details</vaadin-tab>
                             ` : html``}
                             <vaadin-tab id="images-tab">Images</vaadin-tab>
@@ -249,7 +250,7 @@ export class ProductEditor extends View {
                             <vaadin-tab id="faq-tab">FAQ</vaadin-tab>
                             ${this.hasVariations ? html`
                                 <vaadin-tab id="attributes-tab">Attributes (e.g Color, Size)</vaadin-tab>` : html``}
-                            <vaadin-tab id="related-products-tab">Related Products</vaadin-tab>
+                                <vaadin-tab id="related-products-tab">${translate('newProduct.related-products')}</vaadin-tab>
 
                             ${this.productDescriptions.map((description, index) => {
                                 return html`
@@ -264,9 +265,9 @@ export class ProductEditor extends View {
                                 <vaadin-number-field ${field(this.binder.model.maxQuantitySingleOrder)}
                                                      label="Maximum quantity can be purchased in single order"></vaadin-number-field>
                                 <vaadin-number-field ${field(this.binder.model.price.price)}
-                                                     label="Price"></vaadin-number-field>
+                                                     label=${translate('newProduct.price')}></vaadin-number-field>
                                 <vaadin-number-field ${field(this.binder.model.price.oldPrice)}
-                                                     label="Old Price"></vaadin-number-field>
+                                                     label=${translate('newProduct.old-price')}></vaadin-number-field>
 
                                 <div class="flex flex-col bg-base p-s border border-contrast-30 shadow-xs my-m">
                                     <label class="text-secondary">Opening Stock</label>

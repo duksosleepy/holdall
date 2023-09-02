@@ -15,6 +15,7 @@ import {View} from 'Frontend/view';
 import {html, render} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 import {AppNotification} from 'Frontend/utils/messages/show-notifications';
+import {translate} from "lit-translate";
 
 @customElement('product-reviews-view')
 export class ProductReviewsView extends View {
@@ -33,25 +34,25 @@ export class ProductReviewsView extends View {
         return html`
             <vaadin-tabs @selected-changed="${this.selectedChanged}">
                 <vaadin-tab
-                >Pending For Approval &nbsp;
+                >${translate('productReview.pending-for-approval')} &nbsp;
                     <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.PENDING_FOR_APPROVAL)}"
                     >${this.reviewsCount[0]}</span
                     >
                 </vaadin-tab>
                 <vaadin-tab
-                >Approved&nbsp;
+                >${translate('productReview.approved')} &nbsp;
                     <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.APPROVED)}"
                     >${this.reviewsCount[1]}</span
                     ></vaadin-tab
                 >
                 <vaadin-tab
-                >Rejected&nbsp;
+                >${translate('productReview.rejected')} &nbsp;
                     <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.REJECTED)}"
                     >${this.reviewsCount[2]}</span
                     ></vaadin-tab
                 >
                 <vaadin-tab
-                >All&nbsp;
+                >${translate('productReview.all')} &nbsp;
                     <span theme="${CommonUIUtils.getThemeByApprovalStatus('badge', ApprovalStatus.PENDING_FOR_APPROVAL)}"
                     >${this.reviewsCount[3]}</span
                     ></vaadin-tab

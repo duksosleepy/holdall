@@ -6,9 +6,11 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.BeanValidationBinder;
+import com.vaadin.flow.i18n.I18NProvider;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.commons.utils.CommonUtils;
+import com.xor.groundwork.springboot.ApplicationContextProvider;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
@@ -17,12 +19,15 @@ import com.xor.holdall.data.repository.postal.PostalWardRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.utils.SecurityUtils;
+import org.hibernate.resource.beans.container.internal.NoSuchBeanException;
+import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 
@@ -35,9 +40,13 @@ import javax.annotation.security.RolesAllowed;
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER})
+
+
 public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
+
     public WarehouseCrud(WarehouseRepository warehouseRepository, PostalWardRepository wardRepository) {
         super(Warehouse.class, new Grid<>(), buildWarehouseCrudEditor(wardRepository), FilterableCrudService.createService(warehouseRepository));
+
     }
 
     public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalWardRepository wardRepository) {
@@ -101,4 +110,8 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
     public String getEntityName() {
         return "Store";
     }
+
+
+
+
 }

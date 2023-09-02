@@ -49,6 +49,7 @@ import {DialogOpenedChangedEvent} from "@vaadin/dialog";
 import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
+import {translate} from "lit-translate";
 
 @customElement('sales-orders-view')
 export class SalesOrdersView extends View {
@@ -250,33 +251,33 @@ export class SalesOrdersView extends View {
                         <vaadin-grid .dataProvider=${this.dataProvider} class="h-full" id="orders-grid" .pageSize=${5}>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.orderNoRenderer)}
-                                    header="Order No"
+                                    header= ${translate('salesOrderView.order-no')}
                                     auto-width
                                     flex-grow="0"
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Customer Details"
+                                    header= ${translate('salesOrderView.customer-details')}
                                     ${columnBodyRenderer(this.nameRenderer)}
                                     flex-grow="1"
                                     auto-width
                             ></vaadin-grid-column>
-                            <vaadin-grid-column header="Date"
+                            <vaadin-grid-column header= ${translate('salesOrderView.date')}
                                                 ${columnBodyRenderer(this.dateRenderer)}></vaadin-grid-column>
-                            <vaadin-grid-column header="Total"
+                            <vaadin-grid-column header= ${translate('salesOrderView.total')}
                                                 ${columnBodyRenderer(this.totalAmountRenderer)}></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Status"
+                                    header= ${translate('salesOrderView.status')}
                                     ${columnBodyRenderer(this.statusRenderer)}
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Packaged"
+                                    header= ${translate('salesOrderView.packaged')}
                                     ${columnBodyRenderer(this.packagingStatusRenderer)}
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Shipped"
+                                    header= ${translate('salesOrderView.shipped')}
                                     ${columnBodyRenderer(this.shippingStatusRenderer)}
                                     auto-width
                             ></vaadin-grid-column>

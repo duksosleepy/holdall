@@ -49,7 +49,8 @@
     "ret-password": "Nhập Lại Mật Khẩu",
     "next": "Tiếp Theo",
     "send": "Gửi",
-    "product-info": "Sản Phẩm Chi Tiết"
+    "product-info": "Sản Phẩm Chi Tiết",
+    "cancel":"Hủy bỏ"
   },
   "menus": {
     "top-menu" : {
@@ -185,8 +186,110 @@
   "newInvoice": {
     "add-dispatch": "Thêm Nhà Vận Chuyển",
     "add-red-invoice": "Xuất Hóa Đơn Đỏ"
+  },
+
+  "salesOrderView": {
+    "processing":"Đang Xem Xét",
+    "order-no":"Số Đơn Hàng",
+    "customer-details":"Khách Hàng",
+    "date":"Thời Gian",
+    "total":"Tổng",
+    "status":"Trạng Thái",
+    "packaged":"Đóng Gói",
+    "shipped":"Giao Hàng"
+  },
+
+  "productReview": {
+    "pending-for-approval": "Chờ Xác Nhận",
+    "approved": "Xác Nhận",
+    "rejected": "Từ Chối",
+    "all": "Tất Cả"
+  },
+
+  "settings": {
+    "default-unit": "Đơn Vị Mặc Định",
+    "default-tax-class": "Tax Mặc Định",
+    "default-dispatch-carrier": "Vận Chuyển Mặc Định",
+    "default-product-title": "Default Product Description Title",
+    "loyalty-point-setting": "Thiết Lặp Tích Lũy Điểm",
+    "value-of-1": "Giá Trị 1 Điểm Là Bao Nhiêu",
+    "max-loyalty-point": "Số Lượng Điểm Thưởng Tối Đa"
+
+  },
+
+  "exchangeInvoice": {
+    "invoice-no": "Số Hóa Đơn:",
+    "invoice-date": "Ngày Hóa Đơn:",
+    "customer": "Khách Hàng:",
+    "exchange-quantity":"Số Lượng",
+    "exchange-item":"Đổi Sản Phẩm Khác",
+    "price": "Giá",
+    "sub-total": "Tổng Đổi",
+    "total-tax": "Total Tax",
+    "total-credit": "Tổng Trả Tiền",
+    "payable-amount": "Còn Lại",
+    "select-exchange-reason": "Chọn Lý Do Đổi Hàng",
+    "payment-detail": "Thanh Toán",
+    "pay-by-customer": "Khách Trả Tiền",
+    "return-to-customer": "Trả Lại Khách",
+    "create-exchange": "Tạo Đổi Hàng "
+  },
+
+  "inventory": {
+    "new-inventory":"Tạo Yêu Cầu Kho Mới",
+    "search-by-request":"Tìm số Yêu Cầu",
+    "to-manager":"Đến Quản Lý",
+    "waiting-approval":"Chờ Xét Duyệt",
+    "approved":"Đã Duyệt",
+    "rejected":"Từ Chối",
+    "all":"Tất Cả",
+    "from-store": "Từ Kho",
+    "status": "Trạng Thái"
+  },
+
+  "shipment": {
+    "request-no":"Số Yêu Cầu:",
+    "date":"Ngày:",
+    "note":"Ghi chú:",
+    "product":"Sản Phẩm",
+    "quantity":"Số Lượng Đặt Kho",
+    "quantity-received":"Số Lượng Thực Nhận",
+    "quantity-rejected":"Số Lượng Từ Chối",
+    "receive-details":"Thực Nhận Chi Tiết",
+    "receive-no":"Mã Số:",
+    "receive-at":"Nhận Tại:",
+    "receive-by":"Người Nhận:",
+    "received":"Số Lượng Nhận",
+    "damaged":"Số Lượng Hư",
+    "missing":"Số Thất Lạc",
+    "close":"Đóng"
+  },
+  "customer": {
+    "account": "Tài khoản",
+    "order": "Đặt Hàng",
+    "account-details": "Tài Khoản Chi Tiết",
+    "first-name": "Họ",
+    "last-name": "Tên",
+    "email": "Email",
+    "mobile": "Điện Thoại",
+    "gender": "Giới Tính",
+    "birth-date": "Ngày Sinh",
+    "billing-address": "Địa Chỉ Giao Hàng"
+  },
+
+  "newProduct": {
+    "product-name":"Tên Sản Phẩm",
+    "product-name-vn":"Tên Sản Phẩm VN",
+    "sku":"SKU",
+    "category":"Danh Mục",
+    "brand":"Thương Hiệu",
+    "tax-class":"Tax Class",
+    "unit":"Đơn Vị Tính",
+    "price": "Giá",
+    "old-price": "Giá Cũ",
+    "sales-n-stocks": "Bán Hàng & Kho Hàng",
+    "related-products": "Sản Phẩm Liên Quan",
+    "add-description": "Thêm Mô Tả"
   }
-
-
 
 }

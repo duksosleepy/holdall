@@ -49,7 +49,8 @@
     "ret-password": "Retype Password",
     "next": "Next",
     "send": "Send",
-    "product-info": "Product Info"
+    "product-info": "Product Info",
+    "cancel":"Cancel"
   },
   "menus": {
     "top-menu": {
@@ -183,6 +184,111 @@
   "newInvoice": {
     "add-dispatch": "Add dispatch details",
     "add-red-invoice": "Add red invoice details"
+  },
+
+  "salesOrderView": {
+    "processing":"Processing",
+    "order-no":"Order no",
+    "customer-details":"Customer Details",
+    "date":"Date",
+    "total":"Total",
+    "status":"Status",
+    "packaged":"Packaged",
+    "shipped":"Shipped"
+  },
+
+  "productReview": {
+    "pending-for-approval": "Pending For Approval",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "all": "All"
+  },
+
+  "settings": {
+    "default-unit": "Default Unit",
+    "default-tax-class": "Default Tax Class",
+    "default-dispatch-carrier": "Default Dispatch Carrier",
+    "default-product-title": "Default Product Description Title",
+    "loyalty-point-setting": "Loyalty Points Settings - Customer",
+    "value-of-1": "Value of 1 loyalty point for redemption",
+    "max-loyalty-point": "Max loyalty points can be redeemed"
+
+  },
+
+  "exchangeInvoice": {
+    "invoice-no": "Invoice no:",
+    "invoice-date": "Invoice Date:",
+    "customer": "Customer:",
+    "exchange-quantity":"Exchange Quantity",
+    "exchange-item":"Exchange Item",
+    "price": "Price",
+    "sub-total": "Sub Total:",
+    "total-tax": "Total Tax:",
+    "total-credit": "Total Credit:",
+    "payable-amount": "Payable Amount:",
+    "select-exchange-reason": "Select Exchange Reason",
+    "payment-detail": "Payment Detail",
+    "pay-by-customer": "Pay by Customer",
+    "return-to-customer": "Return to customer",
+    "create-exchange": "Create Exchange"
+  },
+
+  "inventory": {
+    "new-inventory":"New Inventory Request",
+    "search-by-request":"Search by request No",
+    "to-manager":"To Manager",
+    "waiting-approval":"Waiting for approval",
+    "approved":"Approved",
+    "rejected":"Rejected",
+    "all":"All",
+    "from-store": "From Store",
+    "status": "Status"
+  },
+
+  "shipment": {
+    "request-no":"Request No:",
+    "date":"Date:",
+    "note":"Note:",
+    "product":"Product",
+    "quantity":"Quantity",
+    "quantity-received":"Quantity Received",
+    "quantity-rejected":"Quantity Rejected",
+    "receive-details":"Receive Details",
+    "receive-no":"Receive No:",
+    "receive-at":"Receive At:",
+    "receive-by":"Receive By:",
+    "received":"Received",
+    "damaged":"Damaged",
+    "missing":"Missing",
+    "close":"Close"
+  },
+
+  "customer": {
+    "account": "Account",
+    "order": "Orders",
+    "account-details": "Account Details",
+    "first-name": "First Name",
+    "last-name": "Last Name",
+    "email": "Email",
+    "mobile": "Mobile",
+    "gender": "Gender",
+    "birth-date": "Birth Date",
+    "billing-address": "Billing Address"
+  },
+
+  "newProduct": {
+    "product-name":"Product name",
+    "product-name-vn":"Product name VN",
+    "sku":"SKU",
+    "category":"Category",
+    "brand":"Brand",
+    "tax-class":"Tax Class",
+    "unit":"Unit",
+    "price": "Price",
+    "old-price": "Old Price",
+    "sales-n-stocks": "Sales & Stocks",
+    "related-products": "Related Products",
+    "add-description": "Add Description"
   }
 
 }

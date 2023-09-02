@@ -18,6 +18,7 @@ import InventoryRequestShipmentStatus
 import InventoryRequestReceiveItem
     from "Frontend/generated/com/xor/holdall/data/model/inventory/inventoryrequestshipment/InventoryRequestReceiveItem";
 import {columnBodyRenderer, GridColumnBodyLitRenderer} from "@vaadin/grid/lit.js";
+import {translate} from "lit-translate";
 
 @customElement('inventory-request-shipment-view-component')
 export class InventoryRequestShipmentViewComponent extends AppComponent {
@@ -47,31 +48,31 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
                     <div><span
                             theme="badge ${this.shipment.shipmentStatus == InventoryRequestShipmentStatus.IN_TRANSIT ? '' : 'success'}">${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.shipment.shipmentStatus)}</span>
                     </div>
-                    <span class="text-l">Request No: ${this.shipment.inventoryRequestShipmentNo}</span>
-                    <span class="text-l">Date: ${DateFormatter.formatDateFromStr(this.shipment.creationDate!)}</span>
-                    <span class="text-l">Notes: ${CommonUIUtils.getStringSafeNA(this.shipment.notes)}</span>
+                    <span class="text-l">${translate('shipment.request-no')} ${this.shipment.inventoryRequestShipmentNo}</span>
+                    <span class="text-l">${translate('shipment.date')} ${DateFormatter.formatDateFromStr(this.shipment.creationDate!)}</span>
+                    <span class="text-l">${translate('shipment.note')} ${CommonUIUtils.getStringSafeNA(this.shipment.notes)}</span>
                     <div>
                         <vaadin-grid .items="${this.shipment.requestShipmentItems}" all-rows-visible>
                             <vaadin-grid-column
-                                    header="Product"
+                                    header=${translate('shipment.product')}
                                     ${columnBodyRenderer(this.requestProductRenderer)}
                                     auto-width
                                     flex-grow="1"
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Quantity"
+                                    header=${translate('shipment.quantity')}
                                     .path="${"quantity"}"
                                     flex-grow="1"
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Quantity Received"
+                                    header=${translate('shipment.quantity-received')}
                                     .path="${"quantityReceived"}"
                                     flex-grow="1"
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Quantity Rejected"
+                                    header=${translate('shipment.quantity-rejected')}
                                     .path="${"quantityRejected"}"
                                     flex-grow="1"
                                     auto-width
@@ -81,7 +82,7 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
                     ${this.shipment.receives && this.shipment.receives.length > 0 ?
                             html`
                                 <div class="mt-m p-m border border-contrast-30 rounded-s">
-                                    <span class="text-l">Receive Details</span>
+                                    <span class="text-l">${translate('shipment.receive-details')}</span>
                                     <vaadin-tabsheet>
                                         <vaadin-tabs slot="tabs">
                                             ${this.shipment.receives.map(receive => {
@@ -104,21 +105,21 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
                                             return html`
                                                 <div tab="${"receive-tab-" + receive.id}"
                                                      class="flex flex-col mt-m">
-                                                    <span class="text-l">Receive No: ${receive.inventoryRequestReceiveNo}</span>
-                                                    <span class="text-l">Receive At: ${receive.receivedAt.name}</span>
-                                                    <span class="text-l">Received By: ${receive.createdBy?.firstName + " " + receive.createdBy?.lastName}</span>
-                                                    <span class="text-l mb-l">Notes: ${CommonUIUtils.getStringSafeNA(receive.notes)}</span>
+                                                    <span class="text-l">${translate('shipment.receive-no')} ${receive.inventoryRequestReceiveNo}</span>
+                                                    <span class="text-l">${translate('shipment.receive-at')} ${receive.receivedAt.name}</span>
+                                                    <span class="text-l">${translate('shipment.receive-by')} ${receive.createdBy?.firstName + " " + receive.createdBy?.lastName}</span>
+                                                    <span class="text-l mb-l">${translate('shipment.note')} ${CommonUIUtils.getStringSafeNA(receive.notes)}</span>
 
                                                     <vaadin-grid .items="${receive.itemsReceived}" all-rows-visible>
-                                                        <vaadin-grid-column header="Product"
+                                                        <vaadin-grid-column header=${translate('shipment.product')}
                                                                             ${columnBodyRenderer(this.receiveProductRenderer)}
                                                                             auto-width
                                                                             flex-grow="1"></vaadin-grid-column>
-                                                        <vaadin-grid-column header="Received"
+                                                        <vaadin-grid-column header=${translate('shipment.received')}
                                                                             path="quantityReceived"></vaadin-grid-column>
-                                                        <vaadin-grid-column header="Damaged"
+                                                        <vaadin-grid-column header=${translate('shipment.damaged')}
                                                                             path="quantityDamaged"></vaadin-grid-column>
-                                                        <vaadin-grid-column header="Missing"
+                                                        <vaadin-grid-column header=${translate('shipment.missing')}
                                                                             path="quantityMissing"></vaadin-grid-column>
                                                     </vaadin-grid>
                                                 </div>`;
@@ -136,7 +137,7 @@ export class InventoryRequestShipmentViewComponent extends AppComponent {
 
                         <vaadin-button theme="error" class="cursor-pointer"
                                        @click="${() => this.closeView()}">
-                            Close
+                            ${translate('shipment.close')}
                             <vaadin-tooltip slot="tooltip" text="Close"></vaadin-tooltip>
                         </vaadin-button>
                     </div>
