@@ -169,8 +169,8 @@ public class VendorReport extends Div {
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("noOfInwards", Long.class)
                         .setTitle("No Of Inwards")
-                        .setStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
-                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
+                        .setStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
+                        .setHeaderStyle(DynamicJasperUtils.COLUMN_STYLE_RIGHT_ALIGNED.build())
                         .build());
 
         report.setItems(itemsSupplier.get());

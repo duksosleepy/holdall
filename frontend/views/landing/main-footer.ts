@@ -105,8 +105,8 @@ export class MainFooter extends AnimationBase {
                                 <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.privacy-policy")}</a></li>
                             </ul>
                         </div>
-                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs pb-xl text-primary-contrast  mt-120">
-                            <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m">
+                        <div class="flex flex-col justify-start flex-1 pl-xl pl-0-xs text-primary-contrast mt-120 ">
+                            <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m pb-xl">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">${translate("global.more-info")}</span></li>
                                 <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.shipping-info")}</a></li>
@@ -118,7 +118,7 @@ export class MainFooter extends AnimationBase {
                             </ul>
                         </div>
                     </div>
-                    <div class="flex justify-between border-t border-color-white">
+                    <div class="flex justify-between border-t border-color-white mt-xl">
                         <div class="flex flex-col pt-m items-center justify-center pb-l">
                             <div>© Copyright 2023. All Rights Reserved.</div>
                         </div>

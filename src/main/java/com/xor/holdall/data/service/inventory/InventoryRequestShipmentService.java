@@ -4,6 +4,7 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.config.async.ASyncUtils;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.inventory.inventoryrequestshipment.InventoryRequestShipment;
@@ -78,6 +79,7 @@ public class InventoryRequestShipmentService extends AbstractEntityFilterableCru
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_OUTWARD_TRANSFER);
                     transaction.setReferenceId(requestShipmentItem.getId());
                     transaction.setCreationDate(LocalDateTime.now());
+                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
                 } else {
                     transaction.setQuantity(requestShipmentItem.getQuantity());
                 }

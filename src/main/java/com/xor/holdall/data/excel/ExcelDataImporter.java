@@ -79,6 +79,7 @@ public class ExcelDataImporter implements HasLogger {
                     postalDistrict = new PostalDistrict();
                     postalDistrict.setName(jsonDistrict.getName());
                     postalDistrict.setCode(jsonDistrict.getIDDistrict());
+                    postalDistrict.setVnPostCode(jsonDistrict.getIDDistrict());
                     postalDistrict.setProvince(postalProvince);
                     postalDistrictRepository.save(postalDistrict);
                     logInfo("Saved District: " + postalDistrict.getName());

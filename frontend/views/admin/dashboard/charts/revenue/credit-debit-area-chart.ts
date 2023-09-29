@@ -4,7 +4,6 @@ import {AnimationBase} from 'Frontend/view';
 import {html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import DayWiseTransactionData from "Frontend/generated/com/xor/holdall/endpoint/dashboard/DayWiseTransactionData";
-import {getDate} from "date-fns";
 import {DateFormatter} from "Frontend/utils/date-formatter";
 
 @customElement('credit-debit-area-chart-component')
@@ -46,7 +45,7 @@ export class CreditDebitAreaChart extends AnimationBase {
 
             let option: echarts.EChartsOption = {
                 grid: {
-                    left: '5%',
+                    left: '2%',
                     right: '2%',
                     bottom: '1%',
                     containLabel: true
@@ -59,9 +58,9 @@ export class CreditDebitAreaChart extends AnimationBase {
                 tooltip: {
                     trigger: 'axis',
                     formatter: (params: any) => {
-                        return params[0].seriesName + ": " + CommonUIUtils.formatToCurrencyStandard(params[0].value)
-                            + "<br/>" + params[1].seriesName + ": " + CommonUIUtils.formatToCurrencyStandard(params[1].value)
-                            + "<br/> Date: " + params[0].axisValue;
+                        return (params[0] ? (params[0].seriesName + ": " + CommonUIUtils.formatToCurrencyStandard(params[0].value)
+                            + "<br/>") : "") + (params[1] ? (params[1].seriesName + ": " + CommonUIUtils.formatToCurrencyStandard(params[1].value) + "<br/>") : "")
+                            + "Date: " + params[0].axisValue;
                     }
                 },
                 legend: {
@@ -74,8 +73,8 @@ export class CreditDebitAreaChart extends AnimationBase {
                 yAxis: {
                     type: 'value',
                     axisLabel: {
-                        inside: true,
-                        margin: 0,
+                        inside: false,
+                        margin: 10,
                     },
                     splitNumber: 4,
                 },
@@ -85,8 +84,7 @@ export class CreditDebitAreaChart extends AnimationBase {
                         name: 'Total Amount Collected',
                         data: creditSeries,
                         type: 'line',
-                        smooth: true,
-                        areaStyle: {},
+                        smooth: false,
                         lineStyle: {
                             width: 3,
                         },
@@ -95,8 +93,7 @@ export class CreditDebitAreaChart extends AnimationBase {
                         name: 'Total Amount Refunded',
                         data: debitSeries,
                         type: 'line',
-                        smooth: true,
-                        areaStyle: {},
+                        smooth: false,
                         lineStyle: {
                             width: 1.7,
                         },

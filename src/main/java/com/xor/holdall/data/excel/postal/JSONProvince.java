@@ -6,22 +6,22 @@ public class JSONProvince {
     private String idProvince;
     private String name;
 
-    @JsonProperty("idProvince")
+    @JsonProperty("provinceCode")
     public String getIDProvince() {
         return idProvince;
     }
 
-    @JsonProperty("idProvince")
+    @JsonProperty("provinceCode")
     public void setIDProvince(String value) {
         this.idProvince = value;
     }
 
-    @JsonProperty("name")
+    @JsonProperty("provinceName")
     public String getName() {
         return name;
     }
 
-    @JsonProperty("name")
+    @JsonProperty("provinceName")
     public void setName(String value) {
         this.name = value;
     }

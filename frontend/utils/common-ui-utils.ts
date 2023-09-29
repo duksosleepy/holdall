@@ -91,11 +91,14 @@ export class CommonUIUtils {
         return Math.round((value + Number.EPSILON) * 100) / 100;
     }
 
-    public static formatToCurrencyStandard(value: number): string {
-        return CommonUIUtils.formatToCurrency(value, 2, "standard");
+    public static formatToCurrencyStandard(value: number, currencyDisplay: 'narrowSymbol' | 'code' = "narrowSymbol"): string {
+        return CommonUIUtils.formatToCurrency(value, 2, "standard", currencyDisplay);
     }
 
-    public static formatToCurrency(value: number, fraction: number = 0, notation: "standard" | "scientific" | "engineering" | "compact" | undefined = "compact"): string {
+    public static formatToCurrency(value: number,
+                                   fraction: number = 0,
+                                   notation: "standard" | "scientific" | "engineering" | "compact" | undefined = "compact",
+                                   currencyDisplay: 'narrowSymbol' | 'code' = "narrowSymbol"): string {
         if (isNaN(value)) {
             value = 0;
         }
@@ -103,6 +106,7 @@ export class CommonUIUtils {
             maximumFractionDigits: fraction,
             style: 'currency',
             currency: CommonUIUtils.APP_CURRENCY,
+            currencyDisplay: currencyDisplay,
             notation: notation,
         });
     }

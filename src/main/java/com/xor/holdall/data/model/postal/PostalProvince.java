@@ -44,6 +44,7 @@ public class PostalProvince extends AbstractEntity {
         this.name = name;
         this.code = code;
         this.country = country;
+        this.vnPostCode = code;
     }
 
     public String getName() {

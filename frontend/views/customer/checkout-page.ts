@@ -966,7 +966,6 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                             @on-error-reset=${() => {
                                 this.shippingDialogError = false;
                                 this.currentEditShippingAddress = undefined;
-                                this.showNewAddressDialog = false;
                             }}
                             @on-save=${(evt: CustomEvent) => {
                                 this.currentEditShippingAddress = undefined;
@@ -1031,10 +1030,10 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         if (!this.deliveryType || this.deliveryType.length <= 0) {
             if (!this.deliveryTypesAvailable || this.deliveryTypesAvailable.length <= 0) {
                 AppNotification.showError('Your address is not eligible for delivery, please select different address or self pickup option',
-                    4000)
+                    4000);
             } else {
                 AppNotification.showError('Please select delivery option, standard or express delivery',
-                    4000)
+                    4000);
             }
             this.processingOrder = false;
             return;

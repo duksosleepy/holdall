@@ -274,7 +274,6 @@ public class OrdersReportView extends Div {
     }
 
     private void search() {
-        System.out.println(getCurrentFilters().getDateFilterDescription());
         rebuildReport();
         StreamResource resource = report.getStreamResource("orders-report." + PrintPreviewReport.Format.PDF.name().toLowerCase(),
                 itemsSupplier, PrintPreviewReport.Format.PDF);

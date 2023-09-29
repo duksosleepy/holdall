@@ -17,6 +17,7 @@ export class AppStore {
     applicationName = 'Holdall | Online Shop';
     location = '';
     currentViewTitle = '';
+    currentViewPath = '';
     isHomePage = false;
     popupDisplayed: PopupDisplayed | undefined = undefined;
     isSystemAdmin = false;
@@ -95,6 +96,14 @@ export class AppStore {
         } else {
             this.currentViewTitle = (location?.route as any)?.title || '';
         }
+
+        const pathName = location.pathname;
+        if (pathName) {
+            this.currentViewPath = pathName;
+        } else {
+            this.currentViewPath = '';
+        }
+
     }
 
     setPopupDisplayed(popupDisplayed: boolean) {

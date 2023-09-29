@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import javax.annotation.security.RolesAllowed;
 import java.util.Objects;
 
-@Tag("admin-customer-details-view")
+@Tag("tomer-details-view")
 @Route(value = AppConstants.PAGE_CUSTOMER_DETAILS_VIEW, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_CUSTOMER_DETAILS_VIEW)
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,

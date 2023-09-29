@@ -152,23 +152,6 @@ export class Dashboard extends AnimationBase  {
                             </div>
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">${translate('dashboard.amount-collected-today')}</h3>
-                                    <div class="flex-1 flex justify-between">
-                                        <div class="p-s">
-                                            <h3 class="m-0 amount">
-                                                ${CommonUIUtils.formatToCurrencyStandard(this.totalCreditsToday)}</h3>
-                                        </div>
-                                        <span theme="badge ${this.percentDifferenceCredits < 0 ? 'error' : 'success'}">
-                                            ${CommonUIUtils.roundUpTwoDecimals(this.percentDifferenceCredits)} % &nbsp;
-                                            ${this.percentDifferenceCredits < 0 ? html`
-                                                <vaadin-icon icon="lumo:arrow-down"></vaadin-icon>` : html`
-                                                <vaadin-icon icon="lumo:arrow-up"></vaadin-icon>`}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="flex flex-col gap-m">
-                                <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
                                     <h3 class="m-0 card-head">${translate('dashboard.refunds-today')}</h3>
                                     <div class="flex-1 flex justify-between">
                                         <div class="p-s">
@@ -180,6 +163,23 @@ export class Dashboard extends AnimationBase  {
                                             ${this.percentDifferenceRefunds <= 0 ? html`
                                                 <vaadin-icon icon="lumo:arrow-up"></vaadin-icon>` : html`
                                                 <vaadin-icon icon="lumo:arrow-down"></vaadin-icon>`}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-m">
+                                <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
+                                    <h3 class="m-0 card-head">${translate('dashboard.amount-collected-today')}</h3>
+                                    <div class="flex-1 flex justify-between">
+                                        <div class="p-s">
+                                            <h3 class="m-0 amount">
+                                                ${CommonUIUtils.formatToCurrencyStandard(this.totalCreditsToday)}</h3>
+                                        </div>
+                                        <span theme="badge ${this.percentDifferenceCredits < 0 ? 'error' : 'success'}">
+                                            ${CommonUIUtils.roundUpTwoDecimals(this.percentDifferenceCredits)} % &nbsp;
+                                            ${this.percentDifferenceCredits < 0 ? html`
+                                                <vaadin-icon icon="lumo:arrow-down"></vaadin-icon>` : html`
+                                                <vaadin-icon icon="lumo:arrow-up"></vaadin-icon>`}
                                         </span>
                                     </div>
                                 </div>
@@ -199,22 +199,22 @@ export class Dashboard extends AnimationBase  {
                             </div>
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">${translate('dashboard.total-amount-collected')}</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.total-refunds')}</h3>
                                     <div class="flex-1 flex">
                                         <div class="p-s">
                                             <h3 class="m-0 amount">
-                                                ${CommonUIUtils.formatToCurrencyStandard(this.totalCredits)}</h3>
+                                                ${CommonUIUtils.formatToCurrencyStandard(this.totalRefunds)}</h3>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-m">
                                 <div class="flex-1 shadow-xs p-m bg-base rounded-l card">
-                                    <h3 class="m-0 card-head">${translate('dashboard.total-refunds')}</h3>
+                                    <h3 class="m-0 card-head">${translate('dashboard.total-amount-collected')}</h3>
                                     <div class="flex-1 flex">
                                         <div class="p-s">
                                             <h3 class="m-0 amount">
-                                                ${CommonUIUtils.formatToCurrencyStandard(this.totalRefunds)}</h3>
+                                                ${CommonUIUtils.formatToCurrencyStandard(this.totalCredits)}</h3>
                                         </div>
                                     </div>
                                 </div>
@@ -250,7 +250,8 @@ export class Dashboard extends AnimationBase  {
                                                          this.currentTopSellingProductsTab = evt.detail.value;
                                                      }}">
                                         <div slot="prefix" class="p-s pb-s">
-                                            <h3 class="p-m pb-0">${translate('dashboard.top-selling-products-by-value')}</h3>
+                                            <h3 class="p-m pb-0">
+                                                ${translate('dashboard.top-selling-products-by-value')}</h3>
                                         </div>
 
                                         <vaadin-tabs slot="tabs">

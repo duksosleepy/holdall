@@ -46,6 +46,7 @@ public class PostalWard extends AbstractEntity {
     public PostalWard(String wardName, String wardCode, PostalDistrict district) {
         this.wardName = wardName;
         this.wardCode = wardCode;
+        this.vnPostCode = wardCode;
         this.district = district;
     }
 

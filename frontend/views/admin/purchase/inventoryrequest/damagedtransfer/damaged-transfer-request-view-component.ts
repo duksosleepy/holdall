@@ -66,18 +66,17 @@ export class DamagedTransferRequestViewComponent extends AppComponent {
                     <span class="text-l">Date: ${DateFormatter.formatDateFromStr(this.damagedTransferRequest.creationDate!)}</span>
                     <span class="text-l">Notes: ${CommonUIUtils.getStringSafeNA(this.damagedTransferRequest.notes)}</span>
                     <div>
-                        <vaadin-grid .items="${this.damagedTransferRequest.damagedTransferItems}" all-rows-visible>
+                        <vaadin-grid theme="wrap-cell-content" .items="${this.damagedTransferRequest.damagedTransferItems}" all-rows-visible>
                             <vaadin-grid-column
                                     header="Product"
                                     .renderer="${this.productRenderer}"
-                                    auto-width
-                                    flex-grow="1"
+                                    width="200px"
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     header="SKU"
                                     .path="${"product.sku"}"
                                     flex-grow="1"
-                                    auto-width
+                                    width="200px"
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     header="Damaged Quantity"
@@ -171,7 +170,7 @@ export class DamagedTransferRequestViewComponent extends AppComponent {
                         <vaadin-avatar img="${featuredImage}" name="${damagedTransferItem.product.name}"
                                        alt="Product Image"></vaadin-avatar>
                         <vaadin-vertical-layout style="line-height: var(--lumo-line-height-m);">
-                            <span> ${damagedTransferItem.product.name}</span>
+                            <span class="whitespace-normal"> ${damagedTransferItem.product.name}</span>
                         </vaadin-vertical-layout>
                     </div>
             `,

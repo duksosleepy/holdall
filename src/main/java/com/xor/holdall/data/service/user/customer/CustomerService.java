@@ -93,7 +93,7 @@ public class CustomerService extends AbstractEntityFilterableCrudService<Custome
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    mailSender.sendWelcomEmail(data);
+//                    mailSender.sendWelcomEmail(data);
                 }
             }).start();
         } catch (Exception e) {

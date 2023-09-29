@@ -199,7 +199,7 @@ public class ProductGroupService extends AbstractEntityFilterableCrudService<Pro
                     transaction.setReferenceId(product.getId());
                     transaction.setWarehouse(openingStock.getWarehouse());
                     transaction.setCreationDate(LocalDateTime.now());
-                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUser());
+                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
                 }
                 transaction.setQuantity(openingStock.getStock());
                 inventoryTransactionRepository.save(transaction);

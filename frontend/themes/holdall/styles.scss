@@ -225,7 +225,6 @@ footer {
 .container {
   max-width: 1440px;
   margin: auto;
-  padding: 0 1rem;
 }
 
 .text-line-through {
@@ -1085,11 +1084,11 @@ dashboard-view {
 }
 
 #featured-categories-container {
-  background: url("/images/landing_featured_cat_bg.png") no-repeat;
+  background: url("/images/landing_featured_cat_bg.png") repeat-x;
 }
 
 #featured-categories-container-other {
-  background: url("/images/landing_featured_cat_bg.png") no-repeat left 50%;
+  background: url("/images/landing_featured_cat_bg.png") repeat-x left 50%;
 }
 
 #testimonial-bg {

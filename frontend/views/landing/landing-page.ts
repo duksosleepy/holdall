@@ -103,7 +103,9 @@ export class LandingPage extends AnimationBase {
                     <h1 class="mb-0">${translate("menus.about-us")}</h1>
                     <span>${translate("landing.brands.subtitle")}<br/>${translate("global.best-products")}</span>
                     <div>
-                        <vaadin-button theme="primary" @click="${() => Router.go("/about-us/")}">${translate("menus.about-us")}</vaadin-button>
+                        <vaadin-button theme="primary" @click="${() => Router.go("/about-us/")}">
+                            ${translate("menus.about-us")}
+                        </vaadin-button>
                     </div>
                 </div>
                 <div class="flex items-center justify-center flex-1">

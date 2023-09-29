@@ -250,7 +250,6 @@ export class DamagedTransferRequestEditor extends View {
 
     async sendDamageTransferRequest() {
         let valid = await this.damagedTransferRequestBinder.validate();
-        console.warn(valid);
         if (valid.length > 1) {
             return;
         }

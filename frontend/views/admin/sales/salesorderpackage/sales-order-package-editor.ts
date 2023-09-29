@@ -233,9 +233,16 @@ export class SalesOrderPackageEditor extends View {
             return;
         }
 
+        let salesPackage = this.binder.value;
+        salesPackage.approvalStatus = ApprovalStatus.APPROVED;
+        salesPackage.forOrder = this.order;
+        salesPackage.status = SalesOrderPackageStatus.PACKAGED;
+        salesPackage.warehouse = this.order?.warehouse!;
         let valid = await this.binder.validate();
-        if (valid.length > 9) {
-            return;
+        if (valid.length > 0) {
+            if (!(valid.length == 1 && valid[0].property === "items")) {
+                return;
+            }
         }
 
 
@@ -253,12 +260,7 @@ export class SalesOrderPackageEditor extends View {
         }
 
         this.savingData = true;
-        let salesPackage = this.binder.value;
-        salesPackage.approvalStatus = ApprovalStatus.APPROVED;
-        salesPackage.forOrder = this.order;
-        salesPackage.status = SalesOrderPackageStatus.PACKAGED;
         salesPackage.items = finalPackageItems;
-        salesPackage.warehouse = this.order?.warehouse!;
 
         let result = await AdminSalesOrderPackageEndpoint.update(salesPackage);
         if (result.result) {

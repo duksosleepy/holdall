@@ -14,16 +14,16 @@ public abstract class DynamicJasperUtils {
     public static final Color headerColorPrimary = new Color(1, 100, 232);
     public static final Color headerTextPrimary = new Color(255, 255, 255);
 
-    public static final StyleBuilder COLUMN_STYLE_CENTER_ALIGNED = new StyleBuilder(true).setHorizontalAlign(HorizontalAlign.CENTER);
-    public static final StyleBuilder COLUMN_STYLE_RIGHT_ALIGNED = new StyleBuilder(true).setHorizontalAlign(HorizontalAlign.RIGHT).setPaddingRight(5);
-    public static final StyleBuilder COLUMN_STYLE_LEFT_ALIGNED = new StyleBuilder(true).setHorizontalAlign(HorizontalAlign.LEFT).setPaddingLeft(5);
+    public static final StyleBuilder COLUMN_STYLE_CENTER_ALIGNED = new StyleBuilder(true).setHorizontalAlign(HorizontalAlign.CENTER).setFont(Font.ARIAL_SMALL);
+    public static final StyleBuilder COLUMN_STYLE_RIGHT_ALIGNED = new StyleBuilder(true).setHorizontalAlign(HorizontalAlign.RIGHT).setPaddingRight(5).setFont(Font.ARIAL_SMALL);
+    public static final StyleBuilder COLUMN_STYLE_LEFT_ALIGNED = new StyleBuilder(true).setHorizontalAlign(HorizontalAlign.LEFT).setPaddingLeft(5).setFont(Font.ARIAL_SMALL);
 
     public static final StyleBuilder COLUMN_HEADER_STYLE_RIGHT_ALIGNED = new StyleBuilder(true).setVerticalAlign(VerticalAlign.MIDDLE)
-            .setHorizontalAlign(HorizontalAlign.RIGHT).setBackgroundColor(DynamicJasperUtils.headerColorPrimary).setTextColor(DynamicJasperUtils.headerTextPrimary)
+            .setHorizontalAlign(HorizontalAlign.CENTER).setBackgroundColor(DynamicJasperUtils.headerColorPrimary).setTextColor(DynamicJasperUtils.headerTextPrimary)
             .setFont(Font.ARIAL_MEDIUM_BOLD).setPaddingRight(5).setTransparent(false).setBorderBottom(Border.THIN());
 
     public static final StyleBuilder COLUMN_HEADER_STYLE_LEFT_ALIGNED = new StyleBuilder(true).setVerticalAlign(VerticalAlign.MIDDLE)
-            .setHorizontalAlign(HorizontalAlign.LEFT).setBackgroundColor(DynamicJasperUtils.headerColorPrimary).setTextColor(DynamicJasperUtils.headerTextPrimary)
+            .setHorizontalAlign(HorizontalAlign.CENTER).setBackgroundColor(DynamicJasperUtils.headerColorPrimary).setTextColor(DynamicJasperUtils.headerTextPrimary)
             .setFont(Font.ARIAL_MEDIUM_BOLD).setPaddingLeft(5).setTransparent(false).setBorderBottom(Border.THIN());
 
     public static final StyleBuilder COLUMN_HEADER_STYLE_CENTER_ALIGNED = new StyleBuilder(true).setVerticalAlign(VerticalAlign.MIDDLE)

@@ -160,14 +160,6 @@ public class CrudFormBuilder {
         binder.bind(featured, "featured");
         binder.bind(forMen, "forMen");
         binder.bind(forWomen, "forWomen");
-
-        binder.forMemberField(parentCategory).withValidator((productCategory, context) -> {
-            var parentCat = parentCategory.getValue();
-            if (Objects.nonNull(parentCat) && Objects.nonNull(productCategory) && Objects.equals(parentCat.getId(), productCategory.getId())) {
-                return ValidationResult.error("Please select valid parent category");
-            }
-            return ValidationResult.ok();
-        }).bind("parentCategory");
         binder.bind(catImage, "catImage");
 
         form.getElement().getStyle().set("padding", "20px");

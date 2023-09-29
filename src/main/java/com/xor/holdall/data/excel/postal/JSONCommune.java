@@ -7,32 +7,32 @@ public class JSONCommune {
     private String idCommune;
     private String name;
 
-    @JsonProperty("idDistrict")
+    @JsonProperty("districtCode")
     public String getIDDistrict() {
         return idDistrict;
     }
 
-    @JsonProperty("idDistrict")
+    @JsonProperty("districtCode")
     public void setIDDistrict(String value) {
         this.idDistrict = value;
     }
 
-    @JsonProperty("idCommune")
+    @JsonProperty("communeCode")
     public String getIDCommune() {
         return idCommune;
     }
 
-    @JsonProperty("idCommune")
+    @JsonProperty("communeCode")
     public void setIDCommune(String value) {
         this.idCommune = value;
     }
 
-    @JsonProperty("name")
+    @JsonProperty("communeName")
     public String getName() {
         return name;
     }
 
-    @JsonProperty("name")
+    @JsonProperty("communeName")
     public void setName(String value) {
         this.name = value;
     }

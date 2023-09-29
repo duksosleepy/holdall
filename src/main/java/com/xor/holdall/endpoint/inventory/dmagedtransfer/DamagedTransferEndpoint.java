@@ -8,6 +8,7 @@ import com.xor.groundwork.springboot.data.repository.GWFilter;
 import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.inventory.damagedtransfer.DamagedTransferItem;
@@ -124,6 +125,7 @@ public class DamagedTransferEndpoint extends AbstractEntityFilterableCrudEndpoin
                 outwardTransaction.setReferenceId(saved.getId());
                 outwardTransaction.setWarehouse(saved.getFromWarehouse());
                 outwardTransaction.setCreationDate(LocalDateTime.now());
+                outwardTransaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
                 transactionRepository.save(outwardTransaction);
 
                 InventoryTransaction inwardTransaction = new InventoryTransaction();
@@ -133,6 +135,7 @@ public class DamagedTransferEndpoint extends AbstractEntityFilterableCrudEndpoin
                 inwardTransaction.setReferenceId(saved.getId());
                 inwardTransaction.setWarehouse(saved.getToWarehouse());
                 inwardTransaction.setCreationDate(LocalDateTime.now());
+                inwardTransaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
                 transactionRepository.save(inwardTransaction);
             }
 

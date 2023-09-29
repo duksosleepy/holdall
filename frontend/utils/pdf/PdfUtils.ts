@@ -238,14 +238,14 @@ export class PdfUtils {
         }
 
         y += this.GAP_Y;
-        this.printTextToPDFRight(doc, ("Total: " + CommonUIUtils.formatToCurrencyStandard(invoice.totalAmount!)), y);
+        this.printTextToPDFRight(doc, ("Total: " + CommonUIUtils.formatToCurrencyStandard(invoice.totalAmount!, "code")), y);
 
         let totalRefund = CommonUIUtils.calculateSalesInvoiceTotalRefundAmount(invoice);
         if (totalRefund > 0) {
             y += this.GAP_Y;
-            this.printTextToPDFRight(doc, ("Total Refund: " + CommonUIUtils.formatToCurrencyStandard(totalRefund)), y);
+            this.printTextToPDFRight(doc, ("Total Refund: " + CommonUIUtils.formatToCurrencyStandard(totalRefund, "code")), y);
             y += this.GAP_Y;
-            this.printTextToPDFRight(doc, ("Grand Total: " + CommonUIUtils.formatToCurrencyStandard((invoice.totalAmount!))), y);
+            this.printTextToPDFRight(doc, ("Grand Total: " + CommonUIUtils.formatToCurrencyStandard(invoice.totalAmount!, "code")), y);
         }
 
         if (invoice.redInvoiceDetails && invoice.redInvoiceDetails.length > 0) {
@@ -280,20 +280,20 @@ export class PdfUtils {
         y = this.printTable(doc, y, body);
 
         y += this.GAP_Y;
-        this.printTextToPDFRight(doc, ("Sub Total: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.orderSubTotal!)), y);
+        this.printTextToPDFRight(doc, ("Sub Total: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.orderSubTotal!, "code")), y);
         y += this.GAP_Y;
-        this.printTextToPDFRight(doc, ("Tax: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.totalTax!)), y);
+        this.printTextToPDFRight(doc, ("Tax: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.totalTax!, "code")), y);
         y += this.GAP_Y;
-        this.printTextToPDFRight(doc, ("Shipping: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.totalShipping!)), y);
+        this.printTextToPDFRight(doc, ("Shipping: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.totalShipping!, "code")), y);
         y += this.GAP_Y;
-        this.printTextToPDFRight(doc, ("Total: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.totalAmount!)), y);
+        this.printTextToPDFRight(doc, ("Total: " + CommonUIUtils.formatToCurrencyStandard(salesOrder.totalAmount!, "code")), y);
 
         let totalRefund = salesOrder.totalRefundedAmount;
         if (totalRefund > 0) {
             y += this.GAP_Y;
-            this.printTextToPDFRight(doc, ("Total Refund: " + CommonUIUtils.formatToCurrencyStandard(totalRefund)), y);
+            this.printTextToPDFRight(doc, ("Total Refund: " + CommonUIUtils.formatToCurrencyStandard(totalRefund, "code")), y);
             y += this.GAP_Y;
-            this.printTextToPDFRight(doc, ("Grand Total: " + CommonUIUtils.formatToCurrencyStandard((salesOrder.totalAmount! - totalRefund))), y);
+            this.printTextToPDFRight(doc, ("Grand Total: " + CommonUIUtils.formatToCurrencyStandard((salesOrder.totalAmount! - totalRefund), "code")), y);
         }
 
         if (salesOrder.redInvoiceDetails && salesOrder.redInvoiceDetails.length > 0) {

@@ -352,18 +352,23 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
     }
 
     private void deleteProduct(Product data) {
-        _service.delete(data);
+        toggleActivationStatus(data);
         search();
     }
 
     private void toggleActivationStatus(Product data) {
+        List<Product> variations = getVariations(data);
+        if (CollectionUtils.isNotEmpty(variations)) {
+            for (Product variation : variations) {
+                variation.setApprovalStatus(Objects.equals(ApprovalStatus.ACTIVE, data.getApprovalStatus()) ? ApprovalStatus.INACTIVE
+                        : ApprovalStatus.ACTIVE);
+                _service.save(data);
+            }
+        }
+
         data.setApprovalStatus(Objects.equals(ApprovalStatus.ACTIVE, data.getApprovalStatus()) ? ApprovalStatus.INACTIVE
                 : ApprovalStatus.ACTIVE);
         _service.save(data);
         search();
-    }
-
-    public void setOpened(boolean opened) {
-
     }
 }

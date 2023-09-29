@@ -88,6 +88,7 @@ public enum AppNavigationSubMenus {
     DAMAGED_STOCK_REPORT(DamagedStockTransactionsReportView.class, "subMenu.damaged-stock-report"),
     MISSING_STOCK_REPORT(MissingStockTransactionsReportView.class, "subMenu.missing-stock-report"),
     CURRENT_STOCK_REPORT(CurrentStockReportView.class, "subMenu.current-stock-report"),
+    LOGIN_LOGOUT_REPORT(UserLoginLogoutReportView.class, "subMenu.login-logout-report"),
     STOCK_REPORT(StockReportView.class, "subMenu.stock-report");
 
     private final String title;

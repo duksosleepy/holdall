@@ -32,8 +32,10 @@ public interface WarehouseTransactionRepository extends GWPagingSortingAndSearch
     @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode in ?2 and trn.warehouse in (?3) and trn.creationDate between ?4 and ?5")
     public Double getTotalAmount(WarehouseTransactionType transactionType, List<PaymentMethod> transactionMode, List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate);
 
-    @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode in ?2 and trn.warehouse in (?3) and trn.creationDate between ?5 and ?6 and trn.transactionChannel not in (?4)")
-    public Double getTotalAmountForWarehouses(WarehouseTransactionType transactionType, List<PaymentMethod> transactionMode, List<Warehouse> warehouses, List<WarehouseTransactionChannel> ignoreChannels, LocalDateTime startDate, LocalDateTime endDate);
+    @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode in ?2 and trn.warehouse in (?3) and trn.creationDate between ?4 and ?5 and trn.transactionChannel not in (?6)")
+    public Double getTotalAmountForWarehouses(WarehouseTransactionType transactionType, List<PaymentMethod> transactionMode,
+                                              List<Warehouse> warehouses, LocalDateTime startDate, LocalDateTime endDate,
+                                              List<WarehouseTransactionChannel> ignoreChannels);
 
     @Query("select sum(trn.amount) from WarehouseTransaction trn where trn.transactionType = ?1 and trn.transactionMode in ?2 and trn.warehouse in (?3) and trn.transactionChannel in (?4) and trn.creationDate between ?5 and ?6 and trn.referenceId > 0")
     public Double getTotalAmountForWarehousesAndChannel(WarehouseTransactionType transactionType, List<PaymentMethod> transactionMode, List<Warehouse> warehouses, List<WarehouseTransactionChannel> transactionChannel, LocalDateTime startDate, LocalDateTime endDate);

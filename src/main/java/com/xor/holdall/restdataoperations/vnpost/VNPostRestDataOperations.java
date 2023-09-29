@@ -135,7 +135,14 @@ public class VNPostRestDataOperations implements RestDataOperationsHelper {
             throw new RuntimeException(e);
         }
 
-        return postData(CHARGES_URL, request, VNPostChargesRequest.class, VNPostChargesResponse[].class);
+        VNPostChargesResponse[] result = new VNPostChargesResponse[0];
+        try {
+             result = postData(CHARGES_URL, request, VNPostChargesRequest.class, VNPostChargesResponse[].class);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return result;
     }
 
 

@@ -28,15 +28,16 @@ export class LandingFeaturedCategoriesComponent extends AnimationBase {
 
         return html`
             <div id="featured-categories-container" class="p-xl">
-                <div class="flex px-xl gap-m gap-0-xs flex-col-xs">
-                    <h1 class="m-0">${translate("global.categories")}</h1>
-                    <span class="text-secondary pt-m pt-0-xs text-m">
+                <div class="container">
+                    <div class="flex px-xl gap-m gap-0-xs flex-col-xs">
+                        <h1 class="m-0">${translate("global.categories")}</h1>
+                        <span class="text-secondary pt-m pt-0-xs text-m">
                         ${translate("landing.featured-cats.subtitle")}<br/>
                         ${translate("global.best-products")}</span>
-                </div>
-                <div class="p-xl gap-l grid grid-cols-3 grid-cols-2-xs">
-                    ${this.featuredCategories.map((cat, index) => {
-                        return html`
+                    </div>
+                    <div class="p-xl gap-l grid grid-cols-3 grid-cols-2-xs">
+                        ${this.featuredCategories.map((cat, index) => {
+                            return html`
                             <div @click="${() => {
                                 Router.go("/shop/" + cat.id);
                             }}"
@@ -47,10 +48,12 @@ export class LandingFeaturedCategoriesComponent extends AnimationBase {
                                 </div>
                                 <span class="text-l font-semibold text-center-xs">${CommonUIUtils.getStringSafeCurrentLang(cat.category, cat.categoryVN)}</span>
                             </div>`;
-                    })}
-                </div>
+                        })}
+                    </div>
 
+                </div>
             </div>
+            
         `;
     }
 

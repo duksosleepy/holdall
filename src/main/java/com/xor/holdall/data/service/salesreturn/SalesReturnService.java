@@ -4,6 +4,7 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.config.async.ASyncUtils;
 import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.salesreturn.SalesReturn;
@@ -91,6 +92,7 @@ public class SalesReturnService extends AbstractEntityFilterableCrudService<Sale
                     product.setSoldTill(product.getSoldTill() - transaction.getQuantity());
                     this.productService.save(product);
                 });
+                transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
 
                 transactionRepository.save(transaction);
             });

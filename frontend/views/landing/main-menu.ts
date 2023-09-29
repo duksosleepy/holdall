@@ -90,7 +90,7 @@ export class MainMenu extends AppComponent {
                                     ${translate("menus.top-menu.select-store")}
                                 </li>`}
                         </ul>
-                        <span class="flex-1 ${appStore.isHomePage ? 'text-primary-contrast' : ''} text-center hidden-s">${translate("global.sign-up")} <b>${translate("menus.top-menu.get-20")}</b> ${translate("menus.top-menu.middle-text-2")}
+                        <span class="flex-1 ${appStore.isHomePage ? 'text-primary-contrast' : ''} text-center hidden-s">
                             ${!isSmallScreen ? html`<a class="text-body font-bold"
                                                        href="/account-registration">${translate("global.sign-up-now")}</a>` : ''}</span>
                     </div>
@@ -136,10 +136,10 @@ export class MainMenu extends AppComponent {
                         <a href="/"><img id="logo" src="/icons/logo-horizontal.png" alt=""/></a>
                     </div>
                     <ul class="flex-1 list-none flex justify-center main-menu-container h-full">
-                        <li class="flex items-center text-l" @click="${() => Router.go('/')}">
+                        <li class="flex items-center text-l ${appStore.currentViewPath === '/' ? 'font-bold': ''}" @click="${() => Router.go('/')}">
                             ${translate("menus.home")}
                         </li>
-                        <li class="flex items-center text-l" @click="${() => Router.go('/shop/')}">
+                        <li class="flex items-center text-l ${appStore.currentViewPath === '/shop/' ? 'font-bold': ''}" @click="${() => Router.go('/shop/')}">
                             ${translate("menus.shop.title")}
                             ${!isXSScreen && this.featuredCategories && this.featuredCategories.length > 0
                                     ? html`
@@ -194,16 +194,16 @@ export class MainMenu extends AppComponent {
                                         </div>`
                                     : ''}
                         </li>
-                        <li class="flex items-center text-l" @click="${() => Router.go('/promotions/')}">
+                        <li class="flex items-center text-l ${appStore.currentViewPath === '/promotions/' ? 'font-bold': ''}" @click="${() => Router.go('/promotions/')}">
                             ${translate("menus.promotion")}
                         </li>
-                        <li class="flex items-center text-l" @click="${() => Router.go('/about-us/')}">
+                        <li class="flex items-center text-l ${appStore.currentViewPath === '/about-us/' ? 'font-bold': ''}" @click="${() => Router.go('/about-us/')}">
                             ${translate("menus.about-us")}
                         </li>
-                        <li class="flex items-center text-l" @click="${() => Router.go('/blogs/')}">
+                        <li class="flex items-center text-l ${appStore.currentViewPath === '/blogs/' ? 'font-bold': ''}" @click="${() => Router.go('/blogs/')}">
                             ${translate("menus.blog")}
                         </li>
-                        <li class="flex items-center text-l" @click="${() => Router.go('/account-registration/')}">
+                        <li class="flex items-center text-l ${appStore.currentViewPath === '/account-registration/' ? 'font-bold': ''}" @click="${() => Router.go('/account-registration/')}">
                             ${translate("menus.membership")}
                         </li>
                     </ul>

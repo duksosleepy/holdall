@@ -24,7 +24,7 @@ export class BrandLogoSlider extends AnimationBase {
         }
 
         return html`
-            <div class="">
+            <div class="container">
                 <div class="flex gap-m flex-col-xs gap-0-xs items-start-xs">
                     <h1 class="m-0">${translate("global.brands")}</h1>
                     <span class="text-secondary pt-m text-m pt-0-xs">${translate("landing.brands.subtitle")}<br/>${translate("global.best-products")}</span>

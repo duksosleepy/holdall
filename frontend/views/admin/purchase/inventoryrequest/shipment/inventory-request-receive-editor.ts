@@ -70,7 +70,7 @@ export class InventoryRequestReceiveEditor extends View {
 
         return html`
             <div class="p-l border-b border-contrast-30">
-                <h3 class="m-0">${this.editInventoryRequestReceive ? "Edit Shipment" : "New Shipment"}</h3>
+                <h3 class="m-0">${this.editInventoryRequestReceive ? "Edit Shipment Receive" : "Receive Shipment"}</h3>
             </div>
             <div class="p-l flex flex-col gap-s" style="max-height: 75vh;">
                 <span class="font-size-l font-bold">Request No: ${this.shipment.inventoryRequestShipmentNo}</span>
@@ -278,12 +278,17 @@ export class InventoryRequestReceiveEditor extends View {
             return;
         }
 
+        let inventoryRequestReceive = this.binder.value;
+        inventoryRequestReceive.approvalStatus = ApprovalStatus.APPROVED;
+        inventoryRequestReceive.fromWarehouse = this.shipment?.fromWarehouse;
+        inventoryRequestReceive.receivedAt = this.shipment?.toWarehouse!;
         let valid = await this.binder.validate();
-        if (valid.length > 8) {
-            return;
+        if (valid.length > 0) {
+            if (!(valid.length == 1 && valid[0].property === "itemsReceived")) {
+                return;
+            }
         }
 
-        let inventoryRequestReceive = this.binder.value;
         let inventoryRequestShipmentItems: InventoryRequestReceiveItem[] = [];
         for (let receiveItem of this.receiveItems) {
             let shipmentQuantity = receiveItem.shipmentItem!.quantity;
@@ -307,9 +312,6 @@ export class InventoryRequestReceiveEditor extends View {
         }
 
         this.savingData = true;
-        inventoryRequestReceive.approvalStatus = ApprovalStatus.APPROVED;
-        inventoryRequestReceive.fromWarehouse = this.shipment?.fromWarehouse;
-        inventoryRequestReceive.receivedAt = this.shipment?.toWarehouse!;
         inventoryRequestReceive.itemsReceived = inventoryRequestShipmentItems;
         let result = await InventoryRequestReceiveEndpoint.createShipmentReceive(inventoryRequestReceive, this.shipment?.id!);
         if (result.result) {

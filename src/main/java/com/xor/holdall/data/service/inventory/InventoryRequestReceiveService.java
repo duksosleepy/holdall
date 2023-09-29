@@ -4,6 +4,7 @@ import com.xor.groundwork.commons.utils.CommonUtils;
 import com.xor.groundwork.config.async.ASyncUtils;
 import com.xor.groundwork.springboot.data.service.AbstractEntityFilterableCrudService;
 import com.xor.groundwork.springboot.data.settings.GWPagingAndSortingRepoSettings;
+import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.holdall.data.model.inventory.InventoryTransaction;
 import com.xor.holdall.data.model.inventory.InventoryTransactionType;
 import com.xor.holdall.data.model.inventory.inventoryrequestshipment.InventoryRequestReceive;
@@ -78,6 +79,7 @@ public class InventoryRequestReceiveService extends AbstractEntityFilterableCrud
                     transaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_TRANSFER);
                     transaction.setReferenceId(requestReceiveItem.getId());
                     transaction.setCreationDate(LocalDateTime.now());
+                    transaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
                 } else {
                     transaction.setQuantity(requestReceiveItem.getQuantityReceived());
                 }
@@ -98,6 +100,7 @@ public class InventoryRequestReceiveService extends AbstractEntityFilterableCrud
                         damagedTransaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_TRANSFER_DAMAGED);
                         damagedTransaction.setReferenceId(requestReceiveItem.getId());
                         damagedTransaction.setCreationDate(LocalDateTime.now());
+                        damagedTransaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
                     } else {
                         damagedTransaction.setQuantity(requestReceiveItem.getQuantityReceived());
                     }
@@ -119,6 +122,7 @@ public class InventoryRequestReceiveService extends AbstractEntityFilterableCrud
                         missingTransaction.setTransactionType(InventoryTransactionType.INVENTORY_INWARD_TRANSFER_MISSING);
                         missingTransaction.setReferenceId(requestReceiveItem.getId());
                         missingTransaction.setCreationDate(LocalDateTime.now());
+                        missingTransaction.setCreatedBy(GWSecurityUtils.getCurrentAppUserOrSystemDaemon());
                     } else {
                         missingTransaction.setQuantity(requestReceiveItem.getQuantityReceived());
                     }

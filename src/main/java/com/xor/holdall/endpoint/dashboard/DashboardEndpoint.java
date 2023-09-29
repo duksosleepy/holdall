@@ -26,7 +26,6 @@ import com.xor.holdall.data.service.warehouse.WarehouseTransactionService;
 import com.xor.holdall.utils.EComAppUtils;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.PageRequest;
 
 import javax.annotation.security.RolesAllowed;
@@ -78,7 +77,7 @@ public class DashboardEndpoint {
 
     private WarehouseTransactionFilters getDefaultDateFilters(LocalDate startDate, LocalDate endDate) {
         LocalDateTime startLocalDateTime = Objects.nonNull(startDate) ? startDate.atStartOfDay() : null;
-        LocalDateTime endLocalDateTime = Objects.nonNull(endDate) ? endDate.atTime(23, 59, 59): null;
+        LocalDateTime endLocalDateTime = Objects.nonNull(endDate) ? endDate.atTime(23, 59, 59) : null;
         return getDefaultDateFilters(startLocalDateTime, endLocalDateTime);
     }
 
@@ -186,13 +185,13 @@ public class DashboardEndpoint {
 
     private double getTotalCredits(WarehouseTransactionFilters filters) {
         List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
-        var total = transactionRepository.getTotalAmountForWarehouses(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), List.of(WarehouseTransactionChannel.DAYBOOK_TRANSACTION, WarehouseTransactionChannel.DAYBOOK_OPENING), filters.getStartDate(), filters.getEndDate());
+        var total = transactionRepository.getTotalAmountForWarehouses(WarehouseTransactionType.CREDIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate(), List.of(WarehouseTransactionChannel.DAYBOOK_TRANSACTION, WarehouseTransactionChannel.DAYBOOK_OPENING));
         return Objects.isNull(total) ? 0 : total;
     }
 
     private double getTotalDebits(WarehouseTransactionFilters filters) {
         List<PaymentMethod> paymentMethods = CommonUtils.iterableToList(paymentMethodRepository.findAll());
-        var total = transactionRepository.getTotalAmountForWarehouses(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), List.of(WarehouseTransactionChannel.DAYBOOK_TRANSACTION, WarehouseTransactionChannel.DAYBOOK_OPENING), filters.getStartDate(), filters.getEndDate());
+        var total = transactionRepository.getTotalAmountForWarehouses(WarehouseTransactionType.DEBIT, paymentMethods, filters.getWarehouses(), filters.getStartDate(), filters.getEndDate(), List.of(WarehouseTransactionChannel.DAYBOOK_TRANSACTION, WarehouseTransactionChannel.DAYBOOK_OPENING));
         return Objects.isNull(total) ? 0 : total;
     }
 
