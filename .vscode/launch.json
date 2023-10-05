@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-Application<holdall>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.xor.holdall.Application",
+            "projectName": "holdall",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

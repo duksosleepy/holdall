@@ -203,7 +203,7 @@ public class WarehouseTransactionsReport extends Div {
         var reportBuilder = report.getReportBuilder();
 
         reportBuilder.setMargins(20, 20, 40, 40)
-                .setTitle("Transactions Report")
+        .setTitle(EComAppUtils.getTranslatedText("transactionReport.title"))
                 .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText("Store Name: " + (Objects.isNull(warehouseComboBox.getValue()) ? "All Stores" : warehouseComboBox.getValue().getName()),
@@ -219,25 +219,25 @@ public class WarehouseTransactionsReport extends Div {
                         .setColumnProperty("transactionMode.paymentMethod", String.class)
                         .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
                         .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
-                        .setTitle("Method")
+                        .setTitle(EComAppUtils.getTranslatedText("transactionReport.method"))
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("creationDate", LocalDateTime.class)
                         .setTextFormatter(FormattingUtils.FULL_DATE_TIME_FORMATTER.toFormat())
                         .setWidth(80)
-                        .setTitle("Date")
+                        .setTitle(EComAppUtils.getTranslatedText("transactionReport.date"))
                         .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
                         .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("createdBy.name", String.class)
-                        .setTitle("Created By")
+                        .setTitle(EComAppUtils.getTranslatedText("transactionReport.created-by"))
                         .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
                         .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .build()).
                 addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("billNo", String.class)
-                        .setTitle("Ref. No")
+                        .setTitle(EComAppUtils.getTranslatedText("transactionReport.ref-no"))
                         .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
                         .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .build());
@@ -245,7 +245,7 @@ public class WarehouseTransactionsReport extends Div {
         if (!SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE)) {
             reportBuilder.addColumn(ColumnBuilder.getNew()
                     .setColumnProperty("warehouse.name", String.class)
-                    .setTitle("Warehouse")
+                    .setTitle(EComAppUtils.getTranslatedText("transactionReport.warehouse"))
                     .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
                     .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                     .build());
@@ -253,13 +253,13 @@ public class WarehouseTransactionsReport extends Div {
 
         reportBuilder.addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("creditFormatted", String.class)
-                        .setTitle("Credit")
+                        .setTitle(EComAppUtils.getTranslatedText("transactionReport.credit"))
                         .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.BLUE).setHorizontalAlign(HorizontalAlign.RIGHT).setPaddingRight(5).build())
                         .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
                         .build())
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("debitFormatted", String.class)
-                        .setTitle("Debit")
+                        .setTitle(EComAppUtils.getTranslatedText("transactionReport.debit"))
                         .setStyle(new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).setHorizontalAlign(HorizontalAlign.RIGHT).setPaddingRight(5).build())                        .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_RIGHT_ALIGNED.build())
                         .build());
 

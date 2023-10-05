@@ -148,7 +148,7 @@ public class DamagedStockReportView extends Div {
 
         reportBuilder
                 .setMargins(20, 20, 40, 40)
-                .setTitle("Damaged Stock Report")
+                .setTitle(EComAppUtils.getTranslatedText("damagedStock.title"))
                 .addAutoText("Store Name: " + (Objects.isNull(warehouseComboBox.getValue()) ? "All Stores" : warehouseComboBox.getValue().getName()),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText("Start Date: " + (Objects.isNull(startDateField.getValue()) ? "From Start" : FormattingUtils.getFullDate(startDateField.getValue())),
@@ -161,7 +161,7 @@ public class DamagedStockReportView extends Div {
                 .setPrintBackgroundOnOddRows(false)
                 .addColumn(ColumnBuilder.getNew()
                         .setColumnProperty("productName", String.class)
-                        .setTitle("Product Name")
+                        .setTitle(EComAppUtils.getTranslatedText("damagedStock.product-name"))
                         .setHeaderStyle(DynamicJasperUtils.COLUMN_HEADER_STYLE_LEFT_ALIGNED.build())
                         .setStyle(DynamicJasperUtils.COLUMN_STYLE_LEFT_ALIGNED.build())
                         .build())
