@@ -14,6 +14,7 @@ import com.xor.holdall.data.repository.product.attribute.ProductAttributeItemRep
 import com.xor.holdall.data.repository.product.attribute.ProductAttributeRepository;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.utils.SecurityUtils;
@@ -46,7 +47,7 @@ public class ProductAttributeCrud extends AbstractEntityCrud<ProductAttribute> {
 
     @Override
     protected void setupGrid(Grid<ProductAttribute> grid) {
-        grid.addColumn(ProductAttribute::getName).setHeader("Name");
+        grid.addColumn(ProductAttribute::getName).setHeader(EComAppUtils.getTranslatedText("attributes.name"));
         grid.addColumn(attr -> {
             StringBuilder result = new StringBuilder();
             Iterator<ProductAttributeItem> iterator = attr.getItems().iterator();
@@ -57,8 +58,8 @@ public class ProductAttributeCrud extends AbstractEntityCrud<ProductAttribute> {
                 }
             }
             return result.toString();
-        }).setHeader("Items");
-        grid.addColumn(createFeaturedColumnRenderer()).setHeader("Show in filters");
+        }).setHeader(EComAppUtils.getTranslatedText("attributes.item"));
+        grid.addColumn(createFeaturedColumnRenderer()).setHeader(EComAppUtils.getTranslatedText("attributes.showInFilter"));
     }
 
     private ComponentRenderer<Checkbox, ProductAttribute> createFeaturedColumnRenderer() {

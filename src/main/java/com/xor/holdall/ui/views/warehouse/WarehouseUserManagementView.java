@@ -24,6 +24,7 @@ import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
 import com.xor.holdall.data.service.user.WarehouseBaseUserService;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.binder.VSSingleToSetConvertor;
@@ -51,28 +52,28 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
     }
 
     public static CrudEntityEditor<WarehouseUser> buildWarehouseManagerCrudEditor(WarehouseRepository warehouseRepository) {
-        TextField firstName = new TextField("First Name");
+        TextField firstName = new TextField(EComAppUtils.getTranslatedText("warehouseUserManagement.firstName"));
         firstName.setPlaceholder("Enter First Name");
 
-        TextField lastName = new TextField("Last Name");
+        TextField lastName = new TextField(EComAppUtils.getTranslatedText("warehouseUserManagement.lastName"));
         lastName.setPlaceholder("Enter Last Name");
 
-        ComboBox<Warehouse> warehouse = new ComboBox<>("Select store");
+        ComboBox<Warehouse> warehouse = new ComboBox<>(EComAppUtils.getTranslatedText("warehouseUserManagement.selectStore"));
         warehouse.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(warehouseRepository));
         warehouse.setItemLabelGenerator(Warehouse::getName);
 
-        ComboBox<AppUserRole<?>> role = new ComboBox<>("Select Role");
+        ComboBox<AppUserRole<?>> role = new ComboBox<>(EComAppUtils.getTranslatedText("warehouseUserManagement.selectRole"));
         role.setItemLabelGenerator(AppUserRole::getRole);
         role.setItems(SystemUserDefaultRoles.userWarehouseRoles());
 
-        PasswordField password = new PasswordField("Password");
+        PasswordField password = new PasswordField(EComAppUtils.getTranslatedText("warehouseUserManagement.password"));
 
-        PasswordField repeatPasswrd = new PasswordField("Repeat Password");
+        PasswordField repeatPasswrd = new PasswordField(EComAppUtils.getTranslatedText("warehouseUserManagement.repeatPassword"));
 
-        EmailField username = new EmailField("Email ID");
+        EmailField username = new EmailField(EComAppUtils.getTranslatedText("warehouseUserManagement.email"));
         username.setPlaceholder("Enter Email ID");
 
-        TextField mobileNo = new TextField("Mobile No");
+        TextField mobileNo = new TextField(EComAppUtils.getTranslatedText("warehouseUserManagement.mobileNo"));
         mobileNo.setPlaceholder("Enter Mobile No");
 
         FormLayout form = new FormLayout(firstName, lastName, warehouse, role, mobileNo, username, password,
@@ -105,9 +106,9 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
 
     @Override
     protected void setupGrid(Grid<WarehouseUser> grid) {
-        grid.addColumn(WarehouseUser::getName).setHeader("Name");
+        grid.addColumn(WarehouseUser::getName).setHeader(EComAppUtils.getTranslatedText("warehouseUserManagement.name"));
         grid.addColumn(WarehouseUser::getUsername).setHeader("Email");
-        grid.addColumn(user -> user.getWarehouse().getName()).setHeader("Store");
+        grid.addColumn(user -> user.getWarehouse().getName()).setHeader(EComAppUtils.getTranslatedText("warehouseUserManagement.store"));
         grid.addComponentColumn(user -> {
             var rolesContainer = new Div();
 
@@ -118,7 +119,7 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
             });
 
             return rolesContainer;
-        }).setHeader("Role");
+        }).setHeader(EComAppUtils.getTranslatedText("warehouseUserManagement.role"));
 
         grid.addColumn(new ComponentRenderer<>(data -> {
             if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,

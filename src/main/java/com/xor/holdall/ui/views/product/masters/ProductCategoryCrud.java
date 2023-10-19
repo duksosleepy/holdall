@@ -17,6 +17,7 @@ import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrudTreeGrid;
 import com.xor.vaadinstarter.utils.SecurityUtils;
@@ -55,16 +56,16 @@ public class ProductCategoryCrud extends AbstractEntityCrudTreeGrid<ProductCateg
 
     @Override
     protected void setupGrid(TreeGrid<ProductCategory> grid) {
-        grid.addHierarchyColumn(ProductCategory::getCategory).setHeader("Category").setAutoWidth(true)
+        grid.addHierarchyColumn(ProductCategory::getCategory).setHeader(EComAppUtils.getTranslatedText("productCategory.category")).setAutoWidth(true)
                 .setResizable(true);
         grid.addColumn(category -> {
             return Objects.isNull(category.getParentCategory()) ? "NA" : category.getParentCategory().getCategory();
-        }).setHeader("Parent");
-        grid.addColumn(createFeaturedColumnRenderer()).setHeader("Featured");
-        grid.addColumn(createInMenuColumnRenderer()).setHeader("In Menu");
-        grid.addColumn(createForMenColumnRenderer()).setHeader("For Men");
-        grid.addColumn(createForWomenColumnRenderer()).setHeader("For Women");
-        grid.addColumn(createForShowInShopFiltersRenderer()).setHeader("Shop Filters");
+        }).setHeader(EComAppUtils.getTranslatedText("productCategory.parent"));
+        grid.addColumn(createFeaturedColumnRenderer()).setHeader(EComAppUtils.getTranslatedText("productCategory.featured"));
+        grid.addColumn(createInMenuColumnRenderer()).setHeader(EComAppUtils.getTranslatedText("productCategory.inMenu"));
+        grid.addColumn(createForMenColumnRenderer()).setHeader(EComAppUtils.getTranslatedText("productCategory.forMen"));
+        grid.addColumn(createForWomenColumnRenderer()).setHeader(EComAppUtils.getTranslatedText("productCategory.forWomen"));
+        grid.addColumn(createForShowInShopFiltersRenderer()).setHeader(EComAppUtils.getTranslatedText("productCategory.shopFilter"));
 
         grid.setDropMode(GridDropMode.ON_TOP_OR_BETWEEN);
         grid.setRowsDraggable(true);

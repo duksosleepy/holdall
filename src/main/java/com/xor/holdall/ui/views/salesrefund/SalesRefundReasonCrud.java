@@ -16,6 +16,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.salesrefund.SalesRefundReasonRepository;
 import com.xor.holdall.data.repository.salesrefund.SalesRefundRepository;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
@@ -72,7 +73,7 @@ public class SalesRefundReasonCrud extends AbstractEntityCrud<SalesRefundReason>
 
     @Override
     protected void setupGrid(Grid<SalesRefundReason> grid) {
-        grid.addColumn(SalesRefundReason::getReason).setHeader("Reason");
+        grid.addColumn(SalesRefundReason::getReason).setHeader(EComAppUtils.getTranslatedText("salesRefundReason.reason"));
         grid.addColumn(new ComponentRenderer<>(salesRefundReason -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
             buttonsContainer.setFlexDirection(FlexLayout.FlexDirection.ROW);
@@ -89,7 +90,7 @@ public class SalesRefundReasonCrud extends AbstractEntityCrud<SalesRefundReason>
             });
             buttonsContainer.add(check);
             return buttonsContainer;
-        })).setResizable(false).setHeader("Move stock to damaged upon selection");
+        })).setResizable(false).setHeader(EComAppUtils.getTranslatedText("salesRefundReason.moveStockDamaged"));
 
         grid.addColumn(new ComponentRenderer<>(salesRefundReason -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
@@ -107,7 +108,7 @@ public class SalesRefundReasonCrud extends AbstractEntityCrud<SalesRefundReason>
             });
             buttonsContainer.add(check);
             return buttonsContainer;
-        })).setResizable(false).setHeader("Move stock to missing upon selection");
+        })).setResizable(false).setHeader(EComAppUtils.getTranslatedText("salesRefundReason.moveStockMissing"));
     }
 
     @Override

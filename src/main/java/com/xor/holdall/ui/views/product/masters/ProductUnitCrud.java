@@ -10,6 +10,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.product.master.ProductUnitRepository;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.utils.SecurityUtils;
@@ -39,8 +40,8 @@ public class ProductUnitCrud extends AbstractEntityCrud<ProductUnit> {
 
     @Override
     protected void setupGrid(Grid<ProductUnit> grid) {
-        grid.addColumn(ProductUnit::getUnit).setHeader("Unit");
-        grid.addColumn(ProductUnit::getUiOrder).setHeader("UI Order");
+        grid.addColumn(ProductUnit::getUnit).setHeader(EComAppUtils.getTranslatedText("unit.unit"));
+        grid.addColumn(ProductUnit::getUiOrder).setHeader(EComAppUtils.getTranslatedText("unit.uiOrder"));
     }
 
     @Override

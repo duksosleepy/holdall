@@ -26,6 +26,7 @@ import com.xor.groundwork.domain.model.user.role.AppUserRole;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.service.user.VMAppUserService;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
@@ -54,17 +55,17 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
     }
 
     public static CrudEntityEditor<AppUser> buildAppUserCrudEditor() {
-        TextField firstName = new TextField("First Name");
+        TextField firstName = new TextField(EComAppUtils.getTranslatedText("appUserManagement.firstName"));
         firstName.setPlaceholder("Enter First Name");
 
-        TextField lastName = new TextField("Last Name");
+        TextField lastName = new TextField(EComAppUtils.getTranslatedText("appUserManagement.lastName"));
         lastName.setPlaceholder("Enter Last Name");
 
         Dialog dialog = new Dialog();
         VerticalLayout dialogLayout = createRolesDialogLayout(dialog);
         dialog.add(dialogLayout);
 
-        MultiSelectComboBox<AppUserRole<?>> roles = new MultiSelectComboBox<>("Select Role");
+        MultiSelectComboBox<AppUserRole<?>> roles = new MultiSelectComboBox<>(EComAppUtils.getTranslatedText("appUserManagement.selectRole"));
         roles.setItemLabelGenerator(AppUserRole::getRole);
         roles.setItems(SystemUserDefaultRoles.userBackendRoles());
 
@@ -74,14 +75,14 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
         });
         createLabel.getElement().getClassList().add("cursor-pointer");
 
-        PasswordField password = new PasswordField("Password");
+        PasswordField password = new PasswordField(EComAppUtils.getTranslatedText("appUserManagement.password"));
 
-        PasswordField repeatPasswrd = new PasswordField("Repeat Password");
+        PasswordField repeatPasswrd = new PasswordField(EComAppUtils.getTranslatedText("appUserManagement.repeatPassword"));
 
-        EmailField username = new EmailField("Email ID");
+        EmailField username = new EmailField(EComAppUtils.getTranslatedText("appUserManagement.email"));
         username.setPlaceholder("Enter Email ID");
 
-        TextField mobileNo = new TextField("Mobile No");
+        TextField mobileNo = new TextField(EComAppUtils.getTranslatedText("appUserManagement.mobile"));
         mobileNo.setPlaceholder("Enter Mobile No");
 
         FormLayout form = new FormLayout(firstName, lastName, roles, createLabel, username, mobileNo, password,
@@ -163,9 +164,9 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
 
     @Override
     protected void setupGrid(Grid<AppUser> grid) {
-        grid.addColumn(AppUser::getName).setHeader("Name");
-        grid.addColumn(AppUser::getUsername).setHeader("Email");
-        grid.addColumn(AppUser::getMobileNo).setHeader("Mobile No");
+        grid.addColumn(AppUser::getName).setHeader(EComAppUtils.getTranslatedText("appUserManagement.name"));
+        grid.addColumn(AppUser::getUsername).setHeader(EComAppUtils.getTranslatedText("appUserManagement.email"));
+        grid.addColumn(AppUser::getMobileNo).setHeader(EComAppUtils.getTranslatedText("appUserManagement.mobile"));
         grid.addComponentColumn(user -> {
             var rolesContainer = new Div();
 
@@ -176,7 +177,7 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
             });
 
             return rolesContainer;
-        }).setHeader("Role");
+        }).setHeader(EComAppUtils.getTranslatedText("appUserManagement.role"));
 
         grid.addColumn(new ComponentRenderer<>(data -> {
             if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,

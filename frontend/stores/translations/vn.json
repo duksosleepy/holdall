@@ -50,7 +50,9 @@
     "next": "Tiếp Theo",
     "send": "Gửi",
     "product-info": "Sản Phẩm Chi Tiết",
-    "cancel":"Hủy bỏ"
+    "cancel":"Hủy bỏ",
+    "from": "từ",
+    "to": "đến"
   },
   "menus": {
     "top-menu" : {
@@ -150,18 +152,29 @@
   },
 
   "dashboard": {
+    "showing-data-month": "Thể Hiện Dữ Liệu",
+    "warehouse-filter": "Chọn Shop",
+    "start-day":"Từ Ngày",
+    "end-day": "Đến Ngày",
+    "filter": "Lọc Kết Quả",
     "revenue-today":"Doanh Số Hôm Nay",
     "amount-collected-today": "Tổng Doanh Thu",
     "refunds-today": "Hoàn Trả",
     "total-revenue": "Tổng Doanh Số",
-    "total-amount-collected":"Tổng Doanh Thu",
+    "total-amount-collected":"Tổng Cộng Doanh Số",
+    "total-amount-refunded": "Tổng Cộng Hoàn Trả",
     "total-refunds": "Tổng Hoàn Trả",
     "sales-refunds": "Bán Hàng / Trả Hàng",
     "warehouse-sales": "Kho Bán Hàng",
-    "total-amount-refunded":"Tổng Hoàn Trả",
     "top-selling-products-by-value":"Top Sản Phẩm Bán Cao",
     "top-customers": "Top Khách Hàng Mua",
-    "low-in-stock-products":"Lượng Tồn Kho Thấp"
+    "low-in-stock-products":"Lượng Tồn Kho Thấp",
+    "top-selling": "Top Bán Hàng",
+    "online-top-selling":"Top Bán Hàng Online",
+    "offline-top-selling":"Top Bán Hàng Offline shop",
+    "top-customer": "Top Khách Hàng",
+    "online-top-customer": "Top Khách Hàng Online",
+    "offline-top-customer": "Top Khách Hàng Offline"
   },
 
   "daybook": {
@@ -203,17 +216,30 @@
     "pending-for-approval": "Chờ Xác Nhận",
     "approved": "Xác Nhận",
     "rejected": "Từ Chối",
-    "all": "Tất Cả"
+    "all": "Tất Cả",
+    "customer-details": "Chi Tiết Khách Hàng",
+    "review": "Đánh Giá",
+    "date": "Thời Gian",
+    "status": "Trạng Thái",
+    "action": "Hoạt Động"
   },
 
   "settings": {
     "default-unit": "Đơn Vị Mặc Định",
     "default-tax-class": "Tax Mặc Định",
     "default-dispatch-carrier": "Vận Chuyển Mặc Định",
-    "default-product-title": "Default Product Description Title",
+    "default-product-title": "Mặc Định Mô Tả Sản Phẩm",
     "loyalty-point-setting": "Thiết Lặp Tích Lũy Điểm",
     "value-of-1": "Giá Trị 1 Điểm Là Bao Nhiêu",
-    "max-loyalty-point": "Số Lượng Điểm Thưởng Tối Đa"
+    "max-loyalty-point": "Số Lượng Điểm Thưởng Tối Đa",
+    "display-new-arrival": "Cho phép hiển thị New Arrival trên slider hoặc trang đích",
+    "display-top-selling": "Cho phép hiển thị Top Selling trên slider hoặc trang đích",
+    "display-feature": "Cho phép hiển thị Features trên slider hoặc trang đích",
+    "product-low-cost": "Đặt Số Lượng Tồn Kho Bao Nhiêu Là Thấp",
+    "enable-loyalty-redemption":"Cho Phép Quy Đổi Thành Tiền",
+    "how-much-loyalty-customer": "Khách Hàng Nhận Được Bao Nhiêu Điểm Khi Mua",
+    "loyalty-setting-agency":"Cài Đặt Quy Định Điểm Thưởng - Đại Lý",
+    "how-much-loyalty-agency": "Khách Hàng Nhận Được Bao Nhiêu Điểm Khi Mua"
 
   },
 
@@ -283,13 +309,26 @@
     "sku":"SKU",
     "category":"Danh Mục",
     "brand":"Thương Hiệu",
-    "tax-class":"Tax Class",
+    "tax-class":"Thuế Suất",
     "unit":"Đơn Vị Tính",
     "price": "Giá",
     "old-price": "Giá Cũ",
     "sales-n-stocks": "Bán Hàng & Kho Hàng",
     "related-products": "Sản Phẩm Liên Quan",
     "add-description": "Thêm Mô Tả"
+  },
+
+  "onlineOrder": {
+    "processing": "Đang Xử Lý",
+    "fulfilled":"Đang Chuẩn Bị",
+    "on-hold":"Đang Kiểm Tra",
+    "pending-payment":"Chờ Thanh Toán",
+    "cancelled-order":"Hủy Đơn",
+    "payment-failed":"Thanh Toán Thất Bại",
+    "all":"Tất Cả",
+    "search": "Tìm Kiếm",
+    "start-date": "Từ Ngày",
+    "end-date": "Đến Ngày"
   }
 
 }

@@ -194,9 +194,9 @@ public class InventoryInwardReportView extends Div {
         reportBuilder.setMargins(20, 20, 40, 40)
                 .setPageSizeAndOrientation(Page.Page_A4_Landscape())
                 .setTitle(EComAppUtils.getTranslatedText("inwardReport.title"))
-                .addAutoText("Store Name: " + (noStoreFilterApplied ? "All Stores" : warehouseComboBox.getValue().getName()),
+                .addAutoText(EComAppUtils.getTranslatedText("damagedStock.storeName") + (noStoreFilterApplied ? EComAppUtils.getTranslatedText("damagedStock.allStore") : warehouseComboBox.getValue().getName()),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
-                .addAutoText("Total Amount: " + CommonUtils.formatToCurrency(total),
+                .addAutoText(EComAppUtils.getTranslatedText("inwardReport.totalAmount") + CommonUtils.formatToCurrency(total),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).setPaddingBottom(10).build())
                 .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)

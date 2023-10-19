@@ -18,6 +18,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.settings.PaymentMethodRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
@@ -89,9 +90,9 @@ public class PaymentMethodCrudView extends AbstractEntityCrud<PaymentMethod> {
 
     @Override
     protected void setupGrid(Grid<PaymentMethod> grid) {
-        grid.addColumn(PaymentMethod::getPaymentMethod).setHeader("Payment Method");
-        grid.addColumn(PaymentMethod::getUiOrder).setHeader("UI Order");
-        grid.addColumn(createForShowCheckoutRenderer()).setHeader("Show on checkout");
+        grid.addColumn(PaymentMethod::getPaymentMethod).setHeader(EComAppUtils.getTranslatedText("paymentMethod.method"));
+        grid.addColumn(PaymentMethod::getUiOrder).setHeader(EComAppUtils.getTranslatedText("paymentMethod.uiOrder"));
+        grid.addColumn(createForShowCheckoutRenderer()).setHeader(EComAppUtils.getTranslatedText("paymentMethod.showOnCheckout"));
     }
 
     private ComponentRenderer<Checkbox, PaymentMethod> createForShowCheckoutRenderer() {

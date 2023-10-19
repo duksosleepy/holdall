@@ -15,6 +15,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
 import com.xor.holdall.data.repository.salesinvoice.SalesInvoiceVoucherRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
@@ -37,13 +38,13 @@ public class SalesInvoiceVoucherCrud extends AbstractEntityCrud<SalesInvoiceVouc
     }
 
     public static CrudEntityEditor<SalesInvoiceVoucher> buildCrudEditor(WarehouseRepository warehouseRepository) {
-        TextField voucherCode = new TextField("Voucher Code");
+        TextField voucherCode = new TextField(EComAppUtils.getTranslatedText("voucher.vouchersCode"));
         voucherCode.setPlaceholder("Enter voucher code");
 
-        NumberField discountInPercent = new NumberField("Discount (in %)");
+        NumberField discountInPercent = new NumberField(EComAppUtils.getTranslatedText("voucher.discount"));
         discountInPercent.setPlaceholder("e.g 5, 10, 20");
 
-        MultiSelectComboBox<Warehouse> forWarehouses = new MultiSelectComboBox<>("Applicable At Warehouses");
+        MultiSelectComboBox<Warehouse> forWarehouses = new MultiSelectComboBox<>(EComAppUtils.getTranslatedText("voucher.applicableAtWare"));
         forWarehouses.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(warehouseRepository));
         forWarehouses.setItemLabelGenerator(Warehouse::getName);
 
@@ -65,15 +66,15 @@ public class SalesInvoiceVoucherCrud extends AbstractEntityCrud<SalesInvoiceVouc
 
     @Override
     protected void setupGrid(Grid<SalesInvoiceVoucher> grid) {
-        grid.addColumn(SalesInvoiceVoucher::getVoucherCode).setHeader("Voucher Code");
-        grid.addColumn(SalesInvoiceVoucher::getDiscountInPercent).setHeader("Discount");
+        grid.addColumn(SalesInvoiceVoucher::getVoucherCode).setHeader(EComAppUtils.getTranslatedText("voucher.vouchersCode"));
+        grid.addColumn(SalesInvoiceVoucher::getDiscountInPercent).setHeader(EComAppUtils.getTranslatedText("voucher.discount"));
         grid.addColumn((voucher) -> {
             StringBuilder result = new StringBuilder();
             voucher.getForWarehouses().forEach(warehouse -> {
                 result.append(warehouse.getName());
             });
             return result.toString();
-        }).setHeader("Applicable At");
+        }).setHeader(EComAppUtils.getTranslatedText("voucher.applicableAt"));
     }
 
     @Override

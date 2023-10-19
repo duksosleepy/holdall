@@ -50,7 +50,9 @@
     "next": "Next",
     "send": "Send",
     "product-info": "Product Info",
-    "cancel":"Cancel"
+    "cancel":"Cancel",
+    "from": "from",
+    "to": "to"
   },
   "menus": {
     "top-menu": {
@@ -150,6 +152,11 @@
     "contactInfo": "Contact Info"
   },
     "dashboard": {
+      "showing-data-month": "Showing Data for",
+      "warehouse-filter": "Warehouse Filter",
+      "start-day":"Start Date",
+      "end-day": "End Date",
+      "filter": "Filter",
       "revenue-today":"Revenue Today",
       "amount-collected-today": "Amount Collected Today",
       "refunds-today": "Refunds Today",
@@ -161,7 +168,13 @@
       "total-amount-refunded":"Total Amount Refunded",
       "top-selling-products-by-value":"Top Selling Products by Value",
       "top-customers": "Top Customers",
-      "low-in-stock-products":"Low in stock products"
+      "low-in-stock-products":"Low in stock products",
+      "top-selling": "Top Selling",
+      "online-top-selling":"Online Top Selling",
+      "offline-top-selling":"Offline Top Selling",
+      "top-customer": "Top Customer",
+      "online-top-customer": "Online Top Customer",
+      "offline-top-customer": "Offline Top Customer"
     },
   "daybook": {
     "mode": "Mode",
@@ -201,7 +214,12 @@
     "pending-for-approval": "Pending For Approval",
     "approved": "Approved",
     "rejected": "Rejected",
-    "all": "All"
+    "all": "All",
+    "customer-details": "Customer Details",
+    "review": "Review",
+    "date": "Date",
+    "status": "Status",
+    "action": "Action"
   },
 
   "settings": {
@@ -211,7 +229,15 @@
     "default-product-title": "Default Product Description Title",
     "loyalty-point-setting": "Loyalty Points Settings - Customer",
     "value-of-1": "Value of 1 loyalty point for redemption",
-    "max-loyalty-point": "Max loyalty points can be redeemed"
+    "max-loyalty-point": "Max loyalty points can be redeemed",
+    "display-new-arrival": "Display System generated 'New arrival' on Slider or landing page",
+    "display-top-selling": "Display System generated 'Top Selling' on Slider or landing page ",
+    "display-feature": "Display System generated 'Feauter' on Slider or landing page ",
+    "product-low-cost": "Product Low stock threshold",
+    "enable-loyalty-redemption":"Enable Loyalty Point Redemption",
+    "how-much-loyalty-customer": "How much loyalty points customer get for purchase of 1 ₫",
+    "loyalty-setting-agency":"Cài Đặt Quy Định Điểm Thưởng - Đại Lý",
+    "how-much-loyalty-agency": "How much loyalty points agency get for purchase of 1 ₫"
 
   },
 
@@ -289,6 +315,19 @@
     "sales-n-stocks": "Sales & Stocks",
     "related-products": "Related Products",
     "add-description": "Add Description"
+  },
+
+  "onlineOrder": {
+    "processing": "Processing",
+    "fulfilled":"Fulfilled",
+    "on-hold":"On Hold",
+    "pending-payment":"Pending Payment",
+    "cancelled-order":"Cancelled Orders",
+    "payment-failed":"Payment Failed",
+    "all":"All",
+    "search": "Search",
+    "start-date": "Start Date",
+    "end-date": "End Date"
   }
 
 }

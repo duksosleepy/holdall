@@ -15,6 +15,7 @@ import com.xor.holdall.data.model.salesreturn.SalesReturnReason;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.salesreturn.SalesReturnReasonRepository;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.components.FlexBoxLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
@@ -67,7 +68,7 @@ public class SalesReturnReasonCrud extends AbstractEntityCrud<SalesReturnReason>
 
     @Override
     protected void setupGrid(Grid<SalesReturnReason> grid) {
-        grid.addColumn(SalesReturnReason::getReason).setHeader("Reason");
+        grid.addColumn(SalesReturnReason::getReason).setHeader(EComAppUtils.getTranslatedText("salesRefundReason.reason"));
         grid.addColumn(new ComponentRenderer<>(salesReturnReason -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
             buttonsContainer.setFlexDirection(FlexLayout.FlexDirection.ROW);
@@ -85,7 +86,7 @@ public class SalesReturnReasonCrud extends AbstractEntityCrud<SalesReturnReason>
             });
             buttonsContainer.add(check);
             return buttonsContainer;
-        })).setResizable(false).setHeader("Move stock to damaged upon selection");
+        })).setResizable(false).setHeader(EComAppUtils.getTranslatedText("salesRefundReason.moveStockDamaged"));
     }
 
     @Override

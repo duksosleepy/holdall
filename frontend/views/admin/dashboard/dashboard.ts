@@ -97,12 +97,12 @@ export class Dashboard extends AnimationBase  {
 
         return html`
             <div class="bg-base shadow-s flex gap-m justify-between p-l items-center flex-wrap sticky top-0 z-index-10">
-                <h3 class="mb-0">Showing Data for ${(dateFilters.length <= 0) ?
+                <h3 class="mb-0">${translate('dashboard.showing-data-month')} ${(dateFilters.length <= 0) ?
                         "Current month" : unsafeHTML(dateFilters)}</h3>
                 <div class="flex gap-m">
                     ${!(appStore.isWarehouseManager || appStore.isWarehouseEmployee) ? html`
                         <vaadin-multi-select-combo-box
-                                placeholder="Warehouse Filter"
+                                placeholder=${translate('dashboard.warehouse-filter')}
                                 item-label-path="name"
                                 .items="${this.warehouses}"
                                 @selected-items-changed="${(evt: MultiSelectComboBoxSelectedItemsChangedEvent<Warehouse>) => {
@@ -111,12 +111,12 @@ export class Dashboard extends AnimationBase  {
                         </vaadin-multi-select-combo-box>` : html``}
 
                     <vaadin-date-picker
-                            placeholder="Start date"
+                            placeholder=${translate('dashboard.start-day')}
                             @value-changed="${(event: DatePickerValueChangedEvent) => {
                                 this.startDate = event.detail.value;
                             }}" clear-button-visible></vaadin-date-picker>
                     <vaadin-date-picker
-                            placeholder="End date"
+                            placeholder=${translate('dashboard.end-day')}
                             @value-changed="${(event: DatePickerValueChangedEvent) => {
                                 this.endDate = event.detail.value;
                             }}" clear-button-visible></vaadin-date-picker>
@@ -124,7 +124,7 @@ export class Dashboard extends AnimationBase  {
                         this.loadDashboardData().then();
                     }}">
                         <vaadin-icon icon="vaadin:refresh"></vaadin-icon>
-                        Filter
+                        ${translate('dashboard.filter')}
                     </vaadin-button>
                 </div>
             </div>
@@ -255,9 +255,9 @@ export class Dashboard extends AnimationBase  {
                                         </div>
 
                                         <vaadin-tabs slot="tabs">
-                                            <vaadin-tab id="top-selling-tab">Top Selling</vaadin-tab>
-                                            <vaadin-tab id="online-tab">Online Top Selling</vaadin-tab>
-                                            <vaadin-tab id="offline-tab">Offline Top Selling</vaadin-tab>
+                                            <vaadin-tab id="top-selling-tab">${translate('dashboard.top-selling')}</vaadin-tab>
+                                            <vaadin-tab id="online-tab">${translate('dashboard.online-top-selling')}</vaadin-tab>
+                                            <vaadin-tab id="offline-tab">${translate('dashboard.offline-top-selling')}</vaadin-tab>
                                         </vaadin-tabs>
 
                                         <div tab="top-selling-tab">
@@ -304,9 +304,9 @@ export class Dashboard extends AnimationBase  {
                                     </div>
 
                                     <vaadin-tabs slot="tabs">
-                                        <vaadin-tab id="top-customers-tab">Top Customers</vaadin-tab>
-                                        <vaadin-tab id="online-top-customers-tab">Online Top Customers</vaadin-tab>
-                                        <vaadin-tab id="offline-top-customers-tab">Offline Top Customers</vaadin-tab>
+                                        <vaadin-tab id="top-customers-tab">${translate('dashboard.top-customer')}</vaadin-tab>
+                                        <vaadin-tab id="online-top-customers-tab">${translate('dashboard.online-top-selling')}</vaadin-tab>
+                                        <vaadin-tab id="offline-top-customers-tab">${translate('dashboard.offline-top-selling')}</vaadin-tab>
                                     </vaadin-tabs>
 
                                     <div tab="top-customers-tab">

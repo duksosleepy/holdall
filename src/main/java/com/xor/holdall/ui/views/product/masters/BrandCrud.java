@@ -19,6 +19,7 @@ import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
@@ -48,20 +49,20 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
     }
 
     public static CrudEntityEditor<Brand> buildBrandCrudEditor(AppMediaService mediaService) {
-        TextField brandName = new TextField("Brand Name");
+        TextField brandName = new TextField(EComAppUtils.getTranslatedText("brand.brandName"));
         brandName.setPlaceholder("Enter Brand Name");
         brandName.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        TextField brandNameVN = new TextField("Brand Name VN");
+        TextField brandNameVN = new TextField(EComAppUtils.getTranslatedText("brand.brandNameVN"));
         brandNameVN.setPlaceholder("Enter Brand Name");
         brandNameVN.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        IntegerField uiOrder = new IntegerField("UI Order");
+        IntegerField uiOrder = new IntegerField(EComAppUtils.getTranslatedText("brand.uiOrder"));
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         AppMediaSingleSelectorField brandImage = new AppMediaSingleSelectorField(mediaService);
-        var brandImageLabel = new Div(UIUtils.createH3Label("Brand Image"));
+        var brandImageLabel = new Div(UIUtils.createH3Label(EComAppUtils.getTranslatedText("brand.image")));
         brandImageLabel.addClassNames("mt-l", "mb-m");
 
         FormLayout form = new FormLayout(brandName, brandNameVN, uiOrder, brandImageLabel, brandImage);
@@ -89,10 +90,10 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
 
     @Override
     protected void setupGrid(Grid<Brand> grid) {
-        grid.addColumn(Brand::getBrandName).setHeader("Brand Name");
-        grid.addColumn(Brand::getUiOrder).setHeader("UI Order");
-        grid.addColumn(createFeaturedColumnRenderer()).setHeader("Featured Brand");
-        grid.addColumn(createInShopFiltersColumnRenderer()).setHeader("Shop Filters");
+        grid.addColumn(Brand::getBrandName).setHeader(EComAppUtils.getTranslatedText("brand.brandName"));
+        grid.addColumn(Brand::getUiOrder).setHeader(EComAppUtils.getTranslatedText("brand.uiOrder"));
+        grid.addColumn(createFeaturedColumnRenderer()).setHeader(EComAppUtils.getTranslatedText("brand.featuredBrand"));
+        grid.addColumn(createInShopFiltersColumnRenderer()).setHeader(EComAppUtils.getTranslatedText("brand.shopFilter"));
     }
 
     private ComponentRenderer<Checkbox, Brand> createFeaturedColumnRenderer() {
