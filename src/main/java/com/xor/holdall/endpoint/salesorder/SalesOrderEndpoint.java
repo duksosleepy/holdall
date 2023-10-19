@@ -190,13 +190,14 @@ public class SalesOrderEndpoint implements HasLogger {
         if (Objects.nonNull(foundCart)) {
             Set<CartItem> items = foundCart.getItems();
             if (CollectionUtils.isNotEmpty(items)) {
+
                 PostalAddress shippingAddress = null;
                 if (Objects.nonNull(shippingAddressId)) {
                     shippingAddress = postalAddressRepository.findById(shippingAddressId)
                             .orElse(null);
                 }
 
-                if (Objects.isNull(shippingAddress)) {
+                if (shippingMethod.equals(SalesOrderShippingMethod.DELIVER_TO_ADDRESS) && Objects.isNull(shippingAddress)) {
                     return OperationResult.error("Selected address not found");
                 }
 

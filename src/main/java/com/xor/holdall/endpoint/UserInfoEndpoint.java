@@ -25,6 +25,7 @@ import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.utils.StarterConstants;
 import dev.hilla.Endpoint;
 import dev.hilla.Nonnull;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.annotation.Nullable;
@@ -97,8 +98,12 @@ public class UserInfoEndpoint extends AbstractEntityFilterableCrudEndpoint<AppUs
     @Nonnull
     @AnonymousAllowed
     public boolean isContactNoUnique(String contactNo, Long id) {
-        var user = repo.findByMobileNo(contactNo);
-        return user == null || user.getId().equals(id);
+        var users = repo.findByMobileNo(contactNo);
+        if (CollectionUtils.isNotEmpty(users)) {
+            return users.get(0).getId().equals(id);
+        }
+
+        return true;
     }
 
     @Nonnull

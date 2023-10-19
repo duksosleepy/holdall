@@ -11347,7 +11347,7 @@ rating-display #stars-display .checked {
 }
 
 html {
-  --lumo-font-family: "Open Sans", sans-serif;
+  --lumo-font-family: "Roboto", sans-serif;
   --lumo-font-size: 1rem;
   --lumo-font-size-xxxl: 1.75rem;
   --lumo-font-size-xxl: 1.375rem;

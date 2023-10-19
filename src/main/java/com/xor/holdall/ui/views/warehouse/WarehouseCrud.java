@@ -6,32 +6,33 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.BeanValidationBinder;
-import com.vaadin.flow.i18n.I18NProvider;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.commons.utils.CommonUtils;
-import com.xor.groundwork.springboot.ApplicationContextProvider;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
+import com.xor.holdall.data.model.postal.PostalDistrict;
+import com.xor.holdall.data.model.postal.PostalProvince;
 import com.xor.holdall.data.model.postal.PostalWard;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.model.warehouse.Warehouse;
+import com.xor.holdall.data.repository.postal.PostalDistrictRepository;
+import com.xor.holdall.data.repository.postal.PostalProvinceRepository;
 import com.xor.holdall.data.repository.postal.PostalWardRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
-import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
-import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.utils.SecurityUtils;
-import org.hibernate.resource.beans.container.internal.NoSuchBeanException;
-import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 
 import javax.annotation.security.RolesAllowed;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 @Tag("warehouse-crud-view")
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -44,12 +45,18 @@ import javax.annotation.security.RolesAllowed;
 
 public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
 
-    public WarehouseCrud(WarehouseRepository warehouseRepository, PostalWardRepository wardRepository) {
-        super(Warehouse.class, new Grid<>(), buildWarehouseCrudEditor(wardRepository), FilterableCrudService.createService(warehouseRepository));
-
+    public WarehouseCrud(WarehouseRepository warehouseRepository,
+                         PostalProvinceRepository provinceRepository,
+                         PostalDistrictRepository districtRepository,
+                         PostalWardRepository wardRepository) {
+        super(Warehouse.class, new Grid<>(),
+                buildWarehouseCrudEditor(provinceRepository, districtRepository, wardRepository),
+                FilterableCrudService.createService(warehouseRepository));
     }
 
-    public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalWardRepository wardRepository) {
+    public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalProvinceRepository provinceRepository,
+                                                                       PostalDistrictRepository districtRepository,
+                                                                       PostalWardRepository wardRepository) {
         TextField warehouseName = new TextField("Store Name");
         warehouseName.setPlaceholder("Enter Store Name");
         TextField warehouseCode = new TextField("Warehouse Code");
@@ -60,10 +67,45 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
 
         TextField addressLine1 = new TextField("Street");
 
+        ComboBox<PostalProvince> provinceCombo = new ComboBox<>("Select Province");
+        provinceCombo.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(provinceRepository));
+
+        ComboBox<PostalDistrict> districtComboBox = new ComboBox<>("Select District");
+        districtComboBox.setEnabled(false);
+
         ComboBox<PostalWard> ward = new ComboBox<>("Select Ward");
         ward.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(wardRepository));
 
-        FormLayout form = new FormLayout(warehouseName, warehouseCode, phoneNumber, addressLine1, ward);
+        provinceCombo.addValueChangeListener(evt -> {
+            var selectedProvince = evt.getValue();
+            if (Objects.isNull(selectedProvince)) {
+                districtComboBox.clear();
+                districtComboBox.setItems(Collections.emptyList());
+                districtComboBox.setEnabled(false);
+                return;
+            }
+
+            List<PostalDistrict> districts = districtRepository.findAllByProvinceId(selectedProvince.getId());
+            districtComboBox.setItems(districts);
+            districtComboBox.setEnabled(true);
+
+        });
+
+        districtComboBox.addValueChangeListener(evt -> {
+            var selectedDistrict = evt.getValue();
+            if (Objects.isNull(selectedDistrict)) {
+                ward.clear();
+                ward.setItems(Collections.emptyList());
+                ward.setEnabled(false);
+                return;
+            }
+
+            List<PostalWard> wards = wardRepository.findByDistrictId(selectedDistrict.getId());
+            ward.setItems(wards);
+            ward.setEnabled(true);
+        });
+
+        FormLayout form = new FormLayout(warehouseName, warehouseCode, phoneNumber, addressLine1, provinceCombo, districtComboBox, ward);
         BeanValidationBinder<Warehouse> binder = new BeanValidationBinder<>(Warehouse.class);
 
         binder.bind(warehouseName, "name");
@@ -110,8 +152,4 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
     public String getEntityName() {
         return "Store";
     }
-
-
-
-
 }

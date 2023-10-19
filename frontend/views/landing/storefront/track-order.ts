@@ -186,7 +186,6 @@ export class TrackOrder extends AnimationBase implements BeforeEnterObserver {
                                                                 >
                                                             </span>
                                                             <div class="flex gap-xs">
-                                                                <span class="text-m text-body mr-xs text-secondary">${soItem.purchasedProduct.sku}</span>
                                                                 <div class="flex">
                                                                     <span class="text-m text-body mr-xs text-secondary">Quantity:</span>
                                                                     <span class="text-m text-body mr-xs">${soItem.quantity}</span>

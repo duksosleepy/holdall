@@ -8,6 +8,7 @@ import BlogData from "Frontend/generated/com/xor/holdall/data/model/blog/BlogDat
 import {DateFormatter} from "Frontend/utils/date-formatter";
 import {Router} from "@vaadin/router";
 import {translate} from "lit-translate";
+import {languageStore} from "Frontend/stores/language-store";
 
 @customElement('blogs-page')
 export class AllBlogs extends AnimationBase {
@@ -36,13 +37,20 @@ export class AllBlogs extends AnimationBase {
                                     if (blogData.featuredImage) {
                                         bgImage = '/app_uploads/media/' + blogData.featuredImage.mediaPath!.replace(/^.*[\\\/]/, '')
                                     }
+
+                                    let selectedLang = languageStore.selectedLanguage;
+                                    let blogTitle = blogData.title;
+                                    if (selectedLang == "vn" && blogData.titleVn && blogData.titleVn.length > 0) {
+                                        blogTitle = blogData.titleVn;
+                                    }
+
                                     return html`
                                         <div class="flex flex-col relative rounded-l cursor-pointer"
                                              @click="${() => Router.go("/blog-view/" + blogData.id)}">
                                             <img class="rounded-l object-fit-cover"
                                                  src="${bgImage}" alt="${blogData.title}">
                                             <div class="flex flex-col gap-xs py-l z-index-1 ">
-                                                <h1 class="m-0">${blogData.title}</h1>
+                                                <h1 class="m-0">${blogTitle}</h1>
                                                 <span class="text-secondary text-s">
                                                     ${DateFormatter.formatDateFromStr(blogData.creationDate!)}
                                                 </span>

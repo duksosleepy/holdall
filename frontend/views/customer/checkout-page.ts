@@ -994,13 +994,13 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
         }
         this.processingOrder = true;
 
-        const token = await this.recaptcha.execute('submit');
-        let valid = await RecaptchaEndpoint.validateToken(token);
-        if (!valid.result) {
-            AppNotification.showError('Captcha validation failed, Please try again');
-            this.processingOrder = false;
-            return;
-        }
+        // const token = await this.recaptcha.execute('submit');
+        // let valid = await RecaptchaEndpoint.validateToken(token);
+        // if (!valid.result) {
+        //     AppNotification.showError('Captcha validation failed, Please try again');
+        //     this.processingOrder = false;
+        //     return;
+        // }
 
         if (!this.termsAccepted) {
             AppNotification.showError('Please accept terms and conditions');
@@ -1027,16 +1027,18 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
             return;
         }
 
-        if (!this.deliveryType || this.deliveryType.length <= 0) {
-            if (!this.deliveryTypesAvailable || this.deliveryTypesAvailable.length <= 0) {
-                AppNotification.showError('Your address is not eligible for delivery, please select different address or self pickup option',
-                    4000);
-            } else {
-                AppNotification.showError('Please select delivery option, standard or express delivery',
-                    4000);
+        if (this.shippingMethod === SalesOrderShippingMethod.DELIVER_TO_ADDRESS) {
+            if (!this.deliveryType || this.deliveryType.length <= 0) {
+                if (!this.deliveryTypesAvailable || this.deliveryTypesAvailable.length <= 0) {
+                    AppNotification.showError('Your address is not eligible for delivery, please select different address or self pickup option',
+                        4000);
+                } else {
+                    AppNotification.showError('Please select delivery option, standard or express delivery',
+                        4000);
+                }
+                this.processingOrder = false;
+                return;
             }
-            this.processingOrder = false;
-            return;
         }
 
         let result = undefined;

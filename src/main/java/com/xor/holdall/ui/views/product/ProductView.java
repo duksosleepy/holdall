@@ -42,6 +42,7 @@ import com.xor.vaadinstarter.ui.utils.css.layout.size.Left;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Right;
 import com.xor.vaadinstarter.ui.utils.css.layout.size.Top;
 import com.xor.vaadinstarter.ui.views.HasConfirmation;
+import com.xor.vaadinstarter.ui.views.HasNotifications;
 import com.xor.vaadinstarter.utils.SecurityUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -57,8 +58,7 @@ import java.util.stream.Collectors;
 @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER})
-public class ProductView extends Div implements HasConfirmation, HasLogger {
-
+public class ProductView extends Div implements HasConfirmation, HasLogger, HasNotifications {
     private final ProductService _service;
     private final ProductCategoryRepository categoryRepository;
     private TreeGrid<Product> grid;
@@ -261,7 +261,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                 contextMenu.addItem("Edit Product", e -> this.editProduct(data));
                 if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                         SystemUserDefaultRoles.STR_ROLE_EDITOR)) {
-                    contextMenu.addItem("Delete Product", e -> this.deleteProduct(data));
+//                    contextMenu.addItem("Delete Product", e -> this.deleteProduct(data));
                     contextMenu.addItem(
                             ApprovalStatus.getActiveCompatibleStatus().contains(data.getApprovalStatus())
                                     ? "Mark As Inactive"
@@ -366,9 +366,11 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
             }
         }
 
-        data.setApprovalStatus(Objects.equals(ApprovalStatus.ACTIVE, data.getApprovalStatus()) ? ApprovalStatus.INACTIVE
-                : ApprovalStatus.ACTIVE);
+        var newStatus =Objects.equals(ApprovalStatus.ACTIVE, data.getApprovalStatus()) ? ApprovalStatus.INACTIVE
+                : ApprovalStatus.ACTIVE;
+        data.setApprovalStatus(newStatus);
         _service.save(data);
         search();
+        showSuccess(newStatus == ApprovalStatus.ACTIVE ? "Product is active now" : "Product is inactive now");
     }
 }

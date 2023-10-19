@@ -16,6 +16,7 @@ import {BlogEndpoint} from "Frontend/generated/endpoints";
 import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
 import {DateFormatter} from "Frontend/utils/date-formatter";
+import {languageStore} from "Frontend/stores/language-store";
 
 @customElement('blog-page')
 export class BlogView extends AnimationBase implements AfterEnterObserver, BeforeEnterObserver {
@@ -57,11 +58,23 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
             `;
         }
 
+        let selectedLang = languageStore.selectedLanguage;
+        let blogTitle = this.foundBlog.title;
+        if (selectedLang == "vn" && this.foundBlog.titleVn && this.foundBlog.titleVn.length > 0) {
+            blogTitle = this.foundBlog.titleVn;
+        }
+
+        let blogContent = this.foundBlog.content;
+        if (selectedLang == "vn" && this.foundBlog.contentVn && this.foundBlog.contentVn.length > 0) {
+            blogContent = this.foundBlog.contentVn;
+        }
+
+
         return html`
             <div class="flex gap-l flex-col p-xxxl pt-xl p-0-xs px-m-xs">
                 <div class="flex flex-col gap-m flex-1">
                     <span class="text-m text-secondary">${DateFormatter.formatDateFromStr(this.foundBlog.creationDate!)}</span>
-                    <h1 class="text-xxxl mb-0">${this.foundBlog.title}</h1>
+                    <h1 class="text-xxxl mb-0">${blogTitle}</h1>
                     <span><strong>Author:</strong> ${this.foundBlog.authorName}</span>
                     ${this.foundBlog.featuredImage && this.foundBlog.featuredImage.mediaPath!.length > 0
                             ? html`<img class="object-fit-cover rounded-l"
@@ -71,7 +84,7 @@ export class BlogView extends AnimationBase implements AfterEnterObserver, Befor
                             : html`<img src="/images/no-image.png"
                                         alt="${this.foundBlog.title}" height="${isXSScreen ? '300px': '500px'}"/>`}
                     <div class="pt-l">
-                        ${unsafeHTML(this.foundBlog.content)}
+                        ${unsafeHTML(blogContent)}
                     </div>
                 </div>
                 <div class="my-xl">

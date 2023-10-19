@@ -33,6 +33,7 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.vaadin.tinymce.TinyMce;
 
+import javax.annotation.Nonnull;
 import javax.annotation.security.RolesAllowed;
 import java.util.Objects;
 
@@ -54,16 +55,27 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
         title.setPlaceholder("Enter title");
         title.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
+        TextField titleVn = new TextField("Title Vn");
+        titleVn.setPlaceholder("Enter title in VN");
+        titleVn.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
         TextField authorName = new TextField("Author name");
         authorName.setPlaceholder("Enter author name");
         authorName.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        TinyMce content = new TinyMce();
-        content.configure("menubar", "view format");
-        content.configure("plugins", "print preview importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor insertdatetime advlist lists wordcount textpattern noneditable help charmap quickbars emoticons");
-        content.configure("toolbar", "undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | quickimage media link table");
-        content.setMaxHeight("250px");
-        content.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+        TinyMce content = getTinyMce();
+        var contentLabel = UIUtils.createH3Label("Content in English");
+        contentLabel.addClassNames("mt-m", "mb-m");
+
+        var contentWrapper = new Div(contentLabel, content);
+        contentWrapper.getElement().setAttribute(AppConstants.COL_SPAN, "2");
+
+        TinyMce contentVn = getTinyMce();
+        var contentVnLabel = UIUtils.createH3Label("Content in VN");
+        contentVnLabel.addClassNames("mt-m", "mb-m");
+
+        var contentVnWrapper = new Div(contentVnLabel, contentVn);
+        contentVnWrapper.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         TextField videoLink = new TextField("Video Link");
         videoLink.setPlaceholder("Enter video link");
@@ -87,14 +99,16 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
 
         TextArea metaDescription = new TextArea("Meta Description");
 
-        FormLayout form = new FormLayout(title, authorName, content, videoLink,
+        FormLayout form = new FormLayout(title, titleVn, authorName, contentWrapper, contentVnWrapper, videoLink,
                 new Div(categoryImageLabel, featuredImage), status, metaKeywords, metaDescription);
 
         BeanValidationBinder<BlogData> binder = new BeanValidationBinder<>(BlogData.class);
 
         binder.bind(title, "title");
+        binder.bind(titleVn, "titleVn");
         binder.bind(authorName, "authorName");
         binder.bind(content, "content");
+        binder.bind(contentVn, "contentVn");
         binder.bind(videoLink, "videoLink");
         binder.bind(featuredImage, "featuredImage");
         binder.bind(status, "status");
@@ -109,6 +123,16 @@ public class BlogDataCrud extends AbstractEntityCrud<BlogData> {
                 return binder.validate().isOk();
             }
         };
+    }
+
+    @Nonnull
+    private static TinyMce getTinyMce() {
+        TinyMce content = new TinyMce();
+        content.configure("menubar", "view format");
+        content.configure("plugins", "print preview importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor insertdatetime advlist lists wordcount textpattern noneditable help charmap quickbars emoticons");
+        content.configure("toolbar", "undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview | quickimage media link table");
+        content.setMaxHeight("250px");
+        return content;
     }
 
 

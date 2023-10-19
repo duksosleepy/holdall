@@ -16,6 +16,7 @@ public class FundiinPaymentRequest {
     private String description;
     private String referenceID;
     private String extraData;
+    private String paymentMethod = "WEB";
     private FundiinAmount amount;
     private List<FundiinPaymentRequestItem> items;
     private FundiinCustomer customer;
@@ -108,6 +109,16 @@ public class FundiinPaymentRequest {
     @JsonProperty("extraData")
     public void setExtraData(String value) {
         this.extraData = value;
+    }
+
+    @JsonProperty("paymentMethod")
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    @JsonProperty("paymentMethod")
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 
     @JsonProperty("amount")

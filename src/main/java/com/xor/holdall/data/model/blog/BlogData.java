@@ -30,6 +30,11 @@ public class BlogData extends AuditableEntity {
 
     @Nonnull
     @NotNull
+    @Column(columnDefinition = "text default ''")
+    private String titleVn;
+
+    @Nonnull
+    @NotNull
     @NotBlank
     @Column(columnDefinition = "text default ''")
     private String authorName;
@@ -39,6 +44,11 @@ public class BlogData extends AuditableEntity {
     @NotBlank
     @Column(columnDefinition = "text default ''")
     private String content;
+
+    @Nonnull
+    @NotNull
+    @Column(columnDefinition = "text default ''")
+    private String contentVn;
 
     @Nullable
     @Column(columnDefinition = "text default ''")
@@ -67,6 +77,15 @@ public class BlogData extends AuditableEntity {
     }
 
     @Nonnull
+    public String getTitleVn() {
+        return titleVn;
+    }
+
+    public void setTitleVn(@Nonnull String titleVn) {
+        this.titleVn = titleVn;
+    }
+
+    @Nonnull
     public String getAuthorName() {
         return authorName;
     }
@@ -82,6 +101,15 @@ public class BlogData extends AuditableEntity {
 
     public void setContent(@Nonnull String content) {
         this.content = content;
+    }
+
+    @Nonnull
+    public String getContentVn() {
+        return contentVn;
+    }
+
+    public void setContentVn(@Nonnull String contentVn) {
+        this.contentVn = contentVn;
     }
 
     @Nullable
