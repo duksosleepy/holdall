@@ -124,4 +124,14 @@ public class PaymentMethodCrudView extends AbstractEntityCrud<PaymentMethod> {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR);
     }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("paymentMethod.newPayment");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("paymentMethod.editPaymentMethod");
+    }
 }

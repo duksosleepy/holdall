@@ -140,4 +140,14 @@ public class BrandCrud extends AbstractEntityCrud<Brand> {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR);
     }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("brand.brandClassNew");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("brand.editBrand");
+    }
 }

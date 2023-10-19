@@ -193,6 +193,11 @@ public class WarehouseUserManagementView extends AbstractEntityCrud<WarehouseUse
 
     @Override
     public String getEntityName() {
-        return "Store User";
+        return EComAppUtils.getTranslatedText("warehouseUserManagement.newStoreUser");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("warehouseUserManagement.editStoreUser");
     }
 }

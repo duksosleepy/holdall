@@ -209,7 +209,23 @@
     "total":"Tổng",
     "status":"Trạng Thái",
     "packaged":"Đóng Gói",
-    "shipped":"Giao Hàng"
+    "shipped":"Giao Hàng",
+    "customer": "Khách Hàng",
+    "billTo": "Gửi Từ :",
+    "shippedTo": "Giao Đến :",
+    "product": "Sản Phẩm",
+    "quantity": "Số Lượng",
+    "price": "Đơn Giá",
+    "tax": "Thuế",
+    "order-subtotal": "Tổng Đơn :",
+    "shipping": "Phí Giao Hàng :",
+    "discount": "Giảm Giá :",
+    "loyalty-points": "Điểm Tích Lũy :",
+    "order-total": "Tổng Cộng :",
+    "total-refunded":"Tổng Hoàn Trả :",
+    "grand-total": "Tổng Thanh Toán :",
+    "shipping-method": "Hình Thức Giao Hàng :",
+    "order-notes": "Ghi Chú Đơn Hàng"
   },
 
   "productReview": {
@@ -300,7 +316,14 @@
     "mobile": "Điện Thoại",
     "gender": "Giới Tính",
     "birth-date": "Ngày Sinh",
-    "billing-address": "Địa Chỉ Giao Hàng"
+    "billing-address": "Địa Chỉ Giao Hàng",
+    "name": "Họ Tên",
+    "select-province":"Chọn Tỉnh/Huyện",
+    "select-district":"Chọn Quận / TP",
+    "select-ward": "Chọn Quận/Xã",
+    "street": "Đường",
+    "shipping-address": "Địa Chỉ Giao Hàng",
+    "create-new-shipping": "Tạo Địa Chỉ Giao Hàng Mới"
   },
 
   "newProduct": {
@@ -342,6 +365,9 @@
     "shipped": "Đã Giao",
     "par-shipped": "Đã vận chuyển một phần",
     "not-shipped": "Chưa Giao Hàng"
-  }
+  },
 
+  "salesInvoiceView": {
+    "product": "Product"
+  }
 }

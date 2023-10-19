@@ -189,28 +189,28 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
 
     @Override
     protected void setupGrid(Grid<PromotionalCoupon> grid) {
-        grid.addColumn(PromotionalCoupon::getCouponCode).setHeader("Coupon Code").setFlexGrow(1).setAutoWidth(true);
-        grid.addColumn(PromotionalCoupon::getDiscount).setHeader("Discount (in %)").setFlexGrow(1).setAutoWidth(true);
+        grid.addColumn(PromotionalCoupon::getCouponCode).setHeader(EComAppUtils.getTranslatedText("promotion.couponCode")).setFlexGrow(1).setAutoWidth(true);
+        grid.addColumn(PromotionalCoupon::getDiscount).setHeader(EComAppUtils.getTranslatedText("promotion.discount")).setFlexGrow(1).setAutoWidth(true);
         grid.addColumn(coupon -> {
             return coupon.isNewCustomerOnly() ? "Yes"
                     : "No";
-        }).setHeader("New Customer Only").setFlexGrow(1).setAutoWidth(true);
+        }).setHeader(EComAppUtils.getTranslatedText("promotion.newCustomerOnly")).setFlexGrow(1).setAutoWidth(true);
         grid.addColumn(coupon -> {
             return coupon.isAllCustomers() ? "Yes"
                     : "For specific customers only";
-        }).setHeader("All Customer").setFlexGrow(1).setAutoWidth(true);
+        }).setHeader(EComAppUtils.getTranslatedText("promotion.allCustomer")).setFlexGrow(1).setAutoWidth(true);
         grid.addColumn(coupon -> {
             return coupon.isAllProducts() ? "Yes"
                     : "For specific products only";
-        }).setHeader("All Products").setFlexGrow(1).setAutoWidth(true);
+        }).setHeader(EComAppUtils.getTranslatedText("promotion.allProducts")).setFlexGrow(1).setAutoWidth(true);
         grid.addColumn(coupon -> {
             return Objects.nonNull(coupon.getStartDate()) ? CalendarConverter.localDateInString(coupon.getStartDate())
                     : "NA";
-        }).setHeader("Start Date").setFlexGrow(1).setAutoWidth(true);
+        }).setHeader(EComAppUtils.getTranslatedText("promotion.startDate")).setFlexGrow(1).setAutoWidth(true);
         grid.addColumn(coupon -> {
             return Objects.nonNull(coupon.getEndDate()) ? CalendarConverter.localDateInString(coupon.getEndDate())
                     : "NA";
-        }).setHeader("End Date").setFlexGrow(1).setAutoWidth(true);
+        }).setHeader(EComAppUtils.getTranslatedText("promotion.endDate")).setFlexGrow(1).setAutoWidth(true);
     }
 
     @Override
@@ -228,6 +228,16 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
     @Override
     public boolean showEditorInDialog() {
         return false;
+    }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("promotion.newPromotionalCoupon");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("promotion.editPromotionalCoupon");
     }
 
 }

@@ -93,4 +93,14 @@ public class VendorCrud extends AbstractEntityCrud<Vendor> {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER);
     }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("vendor.newVendor");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("vendor.editVendor");
+    }
 }

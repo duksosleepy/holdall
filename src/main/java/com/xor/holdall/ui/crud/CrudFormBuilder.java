@@ -117,16 +117,16 @@ public class CrudFormBuilder {
     }
 
     public static CrudEntityEditor<ProductCategory> buildProductCategoryCrudEditor(ProductCategoryRepository repo, AppMediaService mediaService) {
-        TextField category = new TextField("Category");
+        TextField category = new TextField(EComAppUtils.getTranslatedText("productCategory.category"));
         category.setPlaceholder("Enter Category");
         category.getElement().setAttribute(COL_SPAN, "2");
 
-        TextField categoryVN = new TextField("Category VN");
+        TextField categoryVN = new TextField(EComAppUtils.getTranslatedText("productCategory.categoryVN"));
         categoryVN.setPlaceholder("Enter Category VN");
         categoryVN.getElement().setAttribute(COL_SPAN, "2");
 
         ComboBox<ProductCategory> parentCategory = new ComboBox<>();
-        parentCategory.setLabel("Select Parent Category");
+        parentCategory.setLabel(EComAppUtils.getTranslatedText("productCategory.selectParentCategory"));
         parentCategory.getElement().setAttribute(COL_SPAN, "2");
         parentCategory.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(repo));
         parentCategory.setItemLabelGenerator(ProductCategory::getCategory);
@@ -139,7 +139,7 @@ public class CrudFormBuilder {
 
         AppMediaSingleSelectorField catIcon = new AppMediaSingleSelectorField(mediaService);
 
-        var categoryImageLabel = UIUtils.createH3Label("Category Image");
+        var categoryImageLabel = UIUtils.createH3Label(EComAppUtils.getTranslatedText("productCategory.categoryImage"));
         categoryImageLabel.addClassNames("mt-m", "mb-m");
 
         var categoryIconLabel = UIUtils.createH3Label("Category Icon");
@@ -240,11 +240,11 @@ public class CrudFormBuilder {
 
     public static CrudEntityEditor<ProductAttribute> buildProductAttributeCrudEditor(
             ProductAttributeItemRepository itemRepo) {
-        TextField name = new TextField("Attribute Name");
+        TextField name = new TextField(EComAppUtils.getTranslatedText("attributes.attributeName"));
         name.setPlaceholder("Enter Attribute Name");
         name.getElement().setAttribute(COL_SPAN, "2");
 
-        TextField nameVN = new TextField("Attribute Name VN");
+        TextField nameVN = new TextField(EComAppUtils.getTranslatedText("attributes.attributeNameVN"));
         nameVN.setPlaceholder("Enter Attribute Name VN");
         nameVN.getElement().setAttribute(COL_SPAN, "2");
 
@@ -253,7 +253,7 @@ public class CrudFormBuilder {
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
 
         MultiSelectComboBox<ProductAttributeItem> items = new MultiSelectComboBox<>();
-        items.setLabel("Select Attribute Item");
+        items.setLabel(EComAppUtils.getTranslatedText("attributes.selectAttributeItem"));
         items.getElement().setAttribute(COL_SPAN, "2");
         items.setItems(CommonUtils.iterableToList(itemRepo.findAll()));
         items.setItemLabelGenerator(ProductAttributeItem::getName);

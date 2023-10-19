@@ -206,13 +206,13 @@ public class WarehouseTransactionsReport extends Div {
         .setTitle(EComAppUtils.getTranslatedText("transactionReport.title"))
                 .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
-                .addAutoText("Store Name: " + (Objects.isNull(warehouseComboBox.getValue()) ? "All Stores" : warehouseComboBox.getValue().getName()),
+                .addAutoText(EComAppUtils.getTranslatedText("damagedStock.storeName") + (Objects.isNull(warehouseComboBox.getValue()) ? EComAppUtils.getTranslatedText("damagedStock.allStore") : warehouseComboBox.getValue().getName()),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
-                .addAutoText("Total Income: " + (CommonUtils.formatToCurrency(totalIncome)) + totalsIncomeDetails,
+                .addAutoText(EComAppUtils.getTranslatedText("transactionReport.totalIncome") + (CommonUtils.formatToCurrency(totalIncome)) + totalsIncomeDetails,
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 550, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
-                .addAutoText("Total Expense: " + (CommonUtils.formatToCurrency(totalExpense)) + totalsExpenseDetails,
+                .addAutoText(EComAppUtils.getTranslatedText("transactionReport.totalExpense") + (CommonUtils.formatToCurrency(totalExpense)) + totalsExpenseDetails,
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 550, new StyleBuilder(true).setFont(Font.ARIAL_MEDIUM).setTextColor(Color.RED).build())
-                .addAutoText("Total Balance: " + (CommonUtils.formatToCurrency(balance)),
+                .addAutoText(EComAppUtils.getTranslatedText("transactionReport.totalBalance") + (CommonUtils.formatToCurrency(balance)),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
                 .setPrintBackgroundOnOddRows(false)
                 .addColumn(ColumnBuilder.getNew()

@@ -130,7 +130,7 @@ public class VendorReport extends Div {
         reportBuilder.setMargins(20, 20, 40, 40)
                 .setPageSizeAndOrientation(Page.Page_A4_Landscape())
                 .setTitle(EComAppUtils.getTranslatedText("vendorReport.title"))
-                .addAutoText("No of orders: " + noOfOrders,
+                .addAutoText(EComAppUtils.getTranslatedText("vendorReport.noOfInvoice") + noOfOrders,
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)

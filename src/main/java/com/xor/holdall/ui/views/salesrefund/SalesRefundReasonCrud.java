@@ -47,7 +47,7 @@ public class SalesRefundReasonCrud extends AbstractEntityCrud<SalesRefundReason>
         reason.setPlaceholder("Enter reason to create");
 
         Checkbox damagedInventoryReason = new Checkbox();
-        damagedInventoryReason.setLabel("Move inventory to damaged stock if this reason is selected for refund?");
+        damagedInventoryReason.setLabel(EComAppUtils.getTranslatedText("salesRefundReason.moveDamagedStock"));
         damagedInventoryReason.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         Checkbox missingInventoryReason = new Checkbox();
@@ -119,5 +119,15 @@ public class SalesRefundReasonCrud extends AbstractEntityCrud<SalesRefundReason>
     @Override
     public boolean haveDeleteAccess() {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN);
+    }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("salesRefundReason.newSaleRefundReason");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("salesRefundReason.editSaleRefundReason");
     }
 }

@@ -207,7 +207,24 @@
     "total":"Total",
     "status":"Status",
     "packaged":"Packaged",
-    "shipped":"Shipped"
+    "shipped":"Shipped",
+    "customer": "Customer:",
+    "billTo": "Bill To:",
+    "shippedTo": "Shipped To:",
+    "product": "Product",
+    "quantity": "Quantity",
+    "price": "Price",
+    "tax": "Tax",
+    "order-subtotal": "Order Subtotal:",
+    "shipping": "Shipping:",
+    "discount": "Discount:",
+    "loyalty-points": "Loyalty Points:",
+    "order-total": "Order Total:",
+    "total-refunded":"Total Refunded:",
+    "grand-total": "Grand Total:",
+    "shipping-method": "Shipping Method:",
+    "order-notes": "Order Notes"
+
   },
 
   "productReview": {
@@ -299,7 +316,15 @@
     "mobile": "Mobile",
     "gender": "Gender",
     "birth-date": "Birth Date",
-    "billing-address": "Billing Address"
+    "billing-address": "Billing Address",
+    "name": "Name",
+    "select-province":"Select Province",
+    "select-district":"Select District",
+    "select-ward": "Select Ward",
+    "street": "Street",
+    "shipping-address": "Shipping Address",
+    "create-new-shipping": "Create new shipping address"
+
   },
 
   "newProduct": {
@@ -342,5 +367,9 @@
     "par-shipped": "Partially Shipped",
     "not-shipped": "Not Shipped"
 
+  },
+
+  "salesInvoiceView": {
+    "product": "Product"
   }
 }

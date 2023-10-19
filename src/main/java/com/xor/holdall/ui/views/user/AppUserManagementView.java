@@ -249,4 +249,10 @@ public class AppUserManagementView extends AbstractEntityCrud<AppUser> {
         return false;
     }
 
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("appUserManagement.newAppUser");
+    }
+
+
 }

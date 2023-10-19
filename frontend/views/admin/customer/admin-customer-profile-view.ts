@@ -25,6 +25,7 @@ import './components/postal-address-form-admin';
 import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/PostalWard";
 import PostalDistrict from "Frontend/generated/com/xor/holdall/data/model/postal/PostalDistrict";
 import PostalProvince from "Frontend/generated/com/xor/holdall/data/model/postal/PostalProvince";
+import { translate } from 'lit-translate';
 
 @customElement('admin-customer-profile-view')
 export class CustomerProfileView extends View {
@@ -152,39 +153,39 @@ export class CustomerProfileView extends View {
                     <div class="personla-info flex flex-col shadow-xs bg-base p-l flex-1">
                         <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                             <vaadin-text-field
-                                    label="First Name"
+                                    label=${translate('customer.first-name')}
                                     placeholder="e.g John"
                                     required
                                     ${field(this.binder.model.firstName)}
                             >
                             </vaadin-text-field>
                             <vaadin-text-field
-                                    label="Last Name"
+                                    label=${translate('customer.last-name')}
                                     placeholder="e.g Smith"
                                     required
                                     ${field(this.binder.model.lastName)}
                             >
                             </vaadin-text-field>
                             <vaadin-email-field
-                                    label="Email"
+                                    label=${translate('customer.email')}
                                     placeholder="e.g abc@gmail.com"
                                     required
                                     ${field(this.binder.model.email)}
                             >
                             </vaadin-email-field>
                             <vaadin-number-field
-                                    label="Mobile"
+                                    label=${translate('customer.mobile')}
                                     ${field(this.binder.model.mobileNo)}
                                     helper-text="Please type your 10 digit mobile no here."
                             >
                                 <div slot="prefix">+84</div>
                             </vaadin-number-field>
                             <vaadin-combo-box
-                                    label="Gender"
+                                    label=${translate('customer.gender')}
                                     .items="${[CustomerGender.Male, CustomerGender.Female]}"
                                     ${field(this.binder.model.gender)}
                             ></vaadin-combo-box>
-                            <vaadin-date-picker label="Birth date"
+                            <vaadin-date-picker label=${translate('customer.birth-date')}
                                                 ${field(this.binder.model.birthDate)}></vaadin-date-picker>
 
                             <div class="flex justify-end mt-l" colspan="2">
@@ -209,19 +210,19 @@ export class CustomerProfileView extends View {
                             : html`
                                 <div class="personla-info flex flex-col shadow-xs bg-base p-l flex-1">
                                     <div class="flex">
-                                        <h3 class="flex-1">Billing Address</h3>
+                                        <h3 class="flex-1">${translate('customer.billing-address')}</h3>
                                     </div>
 
                                     <div>
                                         <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                                             <vaadin-text-field
-                                                    label="Name"
+                                                    label=${translate('customer.name')}
                                                     placeholder="e.g John Doe"
                                                     ${field(this.billingAddressBinder.model.customerName)}
                                             ></vaadin-text-field>
                                             <vaadin-number-field
                                                     class="w-full"
-                                                    label="Mobile"
+                                                    label=${translate('customer.mobile')}
                                                     max="12"
                                                     ${field(this.billingAddressBinder.model.addressPhoneNo)}
                                                     helper-text="Please type your 10 digit mobile no here."
@@ -231,11 +232,11 @@ export class CustomerProfileView extends View {
 
                                             <vaadin-combo-box
                                                     colspan="2"
-                                                    label="Select Province"
+                                                    label=${translate('customer.select-province')}
                                                     id="province-district-combo"
                                                     .items="${this.provinceData}"
                                                     item-label-path="name"
-                                                    placeholder="Select Province"
+                                                    placeholder=${translate('customer.select-province')}
                                                     @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalProvince>) => {
                                                         this.selectedProvince = evt.detail.value;
                                                         this.updateDistrictData().then();
@@ -245,10 +246,10 @@ export class CustomerProfileView extends View {
                                                     colspan="2"
                                                     ?disabled="${!this.selectedProvince}"
                                                     id="postal-district-combo"
-                                                    label="Select District"
+                                                    label=${translate('customer.select-district')}
                                                     .items="${this.districtData}"
                                                     item-label-path="name"
-                                                    placeholder="Select District"
+                                                    placeholder=${translate('customer.select-district')}
                                                     @selected-item-changed="${(evt: ComboBoxSelectedItemChangedEvent<PostalDistrict>) => {
                                                         this.selectedDistrict = evt.detail.value;
                                                         this.updateWardData().then();
@@ -258,9 +259,9 @@ export class CustomerProfileView extends View {
                                                     colspan="2"
                                                     ?disabled="${!this.selectedDistrict}"
                                                     id="postal-ward-combo"
-                                                    label="Select Ward"
+                                                    label=${translate('customer.select-ward')}
                                                     item-label-path="wardName"
-                                                    placeholder="Select Ward"
+                                                    placeholder=${translate('customer.select-ward')}
                                                     .selectedItem=${null}
                                                     .items="${this.wardsData}"
                                                     ${field(this.billingAddressBinder.model.ward)}
@@ -273,7 +274,7 @@ export class CustomerProfileView extends View {
                                             </div>
                                             <vaadin-text-field
                                                     colspan="2"
-                                                    label="Street"
+                                                    label=${translate('customer.street')}
                                                     ${field(this.billingAddressBinder.model.street)}
                                             ></vaadin-text-field>
 
@@ -290,11 +291,11 @@ export class CustomerProfileView extends View {
 
             <div class="personla-info flex flex-col mt-l shadow-xs bg-base p-l">
                 <div class="flex gap-l">
-                    <h3 class="flex-1">Shipping Address</h3>
+                    <h3 class="flex-1">${translate('customer.shipping-address')}</h3>
                     <vaadin-button theme="" @click="${() => (this.showShippingAddressDialog = true)}"
                     >
                         <vaadin-icon class="mb-xs mr-s" icon="lumo:plus"></vaadin-icon>
-                        Create new shipping address
+                        ${translate('customer.create-new-shipping')}
                     </vaadin-button
                     >
                 </div>

@@ -63,23 +63,23 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
     public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalProvinceRepository provinceRepository,
                                                                        PostalDistrictRepository districtRepository,
                                                                        PostalWardRepository wardRepository) {
-        TextField warehouseName = new TextField("Store Name");
+        TextField warehouseName = new TextField(EComAppUtils.getTranslatedText("warehouse.storeName"));
         warehouseName.setPlaceholder("Enter Store Name");
-        TextField warehouseCode = new TextField("Warehouse Code");
+        TextField warehouseCode = new TextField(EComAppUtils.getTranslatedText("warehouse.warehouseCode"));
 
-        TextField phoneNumber = new TextField("Contact no");
+        TextField phoneNumber = new TextField(EComAppUtils.getTranslatedText("warehouse.contactNo"));
         phoneNumber.setAllowedCharPattern("[0-9()+-]");
         phoneNumber.setPlaceholder("Enter Contact No");
 
-        TextField addressLine1 = new TextField("Street");
+        TextField addressLine1 = new TextField(EComAppUtils.getTranslatedText("warehouse.street"));
 
-        ComboBox<PostalProvince> provinceCombo = new ComboBox<>("Select Province");
+        ComboBox<PostalProvince> provinceCombo = new ComboBox<>(EComAppUtils.getTranslatedText("warehouse.province"));
         provinceCombo.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(provinceRepository));
 
-        ComboBox<PostalDistrict> districtComboBox = new ComboBox<>("Select District");
+        ComboBox<PostalDistrict> districtComboBox = new ComboBox<>(EComAppUtils.getTranslatedText("warehouse.district"));
         districtComboBox.setEnabled(false);
 
-        ComboBox<PostalWard> ward = new ComboBox<>("Select Ward");
+        ComboBox<PostalWard> ward = new ComboBox<>(EComAppUtils.getTranslatedText("warehouse.selectWard"));
         ward.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(wardRepository));
 
         provinceCombo.addValueChangeListener(evt -> {
@@ -137,9 +137,9 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
 
     @Override
     protected void setupGrid(Grid<Warehouse> grid) {
-        grid.addColumn(Warehouse::getName).setHeader("Store Name");
-        grid.addColumn(warehouse -> CommonUtils.getStringSafeNA(warehouse.getAddress().getAddressPhoneNo())).setHeader("Phone");
-        grid.addColumn((Warehouse::getFullAddress)).setHeader("Address");
+        grid.addColumn(Warehouse::getName).setHeader(EComAppUtils.getTranslatedText("warehouse.storeName"));
+        grid.addColumn(warehouse -> CommonUtils.getStringSafeNA(warehouse.getAddress().getAddressPhoneNo())).setHeader(EComAppUtils.getTranslatedText("warehouse.phone"));
+        grid.addColumn((Warehouse::getFullAddress)).setHeader(EComAppUtils.getTranslatedText("warehouse.address"));
     }
 
     @Override
@@ -156,6 +156,11 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
 
     @Override
     public String getEntityName() {
-        return "Store";
+        return EComAppUtils.getTranslatedText("warehouse.newStore");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("warehouse.editStore");
     }
 }

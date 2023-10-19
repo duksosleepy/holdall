@@ -29,6 +29,7 @@ import CustomerPaymentApply
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/payments/CustomerPaymentApply";
 import CreditNoteCreditApply
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/creditnote/CreditNoteCreditApply";
+import {translate} from "lit-translate";
 
 @customElement('sales-order-view-component')
 export class SingleSalesOrderViewComponent extends View {
@@ -141,7 +142,7 @@ export class SingleSalesOrderViewComponent extends View {
 
                     <div class="flex flex-row p-l items-start">
                         <div class="flex flex-col flex-1">
-                            <span class="text-primary font-bold">Customer:</span>
+                            <span class="text-primary font-bold">${translate('salesOrderView.customer')}</span>
                             <a href="secured/customer-details-view/${this.order.customer?.id}"
                             ><span>${this.order.customer?.firstName + ' ' + this.order.customer?.lastName}</span></a
                             >
@@ -150,13 +151,13 @@ export class SingleSalesOrderViewComponent extends View {
                         </div>
                         <div class="px-m flex-1 ">
                             <div class="flex flex-col">
-                                <span class="text-primary font-bold">Bill To:</span>
+                                <span class="text-primary font-bold">${translate('salesOrderView.billTo')}</span>
                                 <span>${CommonUIUtils.parsePostalAddressInString(this.order.billingAddress!)}</span>
                             </div>
                         </div>
                         <div class="px-m flex-1 ">
                             <div class="flex flex-col">
-                                <span class="text-primary font-bold">Ship To:</span>
+                                <span class="text-primary font-bold">${translate('salesOrderView.shippedTo')}</span>
                                 <span>${CommonUIUtils.parsePostalAddressInString(this.order.shippingAddress!)}</span>
                             </div>
                         </div>
@@ -165,30 +166,30 @@ export class SingleSalesOrderViewComponent extends View {
                     <div>
                         <vaadin-grid .items="${this.order.items}" all-rows-visible>
                             <vaadin-grid-column
-                                    header="Product"
+                                    header=${translate('salesOrderView.product')}
                                     .renderer="${this.productRenderer}"
                                     flex-grow="1"
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Quantity"
+                                    header=${translate('salesOrderView.quantity')}
                                     .renderer="${this.quantityRenderer}"
                                     flex-grow="0"
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Price"
+                                    header=${translate('salesOrderView.price')}
                                     .renderer="${this.priceRenderer}"
                                     flex-grow="0"
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Tax"
+                                    header=${translate('salesOrderView.tax')}
                                     .renderer="${this.taxRenderer}"
                                     flex-grow="0"
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header="Total"
+                                    header=${translate('salesOrderView.total')}
                                     .renderer="${this.totalRenderer}"
                                     flex-grow="0"
                                     auto-width
@@ -235,15 +236,15 @@ export class SingleSalesOrderViewComponent extends View {
                         <div class="flex flex-col">
                             <div class="flex justify-end p-l">
                                 <div class="flex flex-col text-right">
-                                    <span>Order Subtotal:</span>
-                                    <span>Shipping:</span>
-                                    <span>Discount ${this.order.couponApplied && this.order.couponApplied.length > 0 ? ("(" + this.order.couponApplied + ")") : ""}
+                                    <span>${translate('salesOrderView.order-subtotal')}</span>
+                                    <span>${translate('salesOrderView.shipping')}</span>
+                                    <span>${translate('salesOrderView.discount')} ${this.order.couponApplied && this.order.couponApplied.length > 0 ? ("(" + this.order.couponApplied + ")") : ""}
                                     :</span>
-                                    <span>Loyalty Points:</span>
-                                    <span>Order Total:</span>
+                                    <span>${translate('salesOrderView.loyalty-points')}</span>
+                                    <span>${translate('salesOrderView.order-total')}</span>
                                     ${this.order.totalRefundedAmount > 0 ? html`
-                                        <span class="text-error">Total Refunded</span>
-                                        <span class="text-success text-l">Grand Total</span>
+                                        <span class="text-error">${translate('salesOrderView.total-refunded')}</span>
+                                        <span class="text-success text-l">${translate('salesOrderView.grand-total')}</span>
                                     ` : ''}
                                 </div>
                                 <div class="flex flex-col text-right ml-xl pl-xl font-bold">
@@ -260,7 +261,7 @@ export class SingleSalesOrderViewComponent extends View {
                             </div>
                             ${this.order.shippingMethod ? html`
                                 <div class="bg-contrast-10 rounded-s border border-contrast-30 p-m flex flex-col">
-                                    <sapn>Shipping Method:
+                                    <sapn>${translate('salesOrderView.shipping-method')}
                                         ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.order.shippingMethod)}
                                     </sapn>
 
@@ -324,7 +325,7 @@ export class SingleSalesOrderViewComponent extends View {
                             : html``}
 
                     <div class="p-m">
-                        <h3>Order Notes</h3>
+                        <h3>${translate('salesOrderView.order-notes')}</h3>
                     </div>
                     ${this.order.logEntries && this.order.logEntries.length > 0
                             ? html`

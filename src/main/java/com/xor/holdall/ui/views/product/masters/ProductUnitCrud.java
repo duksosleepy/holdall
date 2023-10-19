@@ -55,4 +55,14 @@ public class ProductUnitCrud extends AbstractEntityCrud<ProductUnit> {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR);
     }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("unit.newUnit");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("unit.editUnit");
+    }
 }

@@ -17,6 +17,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.carrier.DispatchCarrierRepository;
 import com.xor.holdall.data.repository.testimonial.ClientTestimonialRepository;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
@@ -39,10 +40,10 @@ public class ClientTestimonialCrud extends AbstractEntityCrud<ClientTestimonial>
     }
 
     public static CrudEntityEditor<ClientTestimonial> buildCrudEditor() {
-        TextArea testimonialText = new TextArea("Testimonial");
+        TextArea testimonialText = new TextArea(EComAppUtils.getTranslatedText("testimonial.testimonial"));
         testimonialText.setPlaceholder("Enter Testimonial");
 
-        TextArea testimonialTextVN = new TextArea("Testimonial VN");
+        TextArea testimonialTextVN = new TextArea(EComAppUtils.getTranslatedText("testimonial.testimonialVN"));
         testimonialTextVN.setPlaceholder("Enter Testimonial VN");
 
         TextField clientName = new TextField("Client Name");
@@ -71,7 +72,7 @@ public class ClientTestimonialCrud extends AbstractEntityCrud<ClientTestimonial>
 
     @Override
     protected void setupGrid(Grid<ClientTestimonial> grid) {
-        grid.addColumn(ClientTestimonial::getTestimonialText).setHeader("Testimonial");
+        grid.addColumn(ClientTestimonial::getTestimonialText).setHeader(EComAppUtils.getTranslatedText("testimonial.testimonial"));
         grid.addColumn(ClientTestimonial::getClientName).setHeader("Client Name");
     }
 

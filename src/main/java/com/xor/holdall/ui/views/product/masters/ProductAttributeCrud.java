@@ -90,4 +90,14 @@ public class ProductAttributeCrud extends AbstractEntityCrud<ProductAttribute> {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR);
     }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("attribute.newProductAttribute");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("attribute.editProductAttribute");
+    }
 }

@@ -42,7 +42,7 @@ public class SalesReturnReasonCrud extends AbstractEntityCrud<SalesReturnReason>
     }
 
     public static CrudEntityEditor<SalesReturnReason> buildCrudEditor() {
-        TextField reason = new TextField("Reason");
+        TextField reason = new TextField(EComAppUtils.getTranslatedText("salesReturnReason.reason"));
         reason.setPlaceholder("Enter reason to create");
         reason.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
@@ -68,7 +68,7 @@ public class SalesReturnReasonCrud extends AbstractEntityCrud<SalesReturnReason>
 
     @Override
     protected void setupGrid(Grid<SalesReturnReason> grid) {
-        grid.addColumn(SalesReturnReason::getReason).setHeader(EComAppUtils.getTranslatedText("salesRefundReason.reason"));
+        grid.addColumn(SalesReturnReason::getReason).setHeader(EComAppUtils.getTranslatedText("salesReturnReason.reason"));
         grid.addColumn(new ComponentRenderer<>(salesReturnReason -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
             buttonsContainer.setFlexDirection(FlexLayout.FlexDirection.ROW);
@@ -97,5 +97,15 @@ public class SalesReturnReasonCrud extends AbstractEntityCrud<SalesReturnReason>
     @Override
     public boolean haveDeleteAccess() {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN);
+    }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("salesReturnReason.newSaleReturnReason");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("salesReturnReason.editSaleReturnReason");
     }
 }
