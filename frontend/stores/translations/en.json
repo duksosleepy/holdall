@@ -327,7 +327,20 @@
     "all":"All",
     "search": "Search",
     "start-date": "Start Date",
-    "end-date": "End Date"
-  }
+    "end-date": "End Date",
+    "payment-unpaid": "Unpaid",
+    "payment-paid": "Paid",
+    "payment-par-paid": "Partially Paid",
+    "refund-no": "No Refund",
+    "refund-par": "Partial Refund",
+    "refund-complete": "Complete Refund",
+    "packaged": "Packaged",
+    "par-packaged": "Partially Packaged",
+    "not-packaged": "Not Packaged",
+    "delivered": "Delivered",
+    "shipped": "Shipped",
+    "par-shipped": "Partially Shipped",
+    "not-shipped": "Not Shipped"
 
+  }
 }

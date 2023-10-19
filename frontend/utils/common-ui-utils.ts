@@ -30,6 +30,7 @@ import PostalWard from "Frontend/generated/com/xor/holdall/data/model/postal/Pos
 import {languageStore} from "Frontend/stores/language-store";
 import Product from "Frontend/generated/com/xor/holdall/data/model/product/Product";
 import {isLoggedIn} from "Frontend/login/auth";
+import {translate} from "lit-translate";
 
 export class CommonUIUtils {
     public static ON_CLOSE_EVENT = 'on-close';

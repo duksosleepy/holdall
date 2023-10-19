@@ -14,6 +14,7 @@ import com.xor.holdall.data.model.carrier.DispatchCarrier;
 import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.carrier.DispatchCarrierRepository;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
@@ -101,5 +102,15 @@ public class DispatchCarrierCrud extends AbstractEntityCrud<DispatchCarrier> {
     public boolean haveDeleteAccess() {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR);
+    }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("dispatchCarrier.dispatchCarrierNew");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("dispatchCarrier.dispatchCarrierEdit");
     }
 }

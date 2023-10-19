@@ -13,6 +13,7 @@ import com.xor.groundwork.domain.model.user.AppUser;
 import com.xor.groundwork.domain.repositories.AppUserDataRepository;
 import com.xor.groundwork.utils.GWSecurityUtils;
 import com.xor.vaadinstarter.MainLayout;
+import com.xor.vaadinstarter.ui.crud.utils.Message;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Locale;
@@ -41,6 +42,7 @@ public class LanguageSelectionComponent extends LitTemplate {
 
         languageComboBox.setItems(i18NProvider.getProvidedLocales());
         languageComboBox.setValue(CommonUtils.getCurrentUserDefaultLocale());
+        Message.localChanged(CommonUtils.getCurrentUserDefaultLocale().getLanguage());
         languageComboBox.addValueChangeListener(this::languageChanged);
     }
 
@@ -56,6 +58,7 @@ public class LanguageSelectionComponent extends LitTemplate {
             userDataRepository.save(currentAppUser);
         }
 
+        Message.localChanged(CommonUtils.getCurrentUserDefaultLocale().getLanguage());
         this.getElement().callJsFunction("changeLanguage", selectedLocale.getLanguage());
 
         MainLayout.get().reloadNaviItems();

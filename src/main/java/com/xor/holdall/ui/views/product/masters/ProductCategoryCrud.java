@@ -239,4 +239,14 @@ public class ProductCategoryCrud extends AbstractEntityCrudTreeGrid<ProductCateg
     public boolean isParentItem(ProductCategory item) {
         return item.getParentCategory() == null;
     }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("productCategory.categoryNew");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("productCategory.categoryEdit");
+    }
 }

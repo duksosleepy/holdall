@@ -58,4 +58,14 @@ public class TaxClassCrud extends AbstractEntityCrud<TaxClass> {
         return SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,
                 SystemUserDefaultRoles.STR_ROLE_EDITOR);
     }
+
+    @Override
+    public String getEntityName() {
+        return EComAppUtils.getTranslatedText("tax.taxClassNew");
+    }
+
+    @Override
+    public String getEditEntityName() {
+        return EComAppUtils.getTranslatedText("tax.taxClassEdit");
+    }
 }

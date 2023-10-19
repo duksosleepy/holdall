@@ -50,6 +50,10 @@ import {dialogFooterRenderer, dialogRenderer} from '@vaadin/dialog/lit.js';
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 import {translate} from "lit-translate";
+import SalesOrderPackagingStatus
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderPackagingStatus";
+import SalesOrderShippingStatus
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/minimaldata/SalesOrderShippingStatus";
 
 @customElement('sales-orders-view')
 export class SalesOrdersView extends View {
@@ -186,7 +190,8 @@ export class SalesOrdersView extends View {
                         >
                     </vaadin-tab>
                     <vaadin-tab
-                    >${translate('onlineOrder.on-hold')}&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.ON_HOLD)}"
+                    >${translate('onlineOrder.on-hold')}&nbsp;<span
+                            theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.ON_HOLD)}"
                     >${this.orderCount[2]}</span
                     ></vaadin-tab
                     >
@@ -209,7 +214,8 @@ export class SalesOrdersView extends View {
                     ></vaadin-tab
                     >
                     <vaadin-tab
-                    >${translate('onlineOrder.all')}&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PROCESSING)}"
+                    >${translate('onlineOrder.all')}&nbsp;<span
+                            theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PROCESSING)}"
                     >${this.orderCount[6]}</span
                     ></vaadin-tab
                     >
@@ -251,33 +257,33 @@ export class SalesOrdersView extends View {
                         <vaadin-grid .dataProvider=${this.dataProvider} class="h-full" id="orders-grid" .pageSize=${5}>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.orderNoRenderer)}
-                                    header= ${translate('salesOrderView.order-no')}
+                                    header=${translate('salesOrderView.order-no')}
                                     auto-width
                                     flex-grow="0"
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header= ${translate('salesOrderView.customer-details')}
+                                    header=${translate('salesOrderView.customer-details')}
                                     ${columnBodyRenderer(this.nameRenderer)}
                                     flex-grow="1"
                                     auto-width
                             ></vaadin-grid-column>
-                            <vaadin-grid-column header= ${translate('salesOrderView.date')}
+                            <vaadin-grid-column header=${translate('salesOrderView.date')}
                                                 ${columnBodyRenderer(this.dateRenderer)}></vaadin-grid-column>
-                            <vaadin-grid-column header= ${translate('salesOrderView.total')}
+                            <vaadin-grid-column header=${translate('salesOrderView.total')}
                                                 ${columnBodyRenderer(this.totalAmountRenderer)}></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header= ${translate('salesOrderView.status')}
+                                    header=${translate('salesOrderView.status')}
                                     ${columnBodyRenderer(this.statusRenderer)}
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header= ${translate('salesOrderView.packaged')}
+                                    header=${translate('salesOrderView.packaged')}
                                     ${columnBodyRenderer(this.packagingStatusRenderer)}
                                     auto-width
                             ></vaadin-grid-column>
                             <vaadin-grid-column
-                                    header= ${translate('salesOrderView.shipped')}
+                                    header=${translate('salesOrderView.shipped')}
                                     ${columnBodyRenderer(this.shippingStatusRenderer)}
                                     auto-width
                             ></vaadin-grid-column>
@@ -949,14 +955,16 @@ export class SalesOrdersView extends View {
             </div>
             <div>
                 <span class="mt-s" theme=${CommonUIUtils.getThemeByPaymentStatus('badge', salesOrder.paymentStatus)}>
-                    ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(salesOrder.paymentStatus)}
+                    ${salesOrder.paymentStatus == SalesOrderPaymentStatus.UNPAID ? translate('onlineOrder.payment-unpaid') :
+                            salesOrder.paymentStatus == SalesOrderPaymentStatus.PAID ? translate('onlineOrder.payment-paid') :
+                                    translate('payment-par-paid')}
                 </span>
             </div>
             <div>
                 ${salesOrder.refundStatus !== SalesOrderRefundStatus.NO_REFUND
                         ? html`<span
                                 theme=${CommonUIUtils.getThemeByRefundStatus('badge small', salesOrder.refundStatus)}>
-                            ${salesOrder.refundStatus}</span>`
+                            ${salesOrder.refundStatus == SalesOrderRefundStatus.PARTIAL_REFUND ? translate('onlineOrder.refund-par') : translate('onlineOrder.refund-complete')}</span>`
                         : html``}
                 ${salesOrder.isExchangeOrder ? html`<span
                         theme="badge contrast primary mt-xs">EXCHANGE ORDER</span>` : html``}
@@ -969,7 +977,10 @@ export class SalesOrdersView extends View {
             <div>
                 <span class="mt-s"
                       theme=${CommonUIUtils.getThemeByPackagingStatus('badge', salesOrder.packagingStatus)}>
-                    ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(salesOrder.packagingStatus)}
+                    ${salesOrder.packagingStatus === SalesOrderPackagingStatus.PACKAGED ? translate('onlineOrder.packaged') :
+                            salesOrder.packagingStatus == SalesOrderPackagingStatus.NOT_PACKAGED ? translate('onlineOrder.not-packaged') :
+                                    salesOrder.packagingStatus == SalesOrderPackagingStatus.PARTIALLY_PACKAGED ? translate('onlineOrder.par-packaged') :
+                                            translate('onlineOrder.delivered')}
                 </span>
             </div>
         </div>
@@ -979,7 +990,10 @@ export class SalesOrdersView extends View {
         <div class="flex flex-col">
             <div>
                 <span class="mt-s" theme=${CommonUIUtils.getThemeByShippingStatus('badge', salesOrder.shippingStatus)}>
-                    ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(salesOrder.shippingStatus)}
+                    ${salesOrder.shippingStatus == SalesOrderShippingStatus.SHIPPED ? translate('onlineOrder.shipped') :
+                            salesOrder.shippingStatus == SalesOrderShippingStatus.PARTIALLY_SHIPPED ? translate('onlineOrder.par-shipped') :
+                                    salesOrder.shippingStatus == SalesOrderShippingStatus.NOT_SHIPPED ? translate('onlineOrder.not-shipped') :
+                                            translate('onlineOrder.delivered')}
                 </span>
             </div>
         </div>
