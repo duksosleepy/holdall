@@ -89,7 +89,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         content.addClassNames("p-l", "pt-0");
 
         Tabs tabs = new Tabs();
-        tabs.add(new Tab("All"), new Tab("Low on stock"), new Tab("Inactive"));
+        tabs.add(new Tab(EComAppUtils.getTranslatedText("product.all")), new Tab(EComAppUtils.getTranslatedText("product.lowOnStock")), new Tab(EComAppUtils.getTranslatedText("product.inactive")));
 
         tabs.addSelectedChangeListener(evt -> {
             outOfStock = StringUtils.equals(evt.getSelectedTab().getLabel(), "Low on stock");
@@ -113,7 +113,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         categoryFilter.addValueChangeListener(event -> search());
 
         toggleAllButton = UIUtils.createPrimaryButton("Toggle All", VaadinIcon.TREE_TABLE);
-        newSimpleProductButton = UIUtils.createPrimaryButton("New Product", VaadinIcon.PLUS);
+        newSimpleProductButton = UIUtils.createPrimaryButton(EComAppUtils.getTranslatedText("product.newProduct"), VaadinIcon.PLUS);
 
         toggleAllButton.addClickListener(evt -> this.toggleAll());
         newSimpleProductButton.addClickListener(evt -> UI.getCurrent().navigate(ProductEditor.class));
@@ -154,7 +154,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
         grid.addColumn(
                         LitRenderer.<Product>of("<div style='text-align:left; white-space:normal;'>${item.name}</div>")
                                 .withProperty("name", Product::getName))
-                .setHeader("Name").setFlexGrow(1);
+                .setHeader(EComAppUtils.getTranslatedText("product.name")).setFlexGrow(1);
         grid.addColumn(product -> {
                     if (product instanceof ProductGroup
                             && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
@@ -162,7 +162,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                     }
                     return Objects.nonNull(product.getAvailableStock()) ? product.getAvailableStock() : "";
                 })
-                .setHeader("Stock").setAutoWidth(true);
+                .setHeader(EComAppUtils.getTranslatedText("product.stock")).setAutoWidth(true);
         grid.addColumn(product -> {
                     if (product instanceof ProductGroup
                             && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
@@ -170,7 +170,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                     }
                     return Objects.nonNull(product.getCommittedStock()) ? product.getCommittedStock() : "";
                 })
-                .setHeader("Commited").setAutoWidth(true);
+                .setHeader(EComAppUtils.getTranslatedText("product.committed")).setAutoWidth(true);
 
         grid.addColumn(product -> {
                     if (product instanceof ProductGroup
@@ -179,7 +179,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                     }
                     return Objects.nonNull(product.getSoldTill()) ? product.getSoldTill().intValue() : "";
                 })
-                .setHeader("Sold").setAutoWidth(true).setSortable(true).setSortProperty("soldTill");
+                .setHeader(EComAppUtils.getTranslatedText("product.sold")).setAutoWidth(true).setSortable(true).setSortProperty("soldTill");
 
         grid.addColumn(product -> {
             if (product instanceof ProductGroup
@@ -188,7 +188,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
             }
 
             return product.getPrice().getPrice();
-        }).setHeader("Price").setAutoWidth(true);
+        }).setHeader(EComAppUtils.getTranslatedText("product.price")).setAutoWidth(true);
         grid.addColumn(product -> {
             if (product instanceof ProductGroup
                     && CollectionUtils.isNotEmpty(((ProductGroup) product).getVariations())) {
@@ -196,7 +196,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
             }
 
             return CommonUtils.formatToCurrency(product.getLastPurchasePrice());
-        }).setHeader("Last Purchase").setAutoWidth(true);
+        }).setHeader(EComAppUtils.getTranslatedText("product.lastPurchase")).setAutoWidth(true);
         grid.addColumn(product -> product.getProductCategoriesStr()).setHeader("Category");
         grid.addColumn(product -> {
             if (ApprovalStatus.getActiveCompatibleStatus().contains(product.getApprovalStatus())) {
@@ -204,7 +204,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
             }
 
             return product.getApprovalStatus().getDisplayName();
-        }).setHeader("Status");
+        }).setHeader(EComAppUtils.getTranslatedText("product.status"));
 
         grid.addColumn(new ComponentRenderer<>(product -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
@@ -225,7 +225,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                 buttonsContainer.add(check);
             }
             return buttonsContainer;
-        })).setResizable(false).setHeader("Featured");
+        })).setResizable(false).setHeader(EComAppUtils.getTranslatedText("product.featured"));
 
         grid.addColumn(new ComponentRenderer<>(product -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
@@ -246,7 +246,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                 buttonsContainer.add(check);
             }
             return buttonsContainer;
-        })).setResizable(false).setHeader("Non Exchangeable");
+        })).setResizable(false).setHeader(EComAppUtils.getTranslatedText("product.nonExchangeable"));
 
         grid.addColumn(new ComponentRenderer<>(data -> {
             FlexBoxLayout buttonsContainer = new FlexBoxLayout();
@@ -271,7 +271,7 @@ public class ProductView extends Div implements HasConfirmation, HasLogger {
                 buttonsContainer.add(menuIcon);
             }
             return buttonsContainer;
-        })).setFlexGrow(0).setWidth("120px").setResizable(false).setHeader("Actions");
+        })).setFlexGrow(0).setWidth("120px").setResizable(false).setHeader(EComAppUtils.getTranslatedText("product.actions"));
 
         content.add(grid);
 

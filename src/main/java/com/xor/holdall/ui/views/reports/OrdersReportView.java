@@ -159,9 +159,9 @@ public class OrdersReportView extends Div {
         reportBuilder.setMargins(20, 20, 40, 40)
                 .setPageSizeAndOrientation(Page.Page_A4_Landscape())
                 .setTitle(EComAppUtils.getTranslatedText("orderReport.title"))
-                .addAutoText("Store Name: " + (noStoreFilterApplied ? "All Stores" : warehouseComboBox.getValue().getName()),
+                .addAutoText(EComAppUtils.getTranslatedText("damagedStock.storeName")  + (noStoreFilterApplied ? EComAppUtils.getTranslatedText("damagedStock.allStore") : warehouseComboBox.getValue().getName()),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
-                .addAutoText("No of orders: " + noOfOrders,
+                .addAutoText(EComAppUtils.getTranslatedText("orderReport.noOfOrder") + noOfOrders,
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
                 .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)

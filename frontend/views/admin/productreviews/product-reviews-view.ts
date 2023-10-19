@@ -62,21 +62,21 @@ export class ProductReviewsView extends View {
                 <div style="height: calc(100vh - 135px);">
                     <vaadin-grid .dataProvider=${this.dataProvider} class="h-full" id="reviews-grid" .pageSize=${5}>
                         <vaadin-grid-column
-                                header="Customer Details"
+                                header=${translate('productReview.customer-details')}
                                 .renderer="${this.nameRenderer}"
                                 flex-grow="1"
                                 auto-width
                         ></vaadin-grid-column>
                         <vaadin-grid-column
-                                header="Review"
+                                header=${translate('productReview.review')}
                                 .renderer="${this.reviewRenderer}"
                                 flex-grow="1"
                                 width="200px"
                         ></vaadin-grid-column>
-                        <vaadin-grid-column header="Date" .renderer="${this.dateRenderer}"></vaadin-grid-column>
-                        <vaadin-grid-column header="Status" .renderer="${this.statusRenderer}"
+                        <vaadin-grid-column header=${translate('productReview.date')} .renderer="${this.dateRenderer}"></vaadin-grid-column>
+                        <vaadin-grid-column header=${translate('productReview.status')} .renderer="${this.statusRenderer}"
                                             auto-width></vaadin-grid-column>
-                        <vaadin-grid-column header="Action" .renderer="${this.actionRenderer}"
+                        <vaadin-grid-column header=${translate('productReview.action')} .renderer="${this.actionRenderer}"
                                             auto-width></vaadin-grid-column>
                     </vaadin-grid>
                 </div>

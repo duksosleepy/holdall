@@ -11,6 +11,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.product.master.TaxClassRepository;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.utils.SecurityUtils;
@@ -41,9 +42,9 @@ public class TaxClassCrud extends AbstractEntityCrud<TaxClass> {
 
     @Override
     protected void setupGrid(Grid<TaxClass> grid) {
-        grid.addColumn(TaxClass::getName).setHeader("Tax Class");
-        grid.addColumn(TaxClass::getTax).setHeader("Tax Value(in %)");
-        grid.addColumn(TaxClass::getUiOrder).setHeader("UI Order");
+        grid.addColumn(TaxClass::getName).setHeader(EComAppUtils.getTranslatedText("tax.taxClass"));
+        grid.addColumn(TaxClass::getTax).setHeader(EComAppUtils.getTranslatedText("tax.taxValue"));
+        grid.addColumn(TaxClass::getUiOrder).setHeader(EComAppUtils.getTranslatedText("tax.uiOrder"));
     }
 
     @Override

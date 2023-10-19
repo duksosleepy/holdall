@@ -132,7 +132,7 @@ public class CurrentStockReportView extends Div {
         report.getReportBuilder()
                 .setMargins(20, 20, 40, 40)
                 .setTitle(EComAppUtils.getTranslatedText("subMenu.current-stock-report"))
-                .addAutoText("Store Name: " + (Objects.isNull(warehouseComboBox.getValue()) ? "All Stores" : warehouseComboBox.getValue().getName()),
+                .addAutoText(EComAppUtils.getTranslatedText("damagedStock.storeName") + (Objects.isNull(warehouseComboBox.getValue()) ? EComAppUtils.getTranslatedText("damagedStock.allStore") : warehouseComboBox.getValue().getName()),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(FormattingUtils.getFullDate(LocalDateTime.now()), AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(AutoText.AUTOTEXT_PAGE_X_OF_Y, AutoText.POSITION_HEADER, AutoText.ALIGNMENT_RIGHT, 200, 10, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)

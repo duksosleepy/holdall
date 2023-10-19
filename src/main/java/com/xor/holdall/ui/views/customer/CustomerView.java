@@ -48,7 +48,7 @@ import java.util.Optional;
         SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class CustomerView extends Div implements HasLogger, HasNotifications {
-    private static String TAB_LABEL_ALL = "All";
+    private static String TAB_LABEL_ALL = EComAppUtils.getTranslatedText("customer.all");
     // private final ExcelDataImporter excelImporter;
     private final UserPasswordChangeView passwordChangeView;
     private final CustomerService service;
@@ -93,7 +93,7 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
         searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
         searchField.setPlaceholder("Search By Name, Email, Mobile No.");
 
-        newCustomerButton = UIUtils.createPrimaryButton("Add New Customer", VaadinIcon.PLUS);
+        newCustomerButton = UIUtils.createPrimaryButton(EComAppUtils.getTranslatedText("customer.addNewCustomer"), VaadinIcon.PLUS);
         newCustomerButton.addClickListener(evt -> {
             getUI().get().getPage().open("/account-registration", "_blank");
         });
@@ -115,11 +115,11 @@ public class CustomerView extends Div implements HasLogger, HasNotifications {
             return service.findAnyMatching(getCurrentFilters(), PageRequest.of(query.getPage(),
                     query.getPageSize())).stream();
         });
-        grid.addColumn(Customer::getId).setHeader("ID");
-        grid.addColumn(Customer::getName).setHeader("Name");
-        grid.addColumn(Customer::getMobileNo).setHeader("Mobile No");
+        grid.addColumn(Customer::getId).setHeader(EComAppUtils.getTranslatedText("customer.id"));
+        grid.addColumn(Customer::getName).setHeader(EComAppUtils.getTranslatedText("customer.name"));
+        grid.addColumn(Customer::getMobileNo).setHeader(EComAppUtils.getTranslatedText("customer.mobileNo"));
         grid.addColumn(Customer::getEmail).setHeader("Email Id");
-        grid.addColumn(EComAppUtils::getRoundedLoyaltyPointsForCustomer).setHeader("Loyalty Points");
+        grid.addColumn(EComAppUtils::getRoundedLoyaltyPointsForCustomer).setHeader(EComAppUtils.getTranslatedText("customer.loyaltyPoint"));
 
         grid.addColumn(new ComponentRenderer<>(data -> {
             if (SecurityUtils.isCurrentUserHasAnyRole(SystemUserDefaultRoles.STR_ROLE_ADMIN,

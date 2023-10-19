@@ -54,32 +54,32 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
     }
 
     public static CrudEntityEditor<PromotionalCoupon> buildPromotionsCrudEditor(CustomerRepository customerRepository, ProductService productService, AppMediaService mediaService) {
-        TextField promotionName = new TextField("Promotion Name");
+        TextField promotionName = new TextField(EComAppUtils.getTranslatedText("promotion.promotionName"));
         promotionName.setPlaceholder("Enter Promotion Name");
         promotionName.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        TextField couponCode = new TextField("Coupon Code");
+        TextField couponCode = new TextField(EComAppUtils.getTranslatedText("promotion.couponCode"));
         couponCode.setPlaceholder("Enter Coupon Code");
         couponCode.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        NumberField discount = new NumberField("Discount (in %)");
+        NumberField discount = new NumberField(EComAppUtils.getTranslatedText("promotion.discount"));
         discount.setPlaceholder("Enter Discount (min 1, max 100)");
         discount.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        NumberField maxDiscountAmount = new NumberField("Maximum Discount Amount");
+        NumberField maxDiscountAmount = new NumberField(EComAppUtils.getTranslatedText("promotion.maximumDiscountAmount"));
         maxDiscountAmount.getElement().setAttribute(AppConstants.COL_SPAN, "2");
         maxDiscountAmount.setPlaceholder("Enter Max Discount Amount");
-        maxDiscountAmount.setHelperText("enter value less than zero to allow no limit discount");
+        maxDiscountAmount.setHelperText(EComAppUtils.getTranslatedText("promotion.enterValueLess"));
 
-        IntegerField maxUsage = new IntegerField("Maximum max coupon usage");
+        IntegerField maxUsage = new IntegerField(EComAppUtils.getTranslatedText("promotion.maxCouponUsage"));
         maxUsage.getElement().setAttribute(AppConstants.COL_SPAN, "2");
         maxUsage.setPlaceholder("e.g 10 then coupon will be valid for first 10 users only");
         maxUsage.setHelperText("enter value less than zero to unlimited on usage");
 
-        Checkbox newCustomerOnly = new Checkbox("New Customers Only");
+        Checkbox newCustomerOnly = new Checkbox(EComAppUtils.getTranslatedText("promotion.newCustomerOnly"));
         newCustomerOnly.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        Checkbox allCustomers = new Checkbox("All Customers");
+        Checkbox allCustomers = new Checkbox(EComAppUtils.getTranslatedText("promotion.allCustomer"));
         allCustomers.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
         AppMediaSingleSelectorField promotionImage = new AppMediaSingleSelectorField(mediaService);
@@ -105,11 +105,11 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
         });
         products.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        DatePicker startDate = new DatePicker("Start date");
+        DatePicker startDate = new DatePicker(EComAppUtils.getTranslatedText("promotion.startDate"));
         startDate.setMin(LocalDate.now());
         startDate.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        DatePicker endDate = new DatePicker("End date");
+        DatePicker endDate = new DatePicker(EComAppUtils.getTranslatedText("promotion.endDate"));
         endDate.setMin(LocalDate.now().plusDays(1));
         endDate.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
@@ -135,7 +135,7 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
             products.setVisible(Objects.isNull(evt.getValue()) || !evt.getValue());
         });
 
-        var promotionImageLabel = new Div(UIUtils.createH3Label("Promotion Image"));
+        var promotionImageLabel = new Div(UIUtils.createH3Label(EComAppUtils.getTranslatedText("promotion.promotionImage")));
         promotionImageLabel.addClassNames("mt-l", "mb-m");
         promotionImageLabel.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
@@ -146,7 +146,7 @@ public class PromotionsCrudView extends AbstractEntityCrud<PromotionalCoupon> {
         promotionContent.setMaxHeight("250px");
         promotionContent.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 
-        var contentLabel = new Div(UIUtils.createH3Label("Promotion Content"));
+        var contentLabel = new Div(UIUtils.createH3Label(EComAppUtils.getTranslatedText("promotion.promotionContent")));
         contentLabel.addClassNames("mt-l", "mb-m");
         contentLabel.getElement().setAttribute(AppConstants.COL_SPAN, "2");
 

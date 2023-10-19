@@ -174,42 +174,42 @@ export class SalesOrdersView extends View {
             <div class="${this.viewSalesOrder ? 'hidden' : ''}">
                 <vaadin-tabs @selected-changed="${this.selectedChanged}" selected="${this.selectedTab}">
                     <vaadin-tab
-                    >Processing &nbsp;
+                    >${translate('onlineOrder.processing')} &nbsp;
                         <span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PROCESSING)}"
                         >${this.orderCount[0]}</span
                         >
                     </vaadin-tab>
                     <vaadin-tab
-                    >Fulfilled &nbsp;
+                    >${translate('onlineOrder.fulfilled')} &nbsp;
                         <span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.SHIPPED)}"
                         >${this.orderCount[1]}</span
                         >
                     </vaadin-tab>
                     <vaadin-tab
-                    >On Hold&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.ON_HOLD)}"
+                    >${translate('onlineOrder.on-hold')}&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.ON_HOLD)}"
                     >${this.orderCount[2]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
-                    >Pending Payment&nbsp;<span
+                    >${translate('onlineOrder.pending-payment')}&nbsp;<span
                             theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PENDING_PAYMENT)}"
                     >${this.orderCount[3]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
-                    >Cancelled Orders&nbsp;<span
+                    >${translate('onlineOrder.cancelled-order')}&nbsp;<span
                             theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.CANCELLED)}"
                     >${this.orderCount[4]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
-                    >Payment Failed&nbsp;<span
+                    >${translate('onlineOrder.payment-failed')}&nbsp;<span
                             theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PAYMENT_FAILED)}"
                     >${this.orderCount[5]}</span
                     ></vaadin-tab
                     >
                     <vaadin-tab
-                    >All&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PROCESSING)}"
+                    >${translate('onlineOrder.all')}&nbsp;<span theme="${CommonUIUtils.getThemeByStatus('badge', SalesOrderStatus.PROCESSING)}"
                     >${this.orderCount[6]}</span
                     ></vaadin-tab
                     >
@@ -218,7 +218,7 @@ export class SalesOrdersView extends View {
                     <div class="top-bar p-l bg-base flex gap-l">
                         <vaadin-text-field
                                 id="search-field"
-                                placeholder="Search"
+                                placeholder=${translate('onlineOrder.search')}
                                 class="flex-1"
                                 @value-changed=${(evt: CustomEvent) => {
                                     this.filter = evt.detail.value;
@@ -229,7 +229,7 @@ export class SalesOrdersView extends View {
                             <vaadin-icon slot="prefix" icon="vaadin:search"></vaadin-icon>
                         </vaadin-text-field>
                         <vaadin-date-picker
-                                placeholder="Start Date"
+                                placeholder=${translate('onlineOrder.start-date')}
                                 @value-changed="${(evt: DatePickerValueChangedEvent) => {
                                     this.startDate = evt.detail.value;
                                     this.filterGrid();
@@ -238,7 +238,7 @@ export class SalesOrdersView extends View {
                                 clear-button-visible
                         ></vaadin-date-picker>
                         <vaadin-date-picker
-                                placeholder="End Date"
+                                placeholder=${translate('onlineOrder.end-date')}
                                 @value-changed="${(evt: DatePickerValueChangedEvent) => {
                                     this.endDate = evt.detail.value;
                                     this.filterGrid();

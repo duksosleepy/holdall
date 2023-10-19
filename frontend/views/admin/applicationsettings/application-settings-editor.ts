@@ -83,27 +83,27 @@ export class ApplicationSettingsEditor extends View {
                                        label=${translate('settings.default-product-title')}></vaadin-text-field>
                     <vaadin-checkbox class="mt-m"
                                      ${field(this.binder.model.showSystemGeneratedNewArrivalsProductSlider)}
-                                     label="Display system generated 'New Arrivals' slider on landing page"></vaadin-checkbox>
+                                     label=${translate('settings.display-new-arrival')}></vaadin-checkbox>
                     <vaadin-checkbox class="mt-xs"
                                      ${field(this.binder.model.showSystemGeneratedTopSellingProductSlider)}
-                                     label="Display system generated 'Top Selling' slider on landing page"></vaadin-checkbox>
+                                     label=${translate('settings.display-top-selling')}></vaadin-checkbox>
                     <vaadin-checkbox class="mt-xs" ${field(this.binder.model.showFeaturedProductSlider)}
-                                     label="Display system generated 'Featured Products' slider on landing page"></vaadin-checkbox>
+                                     label=${translate('settings.display-feature')}></vaadin-checkbox>
 
                     <vaadin-number-field ${field(this.binder.model.lowStockThreshold)}
-                                         label="Product Low stock threshold"></vaadin-number-field>
+                                         label=${translate('settings.product-low-cost')}></vaadin-number-field>
                 </vaadin-form-layout>
             </div>
             <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
                 <vaadin-checkbox class="mt-xs mb-m" ${field(this.binder.model.enableLoyaltyProgram)}
-                                 label="Enable loyalty points redemption"></vaadin-checkbox>
+                                 label=${translate('settings.enable-loyalty-redemption')}></vaadin-checkbox>
 
                 <h4>
                     ${translate('settings.loyalty-point-setting')}
                 </h4>
                 <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForCustomer)}
-                                         label="How much loyalty points customer get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
+                                         label=${translate('settings.how-much-loyalty-customer')} ${CommonUIUtils.formatToCurrencyStandard(1)}></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForCustomer)}
                                          label=${translate('settings.value-of-1')}></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderCustomer)}
@@ -112,11 +112,11 @@ export class ApplicationSettingsEditor extends View {
             </div>
             <div class="flex flex-col bg-base p-m shadow-xs rounded-s">
                 <h4>
-                    Loyalty Points Settings - Agency
+                    ${translate('settings.loyalty-setting-agency')}
                 </h4>
                 <vaadin-form-layout .responsiveSteps="${this.responsiveSteps}">
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsConversionForAgency)}
-                                         label="How much loyalty points agency get for purchase of ${CommonUIUtils.formatToCurrencyStandard(1)}"></vaadin-number-field>
+                                         label=${translate('settings.how-much-loyalty-agency')} ${CommonUIUtils.formatToCurrencyStandard(1)}></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.loyaltyPointsRedemptionConversionForAgency)}
                                          label=${translate('settings.value-of-1')}></vaadin-number-field>
                     <vaadin-number-field ${field(this.binder.model.maxLoyaltyPointsRedemptionSingleOrderAgency)}

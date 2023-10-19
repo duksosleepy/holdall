@@ -14,6 +14,7 @@ import com.xor.holdall.data.model.user.roles.SystemUserDefaultRoles;
 import com.xor.holdall.data.repository.purchase.VendorRepository;
 import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
 import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
@@ -37,16 +38,16 @@ public class VendorCrud extends AbstractEntityCrud<Vendor> {
     }
 
     public static CrudEntityEditor<Vendor> buildVendorCrudEditor() {
-        TextField companyName = new TextField("Company Name");
+        TextField companyName = new TextField(EComAppUtils.getTranslatedText("vendor.companyName"));
         companyName.setPlaceholder("Enter Company Name");
 
-        TextField contactPersonName = new TextField("Contact Person Name");
+        TextField contactPersonName = new TextField(EComAppUtils.getTranslatedText("vendor.contactPerson"));
         contactPersonName.setPlaceholder("Enter Contact Person Name");
 
-        EmailField contactPersonEmail = new EmailField("Email");
+        EmailField contactPersonEmail = new EmailField(EComAppUtils.getTranslatedText("vendor.email"));
         contactPersonEmail.setPlaceholder("Enter Contact Person Email");
 
-        TextField phoneNumber = new TextField("Contact no");
+        TextField phoneNumber = new TextField(EComAppUtils.getTranslatedText("vendor.contactNo"));
         phoneNumber.setAllowedCharPattern("[0-9()+-]");
         phoneNumber.setPlaceholder("Enter Contact No");
 
@@ -75,10 +76,10 @@ public class VendorCrud extends AbstractEntityCrud<Vendor> {
 
     @Override
     protected void setupGrid(Grid<Vendor> grid) {
-        grid.addColumn(Vendor::getCompanyName).setHeader("Company Name");
-        grid.addColumn(Vendor::getContactPersonName).setHeader("Contact person");
-        grid.addColumn((Vendor::getContactPersonMobile)).setHeader("Phone");
-        grid.addColumn((Vendor::getContactPersonEmail)).setHeader("Email");
+        grid.addColumn(Vendor::getCompanyName).setHeader(EComAppUtils.getTranslatedText("vendor.companyName"));
+        grid.addColumn(Vendor::getContactPersonName).setHeader(EComAppUtils.getTranslatedText("vendor.contactPerson"));
+        grid.addColumn((Vendor::getContactPersonMobile)).setHeader(EComAppUtils.getTranslatedText("vendor.phone"));
+        grid.addColumn((Vendor::getContactPersonEmail)).setHeader(EComAppUtils.getTranslatedText("vendor.email"));
     }
 
     @Override

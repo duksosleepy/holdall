@@ -31,6 +31,7 @@ import com.xor.holdall.data.repository.product.attribute.ProductAttributeReposit
 import com.xor.holdall.data.repository.product.master.ProductCategoryRepository;
 import com.xor.holdall.data.service.media.AppMediaService;
 import com.xor.holdall.ui.views.media.AppMediaSingleSelectorField;
+import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.backend.AbstractEntityBackendDataProvider;
 import com.xor.vaadinstarter.ui.crud.dialogeditor.EntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
@@ -182,16 +183,16 @@ public class CrudFormBuilder {
     }
 
     public static CrudEntityEditor<TaxClass> buildTaxClassCrudEditor() {
-        TextField name = new TextField("Tax Class");
+        TextField name = new TextField(EComAppUtils.getTranslatedText("tax.taxClass"));
         name.setPlaceholder("Enter Tax Class");
         name.getElement().setAttribute(COL_SPAN, "2");
 
-        NumberField tax = new NumberField("Tax");
+        NumberField tax = new NumberField(EComAppUtils.getTranslatedText("tax.tax"));
         tax.setPlaceholder("Enter Tax in %");
         tax.getElement().setAttribute(COL_SPAN, "2");
         tax.setSuffixComponent(UIUtils.createLabel(FontSize.M, "%"));
 
-        IntegerField uiOrder = new IntegerField("UI Order");
+        IntegerField uiOrder = new IntegerField(EComAppUtils.getTranslatedText("tax.uiOrder"));
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
 
@@ -213,11 +214,11 @@ public class CrudFormBuilder {
     }
 
     public static CrudEntityEditor<ProductUnit> buildProductUnitCrudEditor() {
-        TextField name = new TextField("Unit Name");
+        TextField name = new TextField(EComAppUtils.getTranslatedText("unit.unitName"));
         name.setPlaceholder("Enter Unit Name");
         name.getElement().setAttribute(COL_SPAN, "2");
 
-        IntegerField uiOrder = new IntegerField("UI Order");
+        IntegerField uiOrder = new IntegerField(EComAppUtils.getTranslatedText("unit.uiOrder"));
         uiOrder.setPlaceholder("Enter UI Order");
         uiOrder.getElement().setAttribute(COL_SPAN, "2");
 
@@ -291,16 +292,16 @@ public class CrudFormBuilder {
 
     public static CrudEntityEditor<ProductAttributeItem> buildProductAttributeItemCrudEditor(
             ProductAttributeRepository attrRepo, boolean addAttributeField) {
-        TextField name = new TextField("Attribute Item Name");
+        TextField name = new TextField(EComAppUtils.getTranslatedText("attributes.itemName"));
         name.setPlaceholder("Enter Attribute Item Name");
         name.getElement().setAttribute(COL_SPAN, "2");
 
-        ComboBox<ProductAttributeItemType> attributeItemType = new ComboBox<>("Select Type");
+        ComboBox<ProductAttributeItemType> attributeItemType = new ComboBox<>(EComAppUtils.getTranslatedText("attributes.selectType"));
         attributeItemType.setItems(ProductAttributeItemType.values());
 
         ColorPicker typeValue = new ColorPicker();
         typeValue.getElement().setAttribute("theme", "compact");
-        typeValue.setLabel("Pick Color");
+        typeValue.setLabel(EComAppUtils.getTranslatedText("attributes.pickColor"));
 
         attributeItemType.addValueChangeListener(evt -> {
             typeValue.setVisible(Objects.equals(evt.getValue(), ProductAttributeItemType.COLOR));
@@ -310,7 +311,7 @@ public class CrudFormBuilder {
         FormLayout form = null;
         if (addAttributeField) {
             ComboBox<ProductAttribute> attribute = new ComboBox<>();
-            attribute.setLabel("Select Attribute");
+            attribute.setLabel(EComAppUtils.getTranslatedText("attributes.selectAttributes"));
             attribute.getElement().setAttribute(COL_SPAN, "2");
             attribute.setItems(AbstractEntityBackendDataProvider.createInstanceStringFilter(attrRepo));
             attribute.setItemLabelGenerator(ProductAttribute::getName);
