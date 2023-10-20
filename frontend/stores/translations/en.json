@@ -52,7 +52,9 @@
     "product-info": "Product Info",
     "cancel":"Cancel",
     "from": "from",
-    "to": "to"
+    "to": "to",
+    "till": "till",
+    "current-month": "Current Month"
   },
   "menus": {
     "top-menu": {
@@ -222,9 +224,21 @@
     "order-total": "Order Total:",
     "total-refunded":"Total Refunded:",
     "grand-total": "Grand Total:",
+    "order-notes": "Order Notes",
     "shipping-method": "Shipping Method:",
-    "order-notes": "Order Notes"
-
+    "delivered-to-address": "Delivered To Address",
+    "self-pick-up": "Self Pickup",
+    "delivery-method": "Delivery Method:",
+    "express-delivery": "Express Delivery",
+    "standard-delivery": "Standard Delivery",
+    "order-details": "Order Details",
+    "exchange-order-details": "Exchange Order Details",
+    "refund": "Refunds",
+    "package": "Packages",
+    "return": "Returns",
+    "received": "Received :",
+    "payment-mode": "Payment Mode :",
+    "reference-id": "Reference ID :"
   },
 
   "productReview": {
@@ -369,7 +383,21 @@
 
   },
 
-  "salesInvoiceView": {
-    "product": "Product"
+  "salesRefundEditor": {
+    "new-sales-refund": "New Sales Refund",
+    "edit-sales-refund": "Edit Sales Refund",
+    "sales-order-no": "Sales Order No:",
+    "customer": "Customer :",
+    "refund-date": "Refund Date",
+    "refund-details": "Refund Details (if any)",
+    "item-description": "Item & Description",
+    "quantity-shipped":"Quantity Shipped / Packed",
+    "already-refunded": "Already Refunded",
+    "can-refund":"Can Refund",
+    "quantity-to-refund": "Quantity to refund",
+    "note-if-any": "Note (if any)",
+    "select-refund-reason": "Select Refund Reason",
+    "total-refund-amount": "Total Refund Amount"
+
   }
 }

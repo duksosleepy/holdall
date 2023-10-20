@@ -34,6 +34,7 @@ import SalesRefundReason from "Frontend/generated/com/xor/holdall/data/model/sal
 import SalesOrderRefundItem from "Frontend/generated/com/xor/holdall/data/model/salesrefund/SalesOrderRefundItem";
 import SalesOrderRefundModel from "Frontend/generated/com/xor/holdall/data/model/salesrefund/SalesOrderRefundModel";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import {translate} from "lit-translate";
 
 @customElement('sales-refund-editor')
 export class SalesRefundEditor extends View {
@@ -105,57 +106,57 @@ export class SalesRefundEditor extends View {
 
         return html`
             <div class="p-l border-b border-contrast-30">
-                <h3 class="m-0">${this.editSalesOrderRefund ? "Edit Sales Refund" : "New Sales Refund"}</h3>
+                <h3 class="m-0">${this.editSalesOrderRefund ? translate("salesRefundEditor.edit-sales-refund") : translate("salesRefundEditor.new-sales-refund")}</h3>
             </div>
             <div class="p-l flex flex-col gap-s" style="max-height: 75vh;">
-                <span class="font-size-l font-bold">Sales Order No: ${this.order.orderNo}</span>
-                <span class="font-size-l font-bold">Customer: ${this.order.customer?.fullName}</span>
+                <span class="font-size-l font-bold">${translate("salesRefundEditor.sales-order-no")} ${this.order.orderNo}</span>
+                <span class="font-size-l font-bold">${translate("salesRefundEditor.customer")} ${this.order.customer?.fullName}</span>
                 <vaadin-scroller scroll-direction="vertical" class="border-contrast-30 border-t">
                     <div class="flex flex-col pb-l">
                         <vaadin-date-picker ${field(this.binder.model.orderDate)}
-                                            label="Refund Date"></vaadin-date-picker>
+                                            label=${translate("salesRefundEditor.refund-date")}></vaadin-date-picker>
                         <vaadin-text-area ${field(this.binder.model.refundDetails)}
                                           label="Refund Details (if any)"></vaadin-text-area>
 
                         <vaadin-grid .items="${this.salesOrderRefundItem}" theme="row-stripes" all-rows-visible>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.itemDescriptionRenderer)}
-                                    header="Item & Description"
+                                    header=${translate("salesRefundEditor.item-description")}
                                     resizable
                                     width="300px"
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.shippedPackagedQuantityRenderer)}
-                                    header="Quantity Shipped / Packed"
+                                    header=${translate("salesRefundEditor.quantity-shipped")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     path="soItem.quantityRefunded"
-                                    header="Already Refunded"
+                                    header=${translate("salesRefundEditor.already-refunded")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.quantityCanRefundRenderer)}
-                                    header="Can Refund"
+                                    header=${translate("salesRefundEditor.can-refund")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.quantityToReturnRenderer)}
-                                    header="Quantity To Refund"
+                                    header=${translate("salesRefundEditor.quantity-to-refund")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                         </vaadin-grid>
 
                         <vaadin-text-area ${field(this.binder.model.refundNotes)}
-                                          label="Notes (if any)"></vaadin-text-area>
+                                          label=${translate("salesRefundEditor.note-if-any")}></vaadin-text-area>
                         <vaadin-combo-box
                                 class="w-full"
                                 item-label-path="reason"
-                                label="Select Refund Reason"
+                                label=${translate("salesRefundEditor.select-refund-reason")}
                                 placeholder="Select Refund Reason"
                                 clear-button-visible
                                 .items="${this.availableReasons}"
@@ -164,7 +165,7 @@ export class SalesRefundEditor extends View {
 
                         <div class="flex border-contrast-30 border p-m flex-col gap-m mt-m">
                             <div class="flex gap-m">
-                                <span>Total Refund Amount: </span>
+                                <span>${translate("salesRefundEditor.total-refund-amount")} </span>
                                 <span class="text-error font-size-l">${CommonUIUtils.formatToCurrencyStandard(this.totalRefundAmount)}</span>
                             </div>
                             <vaadin-combo-box

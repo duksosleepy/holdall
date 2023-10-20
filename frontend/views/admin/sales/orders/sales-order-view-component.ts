@@ -30,6 +30,9 @@ import CustomerPaymentApply
 import CreditNoteCreditApply
     from "Frontend/generated/com/xor/holdall/data/model/salesorder/creditnote/CreditNoteCreditApply";
 import {translate} from "lit-translate";
+import SalesOrderShippingMethod
+    from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderShippingMethod";
+import SalesOrderDeliveryType from "Frontend/generated/com/xor/holdall/data/model/salesorder/SalesOrderDeliveryType";
 
 @customElement('sales-order-view-component')
 export class SingleSalesOrderViewComponent extends View {
@@ -209,23 +212,23 @@ export class SingleSalesOrderViewComponent extends View {
                                             return html`
                                                 <div class="${lastItem ? '' : 'border-b'} border-primary-50 p-m flex flex-col">
                                                     <sapn>
-                                                        Received
+                                                        ${translate("salesOrderView.received")}
                                                         ${CommonUIUtils.formatToCurrencyStandard(paymentApply.amountApplied!)}
                                                         on
                                                         ${DateFormatter.formatDateFromStr(paymentApply.creationDate!)}
                                                     </sapn>
                                                     <span>
-                                                        Payment Mode: ${paymentApply.payment!.paymentMethod.paymentMethod}
+                                                        ${translate("salesOrderView.payment-mode")} ${paymentApply.payment!.paymentMethod.paymentMethod}
                                                     </span>
                                                     ${paymentApply.payment!.paymentMethod.isCash ?
                                                             html`
-                                                                <sapn>Reference ID:
+                                                                <sapn>${translate("salesOrderView.reference-id")}
                                                                     ${CommonUIUtils.getStringSafeNA(paymentApply.payment!.paymentId)}
                                                                 </sapn>` :
                                                             html``}
                                                     ${paymentApply.payment!.paymentMethod.paymentGateway ?
                                                             html`
-                                                                <sapn>Reference ID:
+                                                                <sapn>${translate("salesOrderView.reference-id")}
                                                                     ${CommonUIUtils.getStringSafeNA(paymentApply.payment!.paymentId)}
                                                                 </sapn>` :
                                                             html``}
@@ -262,12 +265,14 @@ export class SingleSalesOrderViewComponent extends View {
                             ${this.order.shippingMethod ? html`
                                 <div class="bg-contrast-10 rounded-s border border-contrast-30 p-m flex flex-col">
                                     <sapn>${translate('salesOrderView.shipping-method')}
-                                        ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.order.shippingMethod)}
+                                        ${this.order.shippingMethod == SalesOrderShippingMethod.DELIVER_TO_ADDRESS ?
+                                                translate("salesOrderView.delivered-to-address") : translate("salesOrderView.self-pick-up")}
                                     </sapn>
 
                                     ${this.order.deliveryType ? html`
-                                        <sapn>Delivery Method:
-                                            ${CommonUIUtils.upperCaseUnderscoreToHumanFriendly(this.order.deliveryType)}
+                                        <sapn>${translate("salesOrderView.delivery-method")}
+                                            ${(this.order.deliveryType) == SalesOrderDeliveryType.EXPRESS_DELIVERY ? 
+                                    translate("salesOrderView.express-delivery"):translate("salesOrderView.standard-delivery")}
                                         </sapn>` : ''}
                                 </div>` : ''}
                             

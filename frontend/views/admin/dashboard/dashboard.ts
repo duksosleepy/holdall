@@ -98,7 +98,7 @@ export class Dashboard extends AnimationBase  {
         return html`
             <div class="bg-base shadow-s flex gap-m justify-between p-l items-center flex-wrap sticky top-0 z-index-10">
                 <h3 class="mb-0">${translate('dashboard.showing-data-month')} ${(dateFilters.length <= 0) ?
-                        "Current month" : unsafeHTML(dateFilters)}</h3>
+                        translate("global.current-month") : unsafeHTML(dateFilters)}</h3>
                 <div class="flex gap-m">
                     ${!(appStore.isWarehouseManager || appStore.isWarehouseEmployee) ? html`
                         <vaadin-multi-select-combo-box
