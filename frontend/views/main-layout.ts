@@ -29,5 +29,6 @@ export class MainLayout extends Layout {
 
     connectedCallback() {
         super.connectedCallback();
+        this.classList.add("frontend-layout");
     }
 }

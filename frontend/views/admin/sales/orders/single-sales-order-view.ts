@@ -53,6 +53,8 @@ import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 import SalesOrderPackage from "Frontend/generated/com/xor/holdall/data/model/salespackage/SalesOrderPackage";
+import {languageStore} from "Frontend/stores/language-store";
+import {translate} from "lit-translate";
 
 @customElement('single-sales-order-view')
 export class SingleSalesOrderView extends View {
@@ -137,12 +139,12 @@ export class SingleSalesOrderView extends View {
         let havePayment = this.order.paymentStatus === SalesOrderPaymentStatus.PAID || this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID;
         let canRefund = (havePayment && !isOrderPackaged && shippingStatus !== SalesOrderShippingStatus.SHIPPED)
 
-        items.push({text: SingleSalesOrderView.INVOICE_PRINT_ITEM});
+        items.push({text: languageStore.selectedLanguage == "en" ? "Print" : "In Giấy", tooltip: SingleSalesOrderView.INVOICE_PRINT_ITEM});
 
         if (this.order.paymentStatus === SalesOrderPaymentStatus.UNPAID ||
             this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID) {
             //items.push({text: SingleSalesOrderView.ADD_ORDER_PAYMENT});
-            items.push({text: languageStore.selectedLanguage == "en" ? "Add payment" : "Thêm thanh toán" ,tooltip: SingleSalesOrderView.ADD_ORDER_PAYMENT });
+            items.push({text: languageStore.selectedLanguage == "en" ? "Add payment" : "Thêm thanh toán", tooltip: SingleSalesOrderView.ADD_ORDER_PAYMENT });
 
             if (this.order.paymentInfo.paymentMethod && this.order.paymentInfo.paymentMethod.paymentGateway) {
                 items.push({
@@ -158,19 +160,19 @@ export class SingleSalesOrderView extends View {
 
         if (canRefund) {
             //items.push({text: SingleSalesOrderView.CREATE_REFUND});
-            items.push({text: languageStore.selectedLanguage == "en" ? "Refund Item":"Hoàn Trả",tooltip:SingleSalesOrderView.CREATE_REFUND});
+            items.push({text: languageStore.selectedLanguage == "en" ? "Refund Items":"Hoàn Trả", tooltip:SingleSalesOrderView.CREATE_REFUND});
             // items.push({text: SingleSalesOrderView.CREATE_EXCHANGE});
         }
 
         if (this.order.orderStatus == SalesOrderStatus.PROCESSING || this.order.orderStatus == SalesOrderStatus.ON_HOLD) {
             if (!isOrderPackaged) {
                 //items.push({text: SingleSalesOrderView.CREATE_PACKAGE});
-                items.push({text: languageStore.selectedLanguage == "en" ? "Create Package":"Đóng Gói",tooltip:SingleSalesOrderView.CREATE_PACKAGE});
+                items.push({text: languageStore.selectedLanguage == "en" ? "Create Package":"Đóng Gói", tooltip:SingleSalesOrderView.CREATE_PACKAGE});
             }
         }
 
         if (shippingStatus !== SalesOrderShippingStatus.NOT_SHIPPED) {
-            items.push({text: languageStore.selectedLanguage == "en" ? "Return Item":"Đổi Trả",tooltip:SingleSalesOrderView.CREATE_RETURN});
+            items.push({text: languageStore.selectedLanguage == "en" ? "Return Item":"Đổi Trả", tooltip:SingleSalesOrderView.CREATE_RETURN});
             //items.push({text: SingleSalesOrderView.CREATE_RETURN});
             // items.push({text: SingleSalesOrderView.CREATE_EXCHANGE});
         }
@@ -462,7 +464,7 @@ export class SingleSalesOrderView extends View {
 
     itemSelected(evt: MenuBarItemSelectedEvent) {
         const item = evt.detail.value;
-        switch (item.text) {
+        switch (item.tooltip) {
             case SingleSalesOrderView.ADD_ORDER_PAYMENT:
                 this.recordPayment();
                 break;

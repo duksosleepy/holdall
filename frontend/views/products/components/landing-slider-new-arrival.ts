@@ -33,7 +33,7 @@ export class LandingSliderNewArrival extends AnimationBase {
                             .maxSlidesPerView1440=${3}
                     ></product-item-list-slider>
                     <div class="p-l">
-                        <vaadin-button theme="primary large" class="px-xl rounded-l cursor-pointer" @click="${() => Router.go("/shop")}">${translate("global.see-more")}</vaadin-button>
+                        <vaadin-button theme="primary primary-frontend large" class="px-xl rounded-l cursor-pointer" @click="${() => Router.go("/shop")}">${translate("global.see-more")}</vaadin-button>
                     </div>
 
                 </div>
