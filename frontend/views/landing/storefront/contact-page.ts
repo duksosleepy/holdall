@@ -121,7 +121,7 @@ export class ContactPage extends AnimationBase {
                             ></vaadin-text-area>
                         </vaadin-form-layout>
                         <div>
-                            <vaadin-button class="mt-l" theme="primary large" @click=${() => this.sendContactRequest()}>
+                            <vaadin-button class="mt-l" theme="primary primary-frontend large" @click=${() => this.sendContactRequest()}>
                                 ${translate("global.send")}
                             </vaadin-button>
                         </div>

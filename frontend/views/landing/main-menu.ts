@@ -325,12 +325,12 @@ export class MainMenu extends AppComponent {
                                         <div class="flex gap-m">
                                             <vaadin-button @click="${() => {
                                                 Router.go("/cart");
-                                            }}" theme="outlined primary"
+                                            }}" theme="outlined primary primary-frontend"
                                                            class="flex-1 capitalize">${translate("global.view-cart")}
                                             </vaadin-button>
                                             <vaadin-button @click="${() => {
                                                 Router.go("/checkout");
-                                            }}" theme="primary border-r-custom" class="flex-1">${translate("global.checkout")}
+                                            }}" theme="primary primary-frontend border-r-custom" class="flex-1">${translate("global.checkout")}
                                             </vaadin-button>
                                         </div>
 

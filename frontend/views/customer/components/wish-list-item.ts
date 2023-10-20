@@ -165,7 +165,7 @@ export class WishListItem extends AnimationBase {
                                                     disabled></vaadin-integer-field>`}
 
                                         <div>
-                                            <vaadin-button theme="primary"
+                                            <vaadin-button theme="primary primary-frontend"
                                                            @click=${() => this.addToCart(this.product!)}>
                                                 <vaadin-icon class="mb-xs" icon="vaadin:cart-o"></vaadin-icon>
                                                 ${translate("global.add-to-cart")}
@@ -192,7 +192,7 @@ export class WishListItem extends AnimationBase {
                                                             @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
                                                     ></vaadin-integer-field>
                                                     <div>
-                                                        <vaadin-button theme="primary"
+                                                        <vaadin-button theme="primary primary-frontend"
                                                                        @click=${() => this.addToCart(this.product!)}>
                                                             <vaadin-icon class="mb-xs"
                                                                          icon="vaadin:cart-o"></vaadin-icon>
@@ -209,7 +209,7 @@ export class WishListItem extends AnimationBase {
                                                                     max="${this.product.maxQuantitySingleOrder ? this.product.maxQuantitySingleOrder : 9999}"
                                                                     @value-changed=${(evt: CustomEvent) => (this.selectedQuantity = evt.detail.value)}
                                                             ></vaadin-integer-field>
-                                                            <vaadin-button theme="primary"
+                                                            <vaadin-button theme="primary primary-frontend"
                                                                            @click=${() => this.addToCart(this.product!)}>
                                                                 <vaadin-icon class="mb-xs"
                                                                              icon="vaadin:cart-o"></vaadin-icon>
