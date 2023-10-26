@@ -214,11 +214,25 @@ export class SingleSalesOrderView extends View {
                 <div class="flex flex-col">
                     <div>
                         <span class="mt-xs mb-xs"
-                              theme="${CommonUIUtils.getThemeByPaymentStatus('badge small', this.order.paymentStatus!)}"> ${this.order.paymentStatus} </span>
+                              theme="${CommonUIUtils.getThemeByPaymentStatus('badge small', this.order.paymentStatus!)}">
+                            ${this.order.paymentStatus == SalesOrderPaymentStatus.UNPAID ? translate('onlineOrder.payment-unpaid') :
+                                    this.order.paymentStatus == SalesOrderPaymentStatus.PAID ? translate('onlineOrder.payment-paid') :
+                                        translate('payment-par-paid')} </span>
                     </div>
                     <div>
                         <span class="mt-xs mb-xs"
-                              theme="${CommonUIUtils.getThemeByStatus('badge small', this.order.orderStatus)}"> ${this.order.orderStatus} </span>
+                              theme="${CommonUIUtils.getThemeByStatus('badge small', this.order.orderStatus)}">
+                            ${this.order.orderStatus === SalesOrderStatus.PROCESSING ? translate('onlineOrder.processing') :
+                                    this.order.orderStatus === SalesOrderStatus.PARTIALLY_PACKAGED ? translate('onlineOrder.par-packaged') :
+                                            this.order.orderStatus === SalesOrderStatus.SHIPPED ? translate('onlineOrder.shipped') :
+                                                    this.order.orderStatus === SalesOrderStatus.DELIVERED ? translate('onlineOrder.delivered') :
+                                                            this.order.orderStatus === SalesOrderStatus.CANCELLED ? translate('onlineOrder.cancelled-order') :
+                                                                    this.order.orderStatus === SalesOrderStatus.READY_FOR_DISPATCH ? translate('onlineOrder.ready-for-dispatch') :
+                                                                            this.order.orderStatus === SalesOrderStatus.ON_HOLD ? translate('onlineOrder.on-hold') :
+                                                                                    this.order.orderStatus === SalesOrderStatus.PAYMENT_FAILED ? translate('onlineOrder.payment-failed') :
+                                                                                            this.order.orderStatus === SalesOrderStatus.PENDING_PAYMENT ? translate('onlineOrder.pending-payment') :
+                                                                                                    this.order.orderStatus}
+                        </span>
                         ${this.order.isExchangeOrder
                                 ? html`<span class="mt-xs mb-xs ml-xs"
                                              theme="badge contrast primary small"> EXCHANGE ORDER </span>`
@@ -226,7 +240,7 @@ export class SingleSalesOrderView extends View {
                         ${this.order.refundStatus !== SalesOrderRefundStatus.NO_REFUND
                                 ? html`<span
                                         class="mt-xs mb-xs ml-xs"
-                                        theme="${CommonUIUtils.getThemeByRefundStatus('badge small', this.order.refundStatus)}"> ${this.order.refundStatus} </span>`
+                                        theme="${CommonUIUtils.getThemeByRefundStatus('badge small', this.order.refundStatus)}"> ${this.order.refundStatus == SalesOrderRefundStatus.PARTIAL_REFUND ? translate('onlineOrder.refund-par') : translate('onlineOrder.refund-complete')} </span>`
                                 : ''}
                         ${this.order.backorderStatus !== SalesOrderBackorderStatus.IN_STOCK_ORDER
                                 ? html`<span class="mt-xs mb-xs"
