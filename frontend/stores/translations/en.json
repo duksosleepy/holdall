@@ -384,6 +384,10 @@
 
   },
 
+  "salesInvoiceView": {
+    "product": "Product"
+  },
+
   "salesRefundEditor": {
     "new-sales-refund": "New Sales Refund",
     "edit-sales-refund": "Edit Sales Refund",

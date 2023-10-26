@@ -383,6 +383,11 @@
     "not-shipped": "Chưa Giao Hàng"
   },
 
+
+  "salesInvoiceView": {
+    "product": "Sản phẩm"
+  },
+
   "salesRefundEditor": {
     "new-sales-refund": "Bán hàng mới Hoàn tiền",
     "edit-sales-refund": "Chỉnh sửa Hoàn tiền bán hàng",
@@ -391,15 +396,12 @@
     "refund-date": "Ngày hoàn lại tiền",
     "refund-details": "Chi tiết hoàn tiền (nếu có)",
     "item-description": "Mô tả món hàng",
-    "quantity-shipped":"Số lượng vận chuyển/đóng gói",
+    "quantity-shipped": "Số lượng vận chuyển/đóng gói",
     "already-refunded": "Đã được hoàn tiền",
-    "can-refund":"Có thể hoàn lại tiền",
+    "can-refund": "Có thể hoàn lại tiền",
     "quantity-to-refund": "Số lượng hoàn lại",
     "note-if-any": "Lưu ý (nếu có)",
     "select-refund-reason": "Chọn lý do hoàn tiền",
     "total-refund-amount": "Tổng số tiền hoàn lại"
-
-  "salesInvoiceView": {
-    "product": "Sản phẩm"
   }
 }
