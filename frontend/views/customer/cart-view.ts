@@ -103,8 +103,22 @@ export class CartView extends View implements BeforeEnterObserver {
                                                 </span>
                                                 <div class="grid grid-cols-2 gap-s grid-cols-1-xs gap-0-xs">
                                                     <div class="flex">
-                                                        <span class="text-l text-body mr-xs text-secondary">${translate("global.quantity")}:</span>
-                                                        <span class="text-l text-body mr-xs">${cartItem.quantity}</span>
+                                                        <span class="text-l text-body mr-s pt-xs text-secondary">${translate("global.quantity")}:</span>
+                                                        <vaadin-integer-field
+                                                                class="mr-m"
+                                                                value="${cartItem.quantity}"
+                                                                has-controls
+                                                                min="0"
+                                                                max=${cartItem.variation ? cartItem.variation.maxQuantitySingleOrder : cartItem.product.maxQuantitySingleOrder}
+                                                                @value-changed=${(evt: CustomEvent) => {
+                                                                    if (+evt.detail.value != cartItem.quantity) {
+                                                                        customerCart.updateCartItem(cartItem, +evt.detail.value);
+                                                                        this.checkIfCartValid();
+                                                                    }
+                                                                }}
+                                                        ></vaadin-integer-field>
+
+                                                        <!--<span class="text-l text-body mr-xs">${cartItem.quantity}</span>-->
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-s">

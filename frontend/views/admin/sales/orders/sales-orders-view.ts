@@ -951,7 +951,16 @@ export class SalesOrdersView extends View {
             <div>
                 <span class="${this.isRefundAccess ? 'cursor-pointer' : ''}"
                       theme=${CommonUIUtils.getThemeByStatus('badge', salesOrder.orderStatus)}>
-                    ${salesOrder.orderStatus}</span>
+                    ${salesOrder.orderStatus === SalesOrderStatus.PROCESSING ? translate('onlineOrder.processing') :
+                            salesOrder.orderStatus === SalesOrderStatus.PARTIALLY_PACKAGED ? translate('onlineOrder.par-packaged') :
+                                    salesOrder.orderStatus === SalesOrderStatus.SHIPPED ? translate('onlineOrder.shipped') :
+                                            salesOrder.orderStatus === SalesOrderStatus.DELIVERED ? translate('onlineOrder.delivered') :
+                                                    salesOrder.orderStatus === SalesOrderStatus.CANCELLED ? translate('onlineOrder.cancelled-order') :
+                                                            salesOrder.orderStatus === SalesOrderStatus.READY_FOR_DISPATCH ? translate('onlineOrder.ready-for-dispatch') :
+                                                                    salesOrder.orderStatus === SalesOrderStatus.ON_HOLD ? translate('onlineOrder.on-hold') :
+                                                                            salesOrder.orderStatus === SalesOrderStatus.PAYMENT_FAILED ? translate('onlineOrder.payment-failed') :
+                                                                                    salesOrder.orderStatus === SalesOrderStatus.PENDING_PAYMENT ? translate('onlineOrder.pending-payment') :
+                                                                                            salesOrder.orderStatus}</span>
             </div>
             <div>
                 <span class="mt-s" theme=${CommonUIUtils.getThemeByPaymentStatus('badge', salesOrder.paymentStatus)}>

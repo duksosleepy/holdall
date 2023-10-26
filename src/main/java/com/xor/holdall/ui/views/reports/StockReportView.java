@@ -44,7 +44,7 @@ import java.util.Objects;
 @Tag("stock-report-view")
 @Route(value = "stock-report", layout = MainLayout.class)
 @PageTitle("Stock Report")
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class StockReportView extends Div {

@@ -344,6 +344,7 @@
 
   "onlineOrder": {
     "processing": "Processing",
+    "ready-for-dispatch": "Ready For Dispatch",
     "fulfilled":"Fulfilled",
     "on-hold":"On Hold",
     "pending-payment":"Pending Payment",

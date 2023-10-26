@@ -6,6 +6,7 @@ import '@vaadin/horizontal-layout';
 import '@vaadin/icon';
 import '@vaadin/icons';
 import '@vaadin/number-field';
+import '@vaadin/integer-field';
 import '@vaadin/radio-group';
 import '@vaadin/radio-group/vaadin-radio-button';
 import {BeforeEnterObserver, PreventAndRedirectCommands, Router, RouterLocation} from '@vaadin/router';
@@ -705,9 +706,22 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                                 </div>`;
                                                         }) : html``}-->
                                                 <div class="flex">
-                                                    <span class="text-m text-body mr-xs text-secondary">${translate("global.quantity")}
+                                                    <span class="text-m text-body mr-s pt-s text-secondary">${translate("global.quantity")}
                                                         :</span>
-                                                    <span class="text-m text-body mr-xs">${cartItem.quantity}</span>
+                                                    <vaadin-integer-field
+                                                            class="mr-m"
+                                                            value="${cartItem.quantity}"
+                                                            has-controls
+                                                            min="0"
+                                                            max=${cartItem.variation ? cartItem.variation.maxQuantitySingleOrder : cartItem.product.maxQuantitySingleOrder}
+                                                            @value-changed=${(evt: CustomEvent) => {
+                                                                if (+evt.detail.value != cartItem.quantity) {
+                                                                    customerCart.updateCartItem(cartItem, +evt.detail.value);
+                                                                    this.checkIfCartValid();
+                                                                }
+                                                            }}
+                                                    ></vaadin-integer-field>
+                                                    <!--<span class="text-m text-body mr-xs">${cartItem.quantity}</span>-->
                                                 </div>
                                             </div>
                                             <div class="flex gap-s">

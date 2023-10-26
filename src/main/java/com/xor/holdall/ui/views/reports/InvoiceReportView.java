@@ -53,7 +53,7 @@ import java.util.Optional;
 @Tag("invoice-report-view")
 @Route(value = "invoice-report", layout = MainLayout.class)
 @PageTitle("Invoice report")
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class InvoiceReportView extends Div {

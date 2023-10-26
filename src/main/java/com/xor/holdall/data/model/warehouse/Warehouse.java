@@ -40,6 +40,10 @@ public class Warehouse extends AbstractEntity {
     @JoinColumn(name = "addressId")
     private PostalAddress address = new PostalAddress();
 
+    private boolean defaultForFrontend = false;
+
+    private boolean showOnFrontend = false;
+
 
     @Nonnull
     public String getName() {
@@ -70,5 +74,21 @@ public class Warehouse extends AbstractEntity {
 
     public String getFullAddress() {
         return address.toString();
+    }
+
+    public boolean isDefaultForFrontend() {
+        return defaultForFrontend;
+    }
+
+    public void setDefaultForFrontend(boolean defaultForFrontend) {
+        this.defaultForFrontend = defaultForFrontend;
+    }
+
+    public boolean isShowOnFrontend() {
+        return showOnFrontend;
+    }
+
+    public void setShowOnFrontend(boolean showOnFrontend) {
+        this.showOnFrontend = showOnFrontend;
     }
 }

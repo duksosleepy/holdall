@@ -13,7 +13,7 @@ import javax.annotation.security.RolesAllowed;
 @Tag("dashboard-view")
 @Route(value = AppConstants.PAGE_STORE_FRONT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_STORE_FRONT)
-@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({ SystemUserDefaultRoles.STR_ROLE_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER })
 public class StoreFront extends Div implements HasUrlParameter<String>, HasLogger {

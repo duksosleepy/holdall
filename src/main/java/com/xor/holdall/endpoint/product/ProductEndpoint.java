@@ -116,8 +116,7 @@ public class ProductEndpoint {
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
-            SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER,
-            SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public Page<@Nonnull ProductMinimalData> getLowOnStockItems(Warehouse warehouse, Pageable page) {
         if (Objects.isNull(warehouse)) {
             return Page.empty();
@@ -130,8 +129,7 @@ public class ProductEndpoint {
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
-            SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER,
-            SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
     public int countLowOnStockItems(Warehouse warehouse) {
         if (Objects.isNull(warehouse)) {
             return 0;

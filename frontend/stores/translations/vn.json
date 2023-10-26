@@ -343,6 +343,7 @@
 
   "onlineOrder": {
     "processing": "Đang Xử Lý",
+    "ready-for-dispatch": "Sẵn sàng để gửi đi",
     "fulfilled":"Đang Chuẩn Bị",
     "on-hold":"Đang Kiểm Tra",
     "pending-payment":"Chờ Thanh Toán",
@@ -352,12 +353,12 @@
     "search": "Tìm Kiếm",
     "start-date": "Từ Ngày",
     "end-date": "Đến Ngày",
-    "payment-unpaid": "Unpaid",
-    "payment-paid": "Paid",
-    "payment-par-paid": "Partially Paid",
-    "refund-no": "No Refund",
-    "refund-par": "Partial Refund",
-    "refund-complete": "Complete Refund",
+    "payment-unpaid": "Chưa thanh toán",
+    "payment-paid": "Trả",
+    "payment-par-paid": "Thanh toán một phần",
+    "refund-no": "Không hoàn tiền",
+    "refund-par": "Hoàn lại một phần",
+    "refund-complete": "Hoàn tiền",
     "packaged": "Đóng gói",
     "par-packaged": "Đóng gói một phần",
     "not-packaged": "Chưa Đóng Hàng",
@@ -368,6 +369,6 @@
   },
 
   "salesInvoiceView": {
-    "product": "Product"
+    "product": "Sản phẩm"
   }
 }

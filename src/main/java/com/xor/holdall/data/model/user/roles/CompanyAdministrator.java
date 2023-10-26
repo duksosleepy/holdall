@@ -9,8 +9,8 @@ import java.util.Objects;
 public class CompanyAdministrator extends AppUserRole<Void> {
 
     public CompanyAdministrator() {
-        Objects.requireNonNull(SystemUserDefaultRoles.ROLE_THIRD_PARTY_COMPANY_ADMIN.name());
-        setRole(SystemUserDefaultRoles.ROLE_THIRD_PARTY_COMPANY_ADMIN.name());
+        Objects.requireNonNull(SystemUserDefaultRoles.ROLE_ADMIN.name());
+        setRole(SystemUserDefaultRoles.ROLE_ADMIN.name());
     }
 
     @Override

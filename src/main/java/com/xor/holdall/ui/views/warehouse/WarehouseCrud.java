@@ -1,16 +1,17 @@
 package com.xor.holdall.ui.views.warehouse;
 
 import com.vaadin.flow.component.Tag;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.BeanValidationBinder;
-import com.vaadin.flow.i18n.I18NProvider;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.xor.groundwork.commons.utils.CommonUtils;
-import com.xor.groundwork.springboot.ApplicationContextProvider;
+import com.xor.groundwork.domain.model.entities.ApprovalStatus;
 import com.xor.groundwork.springboot.data.service.FilterableCrudService;
 import com.xor.holdall.data.model.postal.PostalDistrict;
 import com.xor.holdall.data.model.postal.PostalProvince;
@@ -21,7 +22,6 @@ import com.xor.holdall.data.repository.postal.PostalDistrictRepository;
 import com.xor.holdall.data.repository.postal.PostalProvinceRepository;
 import com.xor.holdall.data.repository.postal.PostalWardRepository;
 import com.xor.holdall.data.repository.warehouse.WarehouseRepository;
-import com.xor.holdall.ui.crud.CrudFormBuilder;
 import com.xor.holdall.utils.AppConstants;
 import com.xor.holdall.utils.EComAppUtils;
 import com.xor.vaadinstarter.MainLayout;
@@ -30,8 +30,7 @@ import com.xor.vaadinstarter.ui.crud.view.AbstractEntityCrud;
 import com.xor.vaadinstarter.ui.crud.view.editor.BinderCrudEntityEditor;
 import com.xor.vaadinstarter.ui.crud.view.editor.CrudEntityEditor;
 import com.xor.vaadinstarter.utils.SecurityUtils;
-import org.hibernate.resource.beans.container.internal.NoSuchBeanException;
-import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 
@@ -50,6 +49,7 @@ import java.util.Objects;
 
 
 public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
+    private final WarehouseRepository _repo;
 
     public WarehouseCrud(WarehouseRepository warehouseRepository,
                          PostalProvinceRepository provinceRepository,
@@ -58,6 +58,7 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
         super(Warehouse.class, new Grid<>(),
                 buildWarehouseCrudEditor(provinceRepository, districtRepository, wardRepository),
                 FilterableCrudService.createService(warehouseRepository));
+        this._repo = warehouseRepository;
     }
 
     public static CrudEntityEditor<Warehouse> buildWarehouseCrudEditor(PostalProvinceRepository provinceRepository,
@@ -140,6 +141,58 @@ public class WarehouseCrud extends AbstractEntityCrud<Warehouse> {
         grid.addColumn(Warehouse::getName).setHeader(EComAppUtils.getTranslatedText("warehouse.storeName"));
         grid.addColumn(warehouse -> CommonUtils.getStringSafeNA(warehouse.getAddress().getAddressPhoneNo())).setHeader(EComAppUtils.getTranslatedText("warehouse.phone"));
         grid.addColumn((Warehouse::getFullAddress)).setHeader(EComAppUtils.getTranslatedText("warehouse.address"));
+        grid.addColumn(createForDefaultFrontendRenderer()).setHeader(EComAppUtils.getTranslatedText("warehouse.defaultForFrontend"));
+        grid.addColumn(createForShowOnFrontendRenderer()).setHeader(EComAppUtils.getTranslatedText("warehouse.showOnFrontend"));
+    }
+
+    private ComponentRenderer<Checkbox, Warehouse> createForDefaultFrontendRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       warehouse) -> {
+
+
+            check.setValue(warehouse.isDefaultForFrontend());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (ApprovalStatus.DELETED == warehouse.getApprovalStatus() ||
+                ApprovalStatus.CANCELLED == warehouse.getApprovalStatus()) {
+                    return;
+                }
+
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    List<Warehouse> allDefault = _repo.findAllByDefaultForFrontendAndApprovalStatusIn(true, ApprovalStatus.getActiveCompatibleStatus());
+                    if (CollectionUtils.isNotEmpty(allDefault)) {
+                        for (Warehouse defaultWarehouse : allDefault) {
+                            defaultWarehouse.setDefaultForFrontend(false);
+                        }
+
+                        _repo.saveAll(allDefault);
+                    }
+
+                    warehouse.setDefaultForFrontend(value);
+                    _repo.save(warehouse);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
+    }
+
+    private ComponentRenderer<Checkbox, Warehouse> createForShowOnFrontendRenderer() {
+        return new ComponentRenderer<>(Checkbox::new, (check,
+                                                       warehouse) -> {
+
+
+            check.setValue(warehouse.isShowOnFrontend());
+            check.setEnabled(haveEditAccess());
+            check.addValueChangeListener(evt -> {
+                if (evt.isFromClient()) {
+                    Boolean value = evt.getValue();
+                    warehouse.setShowOnFrontend(value);
+                    _repo.save(warehouse);
+                    getGrid().getDataProvider().refreshAll();
+                }
+            });
+        });
     }
 
     @Override

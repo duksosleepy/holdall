@@ -14,7 +14,7 @@ import javax.annotation.security.RolesAllowed;
 @Tag("dashboard-view")
 @Route(value = AppConstants.PAGE_DASHBOARD, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_DASHBOARD)
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 @JsModule("./views/admin/dashboard/dashboard.ts")

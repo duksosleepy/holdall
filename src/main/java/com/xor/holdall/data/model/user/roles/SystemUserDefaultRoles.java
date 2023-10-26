@@ -9,7 +9,6 @@ import java.util.List;
 
 public enum SystemUserDefaultRoles {
     ROLE_ADMIN("Admin"),
-    ROLE_THIRD_PARTY_COMPANY_ADMIN("TPC Admin"),
     ROLE_EDITOR("Editor"),
     ROLE_CONTRIBUTOR("Contributor"),
     ROLE_VIEWER("Viewer"),
@@ -19,7 +18,6 @@ public enum SystemUserDefaultRoles {
 
     public static final String ROLE_PREFIX = "ROLE_";
     public static final String STR_ROLE_ADMIN = ROLE_PREFIX + "ADMIN";
-    public static final String STR_ROLE_THIRD_PARTY_COMPANY_ADMIN = ROLE_PREFIX + "THIRD_PARTY_COMPANY_ADMIN";
     public static final String STR_ROLE_EDITOR = ROLE_PREFIX + "EDITOR";
     public static final String STR_ROLE_VIEWER = ROLE_PREFIX + "VIEWER";
     public static final String STR_ROLE_CONTRIBUTOR = ROLE_PREFIX + "CONTRIBUTOR";

@@ -48,6 +48,8 @@ export class MainMenu extends AppComponent {
     @state()
     warehouses: Warehouse[] = [];
     @state()
+    defaultWarehouse: Warehouse | undefined = undefined;
+    @state()
     private showSearch = false;
     @state()
     private showMobileMenu = false;
@@ -550,10 +552,15 @@ export class MainMenu extends AppComponent {
         this.featuredCategories = await ProductCategoryEndpoint.getFeaturedCategories();
         this.forMenCategories = await ProductCategoryEndpoint.getForMenCategories();
         this.forWomenCategories = await ProductCategoryEndpoint.getForWomenCategories();
-        this.warehouses = await WarehouseEndpoint.getAllWarehouses();
-
+        this.warehouses = await WarehouseEndpoint.getAllWarehousesForFrontend();
+        this.defaultWarehouse = await WarehouseEndpoint.getDefaultWarehousesForFrontend();
         if ((!warehouseStore.warehouseId || warehouseStore.warehouseId <= 0) && !appStore.isBackendUser) {
-            this.showStoreSelectionPopUp = true;
+
+            if (!this.defaultWarehouse) {
+                this.showStoreSelectionPopUp = true;
+            } else {
+                warehouseStore.warehouseId = this.defaultWarehouse.id!;
+            }
         }
     }
 

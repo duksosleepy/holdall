@@ -54,7 +54,7 @@ import java.util.*;
 @Tag("orders-report-view")
 @Route(value = AppConstants.PAGE_ORDER_REPORT, layout = MainLayout.class)
 @PageTitle(AppConstants.TITLE_ORDER_REPORT)
-@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_THIRD_PARTY_COMPANY_ADMIN,
+@RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN,
         SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_EDITOR,
         SystemUserDefaultRoles.STR_ROLE_VIEWER, SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER})
 public class OrdersReportView extends Div {
@@ -159,7 +159,7 @@ public class OrdersReportView extends Div {
         reportBuilder.setMargins(20, 20, 40, 40)
                 .setPageSizeAndOrientation(Page.Page_A4_Landscape())
                 .setTitle(EComAppUtils.getTranslatedText("orderReport.title"))
-                .addAutoText(EComAppUtils.getTranslatedText("damagedStock.storeName")  + (noStoreFilterApplied ? EComAppUtils.getTranslatedText("damagedStock.allStore") : warehouseComboBox.getValue().getName()),
+                .addAutoText(EComAppUtils.getTranslatedText("damagedStock.storeName") + (noStoreFilterApplied ? EComAppUtils.getTranslatedText("damagedStock.allStore") : warehouseComboBox.getValue().getName()),
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE)
                 .addAutoText(EComAppUtils.getTranslatedText("orderReport.noOfOrder") + noOfOrders,
                         AutoText.POSITION_HEADER, AutoText.ALIGMENT_LEFT, 200, DynamicJasperUtils.GLOBAL_HEADER_STYLE_PT_5_PB_10)
