@@ -252,7 +252,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                         </h1>
                         <h1 class="m-0">Sorry! Your payment has failed.</h1>
                         <span class="mb-m">Please try again</span>
-                        <vaadin-button theme="primary" @click="${() => Router.go('/shop')}">Browse Products
+                        <vaadin-button theme="primary primary-frontend" @click="${() => Router.go('/shop')}">Browse Products
                         </vaadin-button>
                     </div>
                 </div>`;
@@ -307,7 +307,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                this.enteredCouponCode = evt.detail.value;
                                            }}">
 
-                            <vaadin-button slot="suffix" theme="primary" class="text-primary-contrast"
+                            <vaadin-button slot="suffix" theme="primary primary-frontend" class="text-primary-contrast"
                                            @click="${() => this.validateCoupon()}">${translate("global.apply")}
                                 Coupon
                             </vaadin-button>
@@ -329,7 +329,7 @@ export class CheckoutPage extends View implements BeforeEnterObserver {
                                                          this.updateLoyaltyPoints(this.maxLoyaltyPointsCanRedeem)
                                                      }
                                                  }}">
-                                <vaadin-button slot="suffix" class="text-primary-contrast" theme="primary small"
+                                <vaadin-button slot="suffix" class="text-primary-contrast" theme="primary primary-frontend small"
                                                @click="${() => {
                                                    console.warn(this.maxLoyaltyPointsRedemption);
                                                    if (this.loyaltyPoints > this.maxLoyaltyPointsRedemption) {

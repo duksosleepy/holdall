@@ -217,7 +217,7 @@ export class ProfileView extends View {
                                             ${field(this.binder.model.birthDate)}></vaadin-date-picker>
 
                         <div class="flex justify-end mt-l" colspan="2">
-                            <vaadin-button theme="primary" @click="${() => this.updateCustomer()}">Update
+                            <vaadin-button theme="primary primary-frontend" @click="${() => this.updateCustomer()}">Update
                             </vaadin-button>
                         </div>
                     </vaadin-form-layout>
@@ -294,7 +294,7 @@ export class ProfileView extends View {
                                         ${field(this.billingAddressBinder.model.street)}
                                 ></vaadin-text-field>
                                 <div class="flex justify-end mt-l" colspan="2">
-                                    <vaadin-button theme="primary" @click="${() => this.updateBillingAddress()}">
+                                    <vaadin-button theme="primary primary-frontend" @click="${() => this.updateBillingAddress()}">
                                         Update
                                     </vaadin-button>
                                 </div>

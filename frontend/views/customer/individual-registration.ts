@@ -253,7 +253,7 @@ export class IndividualRegistration extends AnimationBase {
                                     ></vaadin-password-field>
                                 </vaadin-form-layout>
                                 <div class="flex justify-center items-center w-full mt-xl">
-                                    <vaadin-button class="w-full" theme="primary large"
+                                    <vaadin-button class="w-full" theme="primary primary-frontend large"
                                                    @click=${this.validatePrimaryInfo}>
                                         ${translate("global.next")}
                                         <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
@@ -286,11 +286,11 @@ export class IndividualRegistration extends AnimationBase {
                                     <div>${this.validOtps ? this.validOtps : ""}</div>
                                 </vaadin-form-layout>
                                 <div class="flex flex-row justify-center items-center w-full mt-xl gap-l">
-                                    <vaadin-button class="w-full" theme="primary large" @click=${this.goToPrimaryInfo}>
+                                    <vaadin-button class="w-full" theme="primary primary-frontend large" @click=${this.goToPrimaryInfo}>
                                         Change Email Id
                                         <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
                                     </vaadin-button>
-                                    <vaadin-button class="w-full" theme="primary success large"
+                                    <vaadin-button class="w-full" theme="primary primary-frontend success large"
                                                    @click=${this.validateOTP}>
                                         Validate
                                         <vaadin-icon icon="vaadin:check-circle-o"></vaadin-icon>
@@ -359,7 +359,7 @@ export class IndividualRegistration extends AnimationBase {
 
                                 <div class="flex justify-center items-center w-full mt-xl gap-l">
                                     <div class="flex flex-row justify-center items-center w-full mt-xl gap-l">
-                                        <vaadin-button class="w-full" theme="primary large"
+                                        <vaadin-button class="w-full" theme="primary primary-frontend large"
                                                        @click=${() => this.saveCustomerData()}>
                                             Create Account
                                         </vaadin-button>

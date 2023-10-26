@@ -53,16 +53,17 @@ import {PdfUtils} from "Frontend/utils/pdf/PdfUtils";
 import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
 import SalesOrderPackage from "Frontend/generated/com/xor/holdall/data/model/salespackage/SalesOrderPackage";
+import {languageStore} from "Frontend/stores/language-store";
+import {translate} from "lit-translate";
 
 @customElement('single-sales-order-view')
 export class SingleSalesOrderView extends View {
     public static ON_CLOSE_EVENT = 'order-closed';
     public static ON_ORDER_LOAD = 'on-order-load';
-
     private static CREATE_PACKAGE: string = 'Create Package';
     private static CREATE_RETURN: string = 'Return Items';
     private static CREATE_REFUND: string = 'Refund Items';
-    private static ADD_ORDER_PAYMENT: string = 'Add payment ';
+    private static ADD_ORDER_PAYMENT: string = 'Add payment';
     private static INVOICE_PRINT_ITEM: string = 'Print';
     private static CREATE_EXCHANGE: string = 'Create Exchange';
     private static PAYMENT_LINK_EMAIL: string = 'Email';
@@ -138,11 +139,12 @@ export class SingleSalesOrderView extends View {
         let havePayment = this.order.paymentStatus === SalesOrderPaymentStatus.PAID || this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID;
         let canRefund = (havePayment && !isOrderPackaged && shippingStatus !== SalesOrderShippingStatus.SHIPPED)
 
-        items.push({text: SingleSalesOrderView.INVOICE_PRINT_ITEM});
+        items.push({text: languageStore.selectedLanguage == "en" ? "Print" : "In Giấy", tooltip: SingleSalesOrderView.INVOICE_PRINT_ITEM});
 
         if (this.order.paymentStatus === SalesOrderPaymentStatus.UNPAID ||
             this.order.paymentStatus === SalesOrderPaymentStatus.PARTIALLY_PAID) {
-            items.push({text: SingleSalesOrderView.ADD_ORDER_PAYMENT});
+            //items.push({text: SingleSalesOrderView.ADD_ORDER_PAYMENT});
+            items.push({text: languageStore.selectedLanguage == "en" ? "Add payment" : "Thêm thanh toán", tooltip: SingleSalesOrderView.ADD_ORDER_PAYMENT });
 
             if (this.order.paymentInfo.paymentMethod && this.order.paymentInfo.paymentMethod.paymentGateway) {
                 items.push({
@@ -157,18 +159,21 @@ export class SingleSalesOrderView extends View {
         }
 
         if (canRefund) {
-            items.push({text: SingleSalesOrderView.CREATE_REFUND});
+            //items.push({text: SingleSalesOrderView.CREATE_REFUND});
+            items.push({text: languageStore.selectedLanguage == "en" ? "Refund Items":"Hoàn Trả", tooltip:SingleSalesOrderView.CREATE_REFUND});
             // items.push({text: SingleSalesOrderView.CREATE_EXCHANGE});
         }
 
         if (this.order.orderStatus == SalesOrderStatus.PROCESSING || this.order.orderStatus == SalesOrderStatus.ON_HOLD) {
             if (!isOrderPackaged) {
-                items.push({text: SingleSalesOrderView.CREATE_PACKAGE});
+                //items.push({text: SingleSalesOrderView.CREATE_PACKAGE});
+                items.push({text: languageStore.selectedLanguage == "en" ? "Create Package":"Đóng Gói", tooltip:SingleSalesOrderView.CREATE_PACKAGE});
             }
         }
 
         if (shippingStatus !== SalesOrderShippingStatus.NOT_SHIPPED) {
-            items.push({text: SingleSalesOrderView.CREATE_RETURN});
+            items.push({text: languageStore.selectedLanguage == "en" ? "Return Item":"Đổi Trả", tooltip:SingleSalesOrderView.CREATE_RETURN});
+            //items.push({text: SingleSalesOrderView.CREATE_RETURN});
             // items.push({text: SingleSalesOrderView.CREATE_EXCHANGE});
         }
 
@@ -245,7 +250,7 @@ export class SingleSalesOrderView extends View {
                                      theme="primary"></vaadin-menu-bar>
                     <vaadin-button theme="primary error normal" class="mt-1px" @click="${() => this.closeOrder()}">
                         <vaadin-icon icon="vaadin:close-small" slot="prefix"></vaadin-icon>
-                        Close
+                        ${translate("global.close")}
                     </vaadin-button>
                 </div>
             </div>
@@ -253,28 +258,28 @@ export class SingleSalesOrderView extends View {
             <vaadin-tabsheet>
                 <vaadin-tabs slot="tabs">
                     <vaadin-tab id="sales-order-tab">
-                        ${this.salesExchangeReturn ? 'Exchange Order Details' : 'Order Details'}
+                        ${this.salesExchangeReturn ? translate("salesOrderView.exchange-order-details") : translate("salesOrderView.order-details")}
                     </vaadin-tab>
                     ${this.salesExchangeReturn ? html`
                         <vaadin-tab id="original-order-tab">Original order</vaadin-tab>` : html``}
                     ${this.orderRefunds && this.orderRefunds.length > 0 ? html`
                         <vaadin-tab id="refunds-tab">
                             <div class="flex gap-m items-center justify-center">
-                                <span>Refunds</span>
+                                <span>${translate("salesOrderView.refund")}</span>
                                 <span theme="ml-m badge small">${this.orderRefunds.length}</span>
                             </div>
                         </vaadin-tab>` : html``}
                     ${this.packages && this.packages.length > 0 ? html`
                         <vaadin-tab id="packages-tab">
                             <div class="flex gap-m items-center justify-center">
-                                <span>Packages</span>
+                                <span>${translate("salesOrderView.package")}</span>
                                 <span theme="ml-m badge small">${this.packages.length}</span>
                             </div>
                         </vaadin-tab>` : html``}
                     ${this.orderReturns && this.orderReturns.length > 0 ? html`
                         <vaadin-tab id="returns-tab">
                             <div class="flex gap-m items-center justify-center">
-                                <span>Returns</span>
+                                <span>${translate("salesOrderView.return")}</span>
                                 <span theme="ml-m badge small">${this.orderReturns.length}</span>
                             </div>
                         </vaadin-tab>` : html``}
@@ -459,7 +464,7 @@ export class SingleSalesOrderView extends View {
 
     itemSelected(evt: MenuBarItemSelectedEvent) {
         const item = evt.detail.value;
-        switch (item.text) {
+        switch (item.tooltip) {
             case SingleSalesOrderView.ADD_ORDER_PAYMENT:
                 this.recordPayment();
                 break;

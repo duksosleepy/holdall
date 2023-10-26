@@ -52,7 +52,9 @@
     "product-info": "Sản Phẩm Chi Tiết",
     "cancel":"Hủy bỏ",
     "from": "từ",
-    "to": "đến"
+    "to": "đến",
+    "till": "cho đến khi",
+    "current-month": "Tháng này"
   },
   "menus": {
     "top-menu" : {
@@ -183,7 +185,7 @@
     "debit": "Phải Chi",
     "balance": "Balance",
     "new-transaction": "Giao Dịch Mới",
-    "print": "In"
+    "print": "In Giấy"
   },
 
   "invoices": {
@@ -210,7 +212,7 @@
     "status":"Trạng Thái",
     "packaged":"Đóng Gói",
     "shipped":"Giao Hàng",
-    "customer": "Khách Hàng",
+    "customer": "Khách Hàng :",
     "billTo": "Gửi Từ :",
     "shippedTo": "Giao Đến :",
     "product": "Sản Phẩm",
@@ -225,7 +227,21 @@
     "total-refunded":"Tổng Hoàn Trả :",
     "grand-total": "Tổng Thanh Toán :",
     "shipping-method": "Hình Thức Giao Hàng :",
-    "order-notes": "Ghi Chú Đơn Hàng"
+    "order-notes": "Ghi Chú Đơn Hàng",
+    "delivered-to-address": "Giao Đến Địa Chỉ",
+    "self-pick-up": "Tự nhận",
+    "delivery-method": "phương thức vận chuyển",
+    "express-delivery": "Chuyển phát nhanh",
+    "standard-delivery": "Giao hàng tiêu chuẩn",
+    "order-details": "Đơn Hàng Chi Tiết",
+    "exchange-order-details": "Chi tiết đơn hàng trao đổi",
+    "refund": "Hoàn Trả",
+    "package": "Đóng Gói ",
+    "return": "Đổi Trả",
+    "received": "Đã Nhận :",
+    "payment-mode": "Hình Thức Thanh Toán :",
+    "reference-id": "Mã Vận Đơn :"
+
   },
 
   "productReview": {
@@ -343,7 +359,6 @@
 
   "onlineOrder": {
     "processing": "Đang Xử Lý",
-    "ready-for-dispatch": "Sẵn sàng để gửi đi",
     "fulfilled":"Đang Chuẩn Bị",
     "on-hold":"Đang Kiểm Tra",
     "pending-payment":"Chờ Thanh Toán",
@@ -367,6 +382,22 @@
     "par-shipped": "Đã vận chuyển một phần",
     "not-shipped": "Chưa Giao Hàng"
   },
+
+  "salesRefundEditor": {
+    "new-sales-refund": "Bán hàng mới Hoàn tiền",
+    "edit-sales-refund": "Chỉnh sửa Hoàn tiền bán hàng",
+    "sales-order-no": "Số lệnh bán hàng :",
+    "customer": "Khách Hàng :",
+    "refund-date": "Ngày hoàn lại tiền",
+    "refund-details": "Chi tiết hoàn tiền (nếu có)",
+    "item-description": "Mô tả món hàng",
+    "quantity-shipped":"Số lượng vận chuyển/đóng gói",
+    "already-refunded": "Đã được hoàn tiền",
+    "can-refund":"Có thể hoàn lại tiền",
+    "quantity-to-refund": "Số lượng hoàn lại",
+    "note-if-any": "Lưu ý (nếu có)",
+    "select-refund-reason": "Chọn lý do hoàn tiền",
+    "total-refund-amount": "Tổng số tiền hoàn lại"
 
   "salesInvoiceView": {
     "product": "Sản phẩm"

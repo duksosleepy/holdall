@@ -145,9 +145,9 @@ public class CrudFormBuilder {
         var categoryIconLabel = UIUtils.createH3Label("Category Icon");
         categoryIconLabel.addClassNames("mt-m", "mb-m");
 
-        Checkbox featured = new Checkbox("Featured");
-        Checkbox forMen = new Checkbox("For Men");
-        Checkbox forWomen = new Checkbox("For Women");
+        Checkbox featured = new Checkbox(EComAppUtils.getTranslatedText("productCategory.featured"));
+        Checkbox forMen = new Checkbox(EComAppUtils.getTranslatedText("productCategory.forMen"));
+        Checkbox forWomen = new Checkbox(EComAppUtils.getTranslatedText("productCategory.forWomen"));
 
         FormLayout form = new FormLayout(category, categoryVN, uiOrder, parentCategory, new Div(categoryImageLabel, catImage),
                 new Div(categoryIconLabel, catIcon), featured, forMen, forWomen);

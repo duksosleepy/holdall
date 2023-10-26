@@ -157,7 +157,7 @@ export class CartView extends View implements BeforeEnterObserver {
                             </div>
                             <vaadin-button
                                     class="w-full mt-l rounded-l uppercase"
-                                    theme="primary"
+                                    theme="primary primary-frontend"
                                     .disabled="${!this.cartValid}"
                                     @click=${() => (Router.go('/checkout'))}
                             >${translate("global.proceed-to-checkout")}

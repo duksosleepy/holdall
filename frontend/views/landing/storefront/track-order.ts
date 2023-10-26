@@ -65,7 +65,7 @@ export class TrackOrder extends AnimationBase implements BeforeEnterObserver {
                                                    }}"
                                 >
                                 </vaadin-text-field>
-                                <vaadin-button theme="primary" @click="${() => {
+                                <vaadin-button theme="primary primary-frontend" @click="${() => {
                                     this.searchOrder();
                                 }}">Track Order
                                 </vaadin-button>
