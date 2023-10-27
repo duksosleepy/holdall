@@ -54,7 +54,9 @@
     "from": "From",
     "to": "to",
     "till": "till",
-    "current-month": "Current Month"
+    "current-month": "Current Month",
+    "save": "Save",
+    "save-new": "Save & Add New"
   },
   "menus": {
     "top-menu": {
@@ -353,7 +355,36 @@
     "old-price": "Old Price",
     "sales-n-stocks": "Sales & Stocks",
     "related-products": "Related Products",
-    "add-description": "Add Description"
+    "add-description": "Add Description",
+    "featured": "Featured",
+    "non-exchangeable": "Non-Exchangeable",
+    "has-variation": "Has variations (e.g color, size)?",
+    "packaging-details": "Packaging Details",
+    "images": "Images",
+    "attributes": "Attributes (e.g Color, Size)",
+    "barcode": "Barcode",
+    "maximum-quantity-can": "Maximum quantity can be purchased in single order",
+    "opening-stock": "Opening Stock",
+    "add-faq": "Add FAQ",
+    "question": "Question",
+    "status": "Status",
+    "action":"Action",
+    "remove": "remove",
+    "add-attribute": "Add Attribute",
+    "update-product-variation": "Update Product Variations",
+    "remove-variation": "Remove Variation",
+    "maximum-quantity-customer": "Max quantity quantity customer can purchase in one order?",
+    "width": "Width (in cm)",
+    "length": "Length (in cm)",
+    "height": "Height (in cm)",
+    "weight": "Weight (in grams)",
+    "description-title": "Description Title",
+    "description-title-vn": "Description Title VN",
+    "remove-description": "Remove Description",
+    "description": "Description",
+    "description-vn": "Description VN",
+    "select-related-product": "Select Related Product"
+
   },
 
   "onlineOrder": {
@@ -402,7 +433,50 @@
     "quantity-to-refund": "Quantity to refund",
     "note-if-any": "Note (if any)",
     "select-refund-reason": "Select Refund Reason",
-    "total-refund-amount": "Total Refund Amount"
+    "total-refund-amount": "Total Refund Amount",
+    "select-refund-payment": "Select Refund Payment Method",
+    "amount-paid": "Amount Paid",
+    "paid-to-customer": "Paid To Customer:",
+    "take-from-customer": "Take from customer:",
+    "please-wait": "Please wait, processing your request..."
 
+
+  },
+
+  "salesOrderPackageEditor": {
+    "edit-package": "Edit Package",
+    "new-package": "New Package",
+    "sales-order-no": "Sales Order No:",
+    "customer": "Customer :",
+    "packaging-date": "Packaging Date",
+    "packaging-details": "Packaging Detail (if any)",
+    "item-description": "Item & Description",
+    "order-quantity": "Order Quantity",
+    "quantity-refunded": "Quantity Refunded",
+    "already-packed": "Already Packed",
+    "quantity-to-pack": "Quantity To Pack",
+    "please-wait": "Please wait, processing your request..."
+  },
+
+  "salesReturnEditor": {
+    "edit-sales-return": "Edit Sales Return",
+    "new-sales-return": "New Sales Return",
+    "sales-order-no": "Sales Order No:",
+    "customer": "Customer :",
+    "return-date": "Return Date",
+    "return-details": "Return Details (if any)",
+    "item-description": "Item & Description",
+    "quantity-shipped": "Quantity Shipped",
+    "already-return": "Already Returned",
+    "quantity-to-return": "Quantity To Return",
+    "notes": "Notes (if any)",
+    "select-return-reason": "Select Return Reason",
+    "total-refund-amount": "Total Refund Amount:",
+    "select-refund-payment": "Select Refund Payment Method",
+    "amount-paid": "Amount Paid",
+    "paid-to-customer": "Paid To Customer:",
+    "take-from-customer": "Take from customer:",
+    "please-wait": "Please wait, processing your request..."
   }
+
 }

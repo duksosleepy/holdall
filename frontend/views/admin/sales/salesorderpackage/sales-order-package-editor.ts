@@ -17,6 +17,7 @@ import {NumberFieldValueChangedEvent} from "@vaadin/number-field";
 import {DialogOpenedChangedEvent} from "@vaadin/dialog";
 import {dialogRenderer} from "@vaadin/dialog/lit.js";
 import {CommonUIUtils} from "Frontend/utils/common-ui-utils";
+import {translate} from "lit-translate";
 
 @customElement('sales-order-package-editor')
 export class SalesOrderPackageEditor extends View {
@@ -53,46 +54,46 @@ export class SalesOrderPackageEditor extends View {
 
         return html`
             <div class="p-l border-b border-contrast-30">
-                <h3 class="m-0">${this.editPackage ? "Edit Package" : "New Package"}</h3>
+                <h3 class="m-0">${this.editPackage ? translate("global.edit-package") : translate("global.new-package")}</h3>
             </div>
             <div class="p-l flex flex-col gap-s" style="max-height: 75vh;">
-                <span class="font-size-l font-bold">Sales Order No: ${this.order.orderNo}</span>
-                <span class="font-size-l font-bold">Customer: ${this.order.customer?.fullName}</span>
+                <span class="font-size-l font-bold">${translate("salesOrderPackageEditor.sales-order-no")} ${this.order.orderNo}</span>
+                <span class="font-size-l font-bold">${translate("salesOrderPackageEditor.customer")} ${this.order.customer?.fullName}</span>
                 <vaadin-scroller scroll-direction="vertical" class="border-contrast-30 border-t">
                     <div class="flex flex-col pb-l">
                         <vaadin-date-picker ${field(this.binder.model.packageDate)}
-                                            label="Packaging Date"></vaadin-date-picker>
+                                            label=${translate("salesOrderPackageEditor.packaging-date")}></vaadin-date-picker>
                         <vaadin-text-area ${field(this.binder.model.packageDetails)}
-                                          label="Package Details (if any)"></vaadin-text-area>
+                                          label=${translate("salesOrderPackageEditor.packaging-details")}></vaadin-text-area>
 
                         <vaadin-grid .items="${this.packageItems}" theme="row-stripes" all-rows-visible>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.itemDescriptionRenderer)}
-                                    header="Item & Description"
+                                    header=${translate("salesOrderPackageEditor.item-description")}
                                     resizable
                                     width="300px"
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     path="soItem.quantity"
-                                    header="Order Quantity"
+                                    header=${translate("salesOrderPackageEditor.order-quantity")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     path="soItem.quantityRefunded"
-                                    header="Quantity Refunded"
+                                    header=${translate("salesOrderPackageEditor.quantity-refunded")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     path="soItem.quantityPackaged"
-                                    header="Already Packed"
+                                    header=${translate("salesOrderPackageEditor.already-packed")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.quantityToPackRenderer)}
-                                    header="Quantity To Pack"
+                                    header=${translate("salesOrderPackageEditor.quantity-to-pack")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
@@ -101,8 +102,8 @@ export class SalesOrderPackageEditor extends View {
                         <vaadin-text-area ${field(this.binder.model.packageNotes)}
                                           label="Notes (if any)"></vaadin-text-area>
                         <div class="flex justify-end gap-m mt-l">
-                            <vaadin-button theme="primary" @click="${() => this.savePackage()}">Save</vaadin-button>
-                            <vaadin-button theme="error" @click="${() => this.closeEditor()}">Cancel</vaadin-button>
+                            <vaadin-button theme="primary" @click="${() => this.savePackage()}">${translate("global.save")}</vaadin-button>
+                            <vaadin-button theme="error" @click="${() => this.closeEditor()}">${translate("global.cancel")}</vaadin-button>
                         </div>
                     </div>
                 </vaadin-scroller>

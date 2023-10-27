@@ -40,7 +40,7 @@ import {unsafeHTML} from "lit-html/directives/unsafe-html.js";
 import {translate} from "lit-translate";
 
 @customElement('dashboard-view')
-export class Dashboard extends AnimationBase {
+export class Dashboard extends AnimationBase  {
     @state()
     loadingData = true;
 
@@ -83,20 +83,22 @@ export class Dashboard extends AnimationBase {
     private endDate: string = "";
 
     render() {
+        let dateFilters = "";
+        if (this.startDate.length > 0 && this.endDate.length > 0) {
+            dateFilters = "From <span class='text-primary font-bold'>" + DateFormatter.formatDateFromStr(this.startDate) + "</span> To <span class='text-primary font-bold'>" + DateFormatter.formatDateFromStr(this.endDate) + "</span>";
+        } else if (this.startDate.length <= 0 && this.endDate.length <= 0) {
+            dateFilters = "";
+        } else if (this.startDate.length <= 0) {
+            dateFilters = "Till <span class='text-primary font-bold'>" + DateFormatter.formatDateFromStr(this.endDate) + "</span>";
+        } else if (this.endDate.length <= 0) {
+            dateFilters = "From <span class='text-primary font-bold'>" + DateFormatter.formatDateFromStr(this.startDate) + "</span> till date";
+        }
+
+
         return html`
             <div class="bg-base shadow-s flex gap-m justify-between p-l items-center flex-wrap sticky top-0 z-index-10">
-                <h3 class="mb-0">
-                    ${translate('dashboard.showing-data-month')}: &nbsp;&nbsp;
-                    ${this.startDate.length <= 0 && this.endDate.length <= 0 ?
-                            translate("global.current-month") : this.startDate.length > 0 && this.endDate.length > 0 ?
-                                    html`${translate("global.from")} <span
-                                            class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.startDate)} </span> ${translate("global.to")}
-                                    <span class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.endDate)} </span>` :
-                                    this.startDate.length <= 0 ? html`${translate("global.till")}
-                                            <span class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.endDate)} </span>` :
-                                            this.endDate.length <= 0 ? html`${translate("global.from")}
-                                            <span class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.startDate)} </span> ${translate("global.till")}` : ''}
-                </h3>
+                <h3 class="mb-0">${translate('dashboard.showing-data-month')} ${(dateFilters.length <= 0) ?
+                        translate("global.current-month") : unsafeHTML(dateFilters)}</h3>
                 <div class="flex gap-m">
                     ${!(appStore.isWarehouseManager || appStore.isWarehouseEmployee) ? html`
                         <vaadin-multi-select-combo-box
@@ -253,12 +255,9 @@ export class Dashboard extends AnimationBase {
                                         </div>
 
                                         <vaadin-tabs slot="tabs">
-                                            <vaadin-tab id="top-selling-tab">${translate('dashboard.top-selling')}
-                                            </vaadin-tab>
-                                            <vaadin-tab id="online-tab">${translate('dashboard.online-top-selling')}
-                                            </vaadin-tab>
-                                            <vaadin-tab id="offline-tab">${translate('dashboard.offline-top-selling')}
-                                            </vaadin-tab>
+                                            <vaadin-tab id="top-selling-tab">${translate('dashboard.top-selling')}</vaadin-tab>
+                                            <vaadin-tab id="online-tab">${translate('dashboard.online-top-selling')}</vaadin-tab>
+                                            <vaadin-tab id="offline-tab">${translate('dashboard.offline-top-selling')}</vaadin-tab>
                                         </vaadin-tabs>
 
                                         <div tab="top-selling-tab">
@@ -299,25 +298,15 @@ export class Dashboard extends AnimationBase {
 
                                     <div slot="prefix" class="p-s pb-m">
                                         <h3 class="p-m pb-0 mb-0">${translate('dashboard.top-customers')}</h3>
-                                        <div class="p-m pt-0">${this.startDate.length <= 0 && this.endDate.length <= 0 ?
-                                                "Current month" : this.startDate.length > 0 && this.endDate.length > 0 ?
-                                                        html`${translate("global.from")} <span class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.startDate)} </span> ${translate("global.to")} <span class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.endDate)} </span>` :
-                                                        this.startDate.length <= 0 ? html`${translate("global.till")}
-                                                                <span class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.endDate)} </span>` :
-                                                                this.endDate.length <= 0 ? html`${translate("global.from")}
-                                                                <span class='text-primary font-bold'> ${DateFormatter.formatDateFromStr(this.startDate)} </span> ${translate("global.till")}` : ''}
+                                        <div class="p-m pt-0">${(dateFilters.length <= 0) ?
+                                                "Current month" : unsafeHTML(dateFilters)}
                                         </div>
                                     </div>
 
                                     <vaadin-tabs slot="tabs">
-                                        <vaadin-tab id="top-customers-tab">${translate('dashboard.top-customer')}
-                                        </vaadin-tab>
-                                        <vaadin-tab id="online-top-customers-tab">
-                                            ${translate('dashboard.online-top-selling')}
-                                        </vaadin-tab>
-                                        <vaadin-tab id="offline-top-customers-tab">
-                                            ${translate('dashboard.offline-top-selling')}
-                                        </vaadin-tab>
+                                        <vaadin-tab id="top-customers-tab">${translate('dashboard.top-customer')}</vaadin-tab>
+                                        <vaadin-tab id="online-top-customers-tab">${translate('dashboard.online-top-selling')}</vaadin-tab>
+                                        <vaadin-tab id="offline-top-customers-tab">${translate('dashboard.offline-top-selling')}</vaadin-tab>
                                     </vaadin-tabs>
 
                                     <div tab="top-customers-tab">
@@ -425,6 +414,7 @@ export class Dashboard extends AnimationBase {
         this.offlineTopCustomerData = await DashboardEndpoint.getTopCustomersOffline(this.warehouseFilters, startDateFilter, endDateFilter);
         this.loadingData = false;
     }
+
 
 
 }

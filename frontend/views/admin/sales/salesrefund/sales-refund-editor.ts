@@ -157,7 +157,7 @@ export class SalesRefundEditor extends View {
                                 class="w-full"
                                 item-label-path="reason"
                                 label=${translate("salesRefundEditor.select-refund-reason")}
-                                placeholder="Select Refund Reason"
+                                placeholder=${translate("salesRefundEditor.select-refund-reason")}
                                 clear-button-visible
                                 .items="${this.availableReasons}"
                                 ${field(this.binder.model.refundReason)}
@@ -170,7 +170,7 @@ export class SalesRefundEditor extends View {
                             </div>
                             <vaadin-combo-box
                                     class="w-full"
-                                    label="Select Refund Payment Method"
+                                    label=${translate("salesRefundEditor.select-refund-payment")}
                                     clear-button-visible
                                     item-label-path="paymentMethod"
                                     .items="${this.paymentMethods}"
@@ -186,19 +186,19 @@ export class SalesRefundEditor extends View {
                                                      this.amountPaidToCustomer = evt.detail.value;
                                                  }}"
                                                  ${field(this.paymentRefundBinder.model.cashPaidToCustomer)}
-                                                 placeholder="Amount Paid">
-                                <div slot="prefix">Paid To Customer:</div>
+                                                 placeholder=${translate("salesRefundEditor.amount-paid")}>
+                                <div slot="prefix">${translate("salesRefundEditor.paid-to-customer")}</div>
                                 <div slot="suffix">${CommonUIUtils.getCurrencySymbol()}</div>
                             </vaadin-number-field>
 
                             <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
-                                Take from customer: ${CommonUIUtils.formatToCurrency(returnFromCustomer, 2, "standard")}
+                                ${translate("salesRefundEditor.take-from-customer")} ${CommonUIUtils.formatToCurrency(returnFromCustomer, 2, "standard")}
                         </div>
 
                         <div class="flex justify-end gap-m mt-l">
-                            <vaadin-button theme="primary" @click="${() => this.saveSalesOrderRefund()}">Save
+                            <vaadin-button theme="primary" @click="${() => this.saveSalesOrderRefund()}">${translate("global.save")}
                             </vaadin-button>
-                            <vaadin-button theme="error" @click="${() => this.closeEditor()}">Cancel</vaadin-button>
+                            <vaadin-button theme="error" @click="${() => this.closeEditor()}">${translate("global.cancel")}</vaadin-button>
                         </div>
                     </div>
                 </vaadin-scroller>
@@ -214,7 +214,7 @@ export class SalesRefundEditor extends View {
                     ${dialogRenderer(
                             () => html`
                                 <div class="p-m flex flex-col">
-                                    <span class="text-l">Please wait, processing your request...</span>
+                                    <span class="text-l">${translate("salesRefundEditor.please-wait")}</span>
                                 </div>
                             `,
                             []

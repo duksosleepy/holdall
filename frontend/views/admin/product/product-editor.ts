@@ -219,11 +219,11 @@ export class ProductEditor extends View {
                         <vaadin-combo-box ${field(this.binder.model.productUnit)} item-label-path="unit"
                                           .items="${this.units}" label=${translate('newProduct.unit')}></vaadin-combo-box>
                         <div class="mt-m flex gap-m" colSpan="2">
-                            <vaadin-checkbox ${field(this.binder.model.featured)} label="Featured"></vaadin-checkbox>
+                            <vaadin-checkbox ${field(this.binder.model.featured)} label=${translate('newProduct.featured')}></vaadin-checkbox>
                             <vaadin-checkbox ${field(this.binder.model.nonExchangeable)}
-                                             label="Non-exchangeable?"></vaadin-checkbox>
+                                             label=${translate('newProduct.non-exchangeable')}></vaadin-checkbox>
                             <vaadin-checkbox ${field(this.binder.model.hasVariations)}
-                                             label="Has variations (e.g color, size)?"
+                                             label=${translate('newProduct.has-variation')}
                                              @checked-changed="${(evt: CustomEvent) => {
                                                  this.hasVariations = evt.detail.value;
                                              }}"
@@ -243,13 +243,13 @@ export class ProductEditor extends View {
                         <vaadin-tabs slot="tabs">
                             ${!this.hasVariations ? html`
                                 <vaadin-tab id="sales-stock-tab">${translate('newProduct.sales-n-stocks')}</vaadin-tab>
-                                <vaadin-tab id="packaging-details-tab">Packaging Details</vaadin-tab>
+                                <vaadin-tab id="packaging-details-tab">${translate('newProduct.packaging-details')}</vaadin-tab>
                             ` : html``}
-                            <vaadin-tab id="images-tab">Images</vaadin-tab>
+                            <vaadin-tab id="images-tab">${translate('newProduct.images')}</vaadin-tab>
                             <vaadin-tab id="seo-details-tab">SEO</vaadin-tab>
                             <vaadin-tab id="faq-tab">FAQ</vaadin-tab>
                             ${this.hasVariations ? html`
-                                <vaadin-tab id="attributes-tab">Attributes (e.g Color, Size)</vaadin-tab>` : html``}
+                                <vaadin-tab id="attributes-tab">${translate('newProduct.attributes')}</vaadin-tab>` : html``}
                                 <vaadin-tab id="related-products-tab">${translate('newProduct.related-products')}</vaadin-tab>
 
                             ${this.productDescriptions.map((description, index) => {
@@ -261,16 +261,16 @@ export class ProductEditor extends View {
                         <div tab="sales-stock-tab">
                             <vaadin-form-layout .responsiveSteps="${this.responsiveSteps2}">
                                 <vaadin-text-field ${field(this.binder.model.barcode)}
-                                                   label="Barcode"></vaadin-text-field>
+                                                   label=${translate('newProduct.barcode')}></vaadin-text-field>
                                 <vaadin-number-field ${field(this.binder.model.maxQuantitySingleOrder)}
-                                                     label="Maximum quantity can be purchased in single order"></vaadin-number-field>
+                                                     label=${translate('newProduct.maximum-quantity-can')}></vaadin-number-field>
                                 <vaadin-number-field ${field(this.binder.model.price.price)}
                                                      label=${translate('newProduct.price')}></vaadin-number-field>
                                 <vaadin-number-field ${field(this.binder.model.price.oldPrice)}
                                                      label=${translate('newProduct.old-price')}></vaadin-number-field>
 
                                 <div class="flex flex-col bg-base p-s border border-contrast-30 shadow-xs my-m">
-                                    <label class="text-secondary">Opening Stock</label>
+                                    <label class="text-secondary">${translate('newProduct.opening-stock')}</label>
                                     ${this.selectedOpening.map(opening => {
                                         return html`
                                             <div class="flex gap-m items-center mt-s">
@@ -333,24 +333,24 @@ export class ProductEditor extends View {
                             <div class="flex flex-col flex-1">
                                 <div class="flex justify-end">
                                     <vaadin-button theme="primary" @click="${() => this.addNewQuestionClicked()}">
-                                        Add FAQ
+                                        ${translate('newProduct.add-faq')}
                                     </vaadin-button>
                                 </div>
                                 <vaadin-grid .items="${this.selectedFAQ}">
                                     <vaadin-grid-column
-                                            header="Question"
+                                            header=${translate('newProduct.question')}
                                             flex-grow="0"
                                             auto-width
                                             ${columnBodyRenderer(this.questionRenderer, [])}
                                     ></vaadin-grid-column>
                                     <vaadin-grid-column
-                                            header="Status"
+                                            header=${translate('newProduct.status')}
                                             auto-width
                                             ${columnBodyRenderer(this.answerRenderer, [])}
                                     ></vaadin-grid-column>
                                     <vaadin-grid-column
                                             auto-width
-                                            header="Action"
+                                            header=${translate('newProduct.action')}
                                             ${columnBodyRenderer<ProductQuestion>(
                                                     (question) => html`
                                                         <vaadin-button
@@ -359,7 +359,7 @@ export class ProductEditor extends View {
                                                                     this.removeQuestion(question);
                                                                 }}"
                                                         >
-                                                            Remove
+                                                            ${translate('newProduct.remove')}
                                                         </vaadin-button>
                                                     `,
                                                     []
@@ -407,13 +407,13 @@ export class ProductEditor extends View {
                                         this.showAttributeDialog().then();
                                     }}">
                                         <vaadin-icon icon="vaadin:plus"></vaadin-icon>
-                                        Add Attribute
+                                        ${translate('newProduct.add-attribute')}
                                     </vaadin-button>
                                     ${this.selectedAttributes.length > 0 ? html`
                                         <vaadin-button theme="" @click="${() => {
                                             this.updateVariations().then();
                                         }}">
-                                            Update Product Variations
+                                            ${translate('newProduct.update-product-variation')}
                                         </vaadin-button>
                                     ` : ''}
                                 </div>
@@ -447,7 +447,7 @@ export class ProductEditor extends View {
 
                                                                     this.selectedVariations = [...updated];
                                                                     this.forceRefreshUI();
-                                                                }}">Remove Variation
+                                                                }}">${translate('newProduct.remove-variation')}
                                                                 </vaadin-button>
                                                             </div>
                                                             <vaadin-form-layout>
@@ -459,48 +459,48 @@ export class ProductEditor extends View {
                                                                                    @value-changed="${(evt: CustomEvent) => {
                                                                                        variation.barcode = evt.detail.value;
                                                                                    }}"
-                                                                                   label="Barcode"></vaadin-text-field>
+                                                                                   label=${translate('newProduct.barcode')}></vaadin-text-field>
                                                                 <vaadin-number-field .value="${variation.price.price}"
                                                                                      @value-changed="${(evt: CustomEvent) => {
                                                                                          variation.price.price = evt.detail.value;
                                                                                      }}"
-                                                                                     label="Price"></vaadin-number-field>
+                                                                                     label=${translate('newProduct.price')}></vaadin-number-field>
                                                                 <vaadin-number-field
                                                                         .value="${variation.price.oldPrice}"
                                                                         @value-changed="${(evt: CustomEvent) => {
                                                                             variation.price.oldPrice = evt.detail.value;
-                                                                        }}" label="Old price"></vaadin-number-field>
+                                                                        }}" label=${translate('newProduct.old-price')}></vaadin-number-field>
                                                                 <vaadin-number-field
                                                                         colSpan="2"
                                                                         .value="${variation.maxQuantitySingleOrder}"
                                                                         @value-changed="${(evt: CustomEvent) => {
                                                                             variation.maxQuantitySingleOrder = evt.detail.value;
                                                                         }}"
-                                                                        label="Max quantity quantity customer can purchase in one order?"></vaadin-number-field>
+                                                                        label="${translate('newProduct.maximum-quantity-customer')}"></vaadin-number-field>
                                                                 <vaadin-number-field
                                                                         .value="${variation.shippingDetails?.width}"
                                                                         @value-changed="${(evt: CustomEvent) => {
                                                                             variation.shippingDetails!.width = evt.detail.value;
                                                                         }}"
-                                                                        label="Width (in cm)"></vaadin-number-field>
+                                                                        label=${translate('newProduct.width')}></vaadin-number-field>
                                                                 <vaadin-number-field
                                                                         .value="${variation.shippingDetails?.length}"
                                                                         @value-changed="${(evt: CustomEvent) => {
                                                                             variation.shippingDetails!.length = evt.detail.value;
                                                                         }}"
-                                                                        label="Length (in cm)"></vaadin-number-field>
+                                                                        label=${translate('newProduct.length')}></vaadin-number-field>
                                                                 <vaadin-number-field
                                                                         .value="${variation.shippingDetails?.height}"
                                                                         @value-changed="${(evt: CustomEvent) => {
                                                                             variation.shippingDetails!.height = evt.detail.value;
                                                                         }}"
-                                                                        label="Height (in cm)"></vaadin-number-field>
+                                                                        label=${translate('newProduct.height')}></vaadin-number-field>
                                                                 <vaadin-number-field
                                                                         .value="${variation.shippingDetails?.weight}"
                                                                         @value-changed="${(evt: CustomEvent) => {
                                                                             variation.shippingDetails!.weight = evt.detail.value;
                                                                         }}"
-                                                                        label="Weight (in grams)"></vaadin-number-field>
+                                                                        label=${translate('newProduct.weight')}></vaadin-number-field>
 
                                                                 <div class="flex py-m gap-s" colSpan="2">
                                                                     <media-gallery-selector-component
@@ -558,7 +558,7 @@ export class ProductEditor extends View {
                             <vaadin-multi-select-combo-box class="w-full"
                                                            item-label-path="name"
                                                            ${comboBoxRenderer(this.productMinDataRenderer, [])}
-                                                           .placeholder="${`Select Related Products`}"
+                                                           .placeholder="${translate('newProduct.select-related-product')}"
                                                            .dataProvider="${this.productDataProvider}"
                                                            .selectedItems="${this.selectedRelatedGroupsMin}"
                                                            @selected-items-changed="${(evt: CustomEvent) => this.selectedRelatedGroupsMin = evt.detail.value}"
@@ -570,12 +570,12 @@ export class ProductEditor extends View {
                                 <div tab="desctab-${description.tempId}"
                                      class="bg-base border border-contrast-30 p-m flex flex-col gap-m overflow-auto">
                                     <div>
-                                        <vaadin-text-field label="Description Title" .value="${description.title}"
+                                        <vaadin-text-field label=${translate('newProduct.description-title')} .value="${description.title}"
                                                            @value-changed="${(evt: CustomEvent) => {
                                                                description.title = evt.detail.value;
                                                                this.reloadDescriptions();
                                                            }}"></vaadin-text-field>
-                                        <vaadin-text-field label="Description Title VN" .value="${description.titleVN}"
+                                        <vaadin-text-field label=${translate('newProduct.description-title-vn')} .value="${description.titleVN}"
                                                            @value-changed="${(evt: CustomEvent) => {
                                                                description.titleVN = evt.detail.value;
                                                            }}"></vaadin-text-field>
@@ -585,12 +585,12 @@ export class ProductEditor extends View {
                                             });
                                             this.reloadDescriptions();
                                         }}">
-                                            Remove Description
+                                            ${translate('newProduct.remove-description')}
                                         </vaadin-button>
                                     </div>
 
                                     <div class="flex flex-col">
-                                        <label class="text-secondary">Description</label>
+                                        <label class="text-secondary">${translate('newProduct.description')}</label>
                                         <tinymce-editor id="content-editor-${description.tempId}" class="content-editor"
                                                         colSpan="4"
                                                         plugins="preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars image link media table charmap pagebreak nonbreaking insertdatetime advlist lists wordcount help charmap quickbars emoticons"
@@ -598,7 +598,7 @@ export class ProductEditor extends View {
                                                         api-key="m12h9zbat5awntgj90ivib9q29746fyak2fb3b1za0653lfw"
                                                         menubar="false">${description.description}
                                         </tinymce-editor>
-                                        <label class="text-secondary mt-m">Description VN</label>
+                                        <label class="text-secondary mt-m">${translate('newProduct.description-vn')}</label>
                                         <tinymce-editor id="vn-content-editor-${description.tempId}"
                                                         class="content-editor"
                                                         colSpan="4"
@@ -613,12 +613,12 @@ export class ProductEditor extends View {
                     </vaadin-tabsheet>
                 </div>
                 <div class="flex justify-end gap-m shadow-xs bg-base p-m">
-                    <vaadin-button theme="primary" @click="${() => this.saveProduct(false)}">Save</vaadin-button>
+                    <vaadin-button theme="primary" @click="${() => this.saveProduct(false)}">${translate('global.save')}</vaadin-button>
                     ${this.editProductId < 0 ? html`
-                        <vaadin-button theme="primary" @click="${() => this.saveProduct(true)}">Save &amp; Add New
+                        <vaadin-button theme="primary" @click="${() => this.saveProduct(true)}">${translate('global.save-new')}
                         </vaadin-button>` : ''}
 
-                    <vaadin-button theme="error" @click="${() => Router.go("/secured/product-management")}">Cancel
+                    <vaadin-button theme="error" @click="${() => Router.go("/secured/product-management")}">${translate('global.cancel')}
                     </vaadin-button>
                 </div>
             </div>

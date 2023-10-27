@@ -54,7 +54,9 @@
     "from": "từ",
     "to": "đến",
     "till": "cho đến khi",
-    "current-month": "Tháng này"
+    "current-month": "Tháng này",
+    "save": "Cứu",
+    "save-new": "Lưu & Thêm mới"
   },
   "menus": {
     "top-menu" : {
@@ -354,7 +356,35 @@
     "old-price": "Giá Cũ",
     "sales-n-stocks": "Bán Hàng & Kho Hàng",
     "related-products": "Sản Phẩm Liên Quan",
-    "add-description": "Thêm Mô Tả"
+    "add-description": "Thêm Mô Tả",
+    "featured": "Đặc sắc",
+    "non-exchangeable": "Không thể trao đổi",
+    "has-variation": "Có các biến thể (ví dụ: màu sắc, kích thước)?",
+    "packaging-details": "chi tiết đóng gói",
+    "images": "Hình ảnh",
+    "attributes": "Thuộc tính (ví dụ: Màu sắc, Kích thước)",
+    "barcode": "Mã vạch",
+    "maximum-quantity-can": "Số lượng tối đa có thể được mua trong một đơn hàng",
+    "opening-stock": "Mở kho",
+    "add-faq": "Thêm vào FAQ",
+    "question": "Câu hỏi",
+    "status": "Trạng thái",
+    "action":"Hoạt động",
+    "remove": "Di dời",
+    "add-attribute": "Thêm thuộc tính",
+    "update-product-variation": "Cập nhật các biến thể sản phẩm",
+    "remove-variation": "Xóa biến thể",
+    "maximum-quantity-customer": "Số lượng tối đa khách hàng có thể mua trong một đơn hàng?",
+    "width": "Chiều rộng (tính bằng cm)",
+    "length": "Chiều dài (tính bằng cm)",
+    "height": "Chiều cao (tính bằng cm)",
+    "weight": "Trọng lượng (tính bằng gam)",
+    "description-title": "Tiêu đề mô tả",
+    "description-title-vn": "Tiêu đề mô tả VN",
+    "remove-description": "Xóa mô tả",
+    "description": "Sự miêu tả",
+    "description-vn": "Sự miêu tả VN",
+    "select-related-product": "Chọn sản phẩm liên quan"
   },
 
   "onlineOrder": {
@@ -395,13 +425,55 @@
     "customer": "Khách Hàng :",
     "refund-date": "Ngày hoàn lại tiền",
     "refund-details": "Chi tiết hoàn tiền (nếu có)",
-    "item-description": "Mô tả món hàng",
+    "item-description": "Mục và mô tả",
     "quantity-shipped": "Số lượng vận chuyển/đóng gói",
     "already-refunded": "Đã được hoàn tiền",
     "can-refund": "Có thể hoàn lại tiền",
     "quantity-to-refund": "Số lượng hoàn lại",
     "note-if-any": "Lưu ý (nếu có)",
     "select-refund-reason": "Chọn lý do hoàn tiền",
-    "total-refund-amount": "Tổng số tiền hoàn lại"
+    "total-refund-amount": "Tổng số tiền hoàn lại",
+    "select-refund-payment": "Chọn phương thức thanh toán hoàn tiền",
+    "amount-paid": "Số tiền đã trả",
+    "paid-to-customer": "Trả cho khách hàng:",
+    "take-from-customer": "Lấy từ khách hàng:",
+    "please-wait": "Vui lòng chờ, đang xử lý yêu cầu của bạn..."
+  },
+
+  "salesOrderPackageEditor": {
+    "edit-package": "Chỉnh sửa gói",
+    "new-package": "Gói mới",
+    "sales-order-no": "Số lệnh bán hàng :",
+    "customer": "Khách Hàng :",
+    "packaging-date": "Ngày đóng gói",
+    "packaging-details": "Chi Tiết đóng gói (nếu có)",
+    "item-description": "Mục và mô tả",
+    "order-quantity": "số lượng đặt hàng",
+    "quantity-refunded": "Số lượng được hoàn lại",
+    "already-packed": "Đã được đóng gói",
+    "quantity-to-pack": "Số lượng cần đóng gói",
+    "please-wait": "Vui lòng chờ, đang xử lý yêu cầu của bạn..."
+  },
+
+  "salesReturnEditor": {
+    "edit-sales-return": "Chỉnh sửa lợi nhuận bán hàng",
+    "new-sales-return": "Lợi nhuận bán hàng mới",
+    "sales-order-no": "Lệnh bán hàng số:",
+    "customer": "Khách hàng :",
+    "return-date": "Ngày trở lại",
+    "return-details": "Chi tiết trả lại (nếu có)",
+    "item-description": "Mục và mô tả",
+    "quantity-shipped": "Số lượng vận chuyển",
+    "already-return": "Đã trở lại",
+    "quantity-to-return": "Số lượng trả lại",
+    "notes": "Ghi chú (nếu có)",
+    "select-return-reason": "Chọn lý do trả hàng",
+    "total-refund-amount": "Tổng số tiền hoàn lại:",
+    "select-refund-payment": "Chọn phương thức thanh toán hoàn tiền",
+    "amount-paid": "Số tiền đã trả",
+    "paid-to-customer": "Trả cho khách hàng:",
+    "take-from-customer": "Lấy từ khách hàng:",
+    "please-wait": "Vui lòng chờ, đang xử lý yêu cầu của bạn..."
   }
+
 }

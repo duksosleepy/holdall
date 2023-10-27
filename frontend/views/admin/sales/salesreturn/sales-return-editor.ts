@@ -33,6 +33,7 @@ import "@vaadin/combo-box";
 import "@vaadin/form-layout";
 import {ComboBoxSelectedItemChangedEvent} from "@vaadin/combo-box";
 import PaymentMethod from "Frontend/generated/com/xor/holdall/data/model/settings/PaymentMethod";
+import {translate} from "lit-translate";
 
 @customElement('sales-return-editor')
 export class SalesReturnEditor extends View {
@@ -104,51 +105,51 @@ export class SalesReturnEditor extends View {
 
         return html`
             <div class="p-l border-b border-contrast-30">
-                <h3 class="m-0">${this.editSalesReturn ? "Edit Sales Return" : "New Sales Return"}</h3>
+                <h3 class="m-0">${this.editSalesReturn ? translate("salesReturnEditor.edit-sales-return") : translate("salesReturnEditor.new-sales-return")}</h3>
             </div>
             <div class="p-l flex flex-col gap-s" style="max-height: 75vh;">
-                <span class="font-size-l font-bold">Sales Order No: ${this.order.orderNo}</span>
-                <span class="font-size-l font-bold">Customer: ${this.order.customer?.fullName}</span>
+                <span class="font-size-l font-bold">${translate("salesReturnEditor.sales-order-no")} ${this.order.orderNo}</span>
+                <span class="font-size-l font-bold">${translate("salesReturnEditor.customer")} ${this.order.customer?.fullName}</span>
                 <vaadin-scroller scroll-direction="vertical" class="border-contrast-30 border-t">
                     <div class="flex flex-col pb-l">
                         <vaadin-date-picker ${field(this.binder.model.orderDate)}
-                                            label="Return Date"></vaadin-date-picker>
+                                            label=${translate("salesReturnEditor.return-date")}></vaadin-date-picker>
                         <vaadin-text-area ${field(this.binder.model.returnDetails)}
-                                          label="Return Details (if any)"></vaadin-text-area>
+                                          label=${translate("salesReturnEditor.return-details")}></vaadin-text-area>
 
                         <vaadin-grid .items="${this.salesReturnItems}" theme="row-stripes" all-rows-visible>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.itemDescriptionRenderer)}
-                                    header="Item & Description"
+                                    header=${translate("salesReturnEditor.item-description")}
                                     resizable
                                     width="300px"
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     path="soItem.quantityShipped"
-                                    header="Quantity Shipped"
+                                    header=${translate("salesReturnEditor.quantity-shipped")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     path="soItem.quantityReturned"
-                                    header="Already Returned"
+                                    header=${translate("salesReturnEditor.already-return")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                             <vaadin-grid-column
                                     ${columnBodyRenderer(this.quantityToReturnRenderer)}
-                                    header="Quantity To Return"
+                                    header=${translate("salesReturnEditor.quantity-to-return")}
                                     auto-width
                                     resizable
                             ></vaadin-grid-column>
                         </vaadin-grid>
 
                         <vaadin-text-area ${field(this.binder.model.returnNotes)}
-                                          label="Notes (if any)"></vaadin-text-area>
+                                          label="${translate("salesReturnEditor.notes")}"></vaadin-text-area>
                         <vaadin-combo-box
                                 class="w-full"
                                 item-label-path="reason"
-                                label="Select Return Reason"
+                                label=${translate("salesReturnEditor.select-return-reason")}
                                 placeholder="Select Return Reason"
                                 clear-button-visible
                                 .items="${this.availableReasons}"
@@ -157,12 +158,12 @@ export class SalesReturnEditor extends View {
 
                         <div class="flex border-contrast-30 border p-m flex-col gap-m mt-m">
                             <div class="flex gap-m">
-                                <span>Total Refund Amount: </span>
+                                <span>${translate("salesReturnEditor.total-refund-amount")} </span>
                                 <span class="text-error font-size-l">${CommonUIUtils.formatToCurrencyStandard(this.totalRefundAmount)}</span>
                             </div>
                             <vaadin-combo-box
                                     class="w-full"
-                                    label="Select Refund Payment Method"
+                                    label=${translate("salesReturnEditor.select-refund-payment")}
                                     clear-button-visible
                                     item-label-path="paymentMethod"
                                     .items="${this.paymentMethods}"
@@ -178,18 +179,18 @@ export class SalesReturnEditor extends View {
                                                      this.amountPaidToCustomer = evt.detail.value;
                                                  }}"
                                                  ${field(this.paymentRefundBinder.model.cashPaidToCustomer)}
-                                                 placeholder="Amount Paid">
+                                                 placeholder=${translate("salesReturnEditor.amount-paid")}>
                                 <div slot="prefix">Paid To Customer:</div>
                                 <div slot="suffix">{${CommonUIUtils.getCurrencySymbol()}</div>
                             </vaadin-number-field>
 
                             <span class="${cashSelected ? '' : 'hidden'} border border-dashed border-contrast-30 p-s">
-                                Take from customer: ${CommonUIUtils.formatToCurrency(returnFromCustomer, 2, "standard")}
+                                ${translate("salesReturnEditor.take-from-customer")} ${CommonUIUtils.formatToCurrency(returnFromCustomer, 2, "standard")}
                         </div>
 
                         <div class="flex justify-end gap-m mt-l">
-                            <vaadin-button theme="primary" @click="${() => this.saveSalesReturn()}">Save</vaadin-button>
-                            <vaadin-button theme="error" @click="${() => this.closeEditor()}">Cancel</vaadin-button>
+                            <vaadin-button theme="primary" @click="${() => this.saveSalesReturn()}">${translate("global.save")}</vaadin-button>
+                            <vaadin-button theme="error" @click="${() => this.closeEditor()}">${translate("global.cancel")}</vaadin-button>
                         </div>
                     </div>
                 </vaadin-scroller>
@@ -205,7 +206,7 @@ export class SalesReturnEditor extends View {
                     ${dialogRenderer(
                             () => html`
                                 <div class="p-m flex flex-col">
-                                    <span class="text-l">Please wait, processing your request...</span>
+                                    <span class="text-l">${translate("salesReturnEditor.please-wait")}</span>
                                 </div>
                             `,
                             []
