@@ -1,1 +1,1 @@
-This website and all its sources are property of XOR Softwares.
+Private repository for Holdall ECommerce portal do not use for other purposes

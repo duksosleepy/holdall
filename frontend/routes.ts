@@ -243,11 +243,11 @@ export const views: ViewRoute[] = [
         },
     },
     {
-        title: 'Disclaimer',
-        path: 'disclaimer',
-        component: 'disclaimer-view',
+        title: 'Payment Policy',
+        path: 'payment-policy',
+        component: 'payment-policy',
         action: async () => {
-            await import('./views/landing/storefront/disclaimer');
+            await import('./views/landing/storefront/payment-policy');
         },
     },
     {
@@ -259,11 +259,19 @@ export const views: ViewRoute[] = [
         },
     },
     {
-        title: 'EULA',
-        path: 'eula',
-        component: 'eula-view',
+        title: 'Shipping Policy',
+        path: 'shipping-policy',
+        component: 'shipping-policy',
         action: async () => {
-            await import('./views/landing/storefront/eula');
+            await import('./views/landing/storefront/shipping-policy');
+        },
+    },
+    {
+        title: 'Warranty Policy',
+        path: 'warranty-policy',
+        component: 'warranty-policy',
+        action: async () => {
+            await import('./views/landing/storefront/warranty-policy');
         },
     },
     {

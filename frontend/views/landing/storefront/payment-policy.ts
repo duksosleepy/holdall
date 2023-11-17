@@ -3,15 +3,15 @@ import {html} from 'lit';
 import {customElement} from 'lit/decorators.js';
 import "../components/bread-crumb-component";
 
-@customElement('disclaimer-view')
-export class DisclaimerView extends AnimationBase {
+@customElement('payment-policy')
+export class PaymentPolicy extends AnimationBase {
     render() {
         return html`
-            <bread-crumb-component .crumbText="${'Disclaimer'}"></bread-crumb-component>
+            <bread-crumb-component .crumbText="${'Payment Policy'}"></bread-crumb-component>
             <div class="container">
                 <div class="p-xl">
-                    <h1>Disclaimer</h1>
-                    <p>Updated at 2022-04-01</p>
+                    <h1>Payment Policy</h1>
+                    <p>Updated at 2023-04-01</p>
 
                     <p>Holdall Store hereby grants you access to https://holdall.com/ (“the
                         Website”) and invites you to purchase the services offered here.</p>
@@ -165,5 +165,10 @@ export class DisclaimerView extends AnimationBase {
                     </body>
                 </div>
             </div>`;
+    }
+
+    connectedCallback() {
+        super.connectedCallback();
+        this.scrollToTop();
     }
 }

@@ -109,10 +109,10 @@ export class MainFooter extends AnimationBase {
                             <ul class="list-none p-0 m-0 mt-s flex flex-col gap-m pb-xl">
                                 <li><span class="footer-header text-primary-contrast"
                                           style="font-size: 20px">${translate("global.more-info")}</span></li>
-                                <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.shipping-info")}</a></li>
-                                <li><a class="text-primary-contrast" href="/terms-and-conditions">${translate("menus.warranty-policy")}</a>
+                                <li><a class="text-primary-contrast" href="/shipping-policy">${translate("menus.shipping-info")}</a></li>
+                                <li><a class="text-primary-contrast" href="/warranty-policy">${translate("menus.warranty-policy")}</a>
                                 </li>
-                                <li><a class="text-primary-contrast" href="/privacy-policy">${translate("menus.payment-policy")}</a></li>
+                                <li><a class="text-primary-contrast" href="/payment-policy">${translate("menus.payment-policy")}</a></li>
                                 <li><a class="text-primary-contrast" href="/terms-and-conditions">${translate("menus.terms-conditions")}</a>
                                 </li>
                             </ul>
