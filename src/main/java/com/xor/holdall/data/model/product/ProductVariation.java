@@ -19,8 +19,6 @@ import java.util.*;
 @GWSearch(filterType = GWSearchFilterType.LIKE, filterProperties = {"name", "sku"}, defaultSortProperties = {
         "name"})
 public class ProductVariation extends Product implements Comparable<ProductVariation> {
-
-
     @Nonnull
     @ManyToMany
     @JoinTable(name = "product_attribute_items")
