@@ -56,7 +56,9 @@
     "till": "cho đến khi",
     "current-month": "Tháng này",
     "save": "Cứu",
-    "save-new": "Lưu & Thêm mới"
+    "save-new": "Lưu & Thêm mới",
+    "working-hours": "Working Hours",
+    "working-hours-vn": "Working Hours-VN"
   },
   "menus": {
     "top-menu" : {
@@ -105,7 +107,9 @@
     }
   },
   "footer": {
-    "sign-up-text": "Đăng Ký Email và Nhận 10% Giảm Giá "
+    "sign-up-text": "Đăng Ký Email và Nhận 10% Giảm Giá ",
+    "description-text-label": "Description Text",
+    "description-text-vn-label": "Description Text VN"
   },
   "checkout": {
     "order-summary": "Đơn Hàng",

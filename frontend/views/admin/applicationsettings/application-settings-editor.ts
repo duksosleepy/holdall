@@ -47,7 +47,7 @@ export class ApplicationSettingsEditor extends View {
         this.classList.add("flex", "flex-col", "flex-1", "p-m", "gap-m", "overflow-auto");
         this.units = await ProductUnitEndpoint.list("");
         this.taxClasses = await TaxClassEndpoint.list("");
-        this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllAvailableCarriers();
+        this.dispatchCarriers = await AdminSalesOrderEndpoint.getAllDispatchCarriers();
 
         let settings = await ApplicationSettingsEndpoint.getApplicationSettings();
         if (settings) {

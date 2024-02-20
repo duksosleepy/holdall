@@ -67,7 +67,10 @@ public enum AppNavigationMenus {
             AppNavigationSubMenus.NEWSLETTER_SUBSCRIBERS,
             AppNavigationSubMenus.HOME_PAGE_BANNER,
             AppNavigationSubMenus.HOME_PAGE_POPUP, AppNavigationSubMenus.FAQ,
-            AppNavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER, AppNavigationSubMenus.CHECKOUT_CONDITIONS, AppNavigationSubMenus.BLOG_MANAGEMENT);
+            AppNavigationSubMenus.HOME_PAGE_PRODUCTS_SLIDER,
+            AppNavigationSubMenus.CHECKOUT_CONDITIONS,
+            AppNavigationSubMenus.BLOG_MANAGEMENT,
+            AppNavigationSubMenus.FOOTER_MANAGEMENT);
 
     private final Class<? extends Component> viewClass;
     private final String title;

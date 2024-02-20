@@ -122,7 +122,8 @@ public class AppConstants {
     public static final Double MIN_EXCHANGE_AMOUNT_PAYMNET_THRESHOLD = 0d;
     public static final Double SHIPPING_TAX = 0D;
     public static String COL_SPAN = "colspan";
-    public static String GST_API_ENDPOINT = "https://appyflow.in/api/verifyGST?key_secret=PMmO7qyMKDdgaSQShxXSHJvqwcf2&gstNo=";
+    public static final String PAGE_FOOTER_DETAILS = "footer-details";
+    public static final String TITLE_FOOTER_DETAILS = "Footer Details";
 
     private AppConstants() {
     }

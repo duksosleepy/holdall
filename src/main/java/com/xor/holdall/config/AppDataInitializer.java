@@ -12,6 +12,7 @@ import com.xor.groundwork.springboot.data.repository.GWFilter;
 import com.xor.groundwork.springboot.data.repository.UnsupportedFilterTypeException;
 import com.xor.holdall.data.model.carrier.DispatchCarrier;
 import com.xor.holdall.data.model.carrier.VNPostDispatchCarrier;
+import com.xor.holdall.data.model.footer.FooterDetails;
 import com.xor.holdall.data.model.postal.PostalDistrict;
 import com.xor.holdall.data.model.postal.PostalProvince;
 import com.xor.holdall.data.model.postal.PostalWard;
@@ -23,6 +24,7 @@ import com.xor.holdall.data.model.settings.PaymentMethod;
 import com.xor.holdall.data.model.user.roles.SystemAdministrator;
 import com.xor.holdall.data.repository.carrier.DispatchCarrierRepository;
 import com.xor.holdall.data.repository.carrier.VNPostDispatchCarrierRepository;
+import com.xor.holdall.data.repository.footer.FooterDetailsRepository;
 import com.xor.holdall.data.repository.postal.PostalDistrictRepository;
 import com.xor.holdall.data.repository.postal.PostalProvinceRepository;
 import com.xor.holdall.data.repository.postal.PostalWardRepository;
@@ -38,6 +40,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Nonnull;
 import javax.annotation.PostConstruct;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -48,6 +51,7 @@ public class AppDataInitializer implements HasLogger {
     private final ProductGroupService groupService;
     private final OrganizationRepo organizationRepo;
     private final ApplicationSettingsRepository settingsRepository;
+    private final FooterDetailsRepository footerDetailsRepository;
     private final PaymentMethodRepository paymentMethodRepository;
     private final DispatchCarrierRepository carrierRepository;
     private final VNPostDispatchCarrierRepository vnPostDispatchCarrierRepository;
@@ -64,6 +68,7 @@ public class AppDataInitializer implements HasLogger {
 
     public AppDataInitializer(AppUserDataRepository userRepo, ProductGroupService groupService,
                               OrganizationRepo organizationRepo, ApplicationSettingsRepository settingsRepository,
+                              FooterDetailsRepository footerDetailsRepository,
                               PaymentMethodRepository paymentMethodRepository,
                               DispatchCarrierRepository carrierRepository,
                               VNPostDispatchCarrierRepository vnPostDispatchCarrierRepository,
@@ -74,6 +79,7 @@ public class AppDataInitializer implements HasLogger {
         this.groupService = groupService;
         this.organizationRepo = organizationRepo;
         this.settingsRepository = settingsRepository;
+        this.footerDetailsRepository = footerDetailsRepository;
         this.paymentMethodRepository = paymentMethodRepository;
         this.carrierRepository = carrierRepository;
         this.vnPostDispatchCarrierRepository = vnPostDispatchCarrierRepository;
@@ -124,6 +130,11 @@ public class AppDataInitializer implements HasLogger {
             ApplicationSettings settings = new ApplicationSettings();
             settings.setDefaultDescriptionTitle("Product Description");
             settingsRepository.save(settings);
+        }
+
+        if (this.footerDetailsRepository.count() <= 0) {
+            FooterDetails footerDetails = getDefaultFooterDetails();
+            footerDetailsRepository.save(footerDetails);
         }
 
         List<DispatchCarrier> dispatchCarriers = new ArrayList<>();
@@ -256,6 +267,21 @@ public class AppDataInitializer implements HasLogger {
             logInfo("Done updating vn post codes");
 
         }
+    }
+
+    @Nonnull
+    private static FooterDetails getDefaultFooterDetails() {
+        FooterDetails footerDetails = new FooterDetails();
+        footerDetails.setDescriptionText("Holdall is a fashion brand providing high-quality products made from superior materials.");
+        footerDetails.setDescriptionTextVn("Holdall is a fashion brand providing high-quality products made from superior materials.");
+        footerDetails.setAddress("268 4395 Benedum Drive, New York, NY, 90025");
+        footerDetails.setAddressVn("268 4395 Benedum Drive, New York, NY, 90025");
+        footerDetails.setEmail("support@holdall.com");
+        footerDetails.setTel("+84 1335 334 635");
+        footerDetails.setWorkingHours("Mon - Sat 8:00 AM - 5:00 PM");
+        footerDetails.setWorkingHoursVn("Mon - Sat 8:00 AM - 5:00 PM");
+        footerDetails.setCopyrightNotice("© Copyright 2024. All Rights Reserved.");
+        return footerDetails;
     }
 
     private void createDefaultAdminUser() {

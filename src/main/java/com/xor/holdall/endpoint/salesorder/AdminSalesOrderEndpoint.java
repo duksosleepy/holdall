@@ -192,6 +192,14 @@ public class AdminSalesOrderEndpoint extends AbstractEntityFilterableCrudEndpoin
 
     @Nonnull
     @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
+            SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR, SystemUserDefaultRoles.STR_ROLE_VIEWER,
+            SystemUserDefaultRoles.STR_ROLE_STORE_MANAGER, SystemUserDefaultRoles.STR_ROLE_STORE_EMPLOYEE})
+    public List<@Nonnull DispatchCarrier> getAllDispatchCarriers() {
+        return CommonUtils.iterableToList(carrierRepository.findAll());
+    }
+
+    @Nonnull
+    @RolesAllowed({SystemUserDefaultRoles.STR_ROLE_ADMIN, SystemUserDefaultRoles.STR_ROLE_EDITOR,
             SystemUserDefaultRoles.STR_ROLE_CONTRIBUTOR,
             SystemUserDefaultRoles.STR_ROLE_VIEWER})
     public String pullPackagingSlipForPackageId(Long id) throws IOException {

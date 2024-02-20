@@ -5,6 +5,7 @@ import com.xor.holdall.ui.views.blog.BlogDataCrud;
 import com.xor.holdall.ui.views.carrier.DispatchCarrierCrud;
 import com.xor.holdall.ui.views.contact.NewsletterSubscriberCrud;
 import com.xor.holdall.ui.views.customer.CustomerView;
+import com.xor.holdall.ui.views.footer.FooterEditor;
 import com.xor.holdall.ui.views.homepage.*;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestShipmentView;
 import com.xor.holdall.ui.views.inventoryrequest.InventoryRequestView;
@@ -53,6 +54,7 @@ public enum AppNavigationSubMenus {
     CLIENT_TESTIMONIALS(ClientTestimonialCrud.class, "subMenu.testimonials"),
     NEWSLETTER_SUBSCRIBERS(NewsletterSubscriberCrud.class, "subMenu.newsletter-subscriber"),
     BLOG_MANAGEMENT(BlogDataCrud.class, "subMenu.blogs"),
+    FOOTER_MANAGEMENT(FooterEditor.class, "subMenu.footerdetails"),
     CHECKOUT_CONDITIONS(CheckoutPageConditionsCrud.class, "subMenu.checkout-conditions"),
     PRODUCT_EDITOR(ProductEditor.class, "subMenu.new-products"),
     NEW_SIMPLE_PRODUCT(NewSimpleProductView.class, "New Simple Product"),

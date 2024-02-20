@@ -56,7 +56,9 @@
     "till": "till",
     "current-month": "Current Month",
     "save": "Save",
-    "save-new": "Save & Add New"
+    "save-new": "Save & Add New",
+    "working-hours": "Working Hours",
+    "working-hours-vn": "Working Hours-VN"
   },
   "menus": {
     "top-menu": {
@@ -106,7 +108,9 @@
     }
   },
   "footer": {
-    "sign-up-text": "Sign up for enewsletter and get 10% off"
+    "sign-up-text": "Sign up for enewsletter and get 10% off",
+    "description-text-label": "Description Text",
+    "description-text-vn-label": "Description Text VN"
   },
   "checkout": {
     "order-summary": "Order Summary",

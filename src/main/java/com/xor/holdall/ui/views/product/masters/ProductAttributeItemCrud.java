@@ -49,7 +49,7 @@ public class ProductAttributeItemCrud extends AbstractEntityCrud<ProductAttribut
     @Override
     protected void setupGrid(Grid<ProductAttributeItem> grid) {
         grid.addColumn(ProductAttributeItem::getName).setHeader("Name");
-        grid.addColumn(ProductAttributeItem::getUiOrder).setHeader("UI order");
+//        grid.addColumn(ProductAttributeItem::getUiOrder).setHeader("UI order");
         grid.addColumn(attrItem -> Objects.nonNull(attrItem.getAttribute()) ? attrItem.getAttribute().getName() : "NA").setHeader("Attribute");
         grid.addColumn(createFeaturedColumnRenderer()).setHeader("Don't show in menu");
 

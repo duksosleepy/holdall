@@ -23,7 +23,7 @@ public class ProductAttributeItem extends UIOrdredAuditableEntity {
 
     @JsonBackReference(value = "attribute_items")
     @ManyToOne
-    @JoinColumn(name = "attribute_id", insertable = false, updatable = false)
+    @JoinColumn(name = "attribute_id", insertable = false)
     private ProductAttribute attribute;
 
     @NotNull
