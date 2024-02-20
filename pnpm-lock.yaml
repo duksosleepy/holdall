@@ -41,6 +41,9 @@ dependencies:
   '@polymer/iron-icon':
     specifier: 3.0.1
     version: 3.0.1
+  '@polymer/iron-icons':
+    specifier: v3.0.1
+    version: 3.0.1
   '@polymer/iron-iconset-svg':
     specifier: 3.0.1
     version: 3.0.1
@@ -1962,6 +1965,14 @@ packages:
     dependencies:
       '@polymer/iron-flex-layout': 3.0.1
       '@polymer/iron-meta': 3.0.1
+      '@polymer/polymer': 3.5.1
+    dev: false
+
+  /@polymer/iron-icons@3.0.1:
+    resolution: {integrity: sha512-xtEI8erH2GIBiF3QxEMyW81XuVjguu6Le5WjEEpX67qd9z7jjmc4T/ke3zRUlnDydex9p8ytcwVpMIKcyvjYAQ==}
+    dependencies:
+      '@polymer/iron-icon': 3.0.1
+      '@polymer/iron-iconset-svg': 3.0.1
       '@polymer/polymer': 3.5.1
     dev: false
 
