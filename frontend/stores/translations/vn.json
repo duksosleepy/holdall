@@ -42,6 +42,7 @@
     "last-name": "Họ",
     "mobile-no": "Số Điện Thoại",
     "address": "Địa Chỉ",
+    "address-vn": "Địa Chỉ - VN",
     "ward": "Phường",
     "district": "Quận",
     "city": "Thành Phố",

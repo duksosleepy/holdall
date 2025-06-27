@@ -58,7 +58,7 @@ export class ApplicationSettingsEditor extends View {
                     <vaadin-text-field ${field(this.binder.model.address)}
                                        label=${translate('global.address')}></vaadin-text-field>
                     <vaadin-text-field ${field(this.binder.model.addressVn)}
-                                       label=${translate('global.address') + "-VN"}></vaadin-text-field>
+                                       label=${translate('global.address-vn')}></vaadin-text-field>
                     <vaadin-email-field ${field(this.binder.model.email)}
                                        label=${translate('customer.email')}></vaadin-email-field>
                     <vaadin-text-field ${field(this.binder.model.tel)}
